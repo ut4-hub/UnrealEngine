@@ -32,6 +32,7 @@
 #include "IHandTracker.h"
 #include "PixelShaderUtils.h"
 #include "Epic_openxr.h"
+#include "DefaultStereoLayers.h"
 
 #if PLATFORM_ANDROID
 #include <android_native_app_glue.h>
@@ -1675,6 +1676,11 @@ void FOpenXRHMD::PreRenderView_RenderThread(FRHICommandListImmediate& RHICmdList
 	check(IsInRenderingThread());
 }
 
+void FOpenXRHMD::PostRenderView_RenderThread(FRHICommandListImmediate& RHICmdList, FSceneView& InView)
+{
+	DrawEmulatedQuadLayers_RenderThread(RHICmdList, InView);
+}
+
 void FOpenXRHMD::PreRenderViewFamily_RenderThread(FRHICommandListImmediate& RHICmdList, FSceneViewFamily& ViewFamily)
 {
 	check(IsInRenderingThread());
@@ -1756,6 +1762,11 @@ FOpenXRHMD::FOpenXRHMD(const FAutoRegister& AutoRegister, XrInstance InInstance,
 	XR_ENSURE(xrGetSystemProperties(Instance, System, &SystemProperties));
 	bSupportsHandTracking = HandTrackingSystemProperties.supportsHandTracking == XR_TRUE;
 	SystemProperties.next = nullptr;
+	
+	// Some runtimes aren't compliant with their number of layers supported.
+	// We support a fallback by emulating non-facelocked layers
+	bNativeWorldQuadLayerSupport = SystemProperties.graphicsProperties.maxLayerCount >= XR_MIN_COMPOSITION_LAYERS_SUPPORTED;
+
 
 	static const auto CVarMobileMultiView = IConsoleManager::Get().FindTConsoleVariableDataInt(TEXT("vr.MobileMultiView"));
 	static const auto CVarMobileHDR = IConsoleManager::Get().FindTConsoleVariableDataInt(TEXT("r.MobileHDR"));
@@ -2318,6 +2329,8 @@ void FOpenXRHMD::DestroySession()
 			Layer.LeftSwapchain.Reset();
 		});
 
+		NativeQuadLayers.Reset();
+
 		PipelinedLayerStateRendering.ColorSwapchain.Reset();
 		PipelinedLayerStateRendering.DepthSwapchain.Reset();
 		PipelinedLayerStateRendering.QuadSwapchains.Reset();
@@ -2589,6 +2602,224 @@ bool FOpenXRHMD::AllocateDepthTexture(uint32 Index, uint32 SizeX, uint32 SizeY, 
 	return true;
 }
 
+void CreateNativeLayerSwapchain(FOpenXRLayer& Layer, TRefCountPtr<FOpenXRRenderBridge>& RenderBridge, XrSession Session)
+{
+	auto CreateSwapchain = [&](FRHITexture2D* Texture, ETextureCreateFlags Flags)
+	{
+		return RenderBridge->CreateSwapchain(Session,
+			PF_B8G8R8A8,
+			Texture->GetSizeX(),
+			Texture->GetSizeY(),
+			1,
+			Texture->GetNumMips(),
+			Texture->GetNumSamples(),
+			Texture->GetFlags() | Flags,
+			TexCreate_RenderTargetable,
+			Texture->GetClearBinding());
+	};
+
+	const ETextureCreateFlags Flags = Layer.Desc.Flags & IStereoLayers::LAYER_FLAG_TEX_CONTINUOUS_UPDATE ?
+		TexCreate_Dynamic | TexCreate_SRGB : TexCreate_SRGB;
+
+	if (Layer.NeedReAllocateTexture())
+	{
+		FRHITexture2D* Texture = Layer.Desc.Texture->GetTexture2D();
+		Layer.Swapchain = CreateSwapchain(Texture, Flags);
+		Layer.SwapchainSize = Texture->GetSizeXY();
+		Layer.bUpdateTexture = true;
+	}
+
+	if (Layer.NeedReAllocateLeftTexture())
+	{
+		FRHITexture2D* Texture = Layer.Desc.LeftTexture->GetTexture2D();
+		Layer.LeftSwapchain = CreateSwapchain(Texture, Flags);
+		Layer.bUpdateTexture = true;
+	}
+}
+
+void FOpenXRHMD::SetupFrameQuadLayers_RenderThread(FRHICommandListImmediate& RHICmdList)
+{
+	ensure(IsInRenderingThread());
+
+	if (GetStereoLayersDirty())
+	{
+		// Go over the dirtied layers to bin them into either native or emulated
+		EmulatedSceneLayers.Reset();
+		NativeQuadLayers.Reset();
+
+		ForEachLayer([&](uint32 /* unused */, FOpenXRLayer& Layer)
+		{
+			// We use native layer for facelocked and when world-locked has proper support
+			if ((Layer.Desc.PositionType == ELayerType::FaceLocked) || bNativeWorldQuadLayerSupport)
+			{
+				if (Layer.Desc.IsVisible() && Layer.Desc.HasShape<FQuadLayer>())
+				{
+					CreateNativeLayerSwapchain(Layer, RenderBridge, Session);
+					NativeQuadLayers.Add(Layer);
+				}
+				else
+				{
+					// We retain references in FPipelinedLayerState to avoid premature destruction
+					Layer.Swapchain.Reset();
+					Layer.LeftSwapchain.Reset();
+				}
+			}
+			else if (Layer.Desc.IsVisible())
+			{
+				EmulatedSceneLayers.Add(Layer.Desc);
+			}
+		});
+
+		auto LayerCompare = [](const auto& A, const auto& B)
+		{
+			FLayerDesc DescA, DescB;
+			if (GetLayerDescMember(A, DescA) && GetLayerDescMember(B, DescB))
+			{
+				if (DescA.Priority < DescB.Priority)
+				{
+					return true;
+				}
+				if (DescA.Priority > DescB.Priority)
+				{
+					return false;
+				}
+				return DescA.Id < DescB.Id;
+			}
+			return false;
+		};
+
+		EmulatedSceneLayers.Sort(LayerCompare);
+		NativeQuadLayers.Sort(LayerCompare);
+	}
+
+	const FTransform InvTrackingToWorld = GetTrackingToWorldTransform().Inverse();
+	const float WorldToMeters = GetWorldToMetersScale();
+
+	// Set up our OpenXR info per native quad layer. Emulated layers have everything in FLayerDesc
+	PipelinedLayerStateRendering.QuadLayers.Reset(NativeQuadLayers.Num());
+	PipelinedLayerStateRendering.QuadSwapchains.Reset(NativeQuadLayers.Num());
+	{
+		FReadScopeLock DeviceLock(DeviceMutex);
+
+		for (const FOpenXRLayer& Layer : NativeQuadLayers)
+		{
+			const bool bNoAlpha = Layer.Desc.Flags & IStereoLayers::LAYER_FLAG_TEX_NO_ALPHA_CHANNEL;
+			const bool bIsStereo = Layer.Desc.LeftTexture.IsValid();
+			const FTransform PositionTransform = Layer.Desc.PositionType == ELayerType::WorldLocked ?
+				InvTrackingToWorld : FTransform::Identity;
+
+			XrCompositionLayerQuad Quad = { XR_TYPE_COMPOSITION_LAYER_QUAD, nullptr };
+			Quad.layerFlags = bNoAlpha ? 0 : XR_COMPOSITION_LAYER_UNPREMULTIPLIED_ALPHA_BIT |
+				XR_COMPOSITION_LAYER_BLEND_TEXTURE_SOURCE_ALPHA_BIT;
+			Quad.space = Layer.Desc.PositionType == ELayerType::FaceLocked ?
+				DeviceSpaces[HMDDeviceId].Space : PipelinedFrameStateRendering.TrackingSpace->Handle;
+			Quad.subImage.imageRect = ToXrRect(Layer.GetViewport());
+			Quad.subImage.imageArrayIndex = 0;
+			Quad.pose = ToXrPose(Layer.Desc.Transform * PositionTransform, WorldToMeters);
+			Quad.size = ToXrExtent2D(Layer.GetQuadSize(), WorldToMeters);
+
+			// We need to copy each layer into an OpenXR swapchain so they can be displayed by the compositor
+			if (Layer.Swapchain.IsValid() && Layer.Desc.Texture.IsValid())
+			{
+				if (Layer.bUpdateTexture && bIsRunning)
+				{
+					FRHITexture2D* SrcTexture = Layer.Desc.Texture->GetTexture2D();
+					const FIntRect DstRect(FIntPoint(0, 0), Layer.SwapchainSize.IntPoint());
+					CopyTexture_RenderThread(RHICmdList, SrcTexture, FIntRect(), Layer.Swapchain, DstRect, false, bNoAlpha);
+				}
+
+				Quad.eyeVisibility = bIsStereo ? XR_EYE_VISIBILITY_RIGHT : XR_EYE_VISIBILITY_BOTH;
+
+				Quad.subImage.swapchain = static_cast<FOpenXRSwapchain*>(Layer.Swapchain.Get())->GetHandle();
+				PipelinedLayerStateRendering.QuadLayers.Add(Quad);
+				PipelinedLayerStateRendering.QuadSwapchains.Add(Layer.Swapchain);
+			}
+
+			if (Layer.LeftSwapchain.IsValid() && Layer.Desc.LeftTexture.IsValid())
+			{
+				if (Layer.bUpdateTexture && bIsRunning)
+				{
+					FRHITexture2D* SrcTexture = Layer.Desc.LeftTexture->GetTexture2D();
+					const FIntRect DstRect(FIntPoint(0, 0), Layer.SwapchainSize.IntPoint());
+					CopyTexture_RenderThread(RHICmdList, SrcTexture, FIntRect(), Layer.LeftSwapchain, DstRect, false, bNoAlpha);
+				}
+
+				Quad.eyeVisibility = XR_EYE_VISIBILITY_LEFT;
+				Quad.subImage.swapchain = static_cast<FOpenXRSwapchain*>(Layer.LeftSwapchain.Get())->GetHandle();
+				PipelinedLayerStateRendering.QuadLayers.Add(Quad);
+				PipelinedLayerStateRendering.QuadSwapchains.Add(Layer.LeftSwapchain);
+			}
+		}
+	}
+}
+
+void FOpenXRHMD::DrawEmulatedQuadLayers_RenderThread(FRHICommandListImmediate& RHICmdList, const FSceneView& InView)
+{
+	check(IsInRenderingThread());
+
+	if (bNativeWorldQuadLayerSupport || !IStereoRendering::IsStereoEyeView(InView))
+	{
+		return;
+	}
+
+	// Partially borrowed from FDefaultStereoLayers
+	FViewMatrices ModifiedViewMatrices = InView.ViewMatrices;
+	ModifiedViewMatrices.HackRemoveTemporalAAProjectionJitter();
+	const FMatrix& ProjectionMatrix = ModifiedViewMatrices.GetProjectionMatrix();
+	const FMatrix& ViewProjectionMatrix = ModifiedViewMatrices.GetViewProjectionMatrix();
+
+	// Calculate a view matrix that only adjusts for eye position, ignoring head position, orientation and world position.
+	FVector EyeShift;
+	FQuat EyeOrientation;
+	GetRelativeEyePose(IXRTrackingSystem::HMDDeviceId, InView.StereoPass, EyeOrientation, EyeShift);
+
+	FMatrix EyeMatrix = FTranslationMatrix(-EyeShift) * FInverseRotationMatrix(EyeOrientation.Rotator()) * FMatrix(
+		FPlane(0, 0, 1, 0),
+		FPlane(1, 0, 0, 0),
+		FPlane(0, 1, 0, 0),
+		FPlane(0, 0, 0, 1));
+
+	FQuat HmdOrientation = FQuat::Identity;
+	FVector HmdLocation = FVector::ZeroVector;
+	GetCurrentPose(IXRTrackingSystem::HMDDeviceId, HmdOrientation, HmdLocation);
+
+	FMatrix TrackerMatrix = FTranslationMatrix(-HmdLocation) * FInverseRotationMatrix(HmdOrientation.Rotator()) * EyeMatrix;
+
+	FDefaultStereoLayers::FLayerRenderParams RenderParams{
+		InView.UnscaledViewRect, // Viewport
+		{
+			ViewProjectionMatrix,				// WorldLocked,
+			TrackerMatrix * ProjectionMatrix,	// TrackerLocked,
+			EyeMatrix * ProjectionMatrix		// FaceLocked
+		}
+	};
+
+	TArray<FRHITransitionInfo, TInlineAllocator<16>> Infos;
+	for (const FLayerDesc& Layer : EmulatedSceneLayers)
+	{
+		Infos.Add(FRHITransitionInfo(Layer.Texture, ERHIAccess::Unknown, ERHIAccess::SRVGraphics));
+	}
+	if (Infos.Num())
+	{
+		RHICmdList.Transition(Infos);
+	}
+
+	FTexture2DRHIRef RenderTarget = InView.Family->RenderTarget->GetRenderTargetTexture();
+
+	FRHIRenderPassInfo RPInfo(RenderTarget, ERenderTargetActions::Load_Store);
+	RHICmdList.BeginRenderPass(RPInfo, TEXT("EmulatedStereoLayerRender"));
+	RHICmdList.SetViewport((float)RenderParams.Viewport.Min.X, (float)RenderParams.Viewport.Min.Y, 0.0f, (float)RenderParams.Viewport.Max.X, (float)RenderParams.Viewport.Max.Y, 1.0f);
+
+	if (bSplashIsShown || !IsBackgroundLayerVisible())
+	{
+		DrawClearQuad(RHICmdList, FLinearColor::Black);
+	}
+
+	FDefaultStereoLayers::StereoLayerRender(RHICmdList, EmulatedSceneLayers, RenderParams);
+
+	RHICmdList.EndRenderPass();
+}
+
 void FOpenXRHMD::OnBeginRendering_RenderThread(FRHICommandListImmediate& RHICmdList, FSceneViewFamily& ViewFamily)
 {
 	ensure(IsInRenderingThread());
@@ -2600,7 +2831,6 @@ void FOpenXRHMD::OnBeginRendering_RenderThread(FRHICommandListImmediate& RHICmdL
 	}
 
 	const float WorldToMeters = GetWorldToMetersScale();
-	const FTransform InvTrackingToWorld = GetTrackingToWorldTransform().Inverse();
 
 	PipelinedFrameStateRendering = PipelinedFrameStateGame;
 
@@ -2618,106 +2848,7 @@ void FOpenXRHMD::OnBeginRendering_RenderThread(FRHICommandListImmediate& RHICmdL
 		Projection.fov = View.fov;
 	}
 
-	// Manage the swapchains in the stereo layers
-	auto CreateSwapchain = [this](FRHITexture2D* Texture, ETextureCreateFlags Flags)
-	{
-		return RenderBridge->CreateSwapchain(Session,
-			PF_B8G8R8A8,
-			Texture->GetSizeX(),
-			Texture->GetSizeY(),
-			1,
-			Texture->GetNumMips(),
-			Texture->GetNumSamples(),
-			Texture->GetFlags() | Flags,
-			TexCreate_RenderTargetable,
-			Texture->GetClearBinding());
-	};
-	if (GetStereoLayersDirty())
-	{
-		ForEachLayer([&](uint32 /* unused */, FOpenXRLayer& Layer)
-		{
-			if (Layer.Desc.IsVisible() && Layer.Desc.HasShape<FQuadLayer>())
-			{
-				const ETextureCreateFlags Flags = Layer.Desc.Flags & IStereoLayers::LAYER_FLAG_TEX_CONTINUOUS_UPDATE ?
-					TexCreate_Dynamic | TexCreate_SRGB : TexCreate_SRGB;
-
-				if (Layer.NeedReAllocateTexture())
-				{
-					FRHITexture2D* Texture = Layer.Desc.Texture->GetTexture2D();
-					Layer.Swapchain = CreateSwapchain(Texture, Flags);
-					Layer.SwapchainSize = Texture->GetSizeXY();
-					Layer.bUpdateTexture = true;
-				}
-
-				if (Layer.NeedReAllocateLeftTexture())
-				{
-					FRHITexture2D* Texture = Layer.Desc.LeftTexture->GetTexture2D();
-					Layer.LeftSwapchain = CreateSwapchain(Texture, Flags);
-					Layer.bUpdateTexture = true;
-				}
-			}
-			else
-			{
-				// We retain references in FPipelinedLayerState to avoid premature destruction
-				Layer.Swapchain.Reset();
-				Layer.LeftSwapchain.Reset();
-			}
-		});
-	}
-
-	// Gather all active quad layers for composition sorted by priority
-	TArray<FOpenXRLayer> StereoLayers;
-	CopySortedLayers(StereoLayers);
-	PipelinedLayerStateRendering.QuadLayers.Reset(StereoLayers.Num());
-	PipelinedLayerStateRendering.QuadSwapchains.Reset(StereoLayers.Num());
-	for (const FOpenXRLayer& Layer : StereoLayers)
-	{
-		const bool bNoAlpha = Layer.Desc.Flags & IStereoLayers::LAYER_FLAG_TEX_NO_ALPHA_CHANNEL;
-		const bool bIsStereo = Layer.Desc.LeftTexture.IsValid();
-		FTransform PositionTransform = Layer.Desc.PositionType == ELayerType::WorldLocked ?
-			InvTrackingToWorld : FTransform::Identity;
-
-		XrCompositionLayerQuad Quad = { XR_TYPE_COMPOSITION_LAYER_QUAD, nullptr };
-		Quad.layerFlags = bNoAlpha ? 0 : XR_COMPOSITION_LAYER_UNPREMULTIPLIED_ALPHA_BIT |
-			XR_COMPOSITION_LAYER_BLEND_TEXTURE_SOURCE_ALPHA_BIT;
-		Quad.space = Layer.Desc.PositionType == ELayerType::FaceLocked ?
-			DeviceSpaces[HMDDeviceId].Space : PipelinedFrameStateRendering.TrackingSpace->Handle;
-		Quad.subImage.imageRect = ToXrRect(Layer.GetViewport());
-		Quad.subImage.imageArrayIndex = 0;
-		Quad.pose = ToXrPose(Layer.Desc.Transform * PositionTransform, WorldToMeters);
-		Quad.size = ToXrExtent2D(Layer.GetQuadSize(), WorldToMeters);
-
-		// We need to copy each layer into an OpenXR swapchain so they can be displayed by the compositor
-		if (Layer.Swapchain.IsValid() && Layer.Desc.Texture.IsValid())
-		{
-			if (Layer.bUpdateTexture && bIsRunning)
-			{
-				FRHITexture2D* SrcTexture = Layer.Desc.Texture->GetTexture2D();
-				FIntRect DstRect(FIntPoint(0, 0), Layer.SwapchainSize.IntPoint());
-				CopyTexture_RenderThread(RHICmdList, SrcTexture, FIntRect(), Layer.Swapchain, DstRect, false, bNoAlpha);
-			}
-
-			Quad.eyeVisibility = bIsStereo ? XR_EYE_VISIBILITY_RIGHT : XR_EYE_VISIBILITY_BOTH;
-			Quad.subImage.swapchain = static_cast<FOpenXRSwapchain*>(Layer.Swapchain.Get())->GetHandle();
-			PipelinedLayerStateRendering.QuadLayers.Add(Quad);
-			PipelinedLayerStateRendering.QuadSwapchains.Add(Layer.Swapchain);
-		}
-
-		if (Layer.LeftSwapchain.IsValid() && Layer.Desc.LeftTexture.IsValid())
-		{
-			if (Layer.bUpdateTexture && bIsRunning)
-			{
-				FRHITexture2D* SrcTexture = Layer.Desc.LeftTexture->GetTexture2D();
-				FIntRect DstRect(FIntPoint(0, 0), Layer.SwapchainSize.IntPoint());
-				CopyTexture_RenderThread(RHICmdList, SrcTexture, FIntRect(), Layer.LeftSwapchain, DstRect, false, bNoAlpha);
-			}
-
-			Quad.eyeVisibility = XR_EYE_VISIBILITY_LEFT;
-			Quad.subImage.swapchain = static_cast<FOpenXRSwapchain*>(Layer.LeftSwapchain.Get())->GetHandle();
-			PipelinedLayerStateRendering.QuadLayers.Add(Quad);
-			PipelinedLayerStateRendering.QuadSwapchains.Add(Layer.LeftSwapchain);
-		}
-	}
+	SetupFrameQuadLayers_RenderThread(RHICmdList);
 
 #if !PLATFORM_HOLOLENS
 	if (bHiddenAreaMaskSupported && bNeedReBuildOcclusionMesh)

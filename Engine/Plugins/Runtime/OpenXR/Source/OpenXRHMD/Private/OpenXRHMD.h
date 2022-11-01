@@ -223,6 +223,9 @@ protected:
 	// Used with FCoreDelegates
 	void VRHeadsetRecenterDelegate();
 
+	void SetupFrameQuadLayers_RenderThread(FRHICommandListImmediate& RHICmdList);
+	void DrawEmulatedQuadLayers_RenderThread(FRHICommandListImmediate& RHICmdList, const FSceneView& InView);
+
 public:
 	/** IXRTrackingSystem interface */
 	virtual bool DoesSupportLateProjectionUpdate() const override { return true; }
@@ -273,6 +276,7 @@ public:
 	virtual void SetupView(FSceneViewFamily& InViewFamily, FSceneView& InView) override;
 	virtual void BeginRenderViewFamily(FSceneViewFamily& InViewFamily) override;
 	virtual void PreRenderView_RenderThread(FRHICommandListImmediate& RHICmdList, FSceneView& InView) override;
+	virtual void PostRenderView_RenderThread(FRHICommandListImmediate& RHICmdList, FSceneView& InView) override; // for non-face locked compositing
 	virtual void PreRenderViewFamily_RenderThread(FRHICommandListImmediate& RHICmdList, FSceneViewFamily& InViewFamily) override;
 
 	/** FHMDSceneViewExtension interface */
@@ -384,4 +388,8 @@ private:
 	bool					bTrackingSpaceInvalid;
 	FQuat					BaseOrientation;
 	FVector					BasePosition;
+
+	bool					bNativeWorldQuadLayerSupport;
+	TArray<IStereoLayers::FLayerDesc> EmulatedSceneLayers;
+	TArray<FOpenXRLayer>			  NativeQuadLayers;
 };
