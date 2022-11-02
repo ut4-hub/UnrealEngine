@@ -48,12 +48,31 @@ public:
 
 	/** FRHICustomPresent */
 	virtual bool Present(int32& InOutSyncInterval) override;
+	// Called from RenderThread
+	virtual bool NeedsNativePresent() override
+	{
+		return bNativePresent_RenderThread;
+	}
+
+
+	virtual void ShouldNativePresent_RenderThread(bool bPresent)
+	{
+		bNativePresent_RenderThread = bPresent;
+	}
+
+	virtual void ShouldNativePresent_RHIThread(bool bPresent)
+	{
+		bNativePresent_RHIThread = bPresent;
+	}
 
 protected:
 	uint64 AdapterLuid;
+	bool bNativePresent_RenderThread = true;
+	bool bNativePresent_RHIThread = true;
+	
+	FOpenXRHMD* OpenXRHMD;
 
 private:
-	FOpenXRHMD* OpenXRHMD;
 };
 
 #ifdef XR_USE_GRAPHICS_API_D3D11
