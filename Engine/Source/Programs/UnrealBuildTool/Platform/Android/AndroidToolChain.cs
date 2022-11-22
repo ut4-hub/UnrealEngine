@@ -2334,7 +2334,7 @@ namespace UnrealBuildTool
 								}
 								else
 								{
-									AdditionalLibraries.Add(AbsoluteLibraryPath);
+									AdditionalLibraries.Add(Library.FullName);
 								}
 							}
 						}
