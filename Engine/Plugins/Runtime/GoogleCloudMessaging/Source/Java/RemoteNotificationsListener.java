@@ -28,7 +28,8 @@ public class RemoteNotificationsListener extends GcmListenerService
 		{
 			notificationIconID = context.getResources().getIdentifier("icon", "drawable", context.getPackageName());
 		}
-		PendingIntent pendingNotificationIntent = PendingIntent.getActivity(this, notificationIconID, notificationIntent, 0);
+		PendingIntent pendingNotificationIntent = PendingIntent.getActivity(this, notificationIconID, notificationIntent, 
+			(android.os.Build.VERSION.SDK_INT >= 26 ? PendingIntent.FLAG_IMMUTABLE : 0));
 
 		NotificationCompat.Builder builder = new NotificationCompat.Builder(this)
 			.setSmallIcon(notificationIconID)

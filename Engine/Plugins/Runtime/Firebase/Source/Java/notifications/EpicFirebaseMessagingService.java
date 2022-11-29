@@ -212,7 +212,8 @@ public class EpicFirebaseMessagingService extends FirebaseMessagingService {
 
 	@NonNull
 	private PendingIntent getPendingIntentIntent(@NonNull Intent defaultIntent) {
-		return PendingIntent.getActivity(this, 1, defaultIntent, PendingIntent.FLAG_UPDATE_CURRENT);
+		return PendingIntent.getActivity(this, 1, defaultIntent, PendingIntent.FLAG_UPDATE_CURRENT |
+			(android.os.Build.VERSION.SDK_INT >= 26 ? PendingIntent.FLAG_IMMUTABLE : 0));
 	}
 
 	public void createChannel(@NonNull EpicFirebaseNotificationMeta meta) {

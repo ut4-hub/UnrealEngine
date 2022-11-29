@@ -956,7 +956,8 @@ public abstract class DownloaderService extends CustomIntentService implements I
         intent.setClassName(this.getPackageName(),
                 className);
         mAlarmIntent = PendingIntent.getBroadcast(this, 0, intent,
-                PendingIntent.FLAG_ONE_SHOT);
+                PendingIntent.FLAG_ONE_SHOT |
+				(android.os.Build.VERSION.SDK_INT >= 26 ? PendingIntent.FLAG_IMMUTABLE : 0));
         alarms.set(
                 AlarmManager.RTC_WAKEUP,
                 System.currentTimeMillis() + wakeUp, mAlarmIntent
