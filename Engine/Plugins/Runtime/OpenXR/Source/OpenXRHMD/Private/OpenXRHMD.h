@@ -226,6 +226,9 @@ protected:
 	void SetupFrameQuadLayers_RenderThread(FRHICommandListImmediate& RHICmdList);
 	void DrawEmulatedQuadLayers_RenderThread(FRHICommandListImmediate& RHICmdList, const FSceneView& InView);
 
+	/** TStereoLayerManager<FOpenXRLayer> */
+	void UpdateLayer(FOpenXRLayer& ManagerLayer, uint32 LayerId, bool bIsValid) override;
+
 public:
 	/** IXRTrackingSystem interface */
 	virtual bool DoesSupportLateProjectionUpdate() const override { return true; }
