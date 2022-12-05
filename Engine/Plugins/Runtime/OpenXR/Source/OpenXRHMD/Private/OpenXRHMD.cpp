@@ -2810,7 +2810,7 @@ void FOpenXRHMD::DrawEmulatedQuadLayers_RenderThread(FRHICommandListImmediate& R
 	RHICmdList.BeginRenderPass(RPInfo, TEXT("EmulatedStereoLayerRender"));
 	RHICmdList.SetViewport((float)RenderParams.Viewport.Min.X, (float)RenderParams.Viewport.Min.Y, 0.0f, (float)RenderParams.Viewport.Max.X, (float)RenderParams.Viewport.Max.Y, 1.0f);
 
-	if (bSplashIsShown || !IsBackgroundLayerVisible())
+	if (bSplashIsShown || !PipelinedLayerStateRendering.bBackgroundLayerVisible)
 	{
 		DrawClearQuad(RHICmdList, FLinearColor::Black);
 	}
@@ -2981,6 +2981,15 @@ void FOpenXRHMD::OnBeginRendering_GameThread()
 		PipelineState.TrackingSpace->CreateSpace(Session);
 		bTrackingSpaceInvalid = false;
 	}
+
+	ENQUEUE_RENDER_COMMAND(UpdatePixelDensity)(
+	[this, bBackgroundLayerVisible = IsBackgroundLayerVisible()](FRHICommandListImmediate&)
+	{
+		PipelinedLayerStateRendering.bBackgroundLayerVisible = bBackgroundLayerVisible;
+
+		// If we are emulating layers, we still need to submit background layer since we composite into it
+		PipelinedLayerStateRendering.bSubmitBackgroundLayer = bBackgroundLayerVisible || !bNativeWorldQuadLayerSupport;
+	});
 
 	EnumerateViews(PipelineState);
 }
@@ -3249,7 +3258,7 @@ void FOpenXRHMD::OnFinishRendering_RHIThread()
 	{
 		TArray<const XrCompositionLayerBaseHeader*> Headers;
 		XrCompositionLayerProjection Layer = {};
-		if (IsBackgroundLayerVisible())
+		if (PipelinedLayerStateRHI.bSubmitBackgroundLayer)
 		{
 			Layer.type = XR_TYPE_COMPOSITION_LAYER_PROJECTION;
 			Layer.next = nullptr;
