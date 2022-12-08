@@ -1,6 +1,4 @@
-// Copyright Epic Games, Inc. All Rights Reserved.
-// Licensed under the terms of a valid Unreal Engine license agreement,
-//   and the separate 'Unreal Engine End User License Agreement for Publishing'.
+// Copyright Epic Games Tools, LLC. All Rights Reserved.
 
 /*
 This is Epics's high level API for using 3D hardware to do Bink GPU-assisted

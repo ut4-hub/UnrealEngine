@@ -6,19 +6,19 @@
 	"Description" : "Implements a media player using Bink.",
 	"Category": "Media Players",
 	"CreatedBy" : "Epic Games, Inc.",
-	"CreatedByURL" : "http://epicgames.com",
+	"CreatedByURL" : "https://epicgames.com",
 	"DocsURL" : "",
 	"MarketplaceURL" : "",
 	"SupportURL" : "",
 	"EnabledByDefault" : false,
-	"CanContainContent" : true,
+	"CanContainContent" : false,
 	"IsBetaVersion" : false,
 	"Installed" : false,
     "Modules" :
 	[
 		{
 			"Name" : "BinkMediaPlayer",
-			"Type" : "Runtime",
+			"Type" : "RuntimeNoCommandlet",
 			"LoadingPhase" : "PreLoadingScreen",
 			"BlacklistTargets": [ "Server" ],
 			"BlacklistPlatforms": [ 

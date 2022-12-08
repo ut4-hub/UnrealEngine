@@ -159,6 +159,17 @@ bool UBinkMediaPlayer::IsPlaying() const
     return false;
 }
 
+bool UBinkMediaPlayer::IsSeeking() const 
+{
+    if(bnk) 
+	{
+        BINKPLUGININFO bpinfo = {};
+        BinkPluginInfo(bnk, &bpinfo);
+        return bpinfo.PlaybackState == 2;
+    }
+    return false;
+}
+
 bool UBinkMediaPlayer::OpenUrl( const FString& NewUrl ) 
 {
 	if (NewUrl.IsEmpty()) 
@@ -428,7 +439,7 @@ void UBinkMediaPlayer::HandleMediaPlayerMediaOpened( FString OpenedUrl )
 void UBinkMediaPlayer::Tick(float DeltaTime) 
 {
 	// Check for if we should issue the reached end event
-	if (bnk && !reached_end && !IsPlaying() && !IsPaused() && !IsLooping()) 
+	if (bnk && !reached_end && !IsPlaying() && !IsPaused() && !IsLooping() && !IsSeeking()) 
 	{
 		OnMediaReachedEnd.Broadcast();
 		reached_end = true;
@@ -547,4 +558,26 @@ void UBinkMediaPlayer::Draw(UTexture *texture, bool tonemap, int out_nits, float
 	{ 
 		parms.player->UpdateTexture(RHICmdList, parms.ref, parms.native, parms.width, parms.height, false, parms.tonemap, parms.out_nits, parms.alpha, parms.srgb_decode, parms.hdr);
 	});
+}
+
+FIntPoint UBinkMediaPlayer::GetDimensions() const
+{
+	if (bnk)
+	{
+		BINKPLUGININFO bpinfo = {};
+		BinkPluginInfo(bnk, &bpinfo);
+		return FIntPoint(bpinfo.Width, bpinfo.Height);
+	}
+	return FIntPoint(0, 0);
+}
+
+float UBinkMediaPlayer::GetFrameRate() const
+{
+	if (bnk)
+	{
+		BINKPLUGININFO bpinfo = {};
+		BinkPluginInfo(bnk, &bpinfo);
+		return (float)(((double)bpinfo.FrameRate) / ((double)bpinfo.FrameRateDiv));
+	}
+	return 0;
 }
