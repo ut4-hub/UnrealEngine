@@ -374,7 +374,7 @@ public class GooglePlayStoreHelper implements StoreHelper
 								if(Idy < bRestoreConsumableFlags.length)
 								{
 									bTryToConsume = bRestoreConsumableFlags[Idy];
-									Log.debug("[GooglePlayStoreHelper] - GooglePlayStoreHelper::RestorePurchases - Found Consumable Flag for Product " + ownedProduct.getSkus()[0] + " bConsumable = " + bTryToConsume);
+									Log.debug("[GooglePlayStoreHelper] - GooglePlayStoreHelper::RestorePurchases - Found Consumable Flag for Product " + ownedProduct.getSkus().get(0) + " bConsumable = " + bTryToConsume);
 								}
 								break;
 							}
@@ -383,7 +383,7 @@ public class GooglePlayStoreHelper implements StoreHelper
 						final Purchase constProduct = ownedProduct;
 						if (bTryToConsume)
 						{
-							Log.debug("[GooglePlayStoreHelper] - GooglePlayStoreHelper::RestorePurchases - Attempting to consume " + ownedProduct.getSkus()[0]);
+							Log.debug("[GooglePlayStoreHelper] - GooglePlayStoreHelper::RestorePurchases - Attempting to consume " + ownedProduct.getSkus().get(0));
 							ConsumeParams consumeParams = ConsumeParams.newBuilder().setPurchaseToken(ownedProduct.getPurchaseToken()).build();
 							mBillingClient.consumeAsync(consumeParams, (new ConsumeResponseListener() {
 								@Override
@@ -391,16 +391,16 @@ public class GooglePlayStoreHelper implements StoreHelper
 									if(billingResult.getResponseCode() == BillingClient.BillingResponseCode.OK)
 									{
 										// How do we get purchase here.. need to figure out a way to persist cachedResponse and receipts
-										Log.debug("[GooglePlayStoreHelper] - GooglePlayStoreHelper::RestorePurchases - Purchase restored for " + constProduct.getSkus()[0]);
+										Log.debug("[GooglePlayStoreHelper] - GooglePlayStoreHelper::RestorePurchases - Purchase restored for " + constProduct.getSkus().get(0));
 										String receipt = Base64.encode(constProduct.getOriginalJson().getBytes());
 										receipts.add(receipt);
 										
-										f_ownedSkus.add(constProduct.getSkus()[0]);
+										f_ownedSkus.add(constProduct.getSkus().get(0));
 										f_signatureList.add(constProduct.getSignature());
 									}
 									else
 									{
-										Log.debug("[GooglePlayStoreHelper] - GooglePlayStoreHelper::RestorePurchases - consumePurchase failed for " + constProduct.getSkus()[0] + " with error " + billingResult.getResponseCode());
+										Log.debug("[GooglePlayStoreHelper] - GooglePlayStoreHelper::RestorePurchases - consumePurchase failed for " + constProduct.getSkus().get(0) + " with error " + billingResult.getResponseCode());
 										receipts.add("");
 										cachedErrorResponses.add(billingResult.getResponseCode());
 									}
@@ -421,11 +421,11 @@ public class GooglePlayStoreHelper implements StoreHelper
 						else
 						{
 							// How do we get purchase here.. need to figure out a way to persist cachedResponse and receipts
-							Log.debug("[GooglePlayStoreHelper] - GooglePlayStoreHelper::RestorePurchases - Purchase restored for " + constProduct.getSkus()[0]);
+							Log.debug("[GooglePlayStoreHelper] - GooglePlayStoreHelper::RestorePurchases - Purchase restored for " + constProduct.getSkus().get(0));
 							String receipt = Base64.encode(constProduct.getOriginalJson().getBytes());
 							receipts.add(receipt);
 										
-							f_ownedSkus.add(constProduct.getSkus()[0]);
+							f_ownedSkus.add(constProduct.getSkus().get(0));
 							f_signatureList.add(constProduct.getSignature());
 						}
 					}
@@ -469,7 +469,7 @@ public class GooglePlayStoreHelper implements StoreHelper
 			for (Purchase purchase : ownedProducts)
 			{
 				productTokens.add(purchase.getPurchaseToken());
-				ownedSkus.add(purchase.getSkus()[0]);
+				ownedSkus.add(purchase.getSkus().get(0));
 				signatureList.add(purchase.getSignature());
 				String receipt = Base64.encode(purchase.getOriginalJson().getBytes());
 				receipts.add(receipt);
@@ -563,7 +563,7 @@ public class GooglePlayStoreHelper implements StoreHelper
 
 			if(purchase.getPurchaseState() == Purchase.PurchaseState.PURCHASED)
 			{
-				final String sku = purchase.getSkus()[0];
+				final String sku = purchase.getSkus().get(0);
 				final Purchase f_purchase = purchase;
 				Handler mainHandler = new Handler(Looper.getMainLooper());
 				mainHandler.post(new Runnable()
@@ -580,7 +580,7 @@ public class GooglePlayStoreHelper implements StoreHelper
 			{
 				// This is a pending purchase.. need to hold off on reporting as purchase to game until it actually occurs.
 				// Special case - if pending purchase is USER_CANCELLED but the SKU is returned, then it is deferred
-				final String sku = purchase.getSkus()[0];
+				final String sku = purchase.getSkus().get(0);
 				nativePurchaseComplete(BillingClient.BillingResponseCode.USER_CANCELED, sku, "", "", "");
 			}
 		}
