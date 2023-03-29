@@ -15,8 +15,24 @@ namespace UnrealBuildTool
 	{
 		public override string Name => "SNDBS";
 
+		private static readonly string ProgramFilesx86 = Environment.GetEnvironmentVariable("ProgramFiles(x86)");
 		private static readonly string SCERoot = Environment.GetEnvironmentVariable("SCE_ROOT_DIR");
-		private static readonly string SNDBSExecutable = Path.Combine(SCERoot ?? string.Empty, "Common", "SN-DBS", "bin", "dbsbuild.exe");
+
+		private static string FindDbsExe(string ExeName)
+		{
+			string InstallPath = Path.Combine(ProgramFilesx86 ?? string.Empty, "SCE", "Common", "SN-DBS", "bin", ExeName);
+			if (File.Exists(InstallPath))
+			{
+				return InstallPath;
+			}
+			else
+			{
+				// Legacy install location using SCE_ROOT_DIR
+				return Path.Combine(SCERoot ?? string.Empty, "Common", "SN-DBS", "bin", ExeName);
+			}
+		}
+
+		private static readonly string SNDBSExecutable = FindDbsExe("dbsbuild.exe");
 
 		private static readonly DirectoryReference IntermediateDir = DirectoryReference.Combine(UnrealBuildTool.EngineDirectory, "Intermediate", "Build", "SNDBS");
 		private static readonly FileReference IncludeRewriteRulesFile = FileReference.Combine(IntermediateDir, "include-rewrite-rules.ini");
@@ -35,7 +51,7 @@ namespace UnrealBuildTool
 		public static bool IsAvailable()
 		{
 			// Check the executable exists on disk
-			if (SCERoot == null || !File.Exists(SNDBSExecutable))
+			if (!File.Exists(SNDBSExecutable))
 			{
 				return false;
 			}
