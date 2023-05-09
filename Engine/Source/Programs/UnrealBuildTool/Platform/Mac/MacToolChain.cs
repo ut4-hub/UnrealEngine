@@ -218,6 +218,13 @@ namespace UnrealBuildTool
 			Result += " -Wall -Werror";
 			Result += " -Wdelete-non-virtual-dtor";
 
+			// There's a number of places where boolean logic uses "&" and "|" instead of "&&" and "||"
+			// Remove the warning for now
+			if (GetClangVersion() >= new Version(14, 0, 3))
+			{
+				Result += " -Wno-bitwise-instead-of-logical ";
+			}
+
 			// clang 12.00 has a new warning for copies in ranged loops. Instances have all been fixed up (2020/6/26) but
 			// are likely to be reintroduced due to no equivalent on other platforms at this time so disable the warning
 			if (GetClangVersion().Major >= 12)
