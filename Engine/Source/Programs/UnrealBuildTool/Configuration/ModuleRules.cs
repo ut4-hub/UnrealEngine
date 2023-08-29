@@ -1449,5 +1449,13 @@ namespace UnrealBuildTool
 
 			return false;
 		}
+
+		/// <summary>
+		/// Returns a string with the required version of the platform SDK
+		/// </summary>
+		public string GetRequiredSDKString()
+		{
+			return UEBuildPlatform.GetBuildPlatform(Target.Platform).GetRequiredSDKString();
+		}
 	}
 }
