@@ -248,6 +248,12 @@ namespace UnrealBuildTool
 				Result += " -Wno-ordered-compare-function-pointers";
 			}
 
+			// Xcode 15 has started throwing errors with deprecated-builtins, such as "__has_nothrow_assign" & "__has_trivial_constructor" (mainly in USDImporter)
+			if (GetClangVersion() >= new Version(15, 0, 0))
+			{
+				Result += " -Wno-deprecated-builtins";
+			}
+
 			//Result += " -Wsign-compare"; // fed up of not seeing the signed/unsigned warnings we get on Windows - lets enable them here too.
 
 			if (CompileEnvironment.ShadowVariableWarningLevel != WarningLevel.Off)
@@ -435,6 +441,13 @@ namespace UnrealBuildTool
 			{
 				// Apple's Clang is not supposed to run the de-duplication pass when linking in debug configs. Xcode adds this flag automatically, we need it as well, otherwise linking would take very long
 				Result += " -Wl,-no_deduplicate";
+			}
+
+			// Apple's new linker in Xcode 15 has issues with some templated classes and dynamic linking and will 
+			// print to the log dup library warnings (amongst others), such as: "ld: warning: ignoring duplicate libraries: '-lc++'"
+			if (GetClangVersion() >= new Version(15, 0, 0))
+			{
+				Result += " -ld_classic";
 			}
 
 			// Needed to make sure install_name_tool will be able to update paths in Mach-O headers

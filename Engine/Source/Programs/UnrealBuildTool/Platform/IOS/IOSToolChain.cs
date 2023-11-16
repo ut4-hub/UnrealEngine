@@ -542,6 +542,13 @@ namespace UnrealBuildTool
 				Result += " -flto";
 			}
 
+			// Apple's new linker in Xcode 15 has issues with some templated classes and dynamic linking and will 
+			// print to the log dup library warnings (amongst others), such as: "ld: warning: ignoring duplicate libraries: '-lc++'"
+			if (GetClangVersion() >= new Version(15, 0, 0))
+			{
+				Result += " -ld_classic";
+			}
+
 			string SanitizerMode = Environment.GetEnvironmentVariable("ENABLE_ADDRESS_SANITIZER");
 			if (SanitizerMode != null && SanitizerMode == "YES")
 			{
