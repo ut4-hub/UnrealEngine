@@ -662,6 +662,20 @@ namespace AutomationTool
 						JsonWriter.WriteValue("RunEarly", Node.bRunEarly);
 						JsonWriter.WriteValue("Warnings", Node.bNotifyOnWarnings);
 
+						JsonWriter.WriteArrayStart("Inputs");
+						foreach (NodeOutput Input in Node.Inputs)
+						{
+							JsonWriter.WriteValue(Input.TagName);
+						}
+						JsonWriter.WriteArrayEnd();
+
+						JsonWriter.WriteArrayStart("Outputs");
+						foreach (NodeOutput Output in Node.Outputs)
+						{
+							JsonWriter.WriteValue(Output.TagName);
+						}
+						JsonWriter.WriteArrayEnd();
+
 						JsonWriter.WriteArrayStart("InputDependencies");
 						foreach (string InputDependency in Node.GetDirectInputDependencies().Select(x => x.Name))
 						{
