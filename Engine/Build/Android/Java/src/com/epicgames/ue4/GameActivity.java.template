@@ -4420,9 +4420,13 @@ public class GameActivity extends $${gameActivitySuperClass}$$ implements Surfac
 
 	public void AndroidThunkJava_GoogleClientConnect()
 	{
-		if (googleClient != null)
+		if (googleClient != null && !googleClient.isConnected())
 		{
 			googleClient.connect();
+		}
+		else
+		{
+			onConnected(null);
 		}
 	}
 
