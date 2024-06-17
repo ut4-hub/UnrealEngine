@@ -8554,6 +8554,7 @@
     <File Name="Engine/Build/IOS/Resources/Interface/LaunchScreen.storyboardc/Info.plist" Hash="2fda36d0221aca55da52d328edcc181f0a764a17" />
     <File Name="Engine/Build/IOS/Resources/Interface/LaunchScreen.storyboardc/LaunchScreen.nib" Hash="1a7674a984c0678e88a981dbfff857e1fd745290" />
     <File Name="Engine/Build/IOS/Resources/Movies/Default_Startup.mp4" Hash="2ef5c6f291496255edc13443986f7c3e6faada89" />
+    <File Name="Engine/Build/IOS/Resources/UEMetadata/PrivacyInfo.xcprivacy" Hash="c0e3b122a3dcdc6f9482052284da3d5b94bf12b8" />
     <File Name="Engine/Build/IOS/UE4CmdLineRun/UE4CmdLineRun-Info.plist" Hash="9d1d33c04740b6723c65fcf973a684e7c87a24a6" />
     <File Name="Engine/Build/IOS/UnrealRemoteTool" Hash="c689d3e84a090982291374f4f048b5de082896fe" />
     <File Name="Engine/Build/IOS/XcodeSupportFiles/CustomResourceRules.plist" Hash="56c794385a4a1b91777408abcb2d87c586f6518e" />
@@ -96734,6 +96735,7 @@
     <Blob Hash="c0e086d7e916d008c6a3795014798cff5c9c89b4" Size="17951" PackHash="e65c383330b67dc9ef6a8c057954e554bb0a7575" PackOffset="1332324" />
     <Blob Hash="c0e1e7719014e2c401045fa00acd6bf6c74b2331" Size="34156" PackHash="1e5a8d66834f2cb244b0577db3d690b6e1ca35d0" PackOffset="1132716" />
     <Blob Hash="c0e345c44e202787f36141d8bd6062e887dbcd8b" Size="83040" PackHash="f5ed582882c63993b3551cd4b4d486c8ecca0e55" PackOffset="189643" />
+    <Blob Hash="c0e3b122a3dcdc6f9482052284da3d5b94bf12b8" Size="2515" PackHash="cbdee13bb1bfd9fe5eee4eb1e019a0cb7da1ecc8" PackOffset="8" />
     <Blob Hash="c0e3ba3d4e7f1d550ba3b005debd0517b3645cb8" Size="124" PackHash="ed2390eac651ae988a2f544c9957101b2de88325" PackOffset="1141449" />
     <Blob Hash="c0e5dc047bce6ce884d51d4465d3be3a1ea504db" Size="53474" PackHash="f1170897d3ddf40f95d0dba5bba59bd909d0b445" PackOffset="787229" />
     <Blob Hash="c0e792c2db49fbf9a51768e7dcbd3bd989cee595" Size="1655808" PackHash="66fce169b160f3c4cb868bda8653b37692b5692b" PackOffset="8" />
@@ -111211,6 +111213,7 @@
     <Pack Hash="cbb66d42bbe033480cc977deb6285ad250e6174d" Size="1904046" CompressedSize="687275" RemotePath="UnrealEngine-25328963" />
     <Pack Hash="cbb98f98f66d4e5dd86f7164258f9d3743788a63" Size="554773" CompressedSize="163538" RemotePath="UnrealEngine-25328963" />
     <Pack Hash="cbda4eb4fe955ecf9881afb326942a0e0119b483" Size="9316076" CompressedSize="1382126" RemotePath="UnrealEngine-25328963" />
+    <Pack Hash="cbdee13bb1bfd9fe5eee4eb1e019a0cb7da1ecc8" Size="2523" CompressedSize="494" RemotePath="UnrealEngine-32595185" />
     <Pack Hash="cbe03b84b281f7f7825295662b1bd356deffcb74" Size="3639974" CompressedSize="802568" RemotePath="UnrealEngine-25328963" />
     <Pack Hash="cbeb296838ef92490fcb500dfc3704e7e29abb54" Size="2096900" CompressedSize="707634" RemotePath="UnrealEngine-25328963" />
     <Pack Hash="cc048947615e8bce8ee351eb0c55109d34e5f05e" Size="1741566" CompressedSize="444475" RemotePath="UnrealEngine-25328963" />

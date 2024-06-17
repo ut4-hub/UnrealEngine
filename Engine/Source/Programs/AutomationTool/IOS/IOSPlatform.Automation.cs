@@ -1013,6 +1013,16 @@ public class IOSPlatform : Platform
 				SC.StageFile(StagedFileType.SystemNonUFS, MuteCafFile, new StagedFileReference("mute.caf"));
 			}
 		}
+
+		{
+			// Stage files from UEMetadata.  Currently, only the Privacy manifest is supported
+			DirectoryReference PrivacyDataPath = DirectoryReference.Combine(SC.EngineRoot, "Build", PlatformName, "Resources", "UEMetadata");
+			FileReference PrivacyManifestFile = FileReference.Combine(PrivacyDataPath, "PrivacyInfo.xcprivacy");
+			if (FileReference.Exists(PrivacyManifestFile))
+			{
+				SC.StageFile(StagedFileType.SystemNonUFS, PrivacyManifestFile, new StagedFileReference("PrivacyInfo.xcprivacy"));
+			}
+		}
 	}
 
 	private void StageImageAndIconFiles(ProjectParams Params, DirectoryReference GraphicsDataPath, bool bSupportsPortrait, bool bSupportsLandscape, DeploymentContext SC, bool bSkipIcons)
