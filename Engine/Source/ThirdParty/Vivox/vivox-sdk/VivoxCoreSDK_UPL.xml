@@ -26,33 +26,11 @@
     </insert>
   </proguardAdditions>
 
-  <baseBuildGradleAdditions>
-    <if condition="bSupported">
-      <true>
-        <insert>
-          allprojects {
-          repositories {
-          repositories {
-          flatDir {
-        </insert>
-        <insertValue value="dirs '$S(AbsPluginDir)/Lib/Android'"/>
-        <insertNewline/>
-        <insert>
-          }
-          }
-          }
-          }
-        </insert>
-      </true>
-    </if>
-  </baseBuildGradleAdditions>
-
   <buildGradleAdditions>
     <if condition="bSupported">
       <true>
-        <insert>
-          dependencies.implementation(name: 'sdk-release', ext: 'aar')
-        </insert>
+		<insertValue value="			dependencies.implementation files('$S(AbsPluginDir)/Lib/Android/sdk-release.aar')"/>
+		<insertNewline/>
       </true>
     </if>
   </buildGradleAdditions>

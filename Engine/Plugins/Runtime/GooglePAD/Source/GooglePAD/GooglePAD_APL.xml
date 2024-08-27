@@ -170,7 +170,9 @@ android {
 			proguardFile "proguard/common.pgcfg"
 			proguardFile "proguard/app_update.pgcfg"
 			proguardFile "proguard/asset_delivery.pgcfg"
-			proguardFile "proguard/app_update.pgcfg"
+			proguardFile "proguard/gms_task.pgcfg"
+			proguardFile "proguard/integrity.pgcfg"
+			proguardFile "proguard/proguard.pgcfg"
 			proguardFile "proguard/review.pgcfg"
 			proguardFile "proguard/split_install.pgcfg"
 		}
@@ -185,7 +187,7 @@ android {
 <![CDATA[
 // for GooglePAD
 dependencies {
-	implementation('com.google.android.play:core:1.10.0')
+	implementation('com.google.android.play:asset-delivery:2.2.2')
 }
 
 // add the assetpacks
@@ -226,10 +228,10 @@ import com.google.android.play.core.assetpacks.AssetPackState;
 import com.google.android.play.core.assetpacks.AssetPackStateUpdateListener;
 import com.google.android.play.core.assetpacks.AssetPackStates;
 import com.google.android.play.core.assetpacks.model.AssetPackStatus;
-import com.google.android.play.core.tasks.OnCompleteListener;
-import com.google.android.play.core.tasks.OnSuccessListener;
-import com.google.android.play.core.tasks.RuntimeExecutionException;
-import com.google.android.play.core.tasks.Task;
+import com.google.android.play.core.gms.OnCompleteListener;
+import com.google.android.play.core.gms.OnSuccessListener;
+import com.google.android.play.core.gms.RuntimeExecutionException;
+import com.google.android.play.core.gms.Task;
 
 </insert>
 			</true>

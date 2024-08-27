@@ -6,28 +6,11 @@
 		<log text="GoogleGameSDK Android init"/>
 	</init>
 	
-	<baseBuildGradleAdditions>
-		<insert>
-			allprojects {
-			repositories {
-			repositories {
-			flatDir {
-		</insert>
-		<insertValue value="dirs '$S(AbsPluginDir)/gamesdk/aar'"/>
-		<insertNewline/>
-		<insert>
-			}
-			}
-			}
-			}
-		</insert>
-	</baseBuildGradleAdditions>
-
 	<buildGradleAdditions>
-		<insert>
-			dependencies.implementation(name: 'aar', ext: 'aar')
-			dependencies.implementation(name: 'memoryadvice-release', ext: 'aar')
-		</insert>
+		<insertValue value="			dependencies.implementation files('$S(AbsPluginDir)/gamesdk/aar/aar.aar')"/>
+		<insertNewline/>
+		<insertValue value="			dependencies.implementation files('$S(AbsPluginDir)/gamesdk/aar/memoryadvice-release.aar')"/>
+		<insertNewline/>
 	</buildGradleAdditions>
 	
 </root>

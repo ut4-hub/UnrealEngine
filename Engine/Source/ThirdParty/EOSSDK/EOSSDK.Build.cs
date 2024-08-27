@@ -52,7 +52,7 @@ public class EOSSDK : ModuleRules
 			}
 			else if (Target.Platform == UnrealTargetPlatform.Android)
             {
-				return Path.Combine(SDKBaseDir, "Bin", "Android");
+				return Path.Combine(SDKBaseDir, "Bin", "Android", "static-stdc++");
             }
 			return Path.Combine(SDKBaseDir, "Bin");
 		}
@@ -153,6 +153,8 @@ public class EOSSDK : ModuleRules
 			PublicIncludePaths.Add(Path.Combine(SDKIncludesDir, "Android"));
 			PublicAdditionalLibraries.Add(Path.Combine(SDKBinariesDir, "libs", "armeabi-v7a", RuntimeLibraryFileName));
 			PublicAdditionalLibraries.Add(Path.Combine(SDKBinariesDir, "libs", "arm64-v8a", RuntimeLibraryFileName));
+			PublicAdditionalLibraries.Add(Path.Combine(SDKBinariesDir, "libs", "x86", RuntimeLibraryFileName));
+			PublicAdditionalLibraries.Add(Path.Combine(SDKBinariesDir, "libs", "x86_64", RuntimeLibraryFileName));
 
 			string PluginPath = Utils.MakePathRelativeTo(ModuleDirectory, Target.RelativeEnginePath);
 			AdditionalPropertiesForReceipt.Add("AndroidPlugin", Path.Combine(PluginPath, "EOSSDK_UPL.xml"));

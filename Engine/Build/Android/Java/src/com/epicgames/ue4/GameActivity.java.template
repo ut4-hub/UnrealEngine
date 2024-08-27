@@ -540,7 +540,7 @@ public class GameActivity extends $${gameActivitySuperClass}$$ implements Surfac
 			// Create console command broadcast listener
 			Log.debug( "Creating console command broadcast listener");
 			consoleCmdReceiver = new ConsoleCmdReceiver(this);
-			registerReceiver(consoleCmdReceiver, new IntentFilter(Intent.ACTION_RUN));
+			registerReceiver(consoleCmdReceiver, new IntentFilter(Intent.ACTION_RUN), Context.RECEIVER_EXPORTED);
 		}
 //$${gameActivityOnStartAdditions}$$
 		Log.debug("==================================> Inside onStart function in GameActivity");
