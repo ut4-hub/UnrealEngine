@@ -486,7 +486,7 @@ namespace UnrealBuildTool
 
 		public override string GetRequiredSDKString()
 		{
-			return "-23";
+			return "-23p";
 		}
 
 		protected override String GetRequiredScriptVersionString()
