@@ -443,6 +443,18 @@ namespace UnrealBuildTool
 			return Result;
 		}
 
+		static string GetObjCEnableAutomaticReferenceCounting(CppCompileEnvironment CompileEnvironment)
+		{
+			string Result = "";
+
+			if (CompileEnvironment.bEnableObjCAutomaticReferenceCounting)
+			{
+				Result += " -fobjc-arc";
+			}
+
+			return Result;
+		}
+
 		static void CleanIntermediateDirectory(string Path)
 		{
 			string ResultsText;
@@ -654,6 +666,7 @@ namespace UnrealBuildTool
 					FileArguments += GetCompileArguments_PCH(CompileEnvironment);
 					FileArguments += GetRTTIFlag(CompileEnvironment);
 					FileArguments += GetObjCExceptionsFlag(CompileEnvironment);
+					FileArguments += GetObjCEnableAutomaticReferenceCounting(CompileEnvironment);
 				}
 				else if (Extension == ".C")
 				{
@@ -666,12 +679,14 @@ namespace UnrealBuildTool
 					FileArguments += GetCompileArguments_MM(CompileEnvironment);
 					FileArguments += GetRTTIFlag(CompileEnvironment);
 					FileArguments += GetObjCExceptionsFlag(CompileEnvironment);
+					FileArguments += GetObjCEnableAutomaticReferenceCounting(CompileEnvironment);
 				}
 				else if (Extension == ".M")
 				{
 					// Compile the file as Objective-C code.
 					FileArguments += GetCompileArguments_M(CompileEnvironment);
 					FileArguments += GetObjCExceptionsFlag(CompileEnvironment);
+					FileArguments += GetObjCEnableAutomaticReferenceCounting(CompileEnvironment);
 				}
 				else
 				{
@@ -679,6 +694,7 @@ namespace UnrealBuildTool
 					FileArguments += GetCompileArguments_CPP(CompileEnvironment);
 					FileArguments += GetRTTIFlag(CompileEnvironment);
 					FileArguments += GetObjCExceptionsFlag(CompileEnvironment);
+					FileArguments += GetObjCEnableAutomaticReferenceCounting(CompileEnvironment);
 
 					// only use PCH for .cpp files
 					FilePCHArguments = PCHArguments;

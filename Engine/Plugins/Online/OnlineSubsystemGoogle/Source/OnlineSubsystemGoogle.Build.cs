@@ -7,11 +7,11 @@ public class OnlineSubsystemGoogle : ModuleRules
 {
 	public OnlineSubsystemGoogle(ReadOnlyTargetRules Target) : base(Target)
 	{
-		bool bUsesRestfulImpl = false;
+		bool bUsesRestfulImpl = Target.Platform == UnrealTargetPlatform.Win64 ||
+								Target.Platform == UnrealTargetPlatform.Mac ||
+								Target.IsInPlatformGroup(UnrealPlatformGroup.Unix);
 		PrivateDefinitions.Add("ONLINESUBSYSTEMGOOGLE_PACKAGE=1");
 		PCHUsage = ModuleRules.PCHUsageMode.UseExplicitOrSharedPCHs;
-
-		PrivateIncludePaths.Add("Private");
 
 		PrivateDependencyModuleNames.AddRange(
 			new string[] { 
@@ -19,9 +19,7 @@ public class OnlineSubsystemGoogle : ModuleRules
 				"CoreUObject",
 				"ApplicationCore",
 				"HTTP",
-				"ImageCore",
 				"Json",
-				"Sockets",
 				"OnlineSubsystem", 
 			}
 			);
@@ -29,30 +27,58 @@ public class OnlineSubsystemGoogle : ModuleRules
 		if (Target.Platform == UnrealTargetPlatform.IOS)
 		{
 			PublicDefinitions.Add("WITH_GOOGLE=1");
-			PublicDefinitions.Add("UE4_GOOGLE_VER=4.0.1");
-		   	PrivateIncludePaths.Add("Private/IOS");
+			PrivateIncludePaths.Add("Private/IOS");
 
 			// These are iOS system libraries that Google depends on
 			PublicFrameworks.AddRange(
 			new string[] {
+				"CoreGraphics",
+    			"CoreText",
+    			"Foundation",
+    			"LocalAuthentication",
 				"SafariServices",
-				"SystemConfiguration"
+				"Security",
 			});
+
+			PublicWeakFrameworks.Add("AuthenticationServices");
+
+			PCHUsage = ModuleRules.PCHUsageMode.NoPCHs;
+			bEnableObjCAutomaticReferenceCounting = true;
 
 			PublicAdditionalFrameworks.Add(
 			new Framework(
 				"GoogleSignIn",
 				"ThirdParty/IOS/GoogleSignInSDK/GoogleSignIn.embeddedframework.zip",
-				"GoogleSignIn.bundle"
-			)
+				"GoogleSignIn.bundle",
+				true)
 			);
 
 			PublicAdditionalFrameworks.Add(
 			new Framework(
-				"GoogleSignInDependencies",
-				"ThirdParty/IOS/GoogleSignInSDK/GoogleSignInDependencies.embeddedframework.zip"
-			)
+				"AppAuth",
+				"ThirdParty/IOS/GoogleSignInSDK/AppAuth.embeddedframework.zip",
+				null,
+				true)
 			);
+
+			PublicAdditionalFrameworks.Add(
+			new Framework(
+				"GTMAppAuth",
+				"ThirdParty/IOS/GoogleSignInSDK/GTMAppAuth.embeddedframework.zip",
+				null,
+				true)
+			);
+
+			PublicAdditionalFrameworks.Add(
+			new Framework(
+				"GTMSessionFetcher",
+				"ThirdParty/IOS/GoogleSignInSDK/GTMSessionFetcher.embeddedframework.zip",
+				null,
+				true)
+			);
+
+			string PluginPath = Utils.MakePathRelativeTo(ModuleDirectory, Target.RelativeEnginePath);
+			AdditionalPropertiesForReceipt.Add("IOSPlugin", Path.Combine(PluginPath, "OnlineSubsystemGoogle_IOS_UPL.xml"));
 		}
 		else if (Target.Platform == UnrealTargetPlatform.Android)
 		{
@@ -63,40 +89,19 @@ public class OnlineSubsystemGoogle : ModuleRules
 			);
 
 			string PluginPath = Utils.MakePathRelativeTo(ModuleDirectory, Target.RelativeEnginePath);
-			AdditionalPropertiesForReceipt.Add("AndroidPlugin", Path.Combine(PluginPath, "OnlineSubsystemGoogle_UPL.xml"));
+			AdditionalPropertiesForReceipt.Add("AndroidPlugin", Path.Combine(PluginPath, "OnlineSubsystemGoogle_Android_UPL.xml"));
 
 			PrivateIncludePaths.Add("Private/Android");
-			
 		}
-		else if (Target.Platform == UnrealTargetPlatform.Win32 || Target.Platform == UnrealTargetPlatform.Win64)
+		else if (bUsesRestfulImpl)
 		{
-			bUsesRestfulImpl = true;
+			PrivateIncludePaths.Add("Private/Rest");
 		}
-		else if (Target.Platform == UnrealTargetPlatform.Mac)
-		{
-			bUsesRestfulImpl = true;
-		}
-		else if (Target.IsInPlatformGroup(UnrealPlatformGroup.Unix))
-		{
-			bUsesRestfulImpl = true;
-		}
-        else if (Target.Platform == UnrealTargetPlatform.Switch)
-        {
-            bUsesRestfulImpl = true;
-        }
 		else
 		{
 			PrecompileForTargets = PrecompileTargetsType.None;
 		}
 
-		if (bUsesRestfulImpl)
-		{
-			PublicDefinitions.Add("USES_RESTFUL_GOOGLE=1");
-			PrivateIncludePaths.Add("Private/Rest");
-		}
-		else
-		{
-			PublicDefinitions.Add("USES_RESTFUL_GOOGLE=0");
-		}
+		PublicDefinitions.Add("USES_RESTFUL_GOOGLE=" + (bUsesRestfulImpl ? "1" : "0"));
 	}
 }

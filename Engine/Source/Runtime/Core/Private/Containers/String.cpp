@@ -145,6 +145,19 @@ void AppendCharacters(TArray<TCHAR>& Out, const CharType* Str, int32 Count)
 	Dest[Count] = '\0';
 }
 
+#ifdef __OBJC__
+/** Convert FString to Objective-C NSString */
+NSString* FString::GetNSString() const
+{
+#if PLATFORM_TCHAR_IS_4_BYTES
+	return [[[NSString alloc]initWithBytes:Data.GetData() length : Len() * sizeof(TCHAR) encoding : NSUTF32LittleEndianStringEncoding] autorelease];
+#else
+	return [[[NSString alloc]initWithBytes:Data.GetData() length : Len() * sizeof(TCHAR) encoding : NSUTF16LittleEndianStringEncoding] autorelease];
+#endif
+}
+#endif
+
+
 void FString::AppendChars(const ANSICHAR* Str, int32 Count)
 {
 	CheckInvariants();
