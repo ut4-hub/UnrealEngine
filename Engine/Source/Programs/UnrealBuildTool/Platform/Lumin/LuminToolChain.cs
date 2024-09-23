@@ -18,7 +18,7 @@ namespace UnrealBuildTool
 		//	{ "-arm64", new string[] { "arm64", "arm64-v8a", "android-L-egl-t132-a64" } },
 		//};
 
-		//static private string[] LibrariesToSkip = new string[] { "nvToolsExt", "nvToolsExtStub", "oculus", "vrapi", "ovrkernel", "systemutils", "openglloader", "gpg", };
+		//static private string[] LibrariesToSkip = new string[] { "nvToolsExt", "nvToolsExtStub", "oculus", "vrapi", "ovrkernel", "systemutils", "openglloader", };
 
 		private List<string> AdditionalGPUArches;
 

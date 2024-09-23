@@ -19,6 +19,32 @@ namespace AndroidJavaEnv
 	CORE_API bool CheckJavaException();
 }
 
+namespace AndroidJavaEnvPrivate
+{
+	template <typename T>
+	struct TJniScopedObjectDeleter
+	{
+		static void Delete(JNIEnv*, T) {};
+	};
+
+	template <>
+	struct TJniScopedObjectDeleter<jobjectArray>
+	{
+		static void Delete(JNIEnv* Env, jobjectArray Object)
+		{
+			const jsize Length = Env->GetArrayLength(Object);
+			for (jsize Idx = 0; Idx < Length; ++Idx)
+			{
+				jobject Element = Env->GetObjectArrayElement(Object, Idx);
+				if (Element && !Env->IsSameObject(Element, NULL))
+				{
+					Env->DeleteLocalRef(Element);
+				}
+			}
+		}
+	};
+}
+
 // Helper class that automatically calls DeleteLocalRef on the passed-in Java object when goes out of scope
 template <typename T>
 class CORE_API FScopedJavaObject
@@ -40,10 +66,18 @@ public:
 	FScopedJavaObject(const FScopedJavaObject& Other) = delete;
 	FScopedJavaObject& operator=(const FScopedJavaObject& Other) = delete;
 	
+	FScopedJavaObject& operator=(FScopedJavaObject&& Other)
+	{
+		Swap(Env, Other.Env);
+		Swap(ObjRef, Other.ObjRef);
+		return *this;
+	}
+
 	~FScopedJavaObject()
 	{
 		if (*this)
 		{
+			AndroidJavaEnvPrivate::TJniScopedObjectDeleter<T>::Delete(Env, ObjRef);
 			Env->DeleteLocalRef(ObjRef);
 		}
 	}
@@ -81,14 +115,20 @@ class CORE_API FJavaHelper
 {
 public:
 	// Converts the java string to FString and calls DeleteLocalRef on the passed-in java string reference
-	static FString FStringFromLocalRef(JNIEnv* Env, jstring JavaString);
-	
+	static CORE_API FString FStringFromLocalRef(JNIEnv* Env, jstring JavaString);
+
 	// Converts the java string to FString and calls DeleteGlobalRef on the passed-in java string reference
-	static FString FStringFromGlobalRef(JNIEnv* Env, jstring JavaString);
-	
+	static CORE_API FString FStringFromGlobalRef(JNIEnv* Env, jstring JavaString);
+
 	// Converts the java string to FString, does NOT modify the passed-in java string reference
-	static FString FStringFromParam(JNIEnv* Env, jstring JavaString);
-	
+	static CORE_API FString FStringFromParam(JNIEnv* Env, jstring JavaString);
+
 	// Converts FString into a Java string wrapped in FScopedJavaObject
-	static FScopedJavaObject<jstring> ToJavaString(JNIEnv* Env, const FString& UnrealString);
+	static CORE_API FScopedJavaObject<jstring> ToJavaString(JNIEnv* Env, const FString& UnrealString);
+
+	// Converts a TArray<FStringView> into a Java string array wrapped in FScopedJavaObject. FStringView content is expected to be null terminated
+	static CORE_API FScopedJavaObject<jobjectArray> ToJavaStringArray(JNIEnv* Env, const TArray<FStringView>& UnrealStrings);
+
+	// Converts the java objectArray to an array of FStrings. jopbjectArray must be a String[] on the Java side
+	static CORE_API TArray<FString> ObjectArrayToFStringTArray(JNIEnv* Env, jobjectArray ObjectArray);
 };

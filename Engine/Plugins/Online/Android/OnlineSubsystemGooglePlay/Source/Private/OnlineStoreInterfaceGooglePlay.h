@@ -41,21 +41,13 @@ private:
 	/** Pointer to owning subsystem */
 	FOnlineSubsystemGooglePlay* Subsystem;
 
-	/** The current query for iap async task */
-	FOnlineAsyncTaskGooglePlayQueryInAppPurchases* CurrentQueryTask;
-
-	/** Delegate fired when a query for purchases has completed, whether successful or unsuccessful */
-	FOnQueryForAvailablePurchasesComplete OnQueryForAvailablePurchasesCompleteDelegate;
-
-	/** Delegate fired when a purchase transaction has completed, whether successful or unsuccessful */
-	FOnInAppPurchaseComplete OnPurchaseCompleteDelegate;
-
 	/** Cached in-app purchase query object, used to provide the user with product information attained from the server */
 	FOnlineProductInformationReadPtr ReadObject;
 
 	/** Cached in-app purchase transaction object, used to provide details to the user, of the product that has just been purchased. */
 	FOnlineInAppPurchaseTransactionPtr CachedPurchaseStateObject;
 
+PACKAGE_SCOPE:
 	/**
 	 * Delegate fired where an IAP query for available offers has completed
 	 *
@@ -63,7 +55,6 @@ private:
 	 * @param AvailablePurchases list of offers returned in response to a query on available offer ids
 	 */
 	void OnGooglePlayAvailableIAPQueryComplete(EGooglePlayBillingResponseCode InResponseCode, const TArray<FProvidedProductInformation>& AvailablePurchases);
-	FDelegateHandle AvailableIAPQueryDelegateHandle;
 
 	/**
 	 * Delegate fired when a purchase has completed
@@ -72,7 +63,6 @@ private:
 	 * @param InTransactionData transaction data for the completed purchase
 	 */
 	void OnProcessPurchaseResult(EGooglePlayBillingResponseCode InResponseCode, const FGoogleTransactionData& InTransactionData);
-	FDelegateHandle ProcessPurchaseResultDelegateHandle;
 
 	/**
 	 * Delegate fired when purchases are restored
@@ -81,7 +71,6 @@ private:
 	 * @param InRestoredPurchases transaction data for the restored purchases
 	 */
 	void OnRestorePurchasesComplete(EGooglePlayBillingResponseCode InResponseCode, const TArray<FGoogleTransactionData>& InRestoredPurchases);
-	FDelegateHandle RestorePurchasesCompleteDelegateHandle;
 };
 PRAGMA_ENABLE_DEPRECATION_WARNINGS
 

@@ -231,6 +231,8 @@ public:
 	}
 
 	TArray<FInAppPurchaseRestoreInfo> ProvidedRestoreInformation;
+	TArray<FString> ProductIds;
+	TArray<bool> IsConsumableFlags;
 };
 
 typedef TSharedRef<FOnlineInAppPurchaseRestoreRead, ESPMode::ThreadSafe> FOnlineInAppPurchaseRestoreReadRef;
