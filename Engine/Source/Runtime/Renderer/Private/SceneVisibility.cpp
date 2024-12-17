@@ -84,6 +84,24 @@ static TAutoConsoleVariable<int32> CVarTemporalAASamples(
 	TEXT("Number of jittered positions for temporal AA (4, 8=default, 16, 32, 64)."),
 	ECVF_RenderThreadSafe);
 
+static TAutoConsoleVariable<int32> CVarTemporalAAScaleSamples(
+	TEXT("r.TemporalAAScaleSamples"),
+	1,
+	TEXT("Whether or not to scale the number of jittered positions for temporal AA when upsampling to maintain a consistent density."),
+	ECVF_RenderThreadSafe);
+
+static TAutoConsoleVariable<int32> CVarInvertTemporalJitterX(
+	TEXT("r.InvertTemporalJitterX"),
+	0,
+	TEXT("Whether or not to invert the X value of jittered positions for temporal AA."),
+	ECVF_RenderThreadSafe);
+
+static TAutoConsoleVariable<int32> CVarInvertTemporalJitterY(
+	TEXT("r.InvertTemporalJitterY"),
+	0,
+	TEXT("Whether or not to invert the Y value of jittered positions for temporal AA."),
+	ECVF_RenderThreadSafe);
+
 static int32 GHZBOcclusion = 0;
 static FAutoConsoleVariableRef CVarHZBOcclusion(
 	TEXT("r.HZBOcclusion"),
@@ -3179,6 +3197,7 @@ void FSceneRenderer::PreVisibilityFrameSetup(FRHICommandListImmediate& RHICmdLis
 		
 		// Subpixel jitter for temporal AA
 		int32 CVarTemporalAASamplesValue = CVarTemporalAASamples.GetValueOnRenderThread();
+		const bool bShouldScaleTemporalAASampleCount = (CVarTemporalAAScaleSamples.GetValueOnRenderThread() != 0);
 
 		bool bTemporalUpsampling = View.PrimaryScreenPercentageMethod == EPrimaryScreenPercentageMethod::TemporalUpscale;
 		
@@ -3197,7 +3216,7 @@ void FSceneRenderer::PreVisibilityFrameSetup(FRHICommandListImmediate& RHICmdLis
 					// Only support 2 samples for mobile temporal AA.
 					TemporalAASamples = 2;
 				}
-				else if(bTemporalUpsampling)
+				else if (bTemporalUpsampling && bShouldScaleTemporalAASampleCount)
 				{
 					// When doing TAA upsample with screen percentage < 100%, we need extra temporal samples to have a
 					// constant temporal sample density for final output pixels to avoid output pixel aligned converging issues.
@@ -3324,6 +3343,16 @@ void FSceneRenderer::PreVisibilityFrameSetup(FRHICommandListImmediate& RHICmdLis
 					
 				SampleX = r * FMath::Cos( Theta );
 				SampleY = r * FMath::Sin( Theta );
+			}
+
+			if (CVarInvertTemporalJitterX.GetValueOnRenderThread() != 0)
+			{
+				SampleX = -SampleX;
+			}
+			
+			if (CVarInvertTemporalJitterY.GetValueOnRenderThread() != 0)
+			{
+				SampleY = -SampleY;
 			}
 
 			View.TemporalJitterSequenceLength = TemporalAASamples;
