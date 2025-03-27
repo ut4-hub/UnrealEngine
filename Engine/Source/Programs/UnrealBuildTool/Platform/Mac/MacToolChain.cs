@@ -224,6 +224,14 @@ namespace UnrealBuildTool
 			{
 				Result += " -Wno-bitwise-instead-of-logical ";
 			}
+			
+			// Starting with Xcode16.3 (clang 17), clang is detecting some uses of cxx-extensions,
+			// such as: "error: variable length arrays in C++ are a Clang extension" 
+			// Remove this warning on Apple platforms, for now.
+			if (GetClangVersion() >= new Version(17, 0, 0))
+			{
+				Result += " -Wno-vla-cxx-extension";
+			}
 
 			// clang 12.00 has a new warning for copies in ranged loops. Instances have all been fixed up (2020/6/26) but
 			// are likely to be reintroduced due to no equivalent on other platforms at this time so disable the warning

@@ -268,6 +268,14 @@ namespace UnrealBuildTool
 				Result += " -Wno-unused-but-set-parameter";
 				Result += " -Wno-ordered-compare-function-pointers";
 			}
+			
+			// Starting with Xcode16.3 (clang 17), clang is detecting some uses of cxx-extensions,
+			// such as: "error: variable length arrays in C++ are a Clang extension" 
+			// Remove this warning on Apple platforms, for now.
+			if (GetClangVersion() >= new Version(17, 0, 0))
+			{
+				Result += " -Wno-vla-cxx-extension";
+			}
 
 			if (CompileEnvironment.ShadowVariableWarningLevel != WarningLevel.Off)
 			{
