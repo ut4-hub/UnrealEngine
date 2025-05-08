@@ -264,6 +264,7 @@ public:
 		Start = OutStart;
 		Length = OutLength;
 #endif
+		CurrentOffset = Start;
 		CheckValid();
 		LogInfo();
 	}
