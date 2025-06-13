@@ -615,13 +615,13 @@ void FParticleCurveTexture::SubmitPendingCurves()
 		FParticleCurveTexture* ParticleCurveTexture = this;
 		//TArray<FCurveSamples> InPendingCurves = PendingCurves;
 		ENQUEUE_RENDER_COMMAND(FInjectPendingCurvesCommand)(
-			[ParticleCurveTexture, PendingCurves = PendingCurves](FRHICommandListImmediate& RHICmdList) mutable
+			[ParticleCurveTexture, PendingCurvesTmp = PendingCurves](FRHICommandListImmediate& RHICmdList) mutable
 			{
 				InjectCurves(
 					RHICmdList,
 					ParticleCurveTexture->CurveTextureRHI,
 					ParticleCurveTexture->CurveTextureTargetRHI,
-					PendingCurves
+					PendingCurvesTmp
 				);
 			});
 

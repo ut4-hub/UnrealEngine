@@ -17,7 +17,7 @@
 // missing in r9c llvm-3.3
 typedef uintptr_t _Unwind_Ptr;
 
-#ifndef _SYS_UCONTEXT_H_
+#if (PLATFORM_ANDROID_NDK_VERSION < 270000) && !defined(_SYS_UCONTEXT_H_)
 // missing r9c
 typedef struct ucontext {
     uint32_t uc_flags;
@@ -26,7 +26,7 @@ typedef struct ucontext {
     struct sigcontext uc_mcontext;
     uint32_t uc_sigmask;
 } ucontext_t;
-#endif // _SYS_UCONTEXT_H_
+#endif
 
 
 /* Unwind state. */

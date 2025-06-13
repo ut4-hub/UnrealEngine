@@ -803,9 +803,9 @@ void FScene::AllocateAndCaptureFrameSkyEnvMap(
 	auto RenderCubeFaces_DiffuseIrradiance = [&](TRefCountPtr<IPooledRenderTarget>& SourceCubemap)
 	{
 		// ComputeDiffuseIrradiance using N uniform samples
-		AddPass(GraphBuilder, [SkyIrradianceEnvironmentMap = SkyIrradianceEnvironmentMap.Buffer, SkyIrradianceEnvironmentMapUAV = SkyIrradianceEnvironmentMap.UAV](FRHIComputeCommandList& RHICmdList)
+		AddPass(GraphBuilder, [SkyIrradianceEnvironmentMapTmp = SkyIrradianceEnvironmentMap.Buffer, SkyIrradianceEnvironmentMapUAVTmp = SkyIrradianceEnvironmentMap.UAV](FRHIComputeCommandList& RHICmdList)
 		{
-			RHICmdList.Transition(FRHITransitionInfo(SkyIrradianceEnvironmentMapUAV, ERHIAccess::Unknown, ERHIAccess::UAVCompute));
+			RHICmdList.Transition(FRHITransitionInfo(SkyIrradianceEnvironmentMapUAVTmp, ERHIAccess::Unknown, ERHIAccess::UAVCompute));
 		});
 
 		FRDGTextureRef SourceCubemapTexture = GraphBuilder.RegisterExternalTexture(SourceCubemap);
@@ -831,9 +831,9 @@ void FScene::AllocateAndCaptureFrameSkyEnvMap(
 		const FIntVector NumGroups = FIntVector(1, 1, 1);
 		FComputeShaderUtils::AddPass(GraphBuilder, RDG_EVENT_NAME("ComputeSkyEnvMapDiffuseIrradianceCS"), ComputeShader, PassParameters, NumGroups);
 
-		AddPass(GraphBuilder, [SkyIrradianceEnvironmentMap = SkyIrradianceEnvironmentMap.Buffer, SkyIrradianceEnvironmentMapUAV = SkyIrradianceEnvironmentMap.UAV](FRHICommandList& RHICmdList)
+		AddPass(GraphBuilder, [SkyIrradianceEnvironmentMapTmp = SkyIrradianceEnvironmentMap.Buffer, SkyIrradianceEnvironmentMapUAVTmp = SkyIrradianceEnvironmentMap.UAV](FRHICommandList& RHICmdList)
 		{
-			RHICmdList.Transition(FRHITransitionInfo(SkyIrradianceEnvironmentMapUAV, ERHIAccess::UAVCompute, ERHIAccess::SRVMask));
+			RHICmdList.Transition(FRHITransitionInfo(SkyIrradianceEnvironmentMapUAVTmp, ERHIAccess::UAVCompute, ERHIAccess::SRVMask));
 		});
 	};
 

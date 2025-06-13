@@ -19,7 +19,7 @@ FGerstnerWaterWaveViewExtension::~FGerstnerWaterWaveViewExtension()
 	ENQUEUE_RENDER_COMMAND(DeallocateWaterInstanceDataBuffer)
 	(
 		// Copy the shared ptr into a local copy for this lambda, this will increase the ref count and keep it alive on the renderthread until this lambda is executed
-		[WaveGPUData=WaveGPUData](FRHICommandListImmediate& RHICmdList){}
+		[WaveGPUDataTmp=WaveGPUData](FRHICommandListImmediate& RHICmdList){}
 	);
 
 	if (GEngine != nullptr)

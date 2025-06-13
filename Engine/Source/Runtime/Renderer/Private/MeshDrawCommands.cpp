@@ -1174,8 +1174,8 @@ void FParallelMeshDrawCommandPass::WaitForTasksAndEmpty()
 	{
 		if (bPrimitiveIdBufferDataOwnedByRHIThread)
 		{
-			FRHICommandListExecutor::GetImmediateCommandList().EnqueueLambda([PrimitiveIdVertexBufferPoolEntry = PrimitiveIdVertexBufferPoolEntry](FRHICommandListImmediate&) {
-				GPrimitiveIdVertexBufferPool.ReturnToFreeList(PrimitiveIdVertexBufferPoolEntry);
+			FRHICommandListExecutor::GetImmediateCommandList().EnqueueLambda([PrimitiveIdVertexBufferPoolEntryTmp = PrimitiveIdVertexBufferPoolEntry](FRHICommandListImmediate&) {
+				GPrimitiveIdVertexBufferPool.ReturnToFreeList(PrimitiveIdVertexBufferPoolEntryTmp);
 			});
 		}
 		else
@@ -1302,7 +1302,7 @@ void FParallelMeshDrawCommandPass::DispatchDraw(FParallelCommandListSet* Paralle
 				VertexBuffer = PrimitiveIdsBuffer,
 				VertexBufferData = TaskContext.PrimitiveIdBufferData, 
 				VertexBufferDataSize = TaskContext.PrimitiveIdBufferDataSize,
-				PrimitiveIdVertexBufferPoolEntry = PrimitiveIdVertexBufferPoolEntry](FRHICommandListImmediate& CmdList)
+				PrimitiveIdVertexBufferPoolEntryTmp = PrimitiveIdVertexBufferPoolEntry](FRHICommandListImmediate& CmdList)
 			{
 				// Upload vertex buffer data.
 				void* RESTRICT Data = (void* RESTRICT)CmdList.LockVertexBuffer(VertexBuffer, 0, VertexBufferDataSize, RLM_WriteOnly);

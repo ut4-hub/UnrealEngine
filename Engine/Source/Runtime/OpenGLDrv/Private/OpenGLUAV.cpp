@@ -208,11 +208,11 @@ FOpenGLShaderResourceView::~FOpenGLShaderResourceView()
 {
 	if (Resource && OwnsResource)
 	{
-		RunOnGLRenderContextThread([OpenGLRHI= OpenGLRHI, Resource = Resource]()
+		RunOnGLRenderContextThread([OpenGLRHITmp = OpenGLRHI, ResourceTmp = Resource]()
 		{
 			VERIFY_GL_SCOPE();
-			OpenGLRHI->InvalidateTextureResourceInCache(Resource);
-			FOpenGL::DeleteTextures(1, &Resource);
+			OpenGLRHITmp->InvalidateTextureResourceInCache(ResourceTmp);
+			FOpenGL::DeleteTextures(1, &ResourceTmp);
 		});
 	}
 }
@@ -302,11 +302,11 @@ FOpenGLVertexBufferUnorderedAccessView::~FOpenGLVertexBufferUnorderedAccessView(
 {
 	if (Resource)
 	{
-		RunOnGLRenderContextThread([OpenGLRHI= OpenGLRHI, Resource = Resource]()
+		RunOnGLRenderContextThread([OpenGLRHITmp = OpenGLRHI, ResourceTmp = Resource]()
 		{
 			VERIFY_GL_SCOPE();
-			OpenGLRHI->InvalidateTextureResourceInCache(Resource);
-			FOpenGL::DeleteTextures(1, &Resource);
+			OpenGLRHITmp->InvalidateTextureResourceInCache(ResourceTmp);
+			FOpenGL::DeleteTextures(1, &ResourceTmp);
 		});
 	}
 }
@@ -502,11 +502,11 @@ FOpenGLStructuredBufferUnorderedAccessView::~FOpenGLStructuredBufferUnorderedAcc
 {
 	if (Resource)
 	{
-		RunOnGLRenderContextThread([OpenGLRHI= OpenGLRHI, Resource = Resource]()
+		RunOnGLRenderContextThread([OpenGLRHITmp = OpenGLRHI, ResourceTmp = Resource]()
 		{
 			VERIFY_GL_SCOPE();
-			OpenGLRHI->InvalidateTextureResourceInCache(Resource);
-			FOpenGL::DeleteTextures(1, &Resource);
+			OpenGLRHITmp->InvalidateTextureResourceInCache(ResourceTmp);
+			FOpenGL::DeleteTextures(1, &ResourceTmp);
 		});
 	}
 }

@@ -9,8 +9,6 @@
 	<buildGradleAdditions>
 		<insertValue value="			dependencies.implementation files('$S(AbsPluginDir)/gamesdk/aar/aar.aar')"/>
 		<insertNewline/>
-		<insertValue value="			dependencies.implementation files('$S(AbsPluginDir)/gamesdk/aar/memoryadvice-release.aar')"/>
-		<insertNewline/>
 	</buildGradleAdditions>
 	
 </root>

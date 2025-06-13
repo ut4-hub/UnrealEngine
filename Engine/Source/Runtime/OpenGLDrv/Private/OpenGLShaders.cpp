@@ -3568,13 +3568,13 @@ TAutoConsoleVariable<int32> CVarEvictOnBssDestruct(
 FOpenGLBoundShaderState::~FOpenGLBoundShaderState()
 {
 	check(LinkedProgram);
-	RunOnGLRenderContextThread([LinkedProgram = LinkedProgram]()
+	RunOnGLRenderContextThread([LinkedProgramTmp = LinkedProgram]()
 	{
-		const bool bIsEvicted = GetOpenGLProgramsCache().IsUsingLRU() && GetOpenGLProgramsCache().IsEvicted(LinkedProgram->Config.ProgramKey);
+		const bool bIsEvicted = GetOpenGLProgramsCache().IsUsingLRU() && GetOpenGLProgramsCache().IsEvicted(LinkedProgramTmp->Config.ProgramKey);
 		if( !bIsEvicted )
 		{
 			FOpenGLLinkedProgram* Prog = StaticLastReleasedPrograms[StaticLastReleasedProgramsIndex];
-			StaticLastReleasedPrograms[StaticLastReleasedProgramsIndex++] = LinkedProgram;
+			StaticLastReleasedPrograms[StaticLastReleasedProgramsIndex++] = LinkedProgramTmp;
 			if (StaticLastReleasedProgramsIndex == LAST_RELEASED_PROGRAMS_CACHE_COUNT)
 			{
 				StaticLastReleasedProgramsIndex = 0;
@@ -3582,10 +3582,10 @@ FOpenGLBoundShaderState::~FOpenGLBoundShaderState()
 
 			if (CVarEvictOnBssDestruct.GetValueOnAnyThread() && GetOpenGLProgramsCache().IsUsingLRU())
 			{
-				FDelayedEvictionContainer::Get().Add(LinkedProgram);
+				FDelayedEvictionContainer::Get().Add(LinkedProgramTmp);
 			}
 
-			OnProgramDeletion(LinkedProgram->Program);
+			OnProgramDeletion(LinkedProgramTmp->Program);
 		}
 	});
 }

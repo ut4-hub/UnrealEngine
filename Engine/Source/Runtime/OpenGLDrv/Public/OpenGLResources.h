@@ -317,9 +317,9 @@ public:
 		}
 		else
 		{
-			RunOnGLRenderContextThread([GLResourceObject = GLResourceObject]()
+			RunOnGLRenderContextThread([GLResourceObjectTmp = GLResourceObject]()
 			{
-				GLResourceObject->Release();
+				GLResourceObjectTmp->Release();
 			});
 			GLResourceObject = nullptr;
 		}
@@ -529,22 +529,22 @@ public:
 
 		if (Resource != 0)
 		{
-			auto DeleteGLResources = [Resource=Resource, RealSize= RealSize, bStreamDraw= (bool)bStreamDraw, LockBuffer = LockBuffer, bLockBufferWasAllocated=bLockBufferWasAllocated]()
+			auto DeleteGLResources = [ResourceTmp=Resource, RealSizeTmp= RealSize, bStreamDrawTmp= (bool)bStreamDraw, LockBufferTmp = LockBuffer, bLockBufferWasAllocatedTmp=bLockBufferWasAllocated]()
 			{
 				VERIFY_GL_SCOPE();
-				if (BaseType::OnDelete(Resource, RealSize, bStreamDraw, 0))
+				if (BaseType::OnDelete(ResourceTmp, RealSizeTmp, bStreamDrawTmp, 0))
 				{
-					FOpenGL::DeleteBuffers(1, &Resource);
+					FOpenGL::DeleteBuffers(1, &ResourceTmp);
 				}
-				if (LockBuffer != NULL)
+				if (LockBufferTmp != NULL)
 				{
-					if (bLockBufferWasAllocated)
+					if (bLockBufferWasAllocatedTmp)
 					{
-						FMemory::Free(LockBuffer);
+						FMemory::Free(LockBufferTmp);
 					}
 					else
 					{
-						UE_LOG(LogRHI,Warning,TEXT("Destroying TOpenGLBuffer without returning memory to the driver; possibly called RHIMapStagingSurface() but didn't call RHIUnmapStagingSurface()? Resource %u"), Resource);
+						UE_LOG(LogRHI,Warning,TEXT("Destroying TOpenGLBuffer without returning memory to the driver; possibly called RHIMapStagingSurface() but didn't call RHIUnmapStagingSurface()? Resource %u"), ResourceTmp);
 					}
 				}
 			};
@@ -1464,7 +1464,7 @@ public:
 
 		if (EvictionParamsPtr.IsValid())
 		{
-			RunOnGLRenderContextThread([EvictionParamsPtr = MoveTemp(EvictionParamsPtr)]() {
+			RunOnGLRenderContextThread([EvictionParamsPtrTmp = MoveTemp(EvictionParamsPtr)]() {
 				// EvictionParamsPtr is deleted on RHIT after this.
 			});
 		}

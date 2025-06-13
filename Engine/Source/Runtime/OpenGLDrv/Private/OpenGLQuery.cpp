@@ -677,7 +677,7 @@ FOpenGLRenderQuery::~FOpenGLRenderQuery()
 		else
 		{
 			CreationFence.WaitFence();
-			ALLOC_COMMAND_CL(RHICmdList, FRHICommandGLCommand)([Resource = Resource, ResourceContext = ResourceContext]() {VERIFY_GL_SCOPE(); ReleaseResource(Resource, ResourceContext); });
+			ALLOC_COMMAND_CL(RHICmdList, FRHICommandGLCommand)([ResourceTmp = Resource, ResourceContextTmp = ResourceContext]() {VERIFY_GL_SCOPE(); ReleaseResource(ResourceTmp, ResourceContextTmp); });
 		}
 	}
 }
@@ -1239,19 +1239,19 @@ FOpenGLGPUFence::FOpenGLGPUFence(FName InName)
 
 FOpenGLGPUFence::~FOpenGLGPUFence()
 {
-	RunOnGLRenderContextThread([Proxy = Proxy]()
+	RunOnGLRenderContextThread([ProxyTmp = Proxy]()
 	{
 		VERIFY_GL_SCOPE();
-		delete Proxy;
+		delete ProxyTmp;
 	});
 }
 
 void FOpenGLGPUFence::Clear()
 {
-	RunOnGLRenderContextThread([Proxy = Proxy]()
+	RunOnGLRenderContextThread([ProxyTmp = Proxy]()
 	{
 		VERIFY_GL_SCOPE();
-		delete Proxy;
+		delete ProxyTmp;
 	});
 
 	Proxy = new FOpenGLGPUFenceProxy();
@@ -1264,11 +1264,11 @@ bool FOpenGLGPUFence::Poll() const
 		return true;
 	}
 
-	RunOnGLRenderContextThread([Proxy = Proxy]()
+	RunOnGLRenderContextThread([ProxyTmp = Proxy]()
 	{
 		VERIFY_GL_SCOPE();
-		check(Proxy != nullptr);
-		Proxy->Poll();
+		check(ProxyTmp != nullptr);
+		ProxyTmp->Poll();
 	});
 
 	return Proxy->bIsSignaled;

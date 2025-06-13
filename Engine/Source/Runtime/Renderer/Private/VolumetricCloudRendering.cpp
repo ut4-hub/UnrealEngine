@@ -1274,11 +1274,11 @@ void CleanUpCloudDataFunction(TArray<FViewInfo>& Views)
 
 void FSceneRenderer::InitVolumetricCloudsForViews(FRDGBuilder& GraphBuilder, bool bShouldRenderVolumetricCloud)
 {
-	auto CleanUpCloudDataPass = [&Views = Views](FRDGBuilder& GraphBuilder)
+	auto CleanUpCloudDataPass = [&ViewsTmp = Views](FRDGBuilder& GraphBuilder)
 	{
-		AddPass(GraphBuilder, [&Views](FRHICommandList&)
+		AddPass(GraphBuilder, [&ViewsTmp](FRHICommandList&)
 			{
-				CleanUpCloudDataFunction(Views);
+				CleanUpCloudDataFunction(ViewsTmp);
 			});
 	};
 
@@ -1966,7 +1966,7 @@ void FSceneRenderer::RenderVolumetricCloudsInternal(FRDGBuilder& GraphBuilder, F
 			RDG_EVENT_NAME("CloudView (PS) %dx%d", Desc.Extent.X, Desc.Extent.Y),
 			RenderViewPassParameters,
 			ERDGPassFlags::Raster,
-			[RenderViewPassParameters, Scene = Scene, &MainView, ViewUniformBuffer, bVisualizeConservativeDensityOrDebugSampleCount,
+			[RenderViewPassParameters, SceneTmp = Scene, &MainView, ViewUniformBuffer, bVisualizeConservativeDensityOrDebugSampleCount,
 			bShouldViewRenderVolumetricRenderTarget, CloudVolumeMaterialProxy, bSkipAtmosphericLightShadowmap, bSecondAtmosphereLightEnabled](FRHICommandListImmediate& RHICmdList)
 			{
 				DrawDynamicMeshPass(MainView, RHICmdList,

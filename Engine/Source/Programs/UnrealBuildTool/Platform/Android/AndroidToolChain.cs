@@ -15,8 +15,8 @@ namespace UnrealBuildTool
 	{
 		// Android NDK toolchain that must be used for C++ compiling
 		readonly int MinimumNDKToolchain = 210100;
-		readonly int MaximumNDKToolchain = 230100;
-		readonly int RecommendedNDKToolchain = 210200;
+		readonly int MaximumNDKToolchain = 280200;
+		readonly int RecommendedNDKToolchain = 270300;
 
 		public static readonly string[] AllCpuSuffixes =
 		{
@@ -134,6 +134,11 @@ namespace UnrealBuildTool
 		public string GetClangVersionString()
 		{
 			return string.Format("{0}.{1}.{2}", ClangVersionMajor, ClangVersionMinor, ClangVersionPatch);
+		}
+
+		public bool IsNewNDKModel()
+		{
+			return NDKDefineInt >= 220000;
 		}
 
 		public void ShowNDKWarnings()
@@ -379,11 +384,19 @@ namespace UnrealBuildTool
 			ToolchainLinkParamsx86 = " --target=i686-none-linux-android" + NDKApiLevel32Int + " --gcc-toolchain=\"" + GCCToolchainPath + "\" --sysroot=\"" + SysrootPath + "\" -DANDROID=1";
 			ToolchainLinkParamsx64 = " --target=x86_64-none-linux-android" + NDKApiLevel64Int + " --gcc-toolchain=\"" + GCCToolchainPath + "\" --sysroot=\"" + SysrootPath + "\" -DANDROID=1";
 
-			// use NDK version -D__ANDROID_API__ for r14b+
-			ToolchainParamsArm = ToolchainLinkParamsArm + " -D__ANDROID_API__=" + NDKApiLevel32Int;
-			ToolchainParamsArm64 = ToolchainLinkParamsArm64 + " -D__ANDROID_API__=" + NDKApiLevel64Int;
-			ToolchainParamsx86 = ToolchainLinkParamsx86 + " -D__ANDROID_API__=" + NDKApiLevel32Int;
-			ToolchainParamsx64 = ToolchainLinkParamsx64 + " -D__ANDROID_API__=" + NDKApiLevel64Int;
+			ToolchainParamsArm = ToolchainLinkParamsArm;
+			ToolchainParamsArm64 = ToolchainLinkParamsArm64;
+			ToolchainParamsx86 = ToolchainLinkParamsx86;
+			ToolchainParamsx64 = ToolchainLinkParamsx64;
+
+			if (!IsNewNDKModel())
+			{
+				// We need to manually provide -D__ANDROID_API__ for NDK versions prior to r22 only, for newer ones, --target=aarch64-none-linux-android + NDKApiLevel64Int does it for us
+				ToolchainParamsArm += " -D__ANDROID_API__=" + NDKApiLevel32Int;
+				ToolchainParamsArm64 += " -D__ANDROID_API__=" + NDKApiLevel64Int;
+				ToolchainParamsx86 += " -D__ANDROID_API__=" + NDKApiLevel32Int;
+				ToolchainParamsx64 += " -D__ANDROID_API__=" + NDKApiLevel64Int;
+			}
 		}
 
 		public virtual void ParseArchitectures()
@@ -708,6 +721,11 @@ namespace UnrealBuildTool
 			if (CompileEnvironment.ShadowVariableWarningLevel != WarningLevel.Off)
 			{
 				Result += " -Wshadow" + ((CompileEnvironment.ShadowVariableWarningLevel == WarningLevel.Error) ? "" : " -Wno-error=shadow");
+
+				if (CompilerVersionGreaterOrEqual(17, 0, 0))
+				{
+					Result += " -Wno-shadow-uncaptured-local";
+				}
 			}
 
 			if (CompileEnvironment.bEnableUndefinedIdentifierWarnings)
@@ -736,10 +754,25 @@ namespace UnrealBuildTool
 				Result += " -Wno-nonportable-include-path";         // not all of these are real
 			}
 
-            if (CompilerVersionGreaterOrEqual(4, 0, 0))
+			if (CompilerVersionGreaterOrEqual(4, 0, 0))
 			{
 				Result += " -Wno-unused-lambda-capture";            // probably should fix the code
 																	//				Result += " -Wno-nonportable-include-path";         // not all of these are real
+			}
+
+			if (CompilerVersionGreaterOrEqual(13, 0, 0))
+			{
+				Result += " -Wno-unused-but-set-variable";
+			}
+
+			if (CompilerVersionGreaterOrEqual(14, 0, 0))
+			{
+				Result += " -Wno-bitwise-instead-of-logical";
+			}
+
+			if (CompilerVersionGreaterOrEqual(17, 0, 0))
+			{
+				Result += " -Wno-vla-cxx-extension";
 			}
 
 			// shipping builds will cause this warning with "ensure", so disable only in those case
@@ -1133,6 +1166,9 @@ namespace UnrealBuildTool
 			{
 				Result += " -fsanitize=" + GetCompilerOption(Sanitizer);
 			}
+
+			// Enable support for non-4k virtual page sizes
+			Result += " -z max-page-size=16384";
 
 			return Result;
 		}

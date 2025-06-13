@@ -51,17 +51,6 @@ namespace GenericPlatformMemory
 		ECVF_Default);
 }
 
-struct TUnalignedTester
-{
-	FGenericPlatformMemory::TUnaligned<uint8> A;
-	FGenericPlatformMemory::TUnaligned<uint16> B;
-	TUnalignedTester()
-	{
-		static_assert(STRUCT_OFFSET(TUnalignedTester, B) == 1, "TUnaligned failure.");
-	}
-};
-
-
 /** Helper class used to update platform memory stats. */
 struct FGenericStatsUpdater
 {

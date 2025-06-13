@@ -2491,10 +2491,10 @@ void UGeometryCollectionComponent::DispatchFieldCommand(const FFieldSystemComman
 		checkSlow(ChaosModule);
 
 		auto Solver = PhysicsProxy->GetSolver<Chaos::FPBDRigidsSolver>();
-		Solver->EnqueueCommandImmediate([Solver, PhysicsProxy = this->PhysicsProxy, NewCommand = InCommand]()
+		Solver->EnqueueCommandImmediate([Solver, PhysicsProxyTmp = this->PhysicsProxy, NewCommand = InCommand]()
 		{
 			// Pass through nullptr here as geom component commands can never affect other solvers
-			PhysicsProxy->BufferCommand(Solver, NewCommand);
+			PhysicsProxyTmp->BufferCommand(Solver, NewCommand);
 		});
 	}
 }

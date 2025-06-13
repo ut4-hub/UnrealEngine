@@ -30,11 +30,11 @@ public:
 		check(!bFinalized);
 		bFinalized = true;
 
-		return Async(Execution, [WorkItems = MoveTemp(WorkItems), Callable = MoveTemp(Callable)] () mutable
+		return Async(Execution, [WorkItemsTmp = MoveTemp(WorkItems), CallableTmp = MoveTemp(Callable)] () mutable
 		{
 			StateType State;
 
-			for (WorkFunctionType& Work : WorkItems)
+			for (WorkFunctionType& Work : WorkItemsTmp)
 			{
 				// Moving the Work capture to a local variable so that after the iteration, any
 				// heavyweight data in the capture storage is cleaned up instead of waiting
@@ -42,9 +42,9 @@ public:
 				const WorkFunctionType WorkLocal = MoveTemp(Work);
 				WorkLocal(State);
 			}
-			WorkItems.Empty();
+			WorkItemsTmp.Empty();
 
-			return Callable(State);
+			return CallableTmp(State);
 		});
 	}
 

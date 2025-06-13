@@ -87,11 +87,12 @@ dependencies {
 				<addAttribute tag="$FBCustomActivity" name="android:name" value="com.facebook.CustomTabMainActivity" />
 				<addElement tag="application" name="FBCustomActivity" />
 
-				<setElement result="FBProvider" value="provider" />
-				<addAttribute tag="$FBProvider" name="android:name" value="com.facebook.internal.FacebookInitProvider" />
-				<addAttribute tag="$FBProvider" name="android:authorities" value="$S(PackageName).FacebookInitProvider" />
-				<addAttribute tag="$FBProvider" name="android:exported" value="false" />
-				<addElement tag="application" name="FBProvider" />
+				<!-- FacebookInitProvider is bundled in the SDL in >=5.x SDK version -->
+<!--				<setElement result="FBProvider" value="provider" />-->
+<!--				<addAttribute tag="$FBProvider" name="android:name" value="com.facebook.internal.FacebookInitProvider" />-->
+<!--				<addAttribute tag="$FBProvider" name="android:authorities" value="$S(PackageName).FacebookInitProvider" />-->
+<!--				<addAttribute tag="$FBProvider" name="android:exported" value="false" />-->
+<!--				<addElement tag="application" name="FBProvider" />-->
 				
 				<!-- Add permissions -->
 				<addPermission android:name="android.permission.INTERNET" />

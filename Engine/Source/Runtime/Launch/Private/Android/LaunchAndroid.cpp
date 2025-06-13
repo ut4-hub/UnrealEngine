@@ -179,8 +179,10 @@ static void AndroidProcessEvents(struct android_app* state);
 //Event thread stuff
 static void* AndroidEventThreadWorker(void* param);
 
+#if PLATFORM_ANDROID_NDK_VERSION < 270000
 // How often to process (read & dispatch) events, in seconds.
 static const float EventRefreshRate = 1.0f / 20.0f;
+#endif
 
 // Name of the UE4 commandline append setprop
 static constexpr char UE4CommandLineSetprop[] = "debug.ue4.commandline";
@@ -719,7 +721,9 @@ static void* AndroidEventThreadWorker( void* param )
 
 		AndroidProcessEvents(state);
 
+#if PLATFORM_ANDROID_NDK_VERSION < 270000
 		sleep(EventRefreshRate);		// this is really 0 since it takes int seconds.
+#endif
 	}
 
 	GAndroidWindowLock.Unlock();
@@ -732,6 +736,15 @@ static void* AndroidEventThreadWorker( void* param )
 //Called from the separate event processing thread
 static void AndroidProcessEvents(struct android_app* state)
 {
+#if PLATFORM_ANDROID_NDK_VERSION >= 270000
+	struct android_poll_source* source = nullptr;
+	int32 result = ALooper_pollOnce(-1, nullptr, nullptr, (void**)&source);
+
+	if (result != ALOOPER_POLL_ERROR && source != nullptr)
+	{
+		source->process(state, source);
+	}
+#else
 	int ident;
 	int fdesc;
 	int events;
@@ -745,6 +758,7 @@ static void AndroidProcessEvents(struct android_app* state)
 			source->process(state, source);
 		}
 	}
+#endif
 }
 
 pthread_t G_AndroidEventThread;

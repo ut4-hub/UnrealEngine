@@ -152,9 +152,9 @@ FActiveSound* FActiveSound::CreateVirtualCopy(const FActiveSound& InActiveSoundT
 	ActiveSound->ConcurrencyGroupData.Reset();
 	ActiveSound->WaveInstances.Reset();
 
-	FAudioThread::RunCommandOnGameThread([AudioComponentID = ActiveSound->GetAudioComponentID()]()
+	FAudioThread::RunCommandOnGameThread([AudioComponentIDTmp = ActiveSound->GetAudioComponentID()]()
 	{
-		if (UAudioComponent* AudioComponent = UAudioComponent::GetAudioComponentFromID(AudioComponentID))
+		if (UAudioComponent* AudioComponent = UAudioComponent::GetAudioComponentFromID(AudioComponentIDTmp))
 		{
 			AudioComponent->SetIsVirtualized(true);
 		}
@@ -579,9 +579,9 @@ void FActiveSound::UpdateWaveInstances(TArray<FWaveInstance*> &InWaveInstances, 
 		const bool bIsFading = ComponentVolumeFader.IsFading();
 		if (bWasFading && !bIsFading)
 		{
-			FAudioThread::RunCommandOnGameThread([AudioComponentID = GetAudioComponentID()]()
+			FAudioThread::RunCommandOnGameThread([AudioComponentIDTmp = GetAudioComponentID()]()
 			{
-				if (UAudioComponent* AudioComponent = UAudioComponent::GetAudioComponentFromID(AudioComponentID))
+				if (UAudioComponent* AudioComponent = UAudioComponent::GetAudioComponentFromID(AudioComponentIDTmp))
 				{
 					AudioComponent->SetFadeInComplete();
 				}

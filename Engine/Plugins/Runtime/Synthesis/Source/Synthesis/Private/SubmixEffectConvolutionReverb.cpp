@@ -48,9 +48,9 @@ namespace AudioConvReverbIntrinsics
 				{
 					// If the effect ptr is still valid, add to it's command queue to set the convolution
 					// algorithm object in the audio render thread.
-					TUniqueFunction<void()> Command = [Algo = MoveTemp(ConvReverb), EffectSharedPtr, VersionData = VersionData] () mutable
+					TUniqueFunction<void()> Command = [Algo = MoveTemp(ConvReverb), EffectSharedPtr, VersionDataTmp = VersionData] () mutable
 					{
-						EffectSharedPtr->SetConvolutionReverbIfCurrent(MoveTemp(Algo), VersionData);
+						EffectSharedPtr->SetConvolutionReverbIfCurrent(MoveTemp(Algo), VersionDataTmp);
 					};
 					EffectSharedPtr->EffectCommand(MoveTemp(Command));
 				}

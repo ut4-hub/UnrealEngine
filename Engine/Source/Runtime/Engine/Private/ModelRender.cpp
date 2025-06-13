@@ -712,9 +712,9 @@ private:
 				TUniformBufferRef<FLocalVertexFactoryUniformShaderParameters>* UniformBufferPtr = &VertexFactoryUniformBuffer;
 
 				ENQUEUE_RENDER_COMMAND(FElementInfoCreateLocalVFUniformBuffer)(
-					[UniformBufferPtr, VertexFactory = InVertexFactory, ElementIndex = InElementIndex](FRHICommandListImmediate& RHICmdList)
+					[UniformBufferPtr, VertexFactoryTmp = InVertexFactory, ElementIndex = InElementIndex](FRHICommandListImmediate& RHICmdList)
 				{
-					*UniformBufferPtr = CreateLocalVFUniformBuffer(VertexFactory, ElementIndex, nullptr, 0, 0);
+					*UniformBufferPtr = CreateLocalVFUniformBuffer(VertexFactoryTmp, ElementIndex, nullptr, 0, 0);
 				});
 			}
 		}

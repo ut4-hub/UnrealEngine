@@ -18,9 +18,9 @@ SET NDK_VERSION=%4
 
 rem hardcoded versions for compatibility with non-Turnkey manual running
 if "%PLATFORMS_VERSION%" == "" SET PLATFORMS_VERSION=android-34
-if "%BUILDTOOLS_VERSION%" == "" SET BUILDTOOLS_VERSION=34.0.0
+if "%BUILDTOOLS_VERSION%" == "" SET BUILDTOOLS_VERSION=35.0.1
 if "%CMAKE_VERSION%" == "" SET CMAKE_VERSION=3.22.1
-if "%NDK_VERSION%" == "" SET NDK_VERSION=21.4.7075529
+if "%NDK_VERSION%" == "" SET NDK_VERSION=27.2.12479018
 
 rem first try looking in the Windows registry for Android Studio location
 FOR /F "tokens=2*" %%A IN ('REG.exe query "%KEY_NAME%" /v "%VALUE_NAME%"') DO (set STUDIO_PATH=%%B)
@@ -60,17 +60,17 @@ if "%STUDIO_SDK_PATH%" == "" (
 )
 echo Android Studio SDK Path: %STUDIO_SDK_PATH%
 
-if DEFINED ANDROID_HOME (set a=1) ELSE (
+if not defined ANDROID_HOME (
 	set ANDROID_HOME=%STUDIO_SDK_PATH%
-	setx ANDROID_HOME "%STUDIO_SDK_PATH%"
+	powershell -command "[Environment]::SetEnvironmentVariable('ANDROID_HOME', '%STUDIO_SDK_PATH%', 'User')"
 )
-if DEFINED ANDROID_SDK_HOME (
+if defined ANDROID_SDK_HOME (
 	set ANDROID_SDK_HOME=
-	setx ANDROID_SDK_HOME ""
+	powershell -command "[Environment]::SetEnvironmentVariable('ANDROID_SDK_HOME', [NullString]::Value, 'User')"
 )
-if DEFINED JAVA_HOME (set a=1) ELSE (
+if not defined JAVA_HOME (
 	set JAVA_HOME=%STUDIO_PATH%\jbr
-	setx JAVA_HOME "%STUDIO_PATH%\jbr"
+	powershell -command "[Environment]::SetEnvironmentVariable('JAVA_HOME', '%STUDIO_PATH%\jbr', 'User')"
 )
 set NDKINSTALLPATH=%STUDIO_SDK_PATH%\ndk\%NDK_VERSION%
 set PLATFORMTOOLS=%STUDIO_SDK_PATH%\platform-tools;%STUDIO_SDK_PATH%\tools
@@ -84,7 +84,7 @@ FOR /F "tokens=2*" %%A IN ('REG.exe query "%KEY_NAME%" /v "%VALUE_NAME%"') DO (s
 where.exe /Q adb.exe
 IF /I "%ERRORLEVEL%" NEQ "0" (
 	echo Current user path: "%USERPATH%"
-	setx PATH "%USERPATH%;%PLATFORMTOOLS%"
+	powershell -command "[Environment]::SetEnvironmentVariable('PATH', '%USERPATH%;%PLATFORMTOOLS%', 'User')"
 	echo Added %PLATFORMTOOLS% to path
 )
 
@@ -112,8 +112,8 @@ IF /I "%ERRORLEVEL%" NEQ "0" (
 
 if EXIST "%NDKINSTALLPATH%" (
 	echo Success!
-	setx NDKROOT "%NDKINSTALLPATH%"
-	setx NDK_ROOT "%NDKINSTALLPATH%"
+	powershell -command "[Environment]::SetEnvironmentVariable('NDKROOT', '%NDKINSTALLPATH%', 'User')"
+	powershell -command "[Environment]::SetEnvironmentVariable('NDK_ROOT', '%NDKINSTALLPATH%', 'User')"
 ) ELSE (
 	echo Update failed. Did you accept the license agreement?
 	%PAUSE%

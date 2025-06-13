@@ -19,13 +19,13 @@ namespace UnrealBuildTool
 		private const string XML_HEADER = "<?xml version=\"1.0\" encoding=\"utf-8\"?>";
 
 		// filename of current BundleTool
-		private const string BUNDLETOOL_JAR = "bundletool-all-0.13.0.jar";
+		private const string BUNDLETOOL_JAR = "bundletool-all-1.18.1.jar";
 
 		// classpath of default android build tools gradle plugin
 		private const string ANDROID_TOOLS_BUILD_GRADLE_VERSION = "com.android.tools.build:gradle:8.5.0";
 
 		// default NDK version if not set
-		private const string DEFAULT_NDK_VERSION = "21.4.7075529";
+		private const string DEFAULT_NDK_VERSION = "27.2.12479018";
 
 		// name of the only vulkan validation layer we're interested in 
 		private const string ANDROID_VULKAN_VALIDATION_LAYER = "libVkLayer_khronos_validation.so";
@@ -379,7 +379,7 @@ namespace UnrealBuildTool
 
 			if (BestVersionString == null)
 			{
-				BestVersionString = "34.0.0";
+				BestVersionString = "35.0.1";
 				Log.TraceWarning("Failed to find %ANDROID_HOME%/build-tools subdirectory. Will attempt to use {BestVersionString}.", BestVersionString);
 			}
 
@@ -1297,6 +1297,18 @@ namespace UnrealBuildTool
 			}
 		}
 
+		private static string GetNDKTripletName(string UE4Arch)
+		{
+			switch (UE4Arch)
+			{
+				case "-armv7":	return "arm-linux-androideabi";
+				case "-arm64":  return "aarch64-linux-android";
+				case "-x64":	return "x86_64-linux-android";
+				case "-x86":	return "i686-linux-android";
+				default: throw new BuildException("Unknown UE4 architecture {0}", UE4Arch);
+			}
+		}
+
 		public static string GetUE4Arch(string NDKArch)
 		{
 			switch (NDKArch)
@@ -1339,10 +1351,26 @@ namespace UnrealBuildTool
 			Utils.RunLocalProcessAndLogOutput(StartInfo);
 		}
 
+		private static string GetPlatformNDKHostName()
+		{
+			OperatingSystem Os = Environment.OSVersion;
+			switch (Os.Platform)
+			{
+			case PlatformID.Unix:
+				return "linux-x86_64";
+			case PlatformID.MacOSX:
+				return "darwin-x86_64";
+			default:
+				return "windows-x86_64";
+			}
+		}
+
 		private static void CopySTL(AndroidToolChain ToolChain, string UE4BuildPath, string UE4Arch, string NDKArch, bool bForDistribution)
 		{
 			// copy it in!
-			string SourceSTLSOName = Environment.ExpandEnvironmentVariables("%NDKROOT%/sources/cxx-stl/llvm-libc++/libs/") +  NDKArch + "/libc++_shared.so";
+			string SourceSTLSOName = ToolChain.IsNewNDKModel() ?
+				Environment.ExpandEnvironmentVariables($"%NDKROOT%/toolchains/llvm/prebuilt/{GetPlatformNDKHostName()}/sysroot/usr/lib/{GetNDKTripletName(UE4Arch)}/libc++_shared.so") :
+				Environment.ExpandEnvironmentVariables($"%NDKROOT%/sources/cxx-stl/llvm-libc++/libs/{NDKArch}/libc++_shared.so");
 			string FinalSTLSOName = UE4BuildPath + "/jni/" + NDKArch + "/libc++_shared.so";
 
 			// check to see if libc++_shared.so is newer than last time we copied

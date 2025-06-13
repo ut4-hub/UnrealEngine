@@ -859,7 +859,7 @@ void StatelessConnectHandlerComponent::Incoming(FBitReader& Packet)
 
 						LastRestartPacketTimestamp = CurrentTime;
 
-						auto WithinHandshakeLogLimit = [&Driver = Driver]() -> bool
+						auto WithinHandshakeLogLimit = [&DriverTmp = Driver]() -> bool
 							{
 								const double LogCountPeriod = 30.0;
 								const int8 MaxLogCount = 3;
@@ -867,7 +867,7 @@ void StatelessConnectHandlerComponent::Incoming(FBitReader& Packet)
 								static double LastLogStartTime = 0.0;
 								static int32 LogCounter = 0;
 
-								double CurTimeApprox = Driver->GetElapsedTime();
+								double CurTimeApprox = DriverTmp->GetElapsedTime();
 								bool bWithinLimit = false;
 
 								if ((CurTimeApprox - LastLogStartTime) > LogCountPeriod)
