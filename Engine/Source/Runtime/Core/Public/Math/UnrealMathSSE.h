@@ -1276,7 +1276,7 @@ FORCEINLINE VectorRegister VectorLog2(const VectorRegister& X)
 
 
 /**
- * Using "static const float ..." or "static const VectorRegister ..." in functions creates the branch and code to construct those constants.
+ * Using "static const float ..." or "static const VectorRegister4Float ..." in functions creates the branch and code to construct those constants.
  * Doing this in FORCEINLINE not only means you introduce a branch per static, but you bloat the inlined code immensely.
  * Defining these constants at the global scope causes them to be created at startup, and avoids the cost at the function level.
  * Doing it at the function level is okay for anything that is a simple "const float", but usage of "sqrt()" here forces actual function calls.
@@ -1284,8 +1284,8 @@ FORCEINLINE VectorRegister VectorLog2(const VectorRegister& X)
 namespace VectorSinConstantsSSE
 {
 	static const float p = 0.225f;
-	static const float a = (16 * sqrtf(p));
-	static const float b = ((1 - p) / sqrtf(p));
+	static const float a = 7.58946609f; // 16 * sqrtf(p)
+	static const float b = 1.63384342f; // (1 - p) / sqrtf(p)
 	static const VectorRegister A = MakeVectorRegister(a, a, a, a);
 	static const VectorRegister B = MakeVectorRegister(b, b, b, b);
 }
