@@ -1353,16 +1353,16 @@ namespace UnrealBuildTool
 
 		private static string GetPlatformNDKHostName()
 		{
-			OperatingSystem Os = Environment.OSVersion;
-			switch (Os.Platform)
+			UnrealTargetPlatform CurrentHostOS = BuildHostPlatform.Current.Platform;
+			if (CurrentHostOS == UnrealTargetPlatform.Linux)
 			{
-			case PlatformID.Unix:
 				return "linux-x86_64";
-			case PlatformID.MacOSX:
-				return "darwin-x86_64";
-			default:
-				return "windows-x86_64";
 			}
+			if (CurrentHostOS == UnrealTargetPlatform.Mac)
+			{
+				return "darwin-x86_64";
+			}
+			return "windows-x86_64";
 		}
 
 		private static void CopySTL(AndroidToolChain ToolChain, string UE4BuildPath, string UE4Arch, string NDKArch, bool bForDistribution)
