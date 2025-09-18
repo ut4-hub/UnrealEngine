@@ -7,7 +7,7 @@ public class GooglePAD : ModuleRules
 {
 	public GooglePAD(ReadOnlyTargetRules Target) : base(Target)
 	{
-		string NDKVersion = "ndk21.4.7075529";
+		string NDKVersion = "ndk23.0.7599858";
 		
 		PublicIncludePaths.AddRange(
 			new string[] {
@@ -57,10 +57,10 @@ public class GooglePAD : ModuleRules
 			string PlayCoreIncludePath = Path.Combine(PlayCoreSDKPath, "include");
 			string PlayCoreLibPath = Path.Combine(PlayCoreSDKPath, "libs");
 
-			PublicAdditionalLibraries.Add(Path.Combine(PlayCoreLibPath, "armeabi-v7a", NDKVersion, "c++_shared", "libplaycore.so"));
-			PublicAdditionalLibraries.Add(Path.Combine(PlayCoreLibPath, "arm64-v8a", NDKVersion, "c++_shared", "libplaycore.so"));
-			PublicAdditionalLibraries.Add(Path.Combine(PlayCoreLibPath, "x86", NDKVersion, "c++_shared", "libplaycore.so"));
-			PublicAdditionalLibraries.Add(Path.Combine(PlayCoreLibPath, "x86_64", NDKVersion, "c++_shared", "libplaycore.so"));
+			PublicAdditionalLibraries.Add(Path.Combine(PlayCoreLibPath, "armeabi-v7a", NDKVersion, "c++_shared", "libplaycore_static.a"));
+			PublicAdditionalLibraries.Add(Path.Combine(PlayCoreLibPath, "arm64-v8a", NDKVersion, "c++_shared", "libplaycore_static.a"));
+			PublicAdditionalLibraries.Add(Path.Combine(PlayCoreLibPath, "x86", NDKVersion, "c++_shared", "libplaycore_static.a"));
+			PublicAdditionalLibraries.Add(Path.Combine(PlayCoreLibPath, "x86_64", NDKVersion, "c++_shared", "libplaycore_static.a"));
 
 			PrivateIncludePaths.Add(PlayCoreIncludePath);
 		}

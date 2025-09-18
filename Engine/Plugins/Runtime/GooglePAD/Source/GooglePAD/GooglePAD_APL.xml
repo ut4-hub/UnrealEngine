@@ -167,14 +167,11 @@ if (assetpacksDir.exists()) assetpacksDir.eachDir {
 android {
 	buildTypes {
 		release {
-			proguardFile "proguard/common.pgcfg"
 			proguardFile "proguard/app_update.pgcfg"
 			proguardFile "proguard/asset_delivery.pgcfg"
-			proguardFile "proguard/gms_task.pgcfg"
 			proguardFile "proguard/integrity.pgcfg"
 			proguardFile "proguard/proguard.pgcfg"
 			proguardFile "proguard/review.pgcfg"
-			proguardFile "proguard/split_install.pgcfg"
 		}
 	}
 }
@@ -187,7 +184,7 @@ android {
 <![CDATA[
 // for GooglePAD
 dependencies {
-	implementation('com.google.android.play:asset-delivery:2.2.2')
+	implementation('com.google.android.play:asset-delivery:2.3.0')
 }
 
 // add the assetpacks
