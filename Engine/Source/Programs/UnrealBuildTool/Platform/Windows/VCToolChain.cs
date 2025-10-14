@@ -265,6 +265,7 @@ namespace UnrealBuildTool
 			if (Target.WindowsPlatform.Compiler >= WindowsCompiler.VisualStudio2015_DEPRECATED || Target.WindowsPlatform.Compiler == WindowsCompiler.Clang)
 			{
 				AddDefinition(Arguments, "_SILENCE_STDEXT_HASH_DEPRECATION_WARNINGS=1");
+				AddDefinition(Arguments, "_SILENCE_STDEXT_ARR_ITERS_DEPRECATION_WARNING=1");
 			}
 
 			// Ignore secure CRT warnings on Clang

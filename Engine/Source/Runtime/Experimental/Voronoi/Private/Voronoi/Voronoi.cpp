@@ -80,7 +80,7 @@ namespace {
 
 		// If points are too far apart, voro++ will ask for unbounded memory to build its grid over space
 		// TODO: Figure out reasonable bounds / behavior for this case
-		ensure(BoundingBoxSize.GetMax() < HUGE_VALF);
+		ensure(BoundingBoxSize.GetMax() < std::numeric_limits<float>::infinity());
 
 
 		int NumSites = Sites.Num();

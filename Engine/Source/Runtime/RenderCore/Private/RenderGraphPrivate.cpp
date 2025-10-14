@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "RenderGraphPrivate.h"
+#include <limits>
 
 #if RDG_ENABLE_DEBUG
 
@@ -177,7 +178,7 @@ FLinearColor GetClobberColor()
 	case 2:
 		return FLinearColor(NAN, NAN, NAN, NAN);
 	case 3:
-		return FLinearColor(INFINITY, INFINITY, INFINITY, INFINITY);
+		return FLinearColor(std::numeric_limits<float>::infinity(), std::numeric_limits<float>::infinity(), std::numeric_limits<float>::infinity(), std::numeric_limits<float>::infinity());
 	case 4:
 		return FLinearColor(0, 0, 0, 0);
 	default:

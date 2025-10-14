@@ -1327,8 +1327,8 @@ namespace CADLibrary
 		void ScaleUV(CT_OBJECT_ID FaceID, TArray<FVector2D>& TexCoordArray, float Scale)
 		{
 			float VMin, VMax, UMin, UMax;
-			VMin = UMin = HUGE_VALF;
-			VMax = UMax =  -HUGE_VALF;
+			VMin = UMin = std::numeric_limits<float>::infinity();
+			VMax = UMax = -std::numeric_limits<float>::infinity();
 
 			for (const FVector2D& TexCoord : TexCoordArray)
 			{
@@ -1374,7 +1374,7 @@ namespace CADLibrary
 
 			// Compute length of 7 iso V line
 			float LengthU[NbIsoCurves];
-			float LengthUMin = HUGE_VAL;
+			float LengthUMin = std::numeric_limits<float>::infinity();
 			float LengthUMax = 0;
 			float LengthUMed = 0;
 
@@ -1394,7 +1394,7 @@ namespace CADLibrary
 
 			// Compute length of 7 iso U line
 			float LengthV[NbIsoCurves];
-			float LengthVMin = HUGE_VAL;
+			float LengthVMin = std::numeric_limits<float>::infinity();
 			float LengthVMax = 0;
 			float LengthVMed = 0;
 
