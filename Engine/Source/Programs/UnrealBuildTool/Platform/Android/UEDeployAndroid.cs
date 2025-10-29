@@ -2723,7 +2723,7 @@ namespace UnrealBuildTool
 
 			// Figure out the required startup permissions if targetting devices supporting runtime permissions
 			String StartupPermissions = "";
-			if (TargetSDKVersion >= 23)
+			if (TargetSDKVersion >= 23 && TargetSDKVersion < 30)
 			{
 				if (Configuration != "Shipping" || !bUseExternalFilesDir)
 				{
@@ -2833,9 +2833,12 @@ namespace UnrealBuildTool
 			{
 				Text.AppendLine("\t<uses-feature android:glEsVersion=\"" + AndroidToolChain.GetGLESVersion(bBuildForES31) + "\" android:required=\"true\" />");
 				Text.AppendLine("\t<uses-permission android:name=\"android.permission.INTERNET\"/>");
-				if (Configuration != "Shipping" || !bUseExternalFilesDir)
+				if (TargetSDKVersion >= 23 && TargetSDKVersion < 30)
 				{
-					Text.AppendLine("\t<uses-permission android:name=\"android.permission.WRITE_EXTERNAL_STORAGE\"/>");
+					if (Configuration != "Shipping" || !bUseExternalFilesDir)
+					{
+						Text.AppendLine("\t<uses-permission android:name=\"android.permission.WRITE_EXTERNAL_STORAGE\"/>");
+					}
 				}
 				Text.AppendLine("\t<uses-permission android:name=\"android.permission.ACCESS_NETWORK_STATE\"/>");
 				Text.AppendLine("\t<uses-permission android:name=\"android.permission.WAKE_LOCK\"/>");
