@@ -785,7 +785,8 @@ namespace iPhonePackager
 
 			//@TODO: Verify it's an executable (not an object file, etc...)
 			ulong CurrentStreamOffset = 0;
-			byte[] FinalExeData = new byte[SourceExeData.Length + 1024 * 1024];
+			int OverSize = 1024 * 1024;
+			byte[] FinalExeData = new byte[SourceExeData.Length + 4 * OverSize];
 			int ArchIndex = 0;
 
 			foreach (MachObjectFile Exe in FatBinary.MachObjectFiles)
@@ -793,7 +794,6 @@ namespace iPhonePackager
 				Program.Log("... Processing one mach object (binary is {0})", FatBinary.bIsFatBinary ? "fat" : "thin");
 
 				// Pad the memory stream with extra room to handle any possible growth in the code signing data
-				int OverSize = 1024 * 1024;
 				int ExeSize = (FatBinary.bIsFatBinary ? (int)FatBinary.Archs[ArchIndex].Size : SourceExeData.Length);
 				MemoryStream OutputExeStream = new MemoryStream(ExeSize + OverSize);
 
@@ -952,8 +952,8 @@ namespace iPhonePackager
 				long BlobStartPosition = NonCodeSigSize + (long)LinkEditSegmentLC.FileOffset;
 
 				// we no longer update the offsets in the load command as we keep the blob size the same
-//				LinkEditSegmentLC.PatchFileLength(OutputExeContext, (uint)(NonCodeSigSize + BlobLength));
-//				CodeSigningBlobLC.PatchPositionAndSize(OutputExeContext, (uint)BlobStartPosition, (uint)BlobLength);
+				LinkEditSegmentLC.PatchFileLength(OutputExeContext, (uint)(NonCodeSigSize + BlobLength));
+				CodeSigningBlobLC.PatchPositionAndSize(OutputExeContext, (uint)BlobStartPosition, (uint)BlobLength);
 
 				// Now that the executable loader command has been inserted and the appropriate section modified, compute all the hashes
 				Program.Log("... Computing hashes ({0:0.00} s elapsed so far)", (DateTime.Now - SigningTime).TotalSeconds);
@@ -1002,10 +1002,6 @@ namespace iPhonePackager
 				Program.Log("... Truncating/copying final binary", DateTime.Now - SigningTime);
 				ulong DesiredExecutableLength = LinkEditSegmentLC.FileSize + LinkEditSegmentLC.FileOffset;
 
-				if ((ulong)Length < DesiredExecutableLength)
-				{
-					throw new InvalidDataException("Data written is smaller than expected, unable to finish signing process");
-				}
 				byte[] Data = OutputExeStream.ToArray();
 				Data.CopyTo(FinalExeData, (long)CurrentStreamOffset);
 				CurrentStreamOffset += DesiredExecutableLength;

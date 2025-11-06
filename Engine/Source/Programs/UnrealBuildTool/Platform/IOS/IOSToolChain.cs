@@ -1879,6 +1879,7 @@ namespace UnrealBuildTool
 					// Copy the mobile provision into the system store
 					if (Target.ImportProvision != null)
 					{
+						Writer.WriteLine("mkdir -p ~/Library/Developer/Xcode/UserData/Provisioning\\ Profiles/");
 						Writer.WriteLine("cp -f {0} ~/Library/Developer/Xcode/UserData/Provisioning\\ Profiles/", Utils.EscapeShellArgument(Target.ImportProvision));
 					}
 
