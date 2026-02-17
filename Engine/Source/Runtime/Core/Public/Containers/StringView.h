@@ -318,9 +318,9 @@ constexpr inline auto GetNum(TStringView<CharType> String)
 
 //////////////////////////////////////////////////////////////////////////
 
-constexpr inline FStringView operator "" _SV(const TCHAR* String, size_t Size) { return FStringView(String, Size); }
-constexpr inline FAnsiStringView operator "" _ASV(const ANSICHAR* String, size_t Size) { return FAnsiStringView(String, Size); }
-constexpr inline FWideStringView operator "" _WSV(const WIDECHAR* String, size_t Size) { return FWideStringView(String, Size); }
+constexpr inline FStringView operator ""_SV(const TCHAR* String, size_t Size) { return FStringView(String, Size); }
+constexpr inline FAnsiStringView operator ""_ASV(const ANSICHAR* String, size_t Size) { return FAnsiStringView(String, Size); }
+constexpr inline FWideStringView operator ""_WSV(const WIDECHAR* String, size_t Size) { return FWideStringView(String, Size); }
 
 //////////////////////////////////////////////////////////////////////////
 

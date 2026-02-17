@@ -15,7 +15,7 @@ namespace UnrealBuildTool
 	{
 		// Android NDK toolchain that must be used for C++ compiling
 		readonly int MinimumNDKToolchain = 210100;
-		readonly int MaximumNDKToolchain = 280200;
+		readonly int MaximumNDKToolchain = 290100;
 		readonly int RecommendedNDKToolchain = 270300;
 
 		public static readonly string[] AllCpuSuffixes =
