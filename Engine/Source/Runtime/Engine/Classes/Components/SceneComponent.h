@@ -149,7 +149,7 @@ public:
 	/** Current bounds of the component */
 	FBoxSphereBounds Bounds;
 
-private:
+public:
 	/** Location of the component relative to its parent */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, ReplicatedUsing=OnRep_Transform, Category = Transform, meta=(AllowPrivateAccess="true"))
 	FVector RelativeLocation;
@@ -182,6 +182,7 @@ private:
 	* This should only be set to true as a result of UpdateOverlaps. To dirty this flag see ClearSkipUpdateOverlaps() which is expected when state affecting UpdateOverlaps changes (attachment, Collision settings, etc...) */
 	uint8 bSkipUpdateOverlaps : 1;
 
+public:
 	/** If RelativeLocation should be considered relative to the world, rather than the parent */
 	UPROPERTY(EditAnywhere, AdvancedDisplay, BlueprintReadWrite, ReplicatedUsing=OnRep_Transform, Category=Transform, meta=(AllowPrivateAccess="true"))
 	uint8 bAbsoluteLocation:1;
@@ -306,6 +307,7 @@ private:
 	/** Cache that avoids Quat<->Rotator conversions if possible. Only to be used with RelativeRotation. */
 	FRotationConversionCache RelativeRotationCache;
 
+public:
 	/** Current transform of the component, relative to the world */
 	FTransform ComponentToWorld;
 

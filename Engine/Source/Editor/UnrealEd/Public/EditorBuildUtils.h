@@ -287,7 +287,7 @@ private:
 	friend class FBuildAllHandler;
 
 	/** static variable to cache data about user request. navigation builder works in a background and we have to cache this information */
-	static bool bBuildingNavigationFromUserRequest;
+	static UNREALED_API bool bBuildingNavigationFromUserRequest;
 
 	/**
 	 * Struct containing data for a custom build type.

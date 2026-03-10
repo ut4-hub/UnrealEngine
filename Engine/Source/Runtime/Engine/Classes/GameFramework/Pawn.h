@@ -125,12 +125,11 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintAuthorityOnly, Category=AI)
 	void PawnMakeNoise(float Loudness, FVector NoiseLocation, bool bUseNoiseMakerLocation = true, AActor* NoiseMaker = nullptr);
 
-private:
+public:
 	/** If Pawn is possessed by a player, points to its Player State.  Needed for network play as controllers are not replicated to clients. */
 	UPROPERTY(replicatedUsing=OnRep_PlayerState, BlueprintReadOnly, Category=Pawn, meta=(AllowPrivateAccess="true"))
 	APlayerState* PlayerState;
 
-public:
 
 	/** Set the Pawn's Player State. Keeps bi-directional reference of Pawn to Player State and back in sync. */
 	void SetPlayerState(APlayerState* NewPlayerState);

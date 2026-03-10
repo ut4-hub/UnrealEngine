@@ -177,7 +177,7 @@ public:
 	UFUNCTION()
 	virtual void OnRep_ReplicateMovement();
 
-private:
+protected:
 	/**
 	 * If true, replicate movement/location related properties.
 	 * Actor must also be set to replicate.
@@ -185,8 +185,9 @@ private:
 	 * @see https://docs.unrealengine.com/latest/INT/Gameplay/Networking/Replication/
 	 */
 	UPROPERTY(ReplicatedUsing=OnRep_ReplicateMovement, Category=Replication, EditDefaultsOnly)
-	uint8 bReplicateMovement:1;    
+	uint8 bReplicateMovement:1;
 
+public: // UT4 compat: bHidden/bTearOff accessed by DOREPLIFETIME macros
 	/**
 	 * Allows us to only see this Actor in the Editor, and not in the actual game.
 	 * @see SetActorHiddenInGame()
@@ -196,6 +197,7 @@ private:
 
 	UPROPERTY(Replicated)
 	uint8 bTearOff:1;
+private:
 
 	/** When set, indicates that external guarantees ensure that this actor's name is deterministic between server and client, and as such can be addressed by its full path */
 	UPROPERTY()
@@ -255,7 +257,7 @@ public:
 	UPROPERTY(EditDefaultsOnly, Category=Tick)
 	uint8 bAllowTickBeforeBeginPlay:1;
 
-private:
+public:
 	/** If true then destroy self when "finished", meaning all relevant components report that they are done and no timelines or timers are in flight. */
 	UPROPERTY(BlueprintSetter=SetAutoDestroyWhenFinished, Category=Actor)
 	uint8 bAutoDestroyWhenFinished:1;
@@ -268,7 +270,6 @@ private:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, SaveGame, Replicated, Category=Actor, meta=(AllowPrivateAccess="true"))
 	uint8 bCanBeDamaged:1;
 
-public:
 	/** If true, all input on the stack below this actor will not be considered */
 	UPROPERTY(EditDefaultsOnly, Category=Input)
 	uint8 bBlockInput:1;
@@ -495,7 +496,7 @@ public:
 	 */
 	void SetNetAddressable();
 
-private:
+public:
 	/** Used for replication of our RootComponent's position and velocity */
 	UPROPERTY(EditDefaultsOnly, ReplicatedUsing=OnRep_ReplicatedMovement, Category=Replication, AdvancedDisplay)
 	struct FRepMovement ReplicatedMovement;
@@ -550,7 +551,7 @@ public:
 	UFUNCTION()
 	virtual void OnRep_AttachmentReplication();
 
-private:
+public:
 	/** Describes how much control the local machine has over the actor. */
 	UPROPERTY(Replicated)
 	TEnumAsByte<enum ENetRole> Role;
@@ -652,12 +653,11 @@ public:
 	/** Called by the networking system to call PreReplication on this actor and its components using the given NetDriver to find or create RepChangedPropertyTrackers. */
 	void CallPreReplication(UNetDriver* NetDriver);	
 
-private:
+public: // UT4 compat: Instigator accessed by DOREPLIFETIME macros
 	/** Pawn responsible for damage and other gameplay events caused by this actor. */
 	UPROPERTY(BlueprintReadWrite, ReplicatedUsing=OnRep_Instigator, meta=(ExposeOnSpawn=true, AllowPrivateAccess=true), Category=Actor)
 	class APawn* Instigator;
 
-public:
 	/** Called on clients when Instigator is replicated. */
 	UFUNCTION()
 	virtual void OnRep_Instigator();

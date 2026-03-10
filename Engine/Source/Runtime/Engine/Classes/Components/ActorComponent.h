@@ -217,12 +217,11 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category=Activation)
 	uint8 bAutoActivate:1;
 
-private:
+public:
 	/** Whether the component is currently active. */
 	UPROPERTY(transient, ReplicatedUsing=OnRep_IsActive)
 	uint8 bIsActive:1;
 
-public:
 
 	/** True if this component can be modified when it was inherited from a parent actor class */
 	UPROPERTY(EditDefaultsOnly, Category="Variable")

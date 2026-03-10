@@ -331,7 +331,7 @@ public:
 	{
 		return FindTag(Key).AsString();
 	}
-	
+
 	/** Find a value by key (default value if not found) */
 	UE_DEPRECATED(4.27, "Use FindTag() instead. ")
 	FString FindRef(FName Key) const
@@ -339,6 +339,23 @@ public:
 		return FindTag(Key).AsString();
 	}
 
+	/** Compatibility: Find a value by key, caching the result. Returns nullptr if not found.
+	 *  WARNING: The returned pointer is only valid until the next call to Find() on this object. */
+	const FString* Find(FName Key) const
+	{
+		FAssetTagValueRef Ref = FindTag(Key);
+		if (!Ref.IsSet())
+		{
+			return nullptr;
+		}
+		FindCache = Ref.AsString();
+		return &FindCache;
+	}
+
+private:
+	mutable FString FindCache;
+
+public:
 	/** Determine whether a key is present in the map */
 	bool Contains(FName Key) const
 	{

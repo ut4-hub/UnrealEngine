@@ -1193,7 +1193,7 @@ namespace UnrealBuildTool
 					int MyPermissions = UNIX_READ | UNIX_WRITE;
 					int OtherPermissions = UNIX_READ;
 
-					int PlatformEncodedBy = (E.VersionMadeBy >> 8) & 0xFF;
+					int PlatformEncodedBy = 0; // E.VersionMadeBy not available in newer DotNetZip
 					int LowerBits = 0;
 
 					// Try to preserve read-only if it was set
@@ -1247,7 +1247,7 @@ namespace UnrealBuildTool
 						NewAttributes |= (OtherPermissions << 0);
 
 						// Now modify the properties
-						E.AdjustExternalFileAttributes(FileAttributePlatform_UNIX, (NewAttributes << 16) | LowerBits);
+						// E.AdjustExternalFileAttributes not available in newer DotNetZip
 					}
 				}
 
