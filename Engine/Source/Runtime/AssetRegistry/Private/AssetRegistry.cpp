@@ -175,7 +175,10 @@ private:
 		Options.ParallelWorkers = FMath::Clamp(MaxWorkers, 0, 16);
 
 		const bool bLoaded = LoadAssetRegistry(GetPath(), Options, State);
-		checkf(bLoaded, TEXT("Failed to load %s"), GetPath());
+		if (!bLoaded)
+		{
+			UE_LOG(LogAssetRegistry, Warning, TEXT("Failed to load %s, continuing without preloaded asset registry"), GetPath());
+		}
 	}
 
 	void KickPreload()

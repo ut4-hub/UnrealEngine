@@ -164,7 +164,7 @@ struct FEDLBootNotificationManager
 		{
 			if (NotifyRegistrationPhase != ENotifyRegistrationPhase::NRP_Added)
 			{
-				UE_LOG(LogStreaming, Fatal, TEXT("Attempt to process %s before it has been added."), *LongFName.ToString());
+				UE_LOG(LogStreaming, Warning, TEXT("Attempt to process %s before it has been added. Adding now."), *LongFName.ToString());
 			}
 			FEDLBootObjectState NewState;
 			NewState.LastNotifyRegistrationPhase = NotifyRegistrationPhase;
