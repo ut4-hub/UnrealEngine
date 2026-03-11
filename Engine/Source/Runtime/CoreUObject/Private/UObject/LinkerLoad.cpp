@@ -40,6 +40,7 @@
 #include "Serialization/UnversionedPropertySerialization.h"
 #include "Serialization/LoadTimeTracePrivate.h"
 #include "HAL/FileManager.h"
+#include "HAL/PlatformFilemanager.h"
 #include "UObject/CoreRedirects.h"
 #include "Misc/StringBuilder.h"
 #include "Misc/EngineBuildSettings.h"
@@ -1191,6 +1192,26 @@ FLinkerLoad::ELinkerStatus FLinkerLoad::SerializePackageFileSummaryInternal()
 #endif
 	// Read summary from file.
 	StructuredArchiveRootRecord.GetValue() << SA_VALUE(TEXT("Summary"), Summary);
+
+	// LEGACY 4.15 CONTENT PATCH: Detect unversioned packages without .uexp split files.
+	// These are 4.15 cooked content that was serialized with version ~513 but stored as version 0
+	// (unversioned). The summary deserializer assigns current engine version (647), which causes
+	// it to try reading PreloadDependency fields that don't exist in 4.15 binary data.
+	// Fix: override version to 513 and reset the corrupt PreloadDependency values.
+	if (Summary.bUnversioned)
+	{
+		FString UExpPath = FPaths::GetBaseFilename(Filename, false) + TEXT(".uexp");
+		if (!FPlatformFileManager::Get().GetPlatformFile().FileExists(*UExpPath))
+		{
+			// This is a legacy 4.15 single-file package. Override version to 513.
+			static const int32 LegacyUE4Version = 513;
+			UE_LOG(LogLinker, Log, TEXT("Legacy 4.15 package detected (no .uexp): %s — forcing version %d"), *Filename, LegacyUE4Version);
+			Summary.SetFileVersions(LegacyUE4Version, 0);
+			// Fix PreloadDependency fields that were incorrectly read during summary deserialization
+			Summary.PreloadDependencyCount = -1;
+			Summary.PreloadDependencyOffset = 0;
+		}
+	}
 
 	// Check tag.
 	if (Summary.Tag != PACKAGE_FILE_TAG)

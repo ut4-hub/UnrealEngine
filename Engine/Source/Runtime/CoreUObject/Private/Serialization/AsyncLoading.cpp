@@ -7756,24 +7756,36 @@ void FAsyncArchive::FirstExportStarting()
 
 	if ((GEventDrivenLoaderEnabled && !EVENT_DRIVEN_ASYNC_LOAD_ACTIVE_AT_RUNTIME) || bCookedForEDLInEditor)
 	{
-		FlushCache();
-		if (Handle)
+		FString UExpFileName = FPaths::GetBaseFilename(FileName, false) + TEXT(".uexp");
+
+		// Check if .uexp file actually exists — legacy 4.15 content uses single .uasset files
+		if (FPlatformFileManager::Get().GetPlatformFile().FileExists(*UExpFileName))
 		{
-			delete Handle;
-			Handle = nullptr;
+			FlushCache();
+			if (Handle)
+			{
+				delete Handle;
+				Handle = nullptr;
+			}
+
+			HeaderSizeWhenReadingExportsFromSplitFile = HeaderSize;
+			FileName = UExpFileName;
+
+			Handle = FPlatformFileManager::Get().GetPlatformFile().OpenAsyncRead(*FileName);
+			check(Handle);
+
+			check(!SizeRequestPtr);
+			SizeRequestPtr = Handle->SizeRequest();
+			if (SizeRequestPtr->PollCompletion())
+			{
+				TotalSize(); // complete the request
+			}
 		}
-
-		HeaderSizeWhenReadingExportsFromSplitFile = HeaderSize;
-		FileName = FPaths::GetBaseFilename(FileName, false) + TEXT(".uexp");
-
-		Handle = FPlatformFileManager::Get().GetPlatformFile().OpenAsyncRead(*FileName);
-		check(Handle); // this generally cannot fail because it is async
-
-		check(!SizeRequestPtr);
-		SizeRequestPtr = Handle->SizeRequest();
-		if (SizeRequestPtr->PollCompletion())
+		else
 		{
-			TotalSize(); // complete the request
+			// Single-file package (legacy 4.15 cooked content) — keep using the same file
+			UE_LOG(LogStreaming, Log, TEXT("No .uexp found for %s, using single-file mode (legacy content)"), *FileName);
+			HeaderSizeWhenReadingExportsFromSplitFile = 0;
 		}
 	}
 }
@@ -7783,49 +7795,67 @@ IAsyncReadRequest* FAsyncArchive::MakeEventDrivenPrecacheRequest(int64 Offset, i
 	check(GEventDrivenLoaderEnabled);
 	if (LoadPhase == ELoadPhase::WaitingForFirstExport)
 	{
-		// we need to avoid tearing down the old file and requests until we have the one in flight
-		HeaderSizeWhenReadingExportsFromSplitFile = HeaderSize;
 		FString NewFileName = FPaths::GetBaseFilename(FileName, false) + TEXT(".uexp");
-		IAsyncReadFileHandle* NewHandle;
-		{
-			double StartTime = FPlatformTime::Seconds();
-			NewHandle = FPlatformFileManager::Get().GetPlatformFile().OpenAsyncRead(*NewFileName);
-		check(NewHandle); // this generally cannot fail because it is async
-			LogItem(TEXT("Open UExp"), Offset - HeaderSizeWhenReadingExportsFromSplitFile, BytesToRead, StartTime);
-		}
-		{
-			double StartTime = FPlatformTime::Seconds();
 
-			int64 AdjustedOffset = Offset - HeaderSizeWhenReadingExportsFromSplitFile;
-			if (AdjustedOffset < 0)
+		// Check if .uexp file exists — legacy 4.15 content uses single .uasset files
+		if (FPlatformFileManager::Get().GetPlatformFile().FileExists(*NewFileName))
+		{
+			// Split file mode — switch to .uexp
+			HeaderSizeWhenReadingExportsFromSplitFile = HeaderSize;
+			IAsyncReadFileHandle* NewHandle;
 			{
-				UE_LOG(LogStreaming, Warning, TEXT("Negative export offset (%lld) in %s, clamping to 0 (legacy content?)"), AdjustedOffset, *FileName);
-				AdjustedOffset = 0;
+				double StartTime = FPlatformTime::Seconds();
+				NewHandle = FPlatformFileManager::Get().GetPlatformFile().OpenAsyncRead(*NewFileName);
+				check(NewHandle);
+				LogItem(TEXT("Open UExp"), Offset - HeaderSizeWhenReadingExportsFromSplitFile, BytesToRead, StartTime);
 			}
+			{
+				double StartTime = FPlatformTime::Seconds();
 
-			EAsyncIOPriorityAndFlags Prio = NewHandle->UsesCache() ? GetAsyncIOPrecachePriorityAndFlags() : GetAsyncIOPriority();
+				int64 AdjustedOffset = Offset - HeaderSizeWhenReadingExportsFromSplitFile;
+				if (AdjustedOffset < 0)
+				{
+					UE_LOG(LogStreaming, Warning, TEXT("Negative export offset (%lld) in %s, clamping to 0 (legacy content?)"), AdjustedOffset, *FileName);
+					AdjustedOffset = 0;
+				}
 
-			IAsyncReadRequest* Precache = NewHandle->ReadRequest(AdjustedOffset, BytesToRead, Prio, CompleteCallback);
-		FlushCache();
-		if (Handle)
-		{
-			delete Handle;
-			Handle = nullptr;
+				EAsyncIOPriorityAndFlags Prio = NewHandle->UsesCache() ? GetAsyncIOPrecachePriorityAndFlags() : GetAsyncIOPriority();
+
+				IAsyncReadRequest* Precache = NewHandle->ReadRequest(AdjustedOffset, BytesToRead, Prio, CompleteCallback);
+				FlushCache();
+				if (Handle)
+				{
+					delete Handle;
+					Handle = nullptr;
+				}
+				Handle = NewHandle;
+				FileName = NewFileName;
+
+				FirstExportStarting();
+
+				check(!SizeRequestPtr);
+				SizeRequestPtr = Handle->SizeRequest();
+				if (SizeRequestPtr->PollCompletion())
+				{
+					TotalSize(); // complete the request
+				}
+				LogItem(TEXT("First Precache"), Offset - HeaderSizeWhenReadingExportsFromSplitFile, BytesToRead, StartTime);
+				return Precache;
+			}
 		}
-		Handle = NewHandle;
-		FileName = NewFileName;
-
-		FirstExportStarting();
-
-		check(!SizeRequestPtr);
-		SizeRequestPtr = Handle->SizeRequest();
-		if (SizeRequestPtr->PollCompletion())
+		else
 		{
-			TotalSize(); // complete the request
+			// Single-file package (legacy 4.15) — stay in same file, no offset adjustment
+			UE_LOG(LogStreaming, Log, TEXT("No .uexp for %s, using single-file mode (legacy content)"), *FileName);
+			HeaderSizeWhenReadingExportsFromSplitFile = 0;
+			FirstExportStarting();
+
+			double StartTime = FPlatformTime::Seconds();
+			EAsyncIOPriorityAndFlags Prio = Handle->UsesCache() ? GetAsyncIOPrecachePriorityAndFlags() : GetAsyncIOPriority();
+			IAsyncReadRequest* Precache = Handle->ReadRequest(Offset, BytesToRead, Prio, CompleteCallback);
+			LogItem(TEXT("First Precache (legacy)"), Offset, BytesToRead, StartTime);
+			return Precache;
 		}
-		LogItem(TEXT("First Precache"), Offset - HeaderSizeWhenReadingExportsFromSplitFile, BytesToRead, StartTime);
-		return Precache;
-	}
 	}
 	double StartTime = FPlatformTime::Seconds();
 	int64 AdjustedOffset2 = Offset - HeaderSizeWhenReadingExportsFromSplitFile;
