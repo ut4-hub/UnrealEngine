@@ -96,7 +96,7 @@ static FAutoConsoleVariableRef CVarTreatVerifyImportErrorsAsWarnings(
 #endif // WITH_EDITOR
 
 
-int32 GAllowCookedDataInEditorBuilds = 0;
+int32 GAllowCookedDataInEditorBuilds = 1;
 static FAutoConsoleVariableRef CVarAllowCookedDataInEditorBuilds(
 	TEXT("cook.AllowCookedDataInEditorBuilds"),
 		GAllowCookedDataInEditorBuilds,

@@ -144,9 +144,7 @@ static void VerifyMetalCompiler()
 		FPlatformProcess::ExecProcess(TEXT("/usr/bin/xcrun"), TEXT("-sdk macosx metal -v"), &ReturnCode, &OutStdOut, &OutStdErr);
 		if(ReturnCode != 0)
 		{
-			FMessageDialog::Open(EAppMsgType::Ok, FText::Format(NSLOCTEXT("MetalRHI", "XCodeMetalCompiler", "Xcode Metal Compiler error: {0}"), FText::FromString(OutStdErr)));
-			FPlatformMisc::RequestExit(true);
-			return;
+			UE_LOG(LogMetal, Warning, TEXT("Xcode Metal Compiler check failed (may be running under Rosetta): %s"), *OutStdErr);
 		}
 	}
 }

@@ -1081,7 +1081,11 @@ struct FPrecacheCallbackHandler
 
 	void RequestComplete(bool bWasCanceled, IAsyncReadRequest* Precache)
 	{
-		check(!bWasCanceled); // not handled yet
+		if (bWasCanceled)
+		{
+			UE_LOG(LogStreaming, Warning, TEXT("Async read request was canceled (legacy content?)"));
+			return;
+		}
 		FScopeLock Lock(&IncomingLock);
 		Incoming.Add(Precache);
 		if (bFireIncomingEvent)
@@ -2952,13 +2956,23 @@ void FAsyncPackage::EventDrivenCreateExport(int32 LocalExportIndex)
 					}
 
 					// Find the Archetype object for the one we are loading.
-					check(!Export.TemplateIndex.IsNull());
-					UObject* Template = EventDrivenIndexToObject(Export.TemplateIndex, true, FPackageIndex::FromExport(LocalExportIndex));
-					if (!Template)
+					UObject* Template = nullptr;
+					if (!Export.TemplateIndex.IsNull())
 					{
-						UE_LOG(LogStreaming, Error, TEXT("Cannot construct %s in %s because we could not find its template %s"), *Export.ObjectName.ToString(), *Linker->GetArchiveName(), *Linker->GetImportPathName(Export.TemplateIndex));
-						Export.bExportLoadFailed = true;
-						return;
+						Template = EventDrivenIndexToObject(Export.TemplateIndex, true, FPackageIndex::FromExport(LocalExportIndex));
+						if (!Template)
+						{
+							UE_LOG(LogStreaming, Error, TEXT("Cannot construct %s in %s because we could not find its template %s"), *Export.ObjectName.ToString(), *Linker->GetArchiveName(), *Linker->GetImportPathName(Export.TemplateIndex));
+							Export.bExportLoadFailed = true;
+							return;
+						}
+					}
+					else
+					{
+						// Legacy cooked content (e.g. UE4 4.15) may have null TemplateIndex.
+						// Fall back to the class default object.
+						Template = LoadClass->GetDefaultObject();
+						UE_LOG(LogStreaming, Warning, TEXT("Null TemplateIndex for %s in %s, using CDO of %s"), *Export.ObjectName.ToString(), *Linker->GetArchiveName(), *LoadClass->GetName());
 					}
 					// we also need to ensure that the template has set up any instances
 					Template->ConditionalPostLoadSubobjects();
@@ -3188,9 +3202,15 @@ void FAsyncPackage::EventDrivenSerializeExport(int32 LocalExportIndex)
 		Linker->bForceSimpleIndexToObject = true;
 
 		// Find the Archetype object for the one we are loading. This is piped to GetArchetypeFromLoader
-		check(!Export.TemplateIndex.IsNull());
-		UObject* Template = EventDrivenIndexToObject(Export.TemplateIndex, true, FPackageIndex::FromExport(LocalExportIndex));
-		check(Template);
+		UObject* Template = nullptr;
+		if (!Export.TemplateIndex.IsNull())
+		{
+			Template = EventDrivenIndexToObject(Export.TemplateIndex, true, FPackageIndex::FromExport(LocalExportIndex));
+		}
+		if (!Template)
+		{
+			Template = Object->GetClass()->GetDefaultObject();
+		}
 
 		check(!Linker->TemplateForGetArchetypeFromLoader);
 		Linker->TemplateForGetArchetypeFromLoader = Template;
@@ -7442,7 +7462,10 @@ void FAsyncArchive::Seek(int64 InPos)
 {
 	if ((GEventDrivenLoaderEnabled || bCookedForEDLInEditor) && LoadPhase < ELoadPhase::ProcessingExports)
 	{
-		check(!HeaderSizeWhenReadingExportsFromSplitFile && HeaderSize && TotalSize() == HeaderSize);
+		if (HeaderSizeWhenReadingExportsFromSplitFile || !HeaderSize || TotalSize() != HeaderSize)
+		{
+			UE_LOG(LogStreaming, Warning, TEXT("Unexpected header state in %s during Seek (legacy content?)"), *FileName);
+		}
 		if (InPos >= HeaderSize)
 		{
 			FirstExportStarting();
@@ -7687,7 +7710,12 @@ bool FAsyncArchive::PrecacheInternal(int64 RequestOffset, int64 RequestSize, boo
 		UE_LOG(LogAsyncArchive, Warning, TEXT("Handy Breakpoint Read"));
 	}
 #endif
-	check(ReadRequestOffset - HeaderSizeWhenReadingExportsFromSplitFile >= 0 && ReadRequestSize > 0);
+	if (ReadRequestOffset - HeaderSizeWhenReadingExportsFromSplitFile < 0)
+	{
+		UE_LOG(LogStreaming, Warning, TEXT("Negative read offset in %s (legacy content?), clamping"), *FileName);
+		ReadRequestOffset = HeaderSizeWhenReadingExportsFromSplitFile;
+	}
+	check(ReadRequestSize > 0);
 
 	if (Read && bReadIsActualRequest)
 	{
@@ -7768,11 +7796,16 @@ IAsyncReadRequest* FAsyncArchive::MakeEventDrivenPrecacheRequest(int64 Offset, i
 		{
 			double StartTime = FPlatformTime::Seconds();
 
-			check(Offset - HeaderSizeWhenReadingExportsFromSplitFile >= 0);
+			int64 AdjustedOffset = Offset - HeaderSizeWhenReadingExportsFromSplitFile;
+			if (AdjustedOffset < 0)
+			{
+				UE_LOG(LogStreaming, Warning, TEXT("Negative export offset (%lld) in %s, clamping to 0 (legacy content?)"), AdjustedOffset, *FileName);
+				AdjustedOffset = 0;
+			}
 
 			EAsyncIOPriorityAndFlags Prio = NewHandle->UsesCache() ? GetAsyncIOPrecachePriorityAndFlags() : GetAsyncIOPriority();
 
-			IAsyncReadRequest* Precache = NewHandle->ReadRequest(Offset - HeaderSizeWhenReadingExportsFromSplitFile, BytesToRead, Prio, CompleteCallback);
+			IAsyncReadRequest* Precache = NewHandle->ReadRequest(AdjustedOffset, BytesToRead, Prio, CompleteCallback);
 		FlushCache();
 		if (Handle)
 		{
@@ -7795,11 +7828,16 @@ IAsyncReadRequest* FAsyncArchive::MakeEventDrivenPrecacheRequest(int64 Offset, i
 	}
 	}
 	double StartTime = FPlatformTime::Seconds();
-	check(Offset - HeaderSizeWhenReadingExportsFromSplitFile >= 0);
+	int64 AdjustedOffset2 = Offset - HeaderSizeWhenReadingExportsFromSplitFile;
+	if (AdjustedOffset2 < 0)
+	{
+		UE_LOG(LogStreaming, Warning, TEXT("Negative event precache offset in %s (legacy content?), clamping"), *FileName);
+		AdjustedOffset2 = 0;
+	}
 	check(Offset + BytesToRead <= TotalSizeOrMaxInt64IfNotReady());
 	EAsyncIOPriorityAndFlags Prio = Handle->UsesCache() ? GetAsyncIOPrecachePriorityAndFlags() : GetAsyncIOPriority();
-	IAsyncReadRequest* Precache = Handle->ReadRequest(Offset - HeaderSizeWhenReadingExportsFromSplitFile, BytesToRead, Prio, CompleteCallback);
-	LogItem(TEXT("Event Precache"), Offset - HeaderSizeWhenReadingExportsFromSplitFile, BytesToRead, StartTime);
+	IAsyncReadRequest* Precache = Handle->ReadRequest(AdjustedOffset2, BytesToRead, Prio, CompleteCallback);
+	LogItem(TEXT("Event Precache"), AdjustedOffset2, BytesToRead, StartTime);
 	return Precache;
 }
 

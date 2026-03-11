@@ -69,7 +69,7 @@ DEFINE_LOG_CATEGORY(LogUObjectGlobals);
 
 bool GIsSavingPackage = false;
 
-int32 GAllowUnversionedContentInEditor = 0;
+int32 GAllowUnversionedContentInEditor = 1;
 
 static FAutoConsoleVariableRef CVarAllowUnversionedContentInEditor(
 	TEXT("s.AllowUnversionedContentInEditor"),

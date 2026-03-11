@@ -178,6 +178,7 @@ private:
 	/** The timestamp for when the current PingBucket began filling */
 	float			CurPingBucketTimestamp;
 
+public:
 	/** Player name, or blank if none. */
 	UPROPERTY(ReplicatedUsing = OnRep_PlayerName)
 	FString PlayerNamePrivate;
@@ -185,7 +186,6 @@ private:
 	/** Previous player name.  Saved on client-side to detect player name changes. */
 	FString OldNamePrivate;
 
-public:
 	/** Replication Notification Callbacks */
 	UFUNCTION()
 	virtual void OnRep_Score();

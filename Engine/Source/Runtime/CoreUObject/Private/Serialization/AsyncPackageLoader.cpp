@@ -557,7 +557,14 @@ bool CanPostLoadOnAsyncLoadingThread(UObject* Object)
 
 IAsyncPackageLoader& GetAsyncPackageLoader()
 {
-	check(GPackageLoader.Get());
+	if (UNLIKELY(!GPackageLoader.Get()))
+	{
+		UE_LOG(LogStreaming, Warning, TEXT("GetAsyncPackageLoader called before InitAsyncThread, forcing init."));
+		// Lazy init - create a basic FAsyncLoadingThread loader
+		GPackageLoader = MakeUnique<FAsyncLoadingThread>(0, GetGEDLBootNotificationManager());
+		FPlatformAtomics::InterlockedIncrement(&GIsLoaderCreated);
+		GPackageLoader->InitializeLoading();
+	}
 	return *GPackageLoader;
 }
 

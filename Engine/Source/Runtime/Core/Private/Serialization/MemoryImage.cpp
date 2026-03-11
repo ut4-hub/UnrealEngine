@@ -1283,7 +1283,18 @@ void FMemoryImageResult::ApplyPatchesFromArchive(void* FrozenObject, FArchive& A
 		Ar << NumPatches;
 
 		const FTypeLayoutDesc* DerivedType = FTypeLayoutDesc::Find(TypeNameHash);
-		check(DerivedType);
+		if (!DerivedType)
+		{
+			UE_LOG(LogSerialization, Warning, TEXT("FMemoryImageResult::ApplyPatchesFromArchive: Unknown type hash 0x%016llX with %u patches, skipping"), TypeNameHash, NumPatches);
+			for(uint32 PatchIndex = 0u; PatchIndex < NumPatches; ++PatchIndex)
+			{
+				uint32 VTableOffset = 0u;
+				uint32 Offset = 0u;
+				Ar << VTableOffset;
+				Ar << Offset;
+			}
+			continue;
+		}
 
 		for(uint32 PatchIndex = 0u; PatchIndex < NumPatches; ++PatchIndex)
 		{

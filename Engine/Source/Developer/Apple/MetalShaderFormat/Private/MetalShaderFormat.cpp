@@ -25,7 +25,7 @@ DEFINE_LOG_CATEGORY(LogMetalShaderCompiler)
 #define WRITE_METAL_SHADER_SOURCE_ARCHIVE 0
 
 // Set this define to get additional logging information about Metal toolchain setup.
-#define CHECK_METAL_COMPILER_TOOLCHAIN_SETUP 0
+#define CHECK_METAL_COMPILER_TOOLCHAIN_SETUP 1
 
 extern bool StripShader_Metal(TArray<uint8>& Code, class FString const& DebugPath, bool const bNative);
 extern uint64 AppendShader_Metal(class FName const& Format, class FString const& ArchivePath, const FSHAHash& Hash, TArray<uint8>& Code);
@@ -728,13 +728,74 @@ FMetalCompilerToolchain::EMetalToolchainStatus FMetalCompilerToolchain::DoMacNat
 		}
 	}
 
+	// Try the Metal Toolchain cryptex mount FIRST.
+	// On macOS 26+ with Xcode 26+, xcrun finds a shim binary that fails with
+	// "cannot execute tool 'metal' due to missing Metal Toolchain".
+	// The real binaries live in a cryptex mount under /private/var/run/com.apple.security.cryptexd/mnt/.
+	{
+		FString CryptexMountDir = TEXT("/private/var/run/com.apple.security.cryptexd/mnt");
+
+		FString MetalToolchainBinDir;
+		if (FPaths::DirectoryExists(CryptexMountDir))
+		{
+			class FMetalToolchainVisitor : public IPlatformFile::FDirectoryVisitor
+			{
+			public:
+				FString FoundBinDir;
+				const FString& FrontendBinary;
+				FMetalToolchainVisitor(const FString& InFrontendBinary) : FrontendBinary(InFrontendBinary) {}
+				virtual bool Visit(const TCHAR* FilenameOrDirectory, bool bIsDirectory) override
+				{
+					if (bIsDirectory)
+					{
+						FString DirName = FPaths::GetCleanFilename(FilenameOrDirectory);
+						if (DirName.StartsWith(TEXT("com.apple.MobileAsset.MetalToolchain")))
+						{
+							FString CandidateBinDir = FString(FilenameOrDirectory) / TEXT("Metal.xctoolchain") / TEXT("usr") / TEXT("bin");
+							FString CandidateMetal = CandidateBinDir / FrontendBinary;
+							if (FPaths::FileExists(CandidateMetal))
+							{
+								FoundBinDir = CandidateBinDir;
+								return false; // stop iterating
+							}
+						}
+					}
+					return true; // continue iterating
+				}
+			};
+			FMetalToolchainVisitor Visitor(MetalFrontendBinary);
+			FPlatformFileManager::Get().GetPlatformFile().IterateDirectory(*CryptexMountDir, Visitor);
+			MetalToolchainBinDir = Visitor.FoundBinDir;
+		}
+
+		if (!MetalToolchainBinDir.IsEmpty())
+		{
+			UE_LOG(LogMetalCompilerSetup, Log, TEXT("Found Metal Toolchain cryptex at: %s"), *MetalToolchainBinDir);
+
+			MetalFrontendBinaryCommand[AppleSDKMac] = MetalToolchainBinDir / MetalFrontendBinary;
+			MetalFrontendBinaryCommand[AppleSDKMobile] = MetalToolchainBinDir / MetalFrontendBinary;
+
+			MetalArBinaryCommand[AppleSDKMac] = MetalToolchainBinDir / MetalArBinary;
+			MetalArBinaryCommand[AppleSDKMobile] = MetalToolchainBinDir / MetalArBinary;
+
+			MetalLibBinaryCommand[AppleSDKMac] = MetalToolchainBinDir / MetalLibraryBinary;
+			MetalLibBinaryCommand[AppleSDKMobile] = MetalToolchainBinDir / MetalLibraryBinary;
+
+			this->bToolchainBinariesPresent = true;
+			return EMetalToolchainStatus::Success;
+		}
+	}
+
+	// Cryptex not found - fall back to xcrun (works on older macOS/Xcode)
 	int32 ReturnCode = 0;
 	FString StdOut, StdErr;
 	bool bSuccess = this->ExecGenericCommand(*XcrunPath, *FString::Printf(TEXT("-sdk %s --find %s"), *this->MetalMacSDK, *this->MetalFrontendBinary), &ReturnCode, &StdOut, &StdErr);
 	bSuccess |= FPaths::FileExists(StdOut);
-	
+
 	if(!bSuccess || ReturnCode > 0)
 	{
+		UE_LOG(LogMetalCompilerSetup, Warning, TEXT("xcrun failed to find metal compiler and no Metal Toolchain cryptex found."));
+		UE_LOG(LogMetalCompilerSetup, Warning, TEXT("Run: xcodebuild -downloadComponent MetalToolchain"));
 		return EMetalToolchainStatus::ToolchainNotFound;
 	}
 
