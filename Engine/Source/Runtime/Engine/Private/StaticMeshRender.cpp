@@ -544,6 +544,18 @@ bool FStaticMeshSceneProxy::GetMeshElement(
 
 	UMaterialInterface* MaterialInterface = ProxyLODInfo.Sections[SectionIndex].Material;
 	const FMaterialRenderProxy* MaterialRenderProxy = MaterialInterface->GetRenderProxy();
+	// Check if there's any valid material before trying to use it
+	const FMaterial* MaterialNoFallback = MaterialRenderProxy->GetMaterialNoFallback(FeatureLevel);
+	if (!MaterialNoFallback)
+	{
+		// Try the fallback chain
+		const FMaterialRenderProxy* FallbackProxy = MaterialRenderProxy->GetFallback(FeatureLevel);
+		if (!FallbackProxy || !FallbackProxy->GetMaterialNoFallback(FeatureLevel))
+		{
+			// No valid material at all - skip this mesh element
+			return false;
+		}
+	}
 	const FMaterial& Material = MaterialRenderProxy->GetIncompleteMaterialWithFallback(FeatureLevel);
 
 	const FVertexFactory* VertexFactory = nullptr;
@@ -1161,10 +1173,21 @@ void FStaticMeshSceneProxy::DrawStaticElements(FStaticPrimitiveDrawInterface* PD
 
 					for (int32 SectionIndex = 0; bSafeToUseUnifiedMesh && SectionIndex < LODModel.Sections.Num(); SectionIndex++)
 					{
-						const FMaterial& Material = ProxyLODInfo.Sections[SectionIndex].Material->GetRenderProxy()->GetIncompleteMaterialWithFallback(FeatureLevel);
-						// no support for stateless dithered LOD transitions for movable meshes
-						bAnySectionUsesDitheredLODTransition = bAnySectionUsesDitheredLODTransition || (!bIsMovable && Material.IsDitheredLODTransition());
-						bAllSectionsUseDitheredLODTransition = bAllSectionsUseDitheredLODTransition && (!bIsMovable && Material.IsDitheredLODTransition());
+						const FMaterialRenderProxy* SectionMaterialProxy = ProxyLODInfo.Sections[SectionIndex].Material->GetRenderProxy();
+					const FMaterial* SectionMaterialNoFallback = SectionMaterialProxy->GetMaterialNoFallback(FeatureLevel);
+					if (!SectionMaterialNoFallback)
+					{
+						const FMaterialRenderProxy* FallbackProxy = SectionMaterialProxy->GetFallback(FeatureLevel);
+						if (!FallbackProxy || !FallbackProxy->GetMaterialNoFallback(FeatureLevel))
+						{
+							bSafeToUseUnifiedMesh = false;
+							continue;
+						}
+					}
+					const FMaterial& Material = SectionMaterialProxy->GetIncompleteMaterialWithFallback(FeatureLevel);
+					// no support for stateless dithered LOD transitions for movable meshes
+					bAnySectionUsesDitheredLODTransition = bAnySectionUsesDitheredLODTransition || (!bIsMovable && Material.IsDitheredLODTransition());
+					bAllSectionsUseDitheredLODTransition = bAllSectionsUseDitheredLODTransition && (!bIsMovable && Material.IsDitheredLODTransition());
 						const FStaticMeshSection& Section = LODModel.Sections[SectionIndex];
 
 						bSafeToUseUnifiedMesh =
@@ -2274,7 +2297,17 @@ FLODMask FStaticMeshSceneProxy::GetLODMask(const FSceneView* View) const
 				// Draw the static mesh elements.
 				for(int32 SectionIndex = 0; SectionIndex < LODModel.Sections.Num(); SectionIndex++)
 				{
-					const FMaterial& Material = ProxyLODInfo.Sections[SectionIndex].Material->GetRenderProxy()->GetIncompleteMaterialWithFallback(FeatureLevel);
+					const FMaterialRenderProxy* DitheredMaterialProxy = ProxyLODInfo.Sections[SectionIndex].Material->GetRenderProxy();
+					const FMaterial* DitheredMaterialNoFallback = DitheredMaterialProxy->GetMaterialNoFallback(FeatureLevel);
+					if (!DitheredMaterialNoFallback)
+					{
+						const FMaterialRenderProxy* DitheredFallbackProxy = DitheredMaterialProxy->GetFallback(FeatureLevel);
+						if (!DitheredFallbackProxy || !DitheredFallbackProxy->GetMaterialNoFallback(FeatureLevel))
+						{
+							continue;
+						}
+					}
+					const FMaterial& Material = DitheredMaterialProxy->GetIncompleteMaterialWithFallback(FeatureLevel);
 					if (Material.IsDitheredLODTransition())
 					{
 						bUseDithered = true;

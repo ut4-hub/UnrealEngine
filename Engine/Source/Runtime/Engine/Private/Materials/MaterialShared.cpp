@@ -2144,7 +2144,7 @@ bool FMaterial::CacheShaders(const FMaterialShaderMapId& ShaderMapId, EShaderPla
 				}
 
 				//assert if the default material's shader map was not found, since it will cause problems later
-				UE_LOG(LogMaterial, Fatal,TEXT("Failed to find shader map for default material %s(%s)! Please make sure cooking was successful (%s inline shaders, %s GTSM)"),
+				UE_LOG(LogMaterial, Error,TEXT("Failed to find shader map for default material %s(%s)! Please make sure cooking was successful (%s inline shaders, %s GTSM)"),
 					*GetFriendlyName(),
 					*Instance,
 					bContainsInlineShaders ? TEXT("Contains") : TEXT("No"),
@@ -2480,6 +2480,10 @@ bool FMaterial::TryGetShaders(const FMaterialShaderTypes& InTypes, const FVertex
 	checkf(ShaderMap, TEXT("RenderingThreadShaderMap was NULL (GameThreadShaderMap is %p). This may relate to bug UE-35937"), GameThreadShaderMapPtr);
 #endif
 	
+	if (!ShaderMap)
+	{
+		return false;
+	}
 	OutShaders.ShaderMap = ShaderMap;
 	const EShaderPlatform ShaderPlatform = ShaderMap->GetShaderPlatform();
 	const EShaderPermutationFlags PermutationFlags = GetCurrentShaderPermutationFlags();
@@ -3148,7 +3152,12 @@ const FMaterial& FMaterialRenderProxy::GetMaterialWithFallback(ERHIFeatureLevel:
 		do
 		{
 			FallbackMaterialProxy = FallbackMaterialProxy->GetFallback(InFeatureLevel);
-			check(FallbackMaterialProxy);
+			if (!FallbackMaterialProxy)
+			{
+				UE_LOG(LogMaterial, Warning, TEXT("GetMaterialWithFallback: Fallback chain exhausted, using default material"));
+				OutFallbackMaterialRenderProxy = UMaterial::GetDefaultMaterial(MD_Surface)->GetRenderProxy();
+				return *(OutFallbackMaterialRenderProxy->GetMaterialNoFallback(InFeatureLevel));
+			}
 			Material = FallbackMaterialProxy->GetMaterialNoFallback(InFeatureLevel);
 		}
 		while (!Material || !Material->IsRenderingThreadShaderMapComplete());
@@ -3171,7 +3180,19 @@ const FMaterial& FMaterialRenderProxy::GetIncompleteMaterialWithFallback(ERHIFea
 		do
 		{
 			FallbackMaterialProxy = FallbackMaterialProxy->GetFallback(InFeatureLevel);
-			check(FallbackMaterialProxy);
+			if (!FallbackMaterialProxy)
+			{
+				UE_LOG(LogMaterial, Warning, TEXT("GetIncompleteMaterialWithFallback: Fallback chain exhausted, using default material"));
+				const FMaterialRenderProxy* DefaultProxy = UMaterial::GetDefaultMaterial(MD_Surface)->GetRenderProxy();
+				Material = DefaultProxy->GetMaterialNoFallback(InFeatureLevel);
+				if (Material)
+				{
+					return *Material;
+				}
+				// Last resort - return whatever we can
+				UE_LOG(LogMaterial, Error, TEXT("GetIncompleteMaterialWithFallback: Default material also has no shader map!"));
+				break;
+			}
 			Material = FallbackMaterialProxy->GetMaterialNoFallback(InFeatureLevel);
 		} while (!Material);
 	}

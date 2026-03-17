@@ -1275,6 +1275,15 @@ void FMemoryImageResult::ApplyPatchesFromArchive(void* FrozenObject, FArchive& A
 	Ar << NumScriptNames;
 	Ar << NumMinimalNames;
 
+	// Sanity check: bail out if counts are unreasonably large (corrupt/incompatible data)
+	static constexpr uint32 MaxReasonablePatches = 100000u;
+	if (NumVTables > MaxReasonablePatches || NumScriptNames > MaxReasonablePatches || NumMinimalNames > MaxReasonablePatches)
+	{
+		UE_LOG(LogSerialization, Warning, TEXT("FMemoryImageResult::ApplyPatchesFromArchive: Unreasonable patch counts (VT=%u, SN=%u, MN=%u), skipping (likely incompatible frozen data)"),
+			NumVTables, NumScriptNames, NumMinimalNames);
+		return;
+	}
+
 	for (uint32 i = 0u; i < NumVTables; ++i)
 	{
 		uint64 TypeNameHash = 0u;

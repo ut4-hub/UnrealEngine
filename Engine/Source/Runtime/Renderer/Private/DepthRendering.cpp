@@ -940,8 +940,11 @@ bool FDepthPassMeshProcessor::TryAddMeshBatch(const FMeshBatch& RESTRICT MeshBat
 			&& Material.WritesEveryPixel())
 		{
 			const FMaterialRenderProxy& DefaultProxy = *UMaterial::GetDefaultMaterial(MD_Surface)->GetRenderProxy();
-			const FMaterial& DefaultMaterial = *DefaultProxy.GetMaterialNoFallback(FeatureLevel);
-			bResult = Process<true>(MeshBatch, BatchElementMask, StaticMeshId, BlendMode, PrimitiveSceneProxy, DefaultProxy, DefaultMaterial, MeshFillMode, MeshCullMode);
+			const FMaterial* DefaultMaterialPtr = DefaultProxy.GetMaterialNoFallback(FeatureLevel);
+			if (DefaultMaterialPtr)
+			{
+				bResult = Process<true>(MeshBatch, BatchElementMask, StaticMeshId, BlendMode, PrimitiveSceneProxy, DefaultProxy, *DefaultMaterialPtr, MeshFillMode, MeshCullMode);
+			}
 		}
 		else
 		{
@@ -957,7 +960,10 @@ bool FDepthPassMeshProcessor::TryAddMeshBatch(const FMeshBatch& RESTRICT MeshBat
 					// Override with the default material for opaque materials that are not two sided
 					EffectiveMaterialRenderProxy = UMaterial::GetDefaultMaterial(MD_Surface)->GetRenderProxy();
 					EffectiveMaterial = EffectiveMaterialRenderProxy->GetMaterialNoFallback(FeatureLevel);
-					check(EffectiveMaterial);
+					if (!EffectiveMaterial)
+					{
+						return true; // Skip this mesh batch - default material has no shader map
+					}
 				}
 
 				bResult = Process<false>(MeshBatch, BatchElementMask, StaticMeshId, BlendMode, PrimitiveSceneProxy, *EffectiveMaterialRenderProxy, *EffectiveMaterial, MeshFillMode, MeshCullMode);

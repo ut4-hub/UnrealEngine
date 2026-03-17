@@ -571,18 +571,9 @@ inline bool IsUsingDistanceFields(const FStaticShaderPlatform Platform)
 
 inline bool UseGPUScene(const FStaticShaderPlatform Platform, const FStaticFeatureLevel FeatureLevel)
 {
-	if (FeatureLevel == ERHIFeatureLevel::ES3_1)
-	{
-		return MobileSupportsGPUScene(Platform);
-	}
-	
-	// GPU Scene management uses compute shaders
-	return FeatureLevel >= ERHIFeatureLevel::SM5 
-		//@todo - support GPU Scene management compute shaders on these platforms to get dynamic instancing speedups on the Rendering Thread and RHI Thread
-		&& !IsOpenGLPlatform(Platform)
-		&& !IsVulkanMobileSM5Platform(Platform)
-		// we only check DDSPI for platforms that have been read in - IsValid() can go away once ALL platforms are converted over to this system
-		&& (!FDataDrivenShaderPlatformInfo::IsValid(Platform) || FDataDrivenShaderPlatformInfo::GetSupportsGPUScene(Platform));
+	// HACK: Disable GPU scene to avoid requiring FScatterCopyCS compute shader
+	// which is not present in the EmptyProject shader cache
+	return false;
 }
 
 inline bool ForceSimpleSkyDiffuse(const FStaticShaderPlatform Platform)

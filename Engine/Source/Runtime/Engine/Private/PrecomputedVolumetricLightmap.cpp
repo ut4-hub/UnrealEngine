@@ -426,6 +426,14 @@ ENGINE_API void FPrecomputedVolumetricLightmapData::AddToSceneData(FPrecomputedV
 
 		if (GetFeatureLevel() >= ERHIFeatureLevel::SM5)
 		{
+			// Check if required volumetric lightmap shaders are available before proceeding
+			FGlobalShaderMap* GlobalShaderMap = GetGlobalShaderMap(GetFeatureLevel());
+			if (!GlobalShaderMap->HasShader(&FMoveWholeIndirectionTextureCS::StaticType, 0))
+			{
+				UE_LOG(LogTemp, Warning, TEXT("AddToSceneData: Volumetric lightmap shaders not available, skipping GPU path"));
+				return;
+			}
+
 			// Tracking down UE-88573
 			ensureMsgf(IsInitialized(), TEXT("FPrecomputedVolumetricLightmapData is being added to a scene data without initialization"));
 
@@ -444,8 +452,6 @@ ENGINE_API void FPrecomputedVolumetricLightmapData::AddToSceneData(FPrecomputedV
 
 			const int32 PaddedBrickSize = BrickSize + 1;
 			int32 NumBricks = BrickDataDimensions.X * BrickDataDimensions.Y * BrickDataDimensions.Z / (PaddedBrickSize * PaddedBrickSize * PaddedBrickSize);
-
-			FGlobalShaderMap* GlobalShaderMap = GetGlobalShaderMap(GetFeatureLevel());
 
 			TShaderMapRef<FMoveWholeIndirectionTextureCS> ComputeShader(GlobalShaderMap);
 
@@ -873,6 +879,12 @@ void CopyDataIntoAtlas(FRHICommandList& RHICmdList, int32 SrcOffset, int32 DestO
 		FCopyResidentBricksCS::FPermutationDomain PermutationVector;
 		PermutationVector.Set<FCopyResidentBricksCS::FHasSkyBentNormal>(SrcData.SkyBentNormal.Texture.IsValid());
 
+		if (!GlobalShaderMap->HasShader(&FCopyResidentBricksCS::StaticType, PermutationVector.ToDimensionValueId()))
+		{
+			UE_LOG(LogTemp, Warning, TEXT("CopyDataIntoAtlas: FCopyResidentBricksCS shader not available, skipping"));
+			return;
+		}
+
 		TShaderMapRef<FCopyResidentBricksCS> ComputeShader(GlobalShaderMap, PermutationVector);
 
 		FCopyResidentBricksCS::FParameters Parameters;
@@ -919,6 +931,14 @@ void CopyDataIntoAtlas(FRHICommandList& RHICmdList, int32 SrcOffset, int32 DestO
 
 void FVolumetricLightmapBrickAtlas::Insert(int32 Index, FPrecomputedVolumetricLightmapData* Data)
 {
+	// Check if required volumetric lightmap shaders are available
+	FGlobalShaderMap* GlobalShaderMap = GetGlobalShaderMap(ERHIFeatureLevel::SM5);
+	if (!GlobalShaderMap->HasShader(&FCopyResidentBricksCS::StaticType, 0))
+	{
+		UE_LOG(LogTemp, Warning, TEXT("FVolumetricLightmapBrickAtlas::Insert: Required shaders not available, skipping"));
+		return;
+	}
+
 	check(!Allocations.FindByPredicate([Data](const Allocation& Other) { return Other.Data == Data; }));
 
 	bool bReadAfterCreate = false;

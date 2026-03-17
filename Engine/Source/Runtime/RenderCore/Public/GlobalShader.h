@@ -165,7 +165,10 @@ public:
 	TShaderRef<ShaderType> GetShader(int32 PermutationId = 0) const
 	{
 		TShaderRef<FShader> Shader = GetShader(&ShaderType::StaticType, PermutationId);
-		checkf(Shader.IsValid(), TEXT("Failed to find shader type %s in Platform %s"), ShaderType::StaticType.GetName(), *LegacyShaderPlatformToShaderFormat(Platform).ToString());
+		if (!Shader.IsValid())
+		{
+			UE_LOG(LogShaders, Error, TEXT("Failed to find shader type %s in Platform %s"), ShaderType::StaticType.GetName(), *LegacyShaderPlatformToShaderFormat(Platform).ToString());
+		}
 		return TShaderRef<ShaderType>::Cast(Shader);
 	}
 

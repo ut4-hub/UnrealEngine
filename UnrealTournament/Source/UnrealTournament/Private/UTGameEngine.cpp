@@ -787,7 +787,7 @@ void UUTGameEngine::IndexExpansionContent()
 			bool bValidPak = false;
 
 			FString PakFilename = FPaths::GetBaseFilename(PakPath);
-			if (!PakFilename.StartsWith(TEXT("UnrealTournament-"), ESearchCase::IgnoreCase))
+			if (!PakFilename.StartsWith(TEXT("UnrealTournament-"), ESearchCase::IgnoreCase) && !PakFilename.StartsWith(TEXT("Engine-"), ESearchCase::IgnoreCase))
 			{
 				bValidPak = CheckVersionOfPakFile(PakFilename);
 				if (bValidPak)

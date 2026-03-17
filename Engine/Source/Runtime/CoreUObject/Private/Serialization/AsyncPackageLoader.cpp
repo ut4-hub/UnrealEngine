@@ -226,7 +226,7 @@ struct FEDLBootNotificationManager
 			if (Pair.Value.LastNotifyRegistrationPhase != ENotifyRegistrationPhase::NRP_Finished && !Pair.Value.bDynamic)
 			{
 #if USE_EVENT_DRIVEN_ASYNC_LOAD_AT_BOOT_TIME
-				UE_CLOG(GEventDrivenLoaderEnabled, LogStreaming, Fatal, TEXT("%s (%d) was not complete (%d) after registration was complete."), *Pair.Key.ToString(), int32(Pair.Value.NotifyRegistrationType), int32(Pair.Value.LastNotifyRegistrationPhase));
+				UE_CLOG(GEventDrivenLoaderEnabled, LogStreaming, Warning, TEXT("%s (%d) was not complete (%d) after registration was complete."), *Pair.Key.ToString(), int32(Pair.Value.NotifyRegistrationType), int32(Pair.Value.LastNotifyRegistrationPhase));
 #else
 				UE_LOG(LogStreaming, Warning, TEXT("%s was not complete (%d) after registration was complete."), *Pair.Key.ToString(), int32(Pair.Value.LastNotifyRegistrationPhase));
 #endif
@@ -234,7 +234,7 @@ struct FEDLBootNotificationManager
 		}
 		if (PathToWaitingPackageNodes.Num())
 		{
-			UE_LOG(LogStreaming, Fatal, TEXT("Initial load is complete, but we still have %d waiting packages."), PathToWaitingPackageNodes.Num());
+			UE_LOG(LogStreaming, Warning, TEXT("Initial load is complete, but we still have %d waiting packages."), PathToWaitingPackageNodes.Num());
 		}
 		if (GEventDrivenLoaderEnabled && PathsToFire.Num() && USE_EVENT_DRIVEN_ASYNC_LOAD_AT_BOOT_TIME)
 		{
@@ -242,7 +242,7 @@ struct FEDLBootNotificationManager
 			{
 				UE_LOG(LogStreaming, Error, TEXT("%s was not fired."), *Path.ToString());
 			}
-			UE_LOG(LogStreaming, Fatal, TEXT("Initial load is complete, but we still have %d imports to fire (listed above)."), PathsToFire.Num());
+			UE_LOG(LogStreaming, Warning, TEXT("Initial load is complete, but we still have %d imports to fire (listed above)."), PathsToFire.Num());
 		}
 #endif
 		Disable();

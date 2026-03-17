@@ -4,6 +4,7 @@
 #include "UObject/Linker.h"
 #include "Serialization/StructuredArchive.h"
 #include "UObject/UObjectGlobals.h"
+#include "Misc/Paths.h"
 
 FPackageFileSummary::FPackageFileSummary()
 {
@@ -134,16 +135,41 @@ void operator<<(FStructuredArchive::FSlot Slot, FPackageFileSummary& Sum)
 #if WITH_EDITOR
 					if (!GAllowUnversionedContentInEditor)
 					{
-						// the editor cannot safely load unversioned content
-						UE_LOG(LogLinker, Warning, TEXT("Failed to read package file summary, the file \"%s\" is unversioned and we cannot safely load unversioned files in the editor."), *BaseArchive.GetArchiveName());
-						return;
+						// Allow legacy 4.15 content (no .uexp) in editor
+						FString ArchiveName = BaseArchive.GetArchiveName();
+						FString UExpPath = FPaths::ChangeExtension(ArchiveName, TEXT(".uexp"));
+						if (!FPaths::FileExists(UExpPath))
+						{
+							UE_LOG(LogLinker, Log, TEXT("Allowing unversioned legacy content in editor: %s"), *ArchiveName);
+						}
+						else
+						{
+							UE_LOG(LogLinker, Warning, TEXT("Failed to read package file summary, the file \"%s\" is unversioned and we cannot safely load unversioned files in the editor."), *BaseArchive.GetArchiveName());
+							return;
+						}
 					}
 #endif
-					// this file is unversioned, remember that, then use current versions
 					Sum.bUnversioned = true;
-					Sum.FileVersionUE4 = GPackageFileUE4Version;
-					Sum.FileVersionLicenseeUE4 = GPackageFileLicenseeUE4Version;
-					Sum.CustomVersionContainer = FCurrentCustomVersions::GetAll();
+					// Detect legacy 4.15 packages (no .uexp split file).
+					// Use version 505 to avoid reading fields that don't exist in 4.15:
+					// LocalizationId (v515), PreloadDeps (v506), TemplateIndex (v507), 64-bit sizes (v510).
+					{
+						FString ArchiveName = BaseArchive.GetArchiveName();
+						FString UExpPath = FPaths::ChangeExtension(ArchiveName, TEXT(".uexp"));
+						if (!FPaths::FileExists(UExpPath))
+						{
+							static const int32 LegacyVersion = 505;
+							UE_LOG(LogLinker, Log, TEXT("Legacy unversioned package (no .uexp): %s — version %d"), *ArchiveName, LegacyVersion);
+							Sum.FileVersionUE4 = LegacyVersion;
+							Sum.FileVersionLicenseeUE4 = 0;
+						}
+						else
+						{
+							Sum.FileVersionUE4 = GPackageFileUE4Version;
+							Sum.FileVersionLicenseeUE4 = GPackageFileLicenseeUE4Version;
+						}
+						Sum.CustomVersionContainer = FCurrentCustomVersions::GetAll();
+					}
 				}
 			}
 			else

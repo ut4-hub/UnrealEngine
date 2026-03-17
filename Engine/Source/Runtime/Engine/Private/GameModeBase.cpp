@@ -974,7 +974,10 @@ void AGameModeBase::PostLogin(APlayerController* NewPlayer)
 
 	UWorld* World = GetWorld();
 
-	NewPlayer->ClientCapBandwidth(NewPlayer->Player->CurrentNetSpeed);
+	if (NewPlayer->Player)
+	{
+		NewPlayer->ClientCapBandwidth(NewPlayer->Player->CurrentNetSpeed);
+	}
 
 	if (MustSpectate(NewPlayer))
 	{
@@ -983,10 +986,13 @@ void AGameModeBase::PostLogin(APlayerController* NewPlayer)
 	else
 	{
 		// If NewPlayer is not only a spectator and has a valid ID, add him as a user to the replay.
-		const FUniqueNetIdRepl& NewPlayerStateUniqueId = NewPlayer->PlayerState->GetUniqueId();
-		if (NewPlayerStateUniqueId.IsValid())
+		if (NewPlayer->PlayerState)
 		{
-			GetGameInstance()->AddUserToReplay(NewPlayerStateUniqueId.ToString());
+			const FUniqueNetIdRepl& NewPlayerStateUniqueId = NewPlayer->PlayerState->GetUniqueId();
+			if (NewPlayerStateUniqueId.IsValid())
+			{
+				GetGameInstance()->AddUserToReplay(NewPlayerStateUniqueId.ToString());
+			}
 		}
 	}
 

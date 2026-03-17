@@ -7025,7 +7025,8 @@ bool FPakPlatformFile::Initialize(IPlatformFile* Inner, const TCHAR* CmdLine)
 	ExcludedNonPakExtensions.Add(TEXT("ubulk"));
 	ExcludedNonPakExtensions.Add(TEXT("uexp"));
 	ExcludedNonPakExtensions.Add(TEXT("uptnl"));
-	ExcludedNonPakExtensions.Add(TEXT("ushaderbytecode"));
+	// Allow loose .ushaderbytecode files so shader code libraries can load outside paks
+	//ExcludedNonPakExtensions.Add(TEXT("ushaderbytecode"));
 #endif
 
 #if DISABLE_NONUFS_INI_WHEN_COOKED

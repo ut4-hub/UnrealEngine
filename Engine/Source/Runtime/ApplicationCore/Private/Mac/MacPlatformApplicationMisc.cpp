@@ -78,6 +78,12 @@ static bool InitIsAppHighResolutionCapable()
 
 EAppReturnType::Type MessageBoxExtImpl(EAppMsgType::Type MsgType, const TCHAR* Text, const TCHAR* Caption)
 {
+	// Skip modal dialogs in unattended mode to prevent blocking the game thread
+	if (FApp::IsUnattended())
+	{
+		UE_LOG(LogMac, Warning, TEXT("MessageBox suppressed (unattended): %s - %s"), Caption, Text);
+		return EAppReturnType::No;
+	}
 	FSlowHeartBeatScope SuspendHeartBeat;
 
 	SCOPED_AUTORELEASE_POOL;

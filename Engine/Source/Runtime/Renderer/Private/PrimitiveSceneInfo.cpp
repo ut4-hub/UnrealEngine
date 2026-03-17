@@ -7,6 +7,7 @@
 #include "PrimitiveSceneInfo.h"
 #include "PrimitiveSceneProxy.h"
 #include "Components/PrimitiveComponent.h"
+#include "Materials/Material.h"
 #include "SceneManagement.h"
 #include "SceneCore.h"
 #include "VelocityRendering.h"
@@ -299,8 +300,38 @@ void FPrimitiveSceneInfo::CacheMeshDrawCommands(FRHICommandListImmediate& RHICmd
 
 						check(!MeshRelevance.CommandInfosMask.Get(PassType));
 
-						uint64 BatchElementMask = ~0ull;
-						PassMeshProcessor->AddMeshBatch(Mesh, BatchElementMask, SceneInfo->Proxy);
+						// Skip mesh batches whose material render proxy has no complete shader map
+					// This prevents crashes in mesh processors that try to get the default material's shaders
+					{
+						const FMaterialRenderProxy* MeshMaterialProxy = Mesh.MaterialRenderProxy;
+						bool bHasValidMaterial = false;
+						while (MeshMaterialProxy)
+						{
+							const FMaterial* MeshMaterial = MeshMaterialProxy->GetMaterialNoFallback(Scene->GetFeatureLevel());
+							if (MeshMaterial && MeshMaterial->IsRenderingThreadShaderMapComplete())
+							{
+								bHasValidMaterial = true;
+								break;
+							}
+							MeshMaterialProxy = MeshMaterialProxy->GetFallback(Scene->GetFeatureLevel());
+						}
+						// Also check if the default material has a valid shader map, since many mesh processors fall back to it
+						if (bHasValidMaterial)
+						{
+							const FMaterialRenderProxy* DefaultProxy = UMaterial::GetDefaultMaterial(MD_Surface)->GetRenderProxy();
+							const FMaterial* DefaultMat = DefaultProxy ? DefaultProxy->GetMaterialNoFallback(Scene->GetFeatureLevel()) : nullptr;
+							if (!DefaultMat || !DefaultMat->IsRenderingThreadShaderMapComplete())
+							{
+								bHasValidMaterial = false;
+							}
+						}
+						if (!bHasValidMaterial)
+						{
+							continue;
+						}
+					}
+					uint64 BatchElementMask = ~0ull;
+					PassMeshProcessor->AddMeshBatch(Mesh, BatchElementMask, SceneInfo->Proxy);
 
 						if (CommandInfo.CommandIndex != -1 || CommandInfo.StateBucketId != -1)
 						{

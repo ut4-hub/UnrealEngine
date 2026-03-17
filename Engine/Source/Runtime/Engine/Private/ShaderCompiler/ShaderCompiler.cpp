@@ -5345,7 +5345,14 @@ void VerifyGlobalShaders(EShaderPlatform Platform, const ITargetPlatform* Target
 			{
 				if (bErrorOnMissing)
 				{
-					UE_LOG(LogShaders, Fatal, TEXT("Missing global shader %s's permutation %i, Please make sure cooking was successful."),
+					if (FPlatformProperties::RequiresCookedData())
+					{
+						// On cooked platforms, skip compilation - shader compiler is not available
+						UE_LOG(LogShaders, Warning, TEXT("Missing global shader %s's permutation %i on cooked platform, skipping."),
+							GlobalShaderType->GetName(), PermutationId);
+						continue;
+					}
+					UE_LOG(LogShaders, Error, TEXT("Missing global shader %s's permutation %i, will compile at runtime."),
 						GlobalShaderType->GetName(), PermutationId);
 				}
 
@@ -5394,6 +5401,11 @@ void VerifyGlobalShaders(EShaderPlatform Platform, const ITargetPlatform* Target
 
 				if (bErrorOnMissing)
 				{
+					if (FPlatformProperties::RequiresCookedData())
+					{
+						UE_LOG(LogShaders, Warning, TEXT("Missing global shader pipeline %s on cooked platform, skipping."), Pipeline->GetName());
+						continue;
+					}
 					UE_LOG(LogShaders, Fatal, TEXT("Missing global shader pipeline %s, Please make sure cooking was successful."), Pipeline->GetName());
 				}
 
