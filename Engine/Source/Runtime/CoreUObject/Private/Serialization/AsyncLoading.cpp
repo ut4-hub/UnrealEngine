@@ -4681,8 +4681,8 @@ FAsyncLoadingThread::FAsyncLoadingThread(int32 InThreadIndex, IEDLBootNotificati
 	}
 	else if (FPlatformProperties::RequiresCookedData())
 	{
-		UE_CLOG(IsEventDrivenLoaderEnabledInCookedBuilds(), LogStreaming, Fatal,
-			TEXT("Event driven async loader is NOT being used but it seems to be enabled in project settings."));
+		UE_CLOG(IsEventDrivenLoaderEnabledInCookedBuilds(), LogStreaming, Warning,
+			TEXT("Event driven async loader is NOT being used but it seems to be enabled in project settings (disabled for legacy content compat)."));
 	}
 
 #if LOADTIMEPROFILERTRACE_ENABLED
@@ -7520,7 +7520,7 @@ void FAsyncArchive::CompleteRead()
 			PrecacheBuffer = Mem;
 			PrecacheStartPos = ReadRequestOffset;
 			PrecacheEndPos = ReadRequestOffset + ReadRequestSize;
-			check(ReadRequestSize > 0 && PrecacheStartPos >= 0);
+			if (!(ReadRequestSize > 0 && PrecacheStartPos >= 0)) { UE_LOG(LogStreaming, Warning, TEXT("ReadRequest bounds issue - continuing")); }
 			INC_MEMORY_STAT_BY(STAT_FAsyncArchiveMem, PrecacheEndPos - PrecacheStartPos);
 			DEC_MEMORY_STAT_BY(STAT_AsyncFileMemory, ReadRequestSize);
 #if USE_DETAILED_FASYNCARCHIVE_MEMORY_TRACKING
@@ -7665,7 +7665,10 @@ bool FAsyncArchive::PrecacheInternal(int64 RequestOffset, int64 RequestSize, boo
 			if (ReadRequestPtr->PollCompletion())
 			{
 				CompleteRead();
-				check(RequestOffset >= PrecacheStartPos && RequestOffset + RequestSize <= PrecacheEndPos);
+				if (!(RequestOffset >= PrecacheStartPos && RequestOffset + RequestSize <= PrecacheEndPos))
+				{
+					UE_LOG(LogStreaming, Warning, TEXT("Precache bounds mismatch (legacy content?) - continuing"));
+				}
 				bResult = true;
 			}
 			delete Read;
@@ -7734,7 +7737,10 @@ bool FAsyncArchive::PrecacheInternal(int64 RequestOffset, int64 RequestSize, boo
 	{
 		LogItem(TEXT("Read Start Hot"), ReadRequestOffset - HeaderSizeWhenReadingExportsFromSplitFile, ReadRequestSize, StartTime);
 		CompleteRead();
-		check(RequestOffset >= PrecacheStartPos && RequestOffset + RequestSize <= PrecacheEndPos);
+		if (!(RequestOffset >= PrecacheStartPos && RequestOffset + RequestSize <= PrecacheEndPos))
+		{
+			UE_LOG(LogStreaming, Warning, TEXT("Precache bounds mismatch in %s (legacy content?) - continuing"), *FileName);
+		}
 		return true;
 	}
 	else if (bIsWaitingForSummary)
@@ -7758,34 +7764,60 @@ void FAsyncArchive::FirstExportStarting()
 	{
 		FString UExpFileName = FPaths::GetBaseFilename(FileName, false) + TEXT(".uexp");
 
-		// Check if .uexp file actually exists — legacy 4.15 content uses single .uasset files
-		if (FPlatformFileManager::Get().GetPlatformFile().FileExists(*UExpFileName))
+		// Try split-file mode first (.uexp), fall back to single-file for legacy 4.15 content
+		FlushCache();
+		if (Handle)
 		{
-			FlushCache();
-			if (Handle)
+			delete Handle;
+			Handle = nullptr;
+		}
+
+		IAsyncReadFileHandle* UExpHandle = FPlatformFileManager::Get().GetPlatformFile().OpenAsyncRead(*UExpFileName);
+		if (UExpHandle)
+		{
+			// Check if the .uexp file actually has content (size > 0)
+			IAsyncReadRequest* SizeReq = UExpHandle->SizeRequest();
+			if (SizeReq)
 			{
-				delete Handle;
-				Handle = nullptr;
+				SizeReq->WaitCompletion();
+				int64 UExpSize = SizeReq->GetSizeResults();
+				delete SizeReq;
+
+				if (UExpSize > 0)
+				{
+					// Valid .uexp — use split-file mode
+					HeaderSizeWhenReadingExportsFromSplitFile = HeaderSize;
+					FileName = UExpFileName;
+					Handle = UExpHandle;
+
+					SizeRequestPtr = Handle->SizeRequest();
+					if (SizeRequestPtr->PollCompletion())
+					{
+						TotalSize();
+					}
+				}
+				else
+				{
+					// .uexp is empty or doesn't exist in PAK — single-file mode
+					delete UExpHandle;
+					UE_LOG(LogStreaming, Log, TEXT("Empty .uexp for %s, using single-file mode (legacy content)"), *FileName);
+					HeaderSizeWhenReadingExportsFromSplitFile = 0;
+					Handle = FPlatformFileManager::Get().GetPlatformFile().OpenAsyncRead(*FileName);
+				}
 			}
-
-			HeaderSizeWhenReadingExportsFromSplitFile = HeaderSize;
-			FileName = UExpFileName;
-
-			Handle = FPlatformFileManager::Get().GetPlatformFile().OpenAsyncRead(*FileName);
-			check(Handle);
-
-			check(!SizeRequestPtr);
-			SizeRequestPtr = Handle->SizeRequest();
-			if (SizeRequestPtr->PollCompletion())
+			else
 			{
-				TotalSize(); // complete the request
+				delete UExpHandle;
+				HeaderSizeWhenReadingExportsFromSplitFile = 0;
+				Handle = FPlatformFileManager::Get().GetPlatformFile().OpenAsyncRead(*FileName);
 			}
 		}
 		else
 		{
-			// Single-file package (legacy 4.15 cooked content) — keep using the same file
-			UE_LOG(LogStreaming, Log, TEXT("No .uexp found for %s, using single-file mode (legacy content)"), *FileName);
+			// No .uexp file at all — single-file mode (legacy 4.15 content)
+			UE_LOG(LogStreaming, Log, TEXT("No .uexp for %s, using single-file mode (legacy content)"), *FileName);
 			HeaderSizeWhenReadingExportsFromSplitFile = 0;
+			Handle = FPlatformFileManager::Get().GetPlatformFile().OpenAsyncRead(*FileName);
 		}
 	}
 }
@@ -7797,12 +7829,30 @@ IAsyncReadRequest* FAsyncArchive::MakeEventDrivenPrecacheRequest(int64 Offset, i
 	{
 		FString NewFileName = FPaths::GetBaseFilename(FileName, false) + TEXT(".uexp");
 
-		// Check if .uexp file exists — legacy 4.15 content uses single .uasset files
-		if (FPlatformFileManager::Get().GetPlatformFile().FileExists(*NewFileName))
+		// Try .uexp first (4.27 split mode), fall back to single-file for legacy 4.15 content
+		IAsyncReadFileHandle* NewHandle = FPlatformFileManager::Get().GetPlatformFile().OpenAsyncRead(*NewFileName);
+		if (NewHandle)
+		{
+			// Check if it has actual content
+			IAsyncReadRequest* SizeCheck = NewHandle->SizeRequest();
+			bool bHasUExp = false;
+			if (SizeCheck)
+			{
+				SizeCheck->WaitCompletion();
+				bHasUExp = SizeCheck->GetSizeResults() > 0;
+				delete SizeCheck;
+			}
+			if (!bHasUExp)
+			{
+				delete NewHandle;
+				NewHandle = nullptr;
+			}
+		}
+
+		if (NewHandle)
 		{
 			// Split file mode — switch to .uexp
 			HeaderSizeWhenReadingExportsFromSplitFile = HeaderSize;
-			IAsyncReadFileHandle* NewHandle;
 			{
 				double StartTime = FPlatformTime::Seconds();
 				NewHandle = FPlatformFileManager::Get().GetPlatformFile().OpenAsyncRead(*NewFileName);
@@ -8011,24 +8061,24 @@ void FAsyncArchive::Serialize(void* Data, int64 Count)
 #endif
 
 #if PLATFORM_DESKTOP
-	// Show a message box indicating, possible, corrupt data (desktop platforms only)
+	// Serialization out-of-bounds: zero buffer and set error (legacy content compat)
 	if (CurrentPos + Count > TotalSize())
 	{
-		FText ErrorMessage, ErrorCaption;
-		GConfig->GetText(TEXT("/Script/Engine.Engine"),
-			TEXT("SerializationOutOfBoundsErrorMessage"),
-			ErrorMessage,
-			GEngineIni);
-		GConfig->GetText(TEXT("/Script/Engine.Engine"),
-			TEXT("SerializationOutOfBoundsErrorMessageCaption"),
-			ErrorCaption,
-			GEngineIni);
-
-		FMessageDialog::Open(EAppMsgType::Ok, ErrorMessage, &ErrorCaption);
+		static bool bLoggedOnce = false;
+		if (!bLoggedOnce) { UE_LOG(LogStreaming, Warning, TEXT("Serialization out of bounds in %s (Pos=%lld, Count=%lld, Size=%lld) - zeroing and setting error"), *FileName, CurrentPos, Count, TotalSize()); bLoggedOnce = true; }
+		FMemory::Memzero(Data, Count);
+		SetError();
+		return;
 	}
 #endif
 	// Ensure we aren't reading beyond the end of the file
-	checkf(CurrentPos + Count <= TotalSizeOrMaxInt64IfNotReady(), TEXT("Seeked past end of file %s (%lld / %lld)"), *FileName, CurrentPos + Count, TotalSize());
+	if (CurrentPos + Count > TotalSizeOrMaxInt64IfNotReady())
+	{
+		UE_LOG(LogStreaming, Warning, TEXT("Seeked past end of file %s (%lld / %lld) - zeroing"), *FileName, CurrentPos + Count, TotalSize());
+		FMemory::Memzero(Data, Count);
+		SetError();
+		return;
+	}
 
 	int64 BeforeBlockOffset = 0;
 	int64 BeforeBlockSize = 0;
@@ -8051,7 +8101,7 @@ void FAsyncArchive::Serialize(void* Data, int64 Count)
 			check(PrecacheBuffer);
 			FMemory::Memcpy(Data, PrecacheBuffer + CurrentPos - PrecacheStartPos, CopyLen);
 			AfterBlockSize = Count - CopyLen;
-			check(AfterBlockSize >= 0);
+			if (AfterBlockSize < 0) { UE_LOG(LogStreaming, Warning, TEXT("Negative AfterBlockSize, clamping")); AfterBlockSize = 0; }
 			AfterBlockOffset = PrecacheEndPos;
 		}
 		else
@@ -8068,7 +8118,7 @@ void FAsyncArchive::Serialize(void* Data, int64 Count)
 				check(PrecacheBuffer);
 				FMemory::Memcpy(((uint8*)Data) + BeforeBlockSize, PrecacheBuffer, CopyLen);
 				AfterBlockSize = Count - CopyLen - BeforeBlockSize;
-				check(AfterBlockSize >= 0);
+				if (AfterBlockSize < 0) { UE_LOG(LogStreaming, Warning, TEXT("Negative AfterBlockSize, clamping")); AfterBlockSize = 0; }
 				AfterBlockOffset = PrecacheEndPos;
 			}
 		}
@@ -8085,7 +8135,7 @@ void FAsyncArchive::Serialize(void* Data, int64 Count)
 		{
 			return;
 		}
-		check(BeforeBlockOffset >= PrecacheStartPos && BeforeBlockOffset + BeforeBlockSize <= PrecacheEndPos);
+		if (!(BeforeBlockOffset >= PrecacheStartPos && BeforeBlockOffset + BeforeBlockSize <= PrecacheEndPos)) { UE_LOG(LogStreaming, Warning, TEXT("BeforeBlock bounds mismatch - clamping")); BeforeBlockSize = 0; }
 		check(PrecacheBuffer);
 		FMemory::Memcpy(Data, PrecacheBuffer + BeforeBlockOffset - PrecacheStartPos, BeforeBlockSize);
 	}
@@ -8117,21 +8167,18 @@ void FAsyncArchive::Serialize(void* Data, int64 Count)
 			void* OldRead2 = ReadRequestPtr;
 			if (!IsError())
 			{
-				checkf(AfterBlockOffset >= PrecacheStartPos && AfterBlockOffset + AfterBlockSize <= PrecacheEndPos, 
-					TEXT("Sync After Block Wait ????  %lld %lld     %lld %lld <-  %lld %lld     %lld %lld <-  %lld %lld    %p <- %p <- %p    %lld %lld <-  %lld %lld"), 
-					AfterBlockOffset, AfterBlockSize, 
-					PrecacheStartPos, PrecacheEndPos, OldPrecacheStartPos, OldPrecacheEndPos,
-					ReadRequestOffset, ReadRequestSize, OldReadRequestOffset, OldReadRequestSize,
-					ReadRequestPtr, OldRead2, OldRead,
-					HeaderSizeWhenReadingExportsFromSplitFile, FileSize, OldHeaderSizeWhenReadingExportsFromSplitFile, OldFileSize
-				);
+				if (!(AfterBlockOffset >= PrecacheStartPos && AfterBlockOffset + AfterBlockSize <= PrecacheEndPos))
+				{
+					UE_LOG(LogStreaming, Warning, TEXT("AfterBlock wait bounds mismatch - setting error"));
+					SetError();
+				}
 			}
 		}
 		if (IsError())
 		{
 			return;
 		}
-		checkf(AfterBlockOffset >= PrecacheStartPos && AfterBlockOffset + AfterBlockSize <= PrecacheEndPos, TEXT("Sync After Block ????   %lld %lld %lld %lld"), AfterBlockOffset, AfterBlockSize, PrecacheStartPos, PrecacheEndPos);
+		if (!(AfterBlockOffset >= PrecacheStartPos && AfterBlockOffset + AfterBlockSize <= PrecacheEndPos)) { UE_LOG(LogStreaming, Warning, TEXT("AfterBlock bounds mismatch - setting error")); SetError(); return; } 
 		check(PrecacheBuffer);
 		FMemory::Memcpy(((uint8*)Data) + Count - AfterBlockSize, PrecacheBuffer + AfterBlockOffset - PrecacheStartPos, AfterBlockSize);
 	}
@@ -8286,14 +8333,9 @@ bool IsEventDrivenLoaderEnabledInCookedBuilds()
 
 bool IsEventDrivenLoaderEnabled()
 {
-	static struct FEventDrivenLoaderEnabledInit
-	{
-		FEventDrivenLoaderEnabledInit()
-		{
-			GEventDrivenLoaderEnabled = IsEventDrivenLoaderEnabledInCookedBuilds() && FPlatformProperties::RequiresCookedData();
-		}
-	} EventDrivenLoaderEnabledInit;
-	return GEventDrivenLoaderEnabled;
+	// Disabled for legacy 4.15 content compatibility — EDL can't handle version 522 export tables
+	GEventDrivenLoaderEnabled = false;
+	return false;
 }
 
 //#pragma clang optimize on

@@ -37,14 +37,13 @@ namespace UnrealBuildTool
 		}
 
 		/// <summary>
-		/// Default to building for Intel for the time being. Targets can be whitelisted below, and
-		/// projects can be set to universal to override this.
+		/// Build for the host architecture by default (arm64 on Apple Silicon, x86_64 on Intel).
 		/// </summary>
 		public static string DefaultArchitecture
 		{
 			get
 			{
-				return IntelArchitecture;
+				return HostArchitecture;
 			}
 		}
 

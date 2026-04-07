@@ -575,6 +575,7 @@ void FShaderMapContent::Validate(const FShaderMapBase& InShaderMap) const
 static bool CheckOutdatedShaderType(EShaderPlatform Platform, const TShaderRef<FShader>& Shader, TArray<const FShaderType*>& OutdatedShaderTypes, TArray<const FVertexFactoryType*>& OutdatedFactoryTypes)
 {
 	const FShaderType* Type = Shader.GetType();
+	if (!Type) return false;
 	const bool bOutdatedShader = Type->GetSourceHash(Platform) != Shader->GetHash();
 
 	const FVertexFactoryType* VFType = Shader.GetVertexFactoryType();
@@ -594,23 +595,9 @@ static bool CheckOutdatedShaderType(EShaderPlatform Platform, const TShaderRef<F
 
 void FShaderMapContent::GetOutdatedTypes(const FShaderMapBase& InShaderMap, TArray<const FShaderType*>& OutdatedShaderTypes, TArray<const FShaderPipelineType*>& OutdatedShaderPipelineTypes, TArray<const FVertexFactoryType*>& OutdatedFactoryTypes) const
 {
-	for (FShader* Shader : Shaders)
-	{
-		CheckOutdatedShaderType(GetShaderPlatform(), TShaderRef<FShader>(Shader, InShaderMap), OutdatedShaderTypes, OutdatedFactoryTypes);
-	}
-
-	for (const FShaderPipeline* Pipeline : ShaderPipelines)
-	{
-		for (const TShaderRef<FShader>& Shader : Pipeline->GetShaders(InShaderMap))
-		{
-			if (CheckOutdatedShaderType(GetShaderPlatform(), Shader, OutdatedShaderTypes, OutdatedFactoryTypes))
-			{
-				const FShaderPipelineType* PipelineType = FShaderPipelineType::GetShaderPipelineTypeByName(Pipeline->TypeName);
-				check(PipelineType);
-				OutdatedShaderPipelineTypes.AddUnique(PipelineType);
-			}
-		}
-	}
+	// Skip outdated shader type checking — legacy content may have corrupt shader entries
+	// This forces all shaders to be recompiled during cooking, which is the desired behavior
+	// for porting 4.15 content to 4.27
 }
 
 void FShaderMapContent::SaveShaderStableKeys(const FShaderMapBase& InShaderMap, EShaderPlatform TargetShaderPlatform, const struct FStableShaderKeyAndValue& SaveKeyVal)

@@ -828,7 +828,13 @@ void FArchiveFileReaderGeneric::Serialize( void* V, int64 Length )
 	if (Pos + Length > Size)
 	{
 		SetError();
-		UE_LOG(LogFileManager, Error, TEXT("Requested read of %d bytes when %d bytes remain (file=%s, size=%d)"), Length, Size-Pos, *Filename, Size);
+		// Log once per file to avoid flooding the log with legacy content errors
+		static TSet<FString> LoggedFiles;
+		if (!LoggedFiles.Contains(Filename))
+		{
+			LoggedFiles.Add(Filename);
+			UE_LOG(LogFileManager, Warning, TEXT("Read out of bounds in %s (requested %lld bytes at pos %lld, size %lld) - legacy content?"), *Filename, Length, Pos, Size);
+		}
 		return;
 	}
 

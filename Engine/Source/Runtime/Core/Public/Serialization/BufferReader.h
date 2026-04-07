@@ -49,8 +49,17 @@ public:
 	}
 	void Serialize(void* Data, int64 Num) final
 	{
-		check(ReaderPos >= 0);
-		check(ReaderPos + Num <= ReaderSize);
+		if (IsError())
+		{
+			FMemory::Memzero(Data, Num);
+			return;
+		}
+		if (ReaderPos < 0 || ReaderPos + Num > ReaderSize)
+		{
+			SetError();
+			FMemory::Memzero(Data, Num);
+			return;
+		}
 		FMemory::Memcpy(Data, (uint8*)ReaderData + ReaderPos, Num);
 		ReaderPos += Num;
 	}

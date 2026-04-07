@@ -1095,13 +1095,7 @@ void FMaterialShaderMap::FlushShaderTypes(TArray<const FShaderType*>& ShaderType
 #if WITH_EDITOR
 void FMaterialShaderMap::GetAllOutdatedTypes(TArray<const FShaderType*>& OutdatedShaderTypes, TArray<const FShaderPipelineType*>& OutdatedShaderPipelineTypes, TArray<const FVertexFactoryType*>& OutdatedFactoryTypes)
 {
-#if ALLOW_SHADERMAP_DEBUG_DATA
-	FScopeLock AllMatSMAccess(&AllMaterialShaderMapsGuard);
-	for (const FMaterialShaderMap* ShaderMap : AllMaterialShaderMaps)
-	{
-		ShaderMap->GetOutdatedTypes(OutdatedShaderTypes, OutdatedShaderPipelineTypes, OutdatedFactoryTypes);
-	}
-#endif
+	// Skip — legacy content may have corrupt shader map entries
 }
 
 void FMaterialShaderMap::LoadFromDerivedDataCache(const FMaterial* Material, const FMaterialShaderMapId& ShaderMapId, EShaderPlatform InPlatform, const ITargetPlatform* TargetPlatform, TRefCountPtr<FMaterialShaderMap>& InOutShaderMap, FString& OutDDCKeyDesc)

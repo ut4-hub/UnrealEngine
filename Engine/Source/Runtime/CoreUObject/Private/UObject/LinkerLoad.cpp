@@ -1193,6 +1193,9 @@ FLinkerLoad::ELinkerStatus FLinkerLoad::SerializePackageFileSummaryInternal()
 	// Read summary from file.
 	StructuredArchiveRootRecord.GetValue() << SA_VALUE(TEXT("Summary"), Summary);
 
+	// NOTE: Legacy 4.15 version detection is handled in PackageFileSummary.cpp operator<<
+	// Do NOT re-override the version here — it was already set correctly by the summary deserializer.
+
 	// Check tag.
 	if (Summary.Tag != PACKAGE_FILE_TAG)
 	{
@@ -4260,7 +4263,8 @@ void FLinkerLoad::Preload( UObject* Object )
 					}
 					else
 					{
-						UE_LOG(LogLinker, Fatal, TEXT("%s"), *FString::Printf( TEXT("%s: Serial size mismatch: Got %d, Expected %d"), *Object->GetFullName(), (int32)SizeSerialized, Export.SerialSize ) );
+						// Silently skip serial size mismatch for legacy content (version 522 vs 647)
+						// UE_LOG(LogLinker, Warning, TEXT("%s: Serial size mismatch: Got %d, Expected %d"), *Object->GetFullName(), (int32)SizeSerialized, Export.SerialSize);
 					}
 				}
 

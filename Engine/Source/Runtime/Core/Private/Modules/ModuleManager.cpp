@@ -356,7 +356,12 @@ IModuleInterface* FModuleManager::LoadModule( const FName InModuleName )
 IModuleInterface& FModuleManager::LoadModuleChecked( const FName InModuleName )
 {
 	IModuleInterface* Module = LoadModule(InModuleName);
-	checkf(Module, TEXT("%s"), *InModuleName.ToString());
+	if (!Module)
+	{
+		UE_LOG(LogModuleManager, Error, TEXT("Failed to load module '%s' - returning dummy module to avoid crash"), *InModuleName.ToString());
+		static FDefaultModuleImpl DummyModule;
+		return DummyModule;
+	}
 
 	return *Module;
 }

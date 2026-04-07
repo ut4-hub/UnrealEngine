@@ -150,13 +150,26 @@ void operator<<(FStructuredArchive::FSlot Slot, FPackageFileSummary& Sum)
 					}
 #endif
 					Sum.bUnversioned = true;
-					// Detect legacy 4.15 packages (no .uexp split file).
-					// Use version 505 to avoid reading fields that don't exist in 4.15:
-					// LocalizationId (v515), PreloadDeps (v506), TemplateIndex (v507), 64-bit sizes (v510).
+					// For unversioned packages, assign current engine version.
+					// Only apply legacy 4.15 detection (version 505) for files that are
+					// clearly on the filesystem (not FBufferReader/PAK archives) and have
+					// no .uexp split file AND are not engine content.
 					{
 						FString ArchiveName = BaseArchive.GetArchiveName();
-						FString UExpPath = FPaths::ChangeExtension(ArchiveName, TEXT(".uexp"));
-						if (!FPaths::FileExists(UExpPath))
+						bool bCanCheckFilesystem = ArchiveName.Contains(TEXT("/")) || ArchiveName.Contains(TEXT("\\"));
+						bool bIsLegacy = false;
+
+						if (bCanCheckFilesystem)
+						{
+							bool bIsEngineContent = ArchiveName.Contains(TEXT("/Engine/")) || ArchiveName.Contains(TEXT("\\Engine\\"));
+							if (!bIsEngineContent)
+							{
+								FString UExpPath = FPaths::ChangeExtension(ArchiveName, TEXT(".uexp"));
+								bIsLegacy = !FPaths::FileExists(UExpPath);
+							}
+						}
+
+						if (bIsLegacy)
 						{
 							static const int32 LegacyVersion = 505;
 							UE_LOG(LogLinker, Log, TEXT("Legacy unversioned package (no .uexp): %s — version %d"), *ArchiveName, LegacyVersion);

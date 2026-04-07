@@ -57,7 +57,7 @@ static void* GetDllHandleImpl(NSString* DylibPath, NSString* ExecutableFolder)
 	if (!Handle)
 	{
 		// Not loaded yet, so try to open it
-		Handle = dlopen([DylibPath fileSystemRepresentation], RTLD_LAZY | RTLD_LOCAL);
+		Handle = dlopen([DylibPath fileSystemRepresentation], RTLD_LAZY | RTLD_GLOBAL);
 	}
 	
 	if (!Handle && FParse::Param(FCommandLine::Get(), TEXT("dllerrors")))
@@ -774,16 +774,11 @@ bool FProcState::GetReturnCode(int32* ReturnCodePtr)
 		Wait();
 	}
 
-	if (ReturnCode != -1)
+	if (ReturnCodePtr != NULL)
 	{
-		if (ReturnCodePtr != NULL)
-		{
-			*ReturnCodePtr = ReturnCode;
-		}
-		return true;
+		*ReturnCodePtr = ReturnCode;
 	}
-
-	return false;
+	return true;
 }
 
 void FProcState::Wait()

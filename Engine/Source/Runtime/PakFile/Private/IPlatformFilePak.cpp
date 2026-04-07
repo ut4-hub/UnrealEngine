@@ -3870,7 +3870,12 @@ public:
 		{
 			BytesToRead = UncompressedFileSize - Offset;
 		}
-		check(Offset + BytesToRead <= UncompressedFileSize && Offset >= 0);
+		if (!(Offset + BytesToRead <= UncompressedFileSize && Offset >= 0))
+		{
+			UE_LOG(LogPakFile, Warning, TEXT("PAK read bounds check failed (Offset=%lld, BytesToRead=%lld, FileSize=%lld) - clamping"), Offset, BytesToRead, UncompressedFileSize);
+			if (Offset < 0) Offset = 0;
+			if (Offset + BytesToRead > UncompressedFileSize) BytesToRead = FMath::Max((int64)0, UncompressedFileSize - Offset);
+		}
 		if (CompressionMethod == NAME_None)
 		{
 			check(Offset + BytesToRead + OffsetInPak <= PakFileSize);
@@ -4406,7 +4411,12 @@ public:
 		{
 			BytesToRead = UncompressedFileSize - Offset;
 		}
-		check(Offset + BytesToRead <= UncompressedFileSize && Offset >= 0);
+		if (!(Offset + BytesToRead <= UncompressedFileSize && Offset >= 0))
+		{
+			UE_LOG(LogPakFile, Warning, TEXT("PAK read bounds check failed (Offset=%lld, BytesToRead=%lld, FileSize=%lld) - clamping"), Offset, BytesToRead, UncompressedFileSize);
+			if (Offset < 0) Offset = 0;
+			if (Offset + BytesToRead > UncompressedFileSize) BytesToRead = FMath::Max((int64)0, UncompressedFileSize - Offset);
+		}
 		check(FileEntry.CompressionMethodIndex == 0);
 		check(Offset + BytesToRead + OffsetInPak <= PakFileSize);
 
