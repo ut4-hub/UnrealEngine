@@ -1,8 +1,21 @@
-# UT4 → UE 5.6: Build Infrastructure and C++ Port
+# UT4 → UE 5.8: Build Infrastructure and C++ Port
 
 **Date:** 2026-07-18
 **Status:** Design — approved for planning
-**Scope:** P0 (build infrastructure) + P1 (UT4 C++ port to UE 5.6), specified together
+**Scope:** P0 (build infrastructure) + P1 (UT4 C++ port to UE 5.8), specified together
+
+> **Engine target changed 5.6 → 5.8 on 2026-07-18.** The original choice of 5.6 was
+> argued on stability and "community porting knowledge" — the latter was unfounded, since
+> §2.2 establishes there is no prior art for a UT4→UE5 port at all. The decision was
+> revisited and 5.8 chosen, pinned to tag **`5.8.0-release`** (commit `7deeb413`).
+>
+> All findings below were re-verified against 5.8.0 source. The re-target cost is
+> **+3–5 days** (movement-base migration, §2.6a) **plus unbounded C++20 conformance work**
+> (§2.6b). Everything else carried over unchanged. Both are documented rather than
+> discovered later.
+>
+> The UE **5.6** tree is retained on nixtop as a comparison baseline — the same role the
+> upstream 4.15 checkout plays (§2.7).
 
 ---
 
@@ -10,8 +23,13 @@
 
 Unreal Tournament 4 is a 4.15-era game. This repo contains a partial 4.15 → 4.27
 port plus a large set of engine patches. The goal is to run UT4 on a current
-engine (UE 5.6), build it reproducibly on the `nixtop` Linux box, and reduce the
+engine (UE 5.8), build it reproducibly on the `nixtop` Linux box, and reduce the
 number of ports the deployed stack requires.
+
+**Platform targets:** amd64 Linux first, then arm64, then Windows and macOS. Earlier
+drafts listed Linux-only as a non-goal; that is now a sequencing statement, not an
+exclusion — which is why the `UnrealArch.Arm64` guard and the Mac compiler block are
+fixed rather than deleted.
 
 That goal decomposes into five sub-projects. **This spec covers P0 and P1 only.**
 
@@ -113,12 +131,14 @@ next call on the same object.
 **Category (c) cannot survive to 5.6 regardless of preference**: it disables the
 Event-Driven Loader, and IoStore/Zen is the only supported loading path in 5.6.
 
-### 2.6 UE 5.6 API status for UT4's dependencies
+### 2.6 UE API status for UT4's dependencies
 
-**Verified against the `5.6` branch of `EpicGames/UnrealEngine` directly, not from documentation.**
-An earlier doc-derived version of this section overstated several risks; those claims are corrected here.
+**Verified against `EpicGames/UnrealEngine` source directly, not from documentation.**
+An earlier doc-derived version of this section overstated several risks; those are corrected here.
+The table was first built against 5.6, then **re-verified against 5.8.0 (`7deeb413`)** — every
+row below still holds in 5.8 unless noted. Deltas found only in 5.8 are in §2.6a–c.
 
-| Dependency | 4.27 path | 5.6 status |
+| Dependency | 4.27 path | Status (5.6, re-confirmed 5.8) |
 |---|---|---|
 | `OnlineFramework` (Party, Lobby, Qos) | `Engine/Plugins/Online/OnlineFramework/` | **PRESENT** — also Hotfix, LoginFlow, PatchCheck, PlayTimeLimit, Rejoin |
 | OSSv1 (`IOnlineSubsystem`) | — | **PRESENT**, not deprecated. OSSv2 is Beta and coexists |
@@ -159,6 +179,86 @@ estimate: `HTTPServer` is **not** a porting issue at all — path and build-file
 in 4.27 and 5.6, so what works today keeps working. `GameplayCameras`, `Navmesh`, `WebBrowser`, and
 `MoviePlayer` all live at the **same paths** in both versions; they were not moved. Internals may
 still differ, but "the module relocated" is not a cost we need to plan for.
+
+A third correction, found during the 5.8 re-verification: **`UMatineeCameraShake` does not exist
+in 5.6 either.** `MatineeCameraShake.h` survives in both trees as a 10-line
+`UE_DEPRECATED_HEADER(5.5, ...)` shim that just includes `LegacyCameraShake.h` — so UT4's
+`#include` resolves but the *type* does not. The 4.27 port introduced these 2 sites
+(`UTProj_FlakShardMain.h:5,37`, `.cpp:33`) when it rewrote `UCameraShake`. Replacement is
+**`ULegacyCameraShake`** (`Engine/Plugins/Cameras/EngineCameras/.../LegacyCameraShake.h`), and
+`ClientPlayCameraShake` → `ClientStartCameraShake` (`PlayerController.h:1087`).
+
+### 2.6a 5.8 delta: `FMovementBaseInterfaceData` — +3–5 days, and it fails **silently**
+
+UE 5.8 replaced `UPrimitiveComponent*` movement bases with a `FMovementBaseInterfaceData`
+struct throughout `Character.h` and `CharacterMovementComponent.h` (new include:
+`Interfaces/MovementBaseInterface.h`). **52 call sites across 14 UT4 files.**
+
+**This is the most dangerous finding in the document, because it compiles.** Every
+movement-base function gained a deprecated `UPrimitiveComponent*` forwarder alongside the new
+primary — and the forwarders remain `virtual`. UT4's overrides therefore build with nothing
+worse than a deprecation warning, while the engine calls the struct overload instead:
+
+- **`AUTCharacter::SetBase` (`UTCharacter.h:278`, `.cpp:226`) will never fire.**
+  `ACharacter::SetBase(UPrimitiveComponent*)` (`Character.cpp:1146`) is now a 4-line forwarder
+  into the struct overload at `:1152`; every internal engine call site
+  (`CharacterMovementComponent.cpp` lines 1471, 2457, 2472, 2547, 2707, 5470, 5476, 11371,
+  13285) targets the struct version. UT4's base-change notification dies → **lifts and
+  elevators break with no error**.
+- **Client corrections silently stop arriving.** `ClientAdjustPosition_Implementation(...
+  UPrimitiveComponent* ...)` (`CharacterMovementComponent.cpp:11223`) is likewise a forwarder;
+  the real correction path (`ClientHandleMoveResponse`, `:11019`) calls the struct overload.
+  UT4's override at `UTCharMovementReplication.cpp:104` quietly stops receiving corrections —
+  a **networking-correctness failure invisible to the build**.
+
+Affected files: `UTCharMovementReplication.cpp`, `UTCharacterMovement.cpp/.h`,
+`UTCharacter.cpp/.h`, `UTBot.cpp`, `UTLift.cpp`, `UTReachSpec_Lift.h`, `UTFlag.cpp`,
+`UTFlagRunGame.cpp`, `UTPlayerCameraManager.cpp`, `UTRecastNavMesh.cpp`,
+`UTWeap_Translocator.cpp`, `UTWeap_RocketLauncher.cpp`.
+
+**Planning consequence:** a 5.8 port can reach "builds clean, launches, plays" with lifts and
+movement correction broken. These are **must-fix before first playtest**, not warnings to be
+triaged later, and G6 verification must include multiplayer testing on a lift-bearing map.
+
+What did *not* change in movement: `FSavedMove_Character`'s 14 virtuals are identical and still
+derive from `FSavedMove_Character_FixLayout`; the legacy compressed-flags path
+(`UpdateFromCompressedFlags` `:2462`, `GetCompressedFlags` `:3117`) is **not** deprecated;
+`DEPRECATED_CHARACTER_MOVEMENT_RPC` still macro-gates the 14 legacy RPCs;
+`FNetworkPredictionData_Client_Character` is additive only. The `ClientAdjustPosition`
+9th-parameter break (`TOptional<FRotator> OptionalRotation`) exists in both 5.6 and 5.8.
+
+### 2.6b 5.8 delta: C++17 is removed — one config line, unbounded conformance tail
+
+Verified by direct diff of `UnrealBuildTool/System/CppCompileEnvironment.cs`:
+
+| | 5.6 | 5.8 |
+|---|---|---|
+| `CppStandardVersion.Minimum` | `Cpp17` | **`Cpp20`** |
+
+Enforcement is a hard error (`UEBuildModuleCPP.cs:379`), and the default resolver is identical
+in both versions — `DefaultBuildSettings < V4 ? Cpp17 : Default`. **UT4 is on V2, so it resolves
+to `Cpp17` and every module fails immediately.**
+
+Fix applied: `CppStandard = CppStandardVersion.Cpp20` set explicitly in all three `.Target.cs`
+files while **keeping `DefaultBuildSettings = V2`**. Bumping V2 instead would also escalate the
+V4–V7 warning levels to errors (5.8 added V6 and V7; `Latest = V7`), and would enable
+`UE_VALIDATE_FORMAT_STRINGS`, which is gated at `>= V5` and would turn UT4's **978 `UE_LOG`
+sites** into static_assert candidates. That gate did **not** move down in 5.8 — V2 remains safe.
+
+The unbounded part is pushing 1,011 files of 2017-era C++ through a C++20 front end they have
+never seen: ambiguous `operator==` from rewritten comparison candidates, `u8` literal type
+changes, stricter two-phase template lookup. **This cannot be sized by inspection** — it is
+the one open variable in the 5.8 re-target, and Phase 0's error census is what closes it.
+
+### 2.6c Other 5.8-only changes
+
+- **`FTexture2DRHIRef` deleted** (was `UE_DEPRECATED(5.5)` in 5.6's `RHIFwd.h:148`). One UT4
+  site, `UTCheatManager.cpp:771` → `FTextureRHIRef`. Minutes.
+- `FCollisionObjectQueryParams::ObjectTypesToQuery` widened to 64-bit with the `int32` field
+  kept as `UE_DEPRECATED(5.8)`. UT4's 3 uses pass an `ECollisionChannel` to the constructor —
+  unaffected.
+- Not new, but confirmed still absent in both trees: `FTicker` (4 UT4 sites,
+  `DataProvider.h`, `UTTextBlock.cpp`) → `FTSTicker`.
 
 ### 2.7 The 4.15 → 4.27 game-source diff is now recoverable — and it is small
 
@@ -292,6 +392,17 @@ Two distinct things share the name `UnrealTournamentServer`:
 
 ### 4.1 P0 — containerized build
 
+> **Updated 2026-07-18: the engine is no longer built from source.** Epic's prebuilt
+> `Linux_Unreal_Engine_5.8.0.zip` (39,811,310,408 bytes) ships **both** binaries and source —
+> 296,565 entries: 18,895 engine C++ source files, 9,301 Linux binaries, 492 UnrealBuildTool
+> entries, 61,402 content files. That removes the objection to an Installed Build (loss of
+> engine-source modification and debugging) *and* the ~2.5h stock build. A source build remains
+> the fallback if the prebuilt cannot compile game modules.
+>
+> The container work below is still required — it is what runs UBT and compiles the game
+> modules. `Setup.sh`/GitDependencies is confirmed unable to exec on NixOS directly but runs
+> correctly inside the container (112,644 files, ~26 GB, verified `Setup successful`).
+
 **Decision: build in a Docker container, not a Nix FHS environment.**
 
 Rationale: it sidesteps the non-FHS problem entirely rather than fighting it; nixtop already
@@ -363,13 +474,21 @@ a pristine engine. The 4.27 branch stays as a reference for *why* things were ch
      reference for validating the ported movement code.
 1. **Foundations.** Clean 5.6 checkout; container builds stock engine; disk and toolchain
    verified. Keep the upstream 4.15 sparse checkout for baseline diffing (§2.7).
-2. **Build plumbing.** Three `.Target.cs` files: fix `Target.Architecture == "arm64"` (now
-   `UnrealArch`, not `string` — a hard compile error), drop the Mac warning-suppression block
-   for a Linux-only build. (`HTTPServer` needs no change — §2.6.) Delete the dead
-   `UnrealTournamentServer/` **module**; keep the target. Get UBT to *plan* a build.
-   - **Keep `DefaultBuildSettings = BuildSettingsVersion.V2`.** Bumping to V5 — the reflexive
-     UE5-port move — enables compile-time format-string validation and turns **978 `UE_LOG`
-     sites** into static_assert candidates overnight.
+2. **Build plumbing — DONE 2026-07-18** (commit `ccd423b` in the game repo):
+   - `CppStandard = CppStandardVersion.Cpp20` in all three targets (§2.6b — mandatory in 5.8).
+   - `Target.Architecture == "arm64"` → `UnrealArch.Arm64` (typed value in UE5, not a string).
+     Kept rather than deleted, since arm64 is a real platform target.
+   - Deleted the dead `UnrealTournamentServer/` **module** — one `Build.cs`, no sources,
+     references a nonexistent `UnrealTournamentGame` module and a Paragon include path, absent
+     from the `.uproject`. The dedicated-server **target** is kept and ported.
+   - **Kept `DefaultBuildSettings = BuildSettingsVersion.V2`.** Bumping it — the reflexive
+     UE5-port move — enables format-string validation (gated `>= V5`) and turns **978 `UE_LOG`
+     sites** into static_assert candidates, and in 5.8 also escalates the V6/V7 warning levels
+     to errors.
+   - The Mac compiler block is **fixed, not dropped** — macOS is a target (§1).
+   - `HTTPServer` needs no change, and the "`PreLoadingScreen` → `PreLoadScreen`" rename is a
+     non-issue: `PreLoadingScreen` is a *LoadingPhase* enum value, still present in 5.8
+     (`ModuleDescriptor.h:41`), and UT4 never references the `PreLoadScreen` *module*.
    - Leave `IncludeOrderVersion` unset initially; that preserves legacy include ordering, which
      is the compatible starting point. Set it deliberately later, not as a reflex.
 3. **Mechanical migrations.** Codebase-wide, scriptable, low-judgement:
@@ -406,13 +525,17 @@ a pristine engine. The 4.27 branch stays as a reference for *why* things were ch
      custom POI/reachspec graph, so the fallback forces a bot redesign and changes what G6's
      "bots navigate and engage" means. That is why it is spiked first.
    - `UTCharacterMovement.cpp` (2,340) — custom dodge/wall-dodge with network prediction.
-     **Downgraded from high risk:** `FSavedMove_Character`'s 13 virtuals are signature-identical
-     in 5.6 (it only *adds* `AddStructReferencedObjects`), `FNetworkPredictionData_Client_Character`
-     is unchanged, and packed movement RPCs were already the 4.27 default. The genuine break is
-     `ClientAdjustPosition_Implementation`, which gained a 9th parameter
-     (`TOptional<FRotator> OptionalRotation`), plus its `ClientNoBaseAdjustPosition` helper.
-     Validate against the Phase 0 behavioral baseline under `Net PktLag`/`PktLoss` emulation —
-     LWC precision drift here compiles clean and manifests as desync.
+     The saved-move machinery is **not** the problem: `FSavedMove_Character`'s virtuals are
+     signature-identical, `FNetworkPredictionData_Client_Character` is additive only, and packed
+     movement RPCs were already the 4.27 default. Two real breaks:
+     (a) `ClientAdjustPosition_Implementation` gained a 9th parameter
+     (`TOptional<FRotator> OptionalRotation`) — present in both 5.6 and 5.8 — plus its
+     `ClientNoBaseAdjustPosition` helper;
+     (b) **the `FMovementBaseInterfaceData` migration (§2.6a), 52 sites / 14 files, +3–5 days.**
+     Treat (b) as the highest-priority item in this phase: it compiles clean and breaks lifts and
+     client corrections *silently*, so it cannot be caught by chasing compile errors.
+     Validate against the Phase 0 behavioural baseline under `Net PktLag`/`PktLoss` emulation —
+     both LWC precision drift and a missed movement-base override manifest as desync, not errors.
    - **Other confirmed virtual signature breaks:** `PreSave` (14 sites, now takes
      `FObjectPreSaveContext`), `CalcSceneView`, `GetLedgeMove`, and `InputKey`/`InputAxis` —
      where `InputAxis` no longer exists on `APlayerController` and one `InputKey` overload is
@@ -471,6 +594,8 @@ genuine unknown.
 | Risk | Severity | Mitigation |
 |---|---|---|
 | **No original content at the end** (§2.1) | Certain | Non-goal. G6 runs on placeholders. P2 decision point below. |
+| **Movement-base overrides silently dead** (§2.6a) | **High** | 5.8-only. Compiles with a deprecation warning; lifts and client corrections break at runtime with no error. Must-fix before first playtest; G6 must include multiplayer on a lift map. |
+| **C++20 conformance tail** (§2.6b) | **High / unbounded** | 5.8-only. 1,011 files of 2017-era C++ through a C++20 front end. Cannot be sized by inspection — Phase 0's error census closes it. The only genuinely open variable in the re-target. |
 | **C++ hard-references to missing Blueprint assets** (§2.8) | **High** | 140 `ConstructorHelpers` / 52 files / 234 `/Game/` literals. Null-derefs at runtime, not compile time — `CharacterData` null → crash on first jump. Audit in Phase 0; author stand-ins in Phase 8. |
 | **Late runtime signal** (§2.7) | **High** | The plan's structural risk: every gate through Phase 6 is "compiles," and the monolithic 971-file module has no partial link. Mitigated by server-target-first (§2.9) and the Phase 0 spikes. |
 | The 5 `NavData->` signatures UTBot depends on | Medium | `UTBot.cpp:611,830,665/955,918/919,921`. If the navmesh port changes their shape, cost cascades into `UTBot::Tick` and reclassifies AI from moderate to hard. Settled by the Phase 0 spike. |
