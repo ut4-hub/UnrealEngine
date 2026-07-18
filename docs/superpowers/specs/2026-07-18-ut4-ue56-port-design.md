@@ -43,6 +43,17 @@ facts behind the design; do not re-derive or relitigate them.
   `UT-4-2014` (Windows, 17.8 GB pak), `ut-4-windows-build.-7z` (Windows + Mac + Linux).
   **No editor build exists** — an editor build is what would have carried uncooked content.
 
+**Epic's shipped-builds S3 bucket is still live** — `s3.amazonaws.com/unrealtournament/ShippedBuilds/++UT+Release-Next-CL-3525360/`
+serves `UnrealTournament-Client-XAN-3525360-Linux.zip` (HTTP 200, `Last-Modified: 2017-07-11`)
+and `...-Server-XAN-3525360-Linux.zip`. This is a better source than archive.org for
+`ut4-install`'s outstanding hash-pinning task. Bucket listing is `AccessDenied`, and probes for
+every plausible `-Editor-` artifact name returned 403 — so no editor build is reachable there.
+
+**Local cooked content:** `/Applications/Unreal Tournament 4.15` on the Mac — 26 GB, **112 paks**
+(base game plus downloaded community content), main pak `UnrealTournament-MacNoEditor.pak`,
+**0 `.uasset`, 0 `.umap`, no editor binary**. Useful as the P2 extraction source since it is local
+and more complete than the Linux build (which is reported to be missing some shaders).
+
 **Consequence:** cooking is one-way. There is no path from cooked paks back to `.uasset`.
 Any plan step of the form "recook the 4.15 sources in 5.6" is invalid. Subagents, docs, and
 migration guides suggest it reflexively — reject it on sight.
@@ -104,16 +115,53 @@ Event-Driven Loader, and IoStore/Zen is the only supported loading path in 5.6.
 
 ### 2.6 UE 5.6 API status for UT4's dependencies
 
-- **OSSv1 (`IOnlineSubsystem`, `OnlineSubsystemUtils`) is present and not deprecated in 5.6.**
-  OSSv2 "Online Services" is still Beta and coexists. The online layer is **not** a forced rewrite.
-- **Matinee: removed** (5.0). **PhysX: removed** (Chaos only; `FPhysicsActorHandle` is now
-  `FSingleParticlePhysicsProxy*`). **Cascade: present but deprecated**, slated for removal in UE6.
-- `HTTPServer` moved to a plugin and the module name casing differs (`HttpServer`).
-- `Navmesh` reworked — `UTRecastNavMesh.cpp` (3,122 lines) subclasses Recast internals directly.
-- `GameplayCameras` rewritten in 5.6; not source-compatible.
-- `WebBrowser`/`SWebBrowser` moved to the `WebBrowserWidget` plugin; CEF3 being phased out. 21 files affected.
-- Unconfirmed: whether `OnlineFramework`'s Party/Lobby/Qos ship in public 5.6. UT4 references
-  them across 84 and 82 files respectively. **Resolve this in Phase 1.**
+**Verified against the `5.6` branch of `EpicGames/UnrealEngine` directly, not from documentation.**
+An earlier doc-derived version of this section overstated several risks; those claims are corrected here.
+
+| Dependency | 4.27 path | 5.6 status |
+|---|---|---|
+| `OnlineFramework` (Party, Lobby, Qos) | `Engine/Plugins/Online/OnlineFramework/` | **PRESENT** — also Hotfix, LoginFlow, PatchCheck, PlayTimeLimit, Rejoin |
+| OSSv1 (`IOnlineSubsystem`) | — | **PRESENT**, not deprecated. OSSv2 is Beta and coexists |
+| `Navmesh` | `Engine/Source/Runtime/Navmesh` | **PRESENT**, same path |
+| `HTTPServer` | `Runtime/Online/HTTPServer/HttpServer.Build.cs` | **PRESENT**, byte-identical path and casing |
+| `GameplayCameras` | `Engine/Plugins/Cameras/GameplayCameras/` | **PRESENT**, same path |
+| `WebBrowser` | `Engine/Source/Runtime/WebBrowser` | **PRESENT**; `WebBrowserWidget` plugin also present |
+| `MoviePlayer` | `Engine/Source/Runtime/MoviePlayer` | **PRESENT**; `PreLoadScreen` also present |
+| `SQLiteCore` | — | **PRESENT** (`Plugins/Runtime/Database/SQLiteCore`) |
+| Cascade **runtime** | `Runtime/Engine/Classes/Particles` | **PRESENT** (42 entries) |
+| Cascade **editor** | `Engine/Source/Editor/Cascade` | **REMOVED** — particles run but cannot be authored |
+| Matinee | — | **REMOVED** (5.0) |
+| PhysX | — | **REMOVED**; Chaos only, `FPhysicsActorHandle` → `FSingleParticlePhysicsProxy*` |
+
+**Open question 1 is resolved:** `OnlineFramework` ships in public 5.6, so UT4's Party/Lobby code
+(84 and 82 file references) is **ported, not deleted**.
+
+Corrections worth stating explicitly, because they were wrong in the first draft and shrink the
+estimate: `HTTPServer` is **not** a porting issue at all — path and build-file casing are identical
+in 4.27 and 5.6, so what works today keeps working. `GameplayCameras`, `Navmesh`, `WebBrowser`, and
+`MoviePlayer` all live at the **same paths** in both versions; they were not moved. Internals may
+still differ, but "the module relocated" is not a cost we need to plan for.
+
+### 2.7 The 4.15 → 4.27 game-source diff is now recoverable — and it is small
+
+The 4.27 port was imported as a single commit with no baseline, so its changes were invisible.
+A sparse checkout of upstream `EpicGames/UnrealTournament` (`clean-master`, 4.15) makes them
+diffable. Results:
+
+- **739 of 1,011 files differ** — real differences, not line-ending noise (both trees are LF;
+  verified with `--strip-trailing-cr`).
+- But the diff is only **17,063 lines: 2,144 added / 2,018 removed** — roughly **1.6% of the
+  255,700-line codebase**.
+- It is overwhelmingly **mechanical**: IWYU include-path modernization
+  (`UnrealNetwork.h` → `Net/UnrealNetwork.h` ×51, `UserWidget.h` → `Blueprint/UserWidget.h` ×12,
+  `SNumericEntryBox.h` → `Widgets/Input/SNumericEntryBox.h` ×11, `CoreMinimal.h` added ×27),
+  plus `USTRUCT()` → `USTRUCT(BlueprintType)` ×26 for 4.27 UHT strictness.
+
+**Implication for P1:** a full major-version port of this codebase cost ~4,000 changed lines of
+almost entirely mechanical work. That is evidence the 4.27 → 5.6 port may be similarly shaped, with
+real risk concentrated in LWC (new, pervasive, no 4.15→4.27 analogue) and the specific subsystems
+in Phase 5 — rather than distributed across the whole tree. Keep the upstream checkout available
+throughout P1; it is the only way to distinguish "UT4 always did this" from "the 4.27 port did this."
 
 ### 2.7 Build host: nixtop
 
@@ -213,11 +261,11 @@ a pristine engine. The 4.27 branch stays as a reference for *why* things were ch
 **Phase ordering** — each phase ends in a compiling (or explicitly-known-broken) state:
 
 1. **Foundations.** Clean 5.6 checkout; container builds stock engine; disk and toolchain
-   verified. Resolve the open `OnlineFramework` question (§2.6) — it gates Phase 5's size.
+   verified. Keep the upstream 4.15 sparse checkout available for baseline diffing (§2.7).
 2. **Build plumbing.** Three `.Target.cs` files: add `IncludeOrderVersion`, fix
    `Target.Architecture == "arm64"` (now `UnrealArch`, not `string` — a hard compile error),
-   fix the `HTTPServer` module name, drop the Mac warning-suppression block for a Linux-only
-   build. Delete `UnrealTournamentServer/`. Get UBT to *plan* a build.
+   drop the Mac warning-suppression block for a Linux-only build. (`HTTPServer` needs no
+   change — §2.6.) Delete `UnrealTournamentServer/`. Get UBT to *plan* a build.
 3. **Mechanical migrations.** Codebase-wide, scriptable, low-judgement:
    `FStringAssetReference` → `FSoftObjectPath` (39), `FStringClassReference` → `FSoftClassPath` (42),
    `UProperty` → `FProperty` (16), direct `bTearOff`/`bHidden`/`Role`/`Instigator` member access
@@ -263,7 +311,7 @@ member-invite menu items, and the QoS datacenter lookup (fakes success; no QoS s
 | **No playable game at the end** (§2.1) | Certain | Stated as a non-goal. P2 decision point below. |
 | `UTRecastNavMesh` doesn't port | High | Isolate in Phase 5. Fallback: stock `ARecastNavMesh`, accepting bot-behaviour regressions. |
 | Custom movement net-prediction breaks | High | Gameplay-critical and hard to detect without content to test against. May be undiagnosable until P2 lands. |
-| `OnlineFramework` absent from 5.6 | Medium | Resolve in Phase 1. If absent, Party/Lobby code (84/82 files) is deleted rather than ported — P3 replaces it anyway. |
+| ~~`OnlineFramework` absent from 5.6~~ | — | **Retired** — verified present (§2.6). |
 | OOM during link (30 GB, no swap) | Medium | Cap link parallelism up front. |
 | LWC fallout wider than estimated | Medium | Phase 4 is the schedule's main uncertainty. |
 | Build times make iteration painful | Medium | G2 measures; escalation is a beefier build host. |
@@ -286,7 +334,9 @@ eventually a playable game.
 
 ## 6. Success criteria
 
-1. `docker system prune -a` has freed sufficient disk; nixtop has ≥400 GB free.
+1. ~~`docker system prune -a` has freed sufficient disk; nixtop has ≥400 GB free.~~
+   **DONE 2026-07-18** — 421.8 GB reclaimed, images 2,018 → 4, **416 GB free** (77% used).
+   Volumes deliberately untouched (Vaultwarden data).
 2. A single documented command on nixtop builds the stock UE 5.6 editor in a container from
    a clean checkout.
 3. Incremental rebuild after a one-file change in `UnrealTournament` completes in a measured,
@@ -304,8 +354,8 @@ eventually a playable game.
 
 ## 7. Open questions
 
-1. **Does public UE 5.6 ship `OnlineFramework` (Party/Lobby/Qos)?** Gates Phase 5 scope.
-   Resolve in Phase 1.
+1. ~~**Does public UE 5.6 ship `OnlineFramework` (Party/Lobby/Qos)?**~~ **RESOLVED 2026-07-18: yes**
+   — verified against the `5.6` branch. Party/Lobby code is ported, not deleted. See §2.6.
 2. **Is the Metal cryptex toolchain patch still needed on 5.6?** Only relevant if macOS
    returns to scope; irrelevant for a Linux-only build.
 3. **Build host longevity.** A 15–28 W mobile CPU is workable but slow for a 255k-line port.
