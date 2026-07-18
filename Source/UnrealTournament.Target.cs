@@ -30,7 +30,7 @@ public class UnrealTournamentTarget : TargetRules
 			AdditionalCompilerArguments = "-Wno-error -Wno-bitwise-instead-of-logical -Wno-unused-but-set-variable -Wno-ordered-compare-function-pointers -Wno-deprecated-builtins";
 
 			// CEF3 (Chromium Embedded Framework) has no ARM64 Mac binaries
-			if (Target.Architecture == UnrealArch.Arm64)
+			if (Target.Architectures.Contains(UnrealArch.Arm64))
 			{
 				bCompileCEF3 = false;
 			}
