@@ -4024,9 +4024,9 @@ void AUTPlayerState::AddCoolFactorEvent(float CoolFactorAddition)
 	}
 }
 
-void AUTPlayerState::SetUniqueId(const TSharedPtr<const FUniqueNetId>& InUniqueId)
+void AUTPlayerState::OnSetUniqueId()
 {
-	Super::SetUniqueId(InUniqueId); 
+	Super::OnSetUniqueId();
 	ForceUpdatePlayerInfo();
 }
 
