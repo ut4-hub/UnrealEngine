@@ -12,6 +12,7 @@
 #include "UTRedeemerLaunchAnnounce.h"
 #include "UTDemoNetDriver.h"
 #include "UTDemoRecSpectator.h"
+#include "Engine/DamageEvents.h"
 
 AUTRemoteRedeemer::AUTRemoteRedeemer(const class FObjectInitializer& ObjectInitializer)
 : Super(ObjectInitializer)

@@ -83,7 +83,7 @@ void AUTFlagRunPvEHUD::DrawHUD()
 		}
 	}
 
-	if (UTPlayerOwner != nullptr && UTPlayerOwner->PlayerState != nullptr && !UTPlayerOwner->PlayerState->bOnlySpectator && !ScoreboardIsUp())
+	if (UTPlayerOwner != nullptr && UTPlayerOwner->PlayerState != nullptr && !UTPlayerOwner->PlayerState->IsOnlyASpectator() && !ScoreboardIsUp())
 	{
 		// draw extra life display
 		AUTFlagRunPvEGameState* GS = GetWorld()->GetGameState<AUTFlagRunPvEGameState>();
@@ -106,7 +106,7 @@ void AUTFlagRunPvEHUD::GetPlayerListForIcons(TArray<AUTPlayerState*>& SortedPlay
 	{
 		AUTPlayerState* UTPS = Cast<AUTPlayerState>(PS);
 		// only display elite monsters on HUD
-		if (UTPS != NULL && UTPS->Team != NULL && !UTPS->bOnlySpectator && !UTPS->bIsInactive && (UTPS->GetTeamNum() != 0 || UTPS->RemainingLives > 0))
+		if (UTPS != NULL && UTPS->Team != NULL && !UTPS->IsOnlyASpectator() && !UTPS->bIsInactive && (UTPS->GetTeamNum() != 0 || UTPS->RemainingLives > 0))
 		{
 			UTPS->SelectionOrder = (UTPS == HUDPS) ? -1 : UTPS->SpectatingIDTeam;
 			SortedPlayers.Add(UTPS);

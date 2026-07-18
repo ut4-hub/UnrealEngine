@@ -42,7 +42,7 @@ bool UUTDemoNetDriver::ShouldSaveCheckpoint() const
 		if (PC)
 		{
 			// Spectator should just save checkpoints
-			if (PC->PlayerState && PC->PlayerState->bOnlySpectator)
+			if (PC->PlayerState && PC->PlayerState->IsOnlyASpectator())
 			{
 				return true;
 			}

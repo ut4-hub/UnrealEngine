@@ -311,7 +311,7 @@ APlayerController* AUTBaseGameMode::Login(class UPlayer* NewPlayer, ENetRole InR
 #if WITH_PROFILE
 	if (PC != NULL)
 	{
-		if (PS != NULL && PS->UniqueId.IsValid())
+		if (PS != NULL && PS->GetUniqueId().IsValid())
 		{
 			UMcpProfileGroup* Group = GetMcpProfileManager()->CreateProfileGroup(UniqueId, UniqueId.GetUniqueNetId(), true, false);
 			UUtMcpProfile* Profile = Cast<UUtMcpProfile>(Group->GetProfile(EUtMcpProfile::ToProfileId(EUtMcpProfile::Profile, 0)));
@@ -344,7 +344,7 @@ void AUTBaseGameMode::PostLogin(APlayerController* NewPlayer)
 
 	if ( NewPlayer && NewPlayer->PlayerState && !NewPlayer->PlayerState->GetPlayerName().IsEmpty() )
 	{
-		UE_LOG(UTConnection, Verbose, TEXT("PostLogin: %s (%s) Login Completed."), *NewPlayer->PlayerState->GetPlayerName(), *NewPlayer->PlayerState->UniqueId.ToString() );
+		UE_LOG(UTConnection, Verbose, TEXT("PostLogin: %s (%s) Login Completed."), *NewPlayer->PlayerState->GetPlayerName(), *NewPlayer->PlayerState->GetUniqueId().ToString() );
 	}
 
 }
@@ -534,7 +534,7 @@ void AUTBaseGameMode::SendRconMessage(const FString& DestinationId, const FStrin
 	{
 		for (int32 i = 0; i < UTGameState->PlayerArray.Num(); i++)
 		{
-			if ( DestinationId == TEXT("") || UTGameState->PlayerArray[i]->UniqueId.ToString() == DestinationId || UTGameState->PlayerArray[i]->GetPlayerName().Equals(DestinationId,ESearchCase::IgnoreCase) )
+			if ( DestinationId == TEXT("") || UTGameState->PlayerArray[i]->GetUniqueId().ToString() == DestinationId || UTGameState->PlayerArray[i]->GetPlayerName().Equals(DestinationId,ESearchCase::IgnoreCase) )
 			{			
 				AUTPlayerState* UTPlayerState = Cast<AUTPlayerState>(UTGameState->PlayerArray[i]);
 				if (UTPlayerState)
@@ -555,7 +555,7 @@ void AUTBaseGameMode::RconKick(const FString& NameOrUIDStr, bool bBan, const FSt
 		for (int32 i=0; i < GS->PlayerArray.Num(); i++)
 		{
 			if ( (GS->PlayerArray[i]->GetPlayerName().ToLower() == NameOrUIDStr.ToLower()) ||
-				 (GS->PlayerArray[i]->UniqueId.ToString() == NameOrUIDStr))
+				 (GS->PlayerArray[i]->GetUniqueId().ToString() == NameOrUIDStr))
 			{
 				APlayerController* PC = Cast<APlayerController>(GS->PlayerArray[i]->GetOwner());
 				if (PC)

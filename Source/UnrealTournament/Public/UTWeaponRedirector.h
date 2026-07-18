@@ -6,6 +6,7 @@
 #include "GameFramework/Actor.h"
 
 #include "UTWeaponRedirector.generated.h"
+#include "Engine/DamageEvents.h"
 
 /** replicatable version of FCollisionShape... */
 USTRUCT(BlueprintType)

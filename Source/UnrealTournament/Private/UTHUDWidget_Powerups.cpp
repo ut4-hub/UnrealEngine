@@ -84,7 +84,7 @@ bool UUTHUDWidget_Powerups::ShouldDraw_Implementation(bool bShowScores)
 	{
 		return false;
 	}
-	if (UTHUDOwner->UTPlayerOwner && UTHUDOwner->UTPlayerOwner->UTPlayerState && UTHUDOwner->UTPlayerOwner->UTPlayerState->bOnlySpectator)
+	if (UTHUDOwner->UTPlayerOwner && UTHUDOwner->UTPlayerOwner->UTPlayerState && UTHUDOwner->UTPlayerOwner->UTPlayerState->IsOnlyASpectator())
 	{
 		return !UTHUDOwner->UTPlayerOwner->bShowCameraBinds && !UTHUDOwner->UTPlayerOwner->bRequestingSlideOut && Super::ShouldDraw_Implementation(bShowScores);
 	}

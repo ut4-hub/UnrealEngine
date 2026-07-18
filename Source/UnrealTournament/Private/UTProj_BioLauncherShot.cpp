@@ -2,6 +2,7 @@
 #include "UTProj_BioLauncherShot.h"
 #include "UnrealTournament.h"
 #include "Net/UnrealNetwork.h"
+#include "Engine/DamageEvents.h"
 
 AUTProj_BioLauncherShot::AUTProj_BioLauncherShot(const FObjectInitializer& OI)
 	: Super(OI)

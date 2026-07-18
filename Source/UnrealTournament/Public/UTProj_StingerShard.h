@@ -5,6 +5,7 @@
 #include "UTProjectile.h"
 #include "UTMovementBaseInterface.h"
 #include "UTProj_StingerShard.generated.h"
+#include "Engine/DamageEvents.h"
 
 UCLASS()
 class UNREALTOURNAMENT_API AUTProj_StingerShard : public AUTProjectile

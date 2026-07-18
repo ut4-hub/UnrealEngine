@@ -22,6 +22,7 @@
 #include "UTArmor.h"
 #include "UTGameState.h"
 #include "UTLineUpHelper.h"
+#include "Engine/DamageEvents.h"
 
 void FBotEnemyInfo::Update(EAIEnemyUpdateType UpdateType, const FVector& ViewerLoc)
 {

@@ -475,7 +475,7 @@ bool AUTGameState::CanSpectate(APlayerController* Viewer, APlayerState* ViewTarg
 	if (bTeamGame)
 	{
 		AUTPlayerController* PC = Cast<AUTPlayerController>(Viewer);
-		return (Viewer->PlayerState->bOnlySpectator || ViewTarget == NULL || ViewTarget->bOnlySpectator || (PC != NULL && PC->GetTeamNum() == 255) || GetWorld()->GetGameState<AUTGameState>()->OnSameTeam(Viewer, ViewTarget));
+		return (Viewer->PlayerState->IsOnlyASpectator() || ViewTarget == NULL || ViewTarget->IsOnlyASpectator() || (PC != NULL && PC->GetTeamNum() == 255) || GetWorld()->GetGameState<AUTGameState>()->OnSameTeam(Viewer, ViewTarget));
 	}
 	return true;
 }
@@ -605,13 +605,13 @@ void AUTGameState::AddAllUsersToInfoQuery()
 	{
 		for (APlayerState* ConnectedPlayer : PlayerArray)
 		{
-			if (ConnectedPlayer && ConnectedPlayer->UniqueId.IsValid())
+			if (ConnectedPlayer && ConnectedPlayer->GetUniqueId().IsValid())
 			{
-				TSharedPtr<FOnlineUser> UserInfo = OnlineUserInterface->GetUserInfo(0, *ConnectedPlayer->UniqueId);
+				TSharedPtr<FOnlineUser> UserInfo = OnlineUserInterface->GetUserInfo(0, *ConnectedPlayer->GetUniqueId());
 				if (!UserInfo.IsValid())
 				{
 					bIsUserQueryNeeded = true;
-					CurrentUsersToQuery.AddUnique(ConnectedPlayer->UniqueId->AsShared());
+					CurrentUsersToQuery.AddUnique(ConnectedPlayer->GetUniqueId()->AsShared());
 				}
 			}
 		}
@@ -944,11 +944,11 @@ void AUTGameState::SetWinner(AUTPlayerState* NewWinner)
 bool AUTGameState::InOrder( AUTPlayerState* P1, AUTPlayerState* P2 )
 {
 	// spectators are sorted last
-    if( P1->bOnlySpectator )
+    if( P1->IsOnlyASpectator() )
     {
-		return P2->bOnlySpectator;
+		return P2->IsOnlyASpectator();
     }
-    else if ( P2->bOnlySpectator )
+    else if ( P2->IsOnlyASpectator() )
 	{
 		return true;
 	}
@@ -1433,7 +1433,7 @@ void AUTGameState::AddPlayerState(APlayerState* PlayerState)
 	// NOTE: in the case of a rejoining player, this function gets called for both the original and new PLayerStates
 	//		we will migrate the initially selected ID to avoid unnecessary ID shuffling
 	//		and thus need to check here if that has happened and avoid assigning a new one
-	if (PS != NULL && !PS->bOnlySpectator && PS->SpectatingID == 0)
+	if (PS != NULL && !PS->IsOnlyASpectator() && PS->SpectatingID == 0)
 	{
 		TArray<APlayerState*> PlayerArrayCopy = PlayerArray;
 		PlayerArrayCopy.Sort([](const APlayerState& A, const APlayerState& B) -> bool
@@ -1457,7 +1457,7 @@ void AUTGameState::AddPlayerState(APlayerState* PlayerState)
 		for (int32 i = 0; i < PlayerArrayCopy.Num(); i++)
 		{
 			AUTPlayerState* OtherPS = Cast<AUTPlayerState>(PlayerArrayCopy[i]);
-			if (OtherPS == NULL || OtherPS->bOnlySpectator || OtherPS->SpectatingID != uint8(i + 1))
+			if (OtherPS == NULL || OtherPS->IsOnlyASpectator() || OtherPS->SpectatingID != uint8(i + 1))
 			{
 				PS->SpectatingID = uint8(i + 1);
 				bFound = true;
@@ -1482,7 +1482,7 @@ void AUTGameState::CompactSpectatingIDs()
 		for (APlayerState* PS : PlayerArray)
 		{
 			AUTPlayerState* UTPS = Cast<AUTPlayerState>(PS);
-			if (UTPS != NULL && UTPS->SpectatingID > 0 && !UTPS->bOnlySpectator)
+			if (UTPS != NULL && UTPS->SpectatingID > 0 && !UTPS->IsOnlyASpectator())
 			{
 				PlayerArrayCopy.Add(UTPS);
 			}
@@ -1597,7 +1597,7 @@ bool AUTGameState::VoteForTempBan(AUTPlayerState* BadGuy, AUTPlayerState* Voter)
 		int32 NumPlayers = 0;
 		for (int32 i = 0; i <PlayerArray.Num(); i++)
 		{
-			if (!PlayerArray[i]->bIsSpectator && !PlayerArray[i]->bOnlySpectator && !PlayerArray[i]->bIsABot)
+			if (!PlayerArray[i]->bIsSpectator && !PlayerArray[i]->IsOnlyASpectator() && !PlayerArray[i]->bIsABot)
 			{
 				if (!bOnlyTeamCanVoteKick || OnSameTeam(BadGuy, PlayerArray[i]))
 				{
@@ -1619,7 +1619,7 @@ bool AUTGameState::VoteForTempBan(AUTPlayerState* BadGuy, AUTPlayerState* Voter)
 				if (GS)
 				{
 					GS->KickPlayer(PC,NSLOCTEXT("UTGameState","TempKickBan","The players on this server have decided you need to leave"));
-					TempBans.Add(BadGuy->UniqueId.GetUniqueNetId());				
+					TempBans.Add(BadGuy->GetUniqueId().GetUniqueNetId());				
 				}
 			}
 		}
@@ -1893,7 +1893,7 @@ bool AUTGameState::AreAllPlayersReady()
 		for (int32 i = 0; i < PlayerArray.Num(); i++)
 		{
 			AUTPlayerState* PS = Cast<AUTPlayerState>(PlayerArray[i]);
-			if (PS != NULL && !PS->bOnlySpectator && !PS->bIsWarmingUp && !PS->bIsInactive && !PS->bIsABot)
+			if (PS != NULL && !PS->IsOnlyASpectator() && !PS->bIsWarmingUp && !PS->bIsInactive && !PS->bIsABot)
 			{
 				return false;
 			}
@@ -1967,7 +1967,7 @@ void AUTGameState::UpdateHighlights_Implementation()
 	for (TActorIterator<AUTPlayerState> It(GetWorld()); It; ++It)
 	{
 		AUTPlayerState* PS = *It;
-		if (PS && !PS->bOnlySpectator)
+		if (PS && !PS->IsOnlyASpectator())
 		{
 			int32 TeamIndex = PS->Team ? PS->Team->TeamIndex : 0;
 
@@ -2045,7 +2045,7 @@ void AUTGameState::UpdateHighlights_Implementation()
 	for (TActorIterator<AUTPlayerState> It(GetWorld()); It; ++It)
 	{
 		AUTPlayerState* PS = *It;
-		if (PS && !PS->bOnlySpectator)
+		if (PS && !PS->IsOnlyASpectator())
 		{
 			AUTGameMode* Game = GetWorld()->GetAuthGameMode<AUTGameMode>();
 			if (Game && (Game->NumPlayers + Game->NumBots) >= 3)
@@ -2083,7 +2083,7 @@ void AUTGameState::UpdateHighlights_Implementation()
 	for (TActorIterator<AUTPlayerState> It(GetWorld()); It; ++It)
 	{
 		AUTPlayerState* PS = *It;
-		if (PS  && !PS->bOnlySpectator)
+		if (PS  && !PS->IsOnlyASpectator())
 		{
 			// only add low priority highlights if not enough high priority highlights
 			AddMinorHighlights(PS);
@@ -2274,7 +2274,7 @@ float AUTGameState::MatchHighlightScore(AUTPlayerState* PS)
 
 bool AUTGameState::AllowMinimapFor(AUTPlayerState* PS)
 {
-	return PS && (PS->bOnlySpectator || PS->bOutOfLives);
+	return PS && (PS->IsOnlyASpectator() || PS->bOutOfLives);
 }
 
 void AUTGameState::FillOutRconPlayerList(TArray<FRconPlayerData>& PlayerList)
@@ -2291,7 +2291,7 @@ void AUTGameState::FillOutRconPlayerList(TArray<FRconPlayerData>& PlayerList)
 			APlayerController* PlayerController = Cast<APlayerController>( PlayerArray[i]->GetOwner() );
 			if (PlayerController && Cast<AUTDemoRecSpectator>(PlayerController) == nullptr)
 			{
-				FString PlayerID = PlayerArray[i]->UniqueId.ToString();
+				FString PlayerID = PlayerArray[i]->GetUniqueId().ToString();
 
 				bool bFound = false;
 				for (int32 j = 0; j < PlayerList.Num(); j++)
@@ -2310,7 +2310,7 @@ void AUTGameState::FillOutRconPlayerList(TArray<FRconPlayerData>& PlayerList)
 					AUTBaseGameMode* DefaultGame = GameModeClass ? GameModeClass->GetDefaultObject<AUTBaseGameMode>() : NULL;
 					int32 Rank = UTPlayerState && DefaultGame ? DefaultGame->GetEloFor(UTPlayerState, bRankedSession) : 0;
 					FString PlayerIP = PlayerController->GetPlayerNetworkAddress();
-					FRconPlayerData PlayerInfo(PlayerArray[i]->GetPlayerName(), PlayerID, PlayerIP, Rank, UTPlayerState->bOnlySpectator);
+					FRconPlayerData PlayerInfo(PlayerArray[i]->GetPlayerName(), PlayerID, PlayerIP, Rank, UTPlayerState->IsOnlyASpectator());
 					PlayerList.Add( PlayerInfo );
 				}
 			}

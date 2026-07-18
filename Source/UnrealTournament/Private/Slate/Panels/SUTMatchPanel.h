@@ -107,7 +107,7 @@ public:
 		{
 			if (OwnerPlayerState)
 			{
-				bInvited = MatchInfo->AllowedPlayerList.Find(OwnerPlayerState->UniqueId.ToString()) != INDEX_NONE;
+				bInvited = MatchInfo->AllowedPlayerList.Find(OwnerPlayerState->GetUniqueId().ToString()) != INDEX_NONE;
 			}
 		}
 
@@ -251,7 +251,7 @@ public:
 
 		if ( (Flags & MATCH_FLAG_Private) == MATCH_FLAG_Private) 
 		{
-			if (!MatchInfo.IsValid() || OwnerPlayerState == nullptr || MatchInfo->AllowedPlayerList.Find(OwnerPlayerState->UniqueId.ToString()) == INDEX_NONE)
+			if (!MatchInfo.IsValid() || OwnerPlayerState == nullptr || MatchInfo->AllowedPlayerList.Find(OwnerPlayerState->GetUniqueId().ToString()) == INDEX_NONE)
 			{
 				bLocked = true;
 			}

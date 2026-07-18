@@ -1149,7 +1149,7 @@ EVisibility SUTAdminDialog::GetSelfVis() const
 	TArray<TSharedPtr<FRconPlayerData>> Selected = PlayerList->GetSelectedItems();
 	if (UTPlayerState && Selected.Num() > 0) 
 	{
-		if (Selected[0]->PlayerID == UTPlayerState->UniqueId.ToString())
+		if (Selected[0]->PlayerID == UTPlayerState->GetUniqueId().ToString())
 		{
 			return EVisibility::Collapsed;
 		}

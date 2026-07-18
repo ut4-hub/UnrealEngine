@@ -4,6 +4,7 @@
 
 #include "UTProjectile.h"
 #include "UTProj_Grenade_Sticky.generated.h"
+#include "Engine/DamageEvents.h"
 
 
 UCLASS()

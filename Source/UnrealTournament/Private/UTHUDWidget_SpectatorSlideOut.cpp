@@ -86,7 +86,7 @@ bool UUTHUDWidget_SpectatorSlideOut::ShouldDraw_Implementation(bool bShowScores)
 	UUTLocalPlayer* LP = Cast<UUTLocalPlayer>(UTHUDOwner->UTPlayerOwner->Player);
 #if !UE_SERVER
 
-	if (LP && !bShowScores && UTHUDOwner->UTPlayerOwner && UTHUDOwner->UTPlayerOwner->UTPlayerState && UTGameState && (UTHUDOwner->UTPlayerOwner->UTPlayerState->bOnlySpectator || UTHUDOwner->UTPlayerOwner->UTPlayerState->bOutOfLives))
+	if (LP && !bShowScores && UTHUDOwner->UTPlayerOwner && UTHUDOwner->UTPlayerOwner->UTPlayerState && UTGameState && (UTHUDOwner->UTPlayerOwner->UTPlayerState->IsOnlyASpectator() || UTHUDOwner->UTPlayerOwner->UTPlayerState->bOutOfLives))
 	{
 		if ( UTGameState->HasMatchEnded() || !UTGameState->HasMatchStarted() || UTGameState->IsMatchIntermission() || (LP->bRecordingReplay) || LP->IsKillcamReplayActive() )
 		{
@@ -139,7 +139,7 @@ void UUTHUDWidget_SpectatorSlideOut::Draw_Implementation(float DeltaTime)
 		ClickElementStack.Empty();
 	}
 
-	if (UTHUDOwner->UTPlayerOwner && UTHUDOwner->UTPlayerOwner->UTPlayerState && !UTHUDOwner->UTPlayerOwner->UTPlayerState->bOnlySpectator && UTHUDOwner->UTPlayerOwner->UTPlayerState->bOutOfLives)
+	if (UTHUDOwner->UTPlayerOwner && UTHUDOwner->UTPlayerOwner->UTPlayerState && !UTHUDOwner->UTPlayerOwner->UTPlayerState->IsOnlyASpectator() && UTHUDOwner->UTPlayerOwner->UTPlayerState->bOutOfLives)
 	{
 		float XL, YL;
 		Canvas->SetDrawColor(FColor::White);
@@ -177,7 +177,7 @@ void UUTHUDWidget_SpectatorSlideOut::Draw_Implementation(float DeltaTime)
 		for (APlayerState* PS : UTGameState->PlayerArray)
 		{
 			AUTPlayerState* UTPS = Cast<AUTPlayerState>(PS);
-			if (UTPS != NULL && !UTPS->bOnlySpectator && UTGameState->CanSpectate(UTPlayerOwner, UTPS))
+			if (UTPS != NULL && !UTPS->IsOnlyASpectator() && UTGameState->CanSpectate(UTPlayerOwner, UTPS))
 			{
 				if (!UTGameState->bTeamGame)
 				{
@@ -230,7 +230,7 @@ void UUTHUDWidget_SpectatorSlideOut::Draw_Implementation(float DeltaTime)
 		DrawOffset += 0.2f*CellHeight;
 
 		AUTCTFGameState * CTFGameState = Cast<AUTCTFGameState>(UTGameState);
-		bool bOnlySpectator = UTHUDOwner->UTPlayerOwner->PlayerState->bOnlySpectator;
+		bool bOnlySpectator = UTHUDOwner->UTPlayerOwner->PlayerState->IsOnlyASpectator();
 		if (CTFGameState)
 		{
 			// show flag binds
@@ -238,7 +238,7 @@ void UUTHUDWidget_SpectatorSlideOut::Draw_Implementation(float DeltaTime)
 			for (int32 i = 0; i < CTFGameState->FlagBases.Num(); i++)
 			{
 				AUTCarriedObject* Flag = CTFGameState->FlagBases[i] ? CTFGameState->FlagBases[i]->MyFlag : nullptr;
-				if (Flag && !Flag->IsPendingKillPending() && !Flag->IsPendingKill() && Flag->Team && (bOnlySpectator || UTGameState->OnSameTeam(UTHUDOwner->UTPlayerOwner, Flag)))
+				if (Flag && !Flag->IsPendingKillPending() && !Flag->IsPendingKill() && Flag->Team && (IsOnlyASpectator() || UTGameState->OnSameTeam(UTHUDOwner->UTPlayerOwner, Flag)))
 				{
 					DrawFlag("ViewFlag "+FString::FromInt(i), Flag->Team->TeamName.ToString(), Flag, DeltaTime, FlagBindXOffset, DrawOffset);
 					FlagBindXOffset += 0.37f * Size.X;
@@ -246,7 +246,7 @@ void UUTHUDWidget_SpectatorSlideOut::Draw_Implementation(float DeltaTime)
 			}
 			DrawOffset += 1.2f*CellHeight;
 		}
-		if (!bOnlySpectator)
+		if (!IsOnlyASpectator())
 		{
 			// limit what non-spectators can view
 			return;
@@ -552,7 +552,7 @@ void UUTHUDWidget_SpectatorSlideOut::DrawPlayerHeader(float RenderDelta, float X
 		FText CamString = UTHUDOwner->UTPlayerOwner->bSpectateBehindView ? NSLOCTEXT("UTSlideout", "CamType3P", "3P") : NSLOCTEXT("UTSlideout", "CamType1P", "1P");
 		float Spacing = 0.333f * (ColumnHeaderScoreX - 0.05f - CamTypeButtonStart - 2.7f * CamTypeButtonWidth - 0.3f);
 		DrawCamBind("ToggleBehindView", CamString.ToString(), RenderDelta, XOffset + CamTypeButtonStart*Width, YOffset, CamTypeButtonWidth * Size.X, false);
-		if (UTHUDOwner->UTPlayerOwner->PlayerState->bOnlySpectator)
+		if (UTHUDOwner->UTPlayerOwner->PlayerState->IsOnlyASpectator())
 		{
 			DrawCamBind("ToggleTacCom", "X-Ray", RenderDelta, XOffset + (CamTypeButtonStart + CamTypeButtonWidth + Spacing)*Width, YOffset, 1.7f* CamTypeButtonWidth * Size.X, Cast<AUTPlayerController>(UTHUDOwner->UTPlayerOwner) && Cast<AUTPlayerController>(UTHUDOwner->UTPlayerOwner)->bTacComView);
 			DrawCamBind("EnableAutoCam", "Auto Cam", RenderDelta, XOffset + (CamTypeButtonStart + 2.7f * CamTypeButtonWidth + 2.f*Spacing) * Size.X, YOffset, 0.3f * Size.X, Cast<AUTPlayerController>(UTHUDOwner->UTPlayerOwner) && Cast<AUTPlayerController>(UTHUDOwner->UTPlayerOwner)->bAutoCam);
@@ -593,7 +593,7 @@ void UUTHUDWidget_SpectatorSlideOut::DrawPlayer(int32 Index, AUTPlayerState* Pla
 	float Width = Size.X;
 
 	AUTPlayerState* OwnerPS = UTHUDOwner->PlayerOwner ? Cast<AUTPlayerState>(UTHUDOwner->PlayerOwner->PlayerState) : NULL;
-	bool bFriendlySpectator = (OwnerPS && (OwnerPS->bOnlySpectator || UTGameState->OnSameTeam(OwnerPS, PlayerState)));
+	bool bFriendlySpectator = (OwnerPS && (OwnerPS->IsOnlyASpectator() || UTGameState->OnSameTeam(OwnerPS, PlayerState)));
 
 	// If we are interactive and this element has a keybind, store it so the mouse can click it
 	if (bIsInteractive && UTGameState)
@@ -627,7 +627,7 @@ void UUTHUDWidget_SpectatorSlideOut::DrawPlayer(int32 Index, AUTPlayerState* Pla
 	Canvas->TextSize(SlideOutFont, ClanName + DisplayName, NameXL, NameYL, 1.f, 1.f);
 	float NameScaling = FMath::Min(1.f, MaxNameWidth / FMath::Max(NameXL, 1.f));
 	FText PlayerName = FText::FromString(ClanName + DisplayName);
-	FText PlayerScore = FText::AsNumber(int32(PlayerState->Score));
+	FText PlayerScore = FText::AsNumber(int32(PlayerState->GetScore()));
 
 	// Draw the background border.
 	FLinearColor BarColor = FLinearColor::Black;

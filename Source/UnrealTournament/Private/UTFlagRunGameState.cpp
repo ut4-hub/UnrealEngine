@@ -599,7 +599,7 @@ void AUTFlagRunGameState::UpdateRoundHighlights()
 	for (TActorIterator<AUTPlayerState> It(GetWorld()); It; ++It)
 	{
 		AUTPlayerState* PS = *It;
-		if (PS && !PS->bOnlySpectator)
+		if (PS && !PS->IsOnlyASpectator())
 		{
 			int32 TeamIndex = PS->Team ? PS->Team->TeamIndex : 0;
 			int32 TotalKills = PS->RoundKills + PS->RoundKillAssists;
@@ -659,7 +659,7 @@ void AUTFlagRunGameState::UpdateRoundHighlights()
 	for (TActorIterator<AUTPlayerState> It(GetWorld()); It; ++It)
 	{
 		AUTPlayerState* PS = *It;
-		if (PS && !PS->bOnlySpectator)
+		if (PS && !PS->IsOnlyASpectator())
 		{
 			int32 TotalKills = PS->RoundKills + PS->RoundKillAssists;
 			if (MostKills && (TotalKills >= 20) && (TotalKills >= MostKills->RoundKills + MostKills->RoundKillAssists))
@@ -717,7 +717,7 @@ void AUTFlagRunGameState::UpdateRoundHighlights()
 	for (TActorIterator<AUTPlayerState> It(GetWorld()); It; ++It)
 	{
 		AUTPlayerState* PS = *It;
-		if (PS && !PS->bOnlySpectator && PS->MatchHighlights[0] == NAME_None)
+		if (PS && !PS->IsOnlyASpectator() && PS->MatchHighlights[0] == NAME_None)
 		{
 			if (MostHeadShotsPS && (PS->GetRoundStatsValue(NAME_SniperHeadshotKills) == MostHeadShotsPS->GetRoundStatsValue(NAME_SniperHeadshotKills)))
 			{
@@ -733,7 +733,7 @@ void AUTFlagRunGameState::UpdateRoundHighlights()
 	for (TActorIterator<AUTPlayerState> It(GetWorld()); It; ++It)
 	{
 		AUTPlayerState* PS = *It;
-		if (PS && !PS->bOnlySpectator && PS->MatchHighlights[0] == NAME_None)
+		if (PS && !PS->IsOnlyASpectator() && PS->MatchHighlights[0] == NAME_None)
 		{
 			// only add low priority highlights if not enough high priority highlights
 			AddMinorRoundHighlights(PS);
@@ -935,11 +935,11 @@ FText AUTFlagRunGameState::OverrideRoleText(AUTPlayerState* PS)
 bool AUTFlagRunGameState::InOrder(AUTPlayerState* P1, AUTPlayerState* P2)
 {
 	// spectators are sorted last
-	if (P1->bOnlySpectator)
+	if (P1->IsOnlyASpectator())
 	{
-		return P2->bOnlySpectator;
+		return P2->IsOnlyASpectator();
 	}
-	else if (P2->bOnlySpectator)
+	else if (P2->IsOnlyASpectator())
 	{
 		return true;
 	}
@@ -1258,7 +1258,7 @@ void AUTFlagRunGameState::UpdateHighlights_Implementation()
 	for (TActorIterator<AUTPlayerState> It(GetWorld()); It; ++It)
 	{
 		AUTPlayerState* PS = *It;
-		if (PS && !PS->bOnlySpectator)
+		if (PS && !PS->IsOnlyASpectator())
 		{
 			int32 TeamIndex = PS->Team ? PS->Team->TeamIndex : 0;
 			if (PS->FlagCaptures > (TopFlagCaps[TeamIndex] ? TopFlagCaps[TeamIndex]->FlagCaptures : 0))
@@ -1272,7 +1272,7 @@ void AUTFlagRunGameState::UpdateHighlights_Implementation()
 	for (TActorIterator<AUTPlayerState> It(GetWorld()); It; ++It)
 	{
 		AUTPlayerState* PS = *It;
-		if (PS && !PS->bOnlySpectator)
+		if (PS && !PS->IsOnlyASpectator())
 		{
 			int32 TeamIndex = PS->Team ? PS->Team->TeamIndex : 0;
 			if ((TopFlagCaps[TeamIndex] != NULL) && (PS->FlagCaptures == TopFlagCaps[TeamIndex]->FlagCaptures))

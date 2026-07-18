@@ -759,7 +759,7 @@ APlayerController* AUTGameMode::Login(UPlayer* NewPlayer, ENetRole InRemoteRole,
 			// TODO: check if allowed?
 			if (UTPC->bCastingGuide)
 			{
-				UTPC->PlayerState->bOnlySpectator = true;
+				UTPC->PlayerState->SetIsOnlyASpectator(true);
 				UTPC->CastingGuideViewIndex = 0;
 			}
 
@@ -804,7 +804,7 @@ APlayerController* AUTGameMode::Login(UPlayer* NewPlayer, ENetRole InRemoteRole,
 			if (bCaster && bCasterControl)
 			{
 				PS->bCaster = true;
-				PS->bOnlySpectator = true;
+				PS->SetIsOnlyASpectator(true);
 			}
 			
 			// don't consider this player for Elo calculations if he joins too late.
@@ -835,7 +835,7 @@ void AUTGameMode::SendVoiceChatLoginToken(AUTPlayerController* PC)
 		AUTPlayerState* PS = Cast<AUTPlayerState>(PC->PlayerState);
 		if (PS)
 		{
-			PC->VoiceChatPlayerName = FString::Printf(TEXT(".%s."), *PS->UniqueId.ToString());
+			PC->VoiceChatPlayerName = FString::Printf(TEXT(".%s."), *PS->GetUniqueId().ToString());
 
 			VoiceChatToken->GenerateClientLoginToken(PC->VoiceChatPlayerName, PC->VoiceChatLoginToken);
 #if WITH_EDITOR
@@ -854,7 +854,7 @@ void AUTGameMode::EntitlementQueryComplete(bool bWasSuccessful, const FUniqueNet
 	// note that it is possible that they have not entered the game yet, since this is started via PreLogin() - in that case we'll validate from Login()
 	for (APlayerState* PS : GameState->PlayerArray)
 	{
-		if (PS->UniqueId.IsValid() && *PS->UniqueId.GetUniqueNetId().Get() == UniqueId)
+		if (PS->GetUniqueId().IsValid() && *PS->GetUniqueId().GetUniqueNetId().Get() == UniqueId)
 		{
 			AUTPlayerState* UTPS = Cast<AUTPlayerState>(PS);
 			if (UTPS != NULL)
@@ -1877,7 +1877,7 @@ void AUTGameMode::FindAndMarkHighScorer()
 	for (int32 i = 0; i < UTGameState->PlayerArray.Num(); i++)
 	{
 		AUTPlayerState *PS = Cast<AUTPlayerState>(UTGameState->PlayerArray[i]);
-		if (PS && !PS->bOnlySpectator)
+		if (PS && !PS->IsOnlyASpectator())
 		{
 			if (BestScore == 0 || PS->Score > BestScore)
 			{
@@ -2314,7 +2314,7 @@ void AUTGameMode::AwardXP()
 	for (APlayerState* PS : GameState->PlayerArray)
 	{
 		AUTPlayerState* UTPS = Cast<AUTPlayerState>(PS);
-		if (UTPS != NULL && UTPS->UniqueId.IsValid())
+		if (UTPS != NULL && UTPS->GetUniqueId().IsValid())
 		{
 			AUTPlayerController* PC = Cast<AUTPlayerController>(UTPS->GetOwner());
 			if (PC != NULL)
@@ -2349,7 +2349,7 @@ void AUTGameMode::AwardXP()
 				}
 				else
 				{
-					UE_LOG(UT, Warning, TEXT("Player %s missing profile for gaining XP! Id: %s"), *UTPS->GetPlayerName(), *UTPS->UniqueId.ToString());
+					UE_LOG(UT, Warning, TEXT("Player %s missing profile for gaining XP! Id: %s"), *UTPS->GetPlayerName(), *UTPS->GetUniqueId().ToString());
 				}
 #endif
 			}
@@ -2384,7 +2384,7 @@ void AUTGameMode::EndGame(AUTPlayerState* Winner, FName Reason )
 		{
 			AController* Controller = Iterator->Get();
 			AUTPlayerState* CPS = Cast<AUTPlayerState>(Controller->PlayerState);
-			if ( CPS && !CPS->bOnlySpectator )
+			if ( CPS && !CPS->IsOnlyASpectator() )
 			{
 				if ((Winner == NULL) || (CPS->Score >= Winner->Score))
 				{
@@ -2470,7 +2470,7 @@ void AUTGameMode::PickMostCoolMoments(bool bClearCoolMoments, int32 CoolMomentsT
 	for (int32 i = 0; i < GameState->PlayerArray.Num(); i++)
 	{
 		AUTPlayerState* UTPS = Cast<AUTPlayerState>(GameState->PlayerArray[i]);
-		if (UTPS && UTPS->CoolFactorHistory.Num() > 0 && UTPS->UniqueId.IsValid())
+		if (UTPS && UTPS->CoolFactorHistory.Num() > 0 && UTPS->GetUniqueId().IsValid())
 		{
 			PlayerStates.Add(UTPS);
 		}
@@ -2519,7 +2519,7 @@ void AUTGameMode::PickMostCoolMoments(bool bClearCoolMoments, int32 CoolMomentsT
 			AUTPlayerController* PC = Cast<AUTPlayerController>(It->Get());
 			if (PC)
 			{
-				PC->ClientQueueCoolMoment(CoolestPlayer->UniqueId, GetWorld()->TimeSeconds - BestTimeOccurred);
+				PC->ClientQueueCoolMoment(CoolestPlayer->GetUniqueId(), GetWorld()->TimeSeconds - BestTimeOccurred);
 			}
 		}
 	}
@@ -2750,7 +2750,7 @@ void AUTGameMode::KickIdlePlayers()
 			UUTGameEngine* UTGameEngine = Cast<UUTGameEngine>(GEngine);
 			if (UTGameEngine)
 			{
-				UTGameEngine->PlayerReservations.Add(UTPlayerState->UniqueId.ToString());
+				UTGameEngine->PlayerReservations.Add(UTPlayerState->GetUniqueId().ToString());
 			}
 		}
 	}
@@ -2909,7 +2909,7 @@ void AUTGameMode::PlayEndOfMatchMessage()
 	for (FConstPlayerControllerIterator Iterator = GetWorld()->GetPlayerControllerIterator(); Iterator; ++Iterator)
 	{
 		AUTPlayerController* PC = Cast<AUTPlayerController>(*Iterator);
-		if (PC && (PC->PlayerState != NULL) && !PC->PlayerState->bOnlySpectator)
+		if (PC && (PC->PlayerState != NULL) && !PC->PlayerState->IsOnlyASpectator())
 		{
 			PC->ClientReceiveLocalizedMessage(VictoryMessageClass, ((UTGameState->WinnerPlayerState == PC->PlayerState) ? 1 : 0), UTGameState->WinnerPlayerState, PC->PlayerState, NULL);
 		}
@@ -2936,7 +2936,7 @@ void AUTGameMode::RestartPlayer(AController* aPlayer)
 		UE_LOG(UT, Warning, TEXT("RestartPlayer with a bad player, bad playerstate, or empty player name"));
 		return;
 	}
-	if (aPlayer->PlayerState->bOnlySpectator)
+	if (aPlayer->PlayerState->IsOnlyASpectator())
 	{
 		return;
 	}
@@ -3265,7 +3265,7 @@ float AUTGameMode::RatePlayerStart(APlayerStart* P, AController* Player)
 				}
 				Score += AdjustNearbyPlayerStartScore(Player, OtherController, OtherCharacter, StartLoc, P);
 			}
-			if ((bCheckAgainstPotentialStarts || !OtherCharacter) && OtherController->PlayerState && !OtherController->PlayerState->bOnlySpectator)
+			if ((bCheckAgainstPotentialStarts || !OtherCharacter) && OtherController->PlayerState && !OtherController->PlayerState->IsOnlyASpectator())
 			{
 				// make sure no one else has this start as a pending choice
 				AUTPlayerState* OtherUTPS = Cast<AUTPlayerState>(OtherController->PlayerState);
@@ -3415,7 +3415,7 @@ bool AUTGameMode::ReadyToStartMatch_Implementation()
 			for (int32 i = 0; i < UTGameState->PlayerArray.Num(); i++)
 			{
 				AUTPlayerState* PS = Cast<AUTPlayerState>(UTGameState->PlayerArray[i]);
-				if (PS != NULL && !PS->bIsInactive && HostIdString.Equals(PS->UniqueId.ToString(), ESearchCase::IgnoreCase))
+				if (PS != NULL && !PS->bIsInactive && HostIdString.Equals(PS->GetUniqueId().ToString(), ESearchCase::IgnoreCase))
 				{
 					UTGameState->bHaveMatchHost = true;
 					bHostIsReady = bCasterReady && (!bRequireFull || (UTGameState->PlayersNeeded == 0));
@@ -3450,7 +3450,7 @@ bool AUTGameMode::ReadyToStartMatch_Implementation()
 				for (int32 i = 0; i < UTGameState->PlayerArray.Num(); i++)
 				{
 					AUTPlayerState* PS = Cast<AUTPlayerState>(UTGameState->PlayerArray[i]);
-					if (PS != NULL && !PS->bOnlySpectator && !PS->bIsInactive)
+					if (PS != NULL && !PS->IsOnlyASpectator() && !PS->bIsInactive)
 					{
 						if (PS->bIsWarmingUp || PS->bIsABot)
 						{
@@ -3510,7 +3510,7 @@ bool AUTGameMode::HasMatchEnded() const
 
 bool AUTGameMode::IsPlayerIdle(AUTPlayerState* PS)
 {
-	return PS && !PS->bIsABot && !PS->bOnlySpectator && !PS->bOutOfLives && !PS->bIsInactive && (GetWorld()->GetTimeSeconds() - PS->LastActiveTime > IDLE_TIMEOUT_TIME) && HasMatchStarted();
+	return PS && !PS->bIsABot && !PS->IsOnlyASpectator() && !PS->bOutOfLives && !PS->bIsInactive && (GetWorld()->GetTimeSeconds() - PS->LastActiveTime > IDLE_TIMEOUT_TIME) && HasMatchStarted();
 }
 
 /**	I needed to rework the ordering of SetMatchState until it can be corrected in the engine. **/
@@ -3756,7 +3756,7 @@ AUTPlayerState* AUTGameMode::IsThereAWinner_Implementation(bool& bTied)
 
 	for (int32 PlayerIdx=0; PlayerIdx < UTGameState->PlayerArray.Num();PlayerIdx++)
 	{
-		if ((UTGameState->PlayerArray[PlayerIdx] != NULL) && !UTGameState->PlayerArray[PlayerIdx]->bOnlySpectator)
+		if ((UTGameState->PlayerArray[PlayerIdx] != NULL) && !UTGameState->PlayerArray[PlayerIdx]->IsOnlyASpectator())
 		{
 			if (BestPlayer == NULL || UTGameState->PlayerArray[PlayerIdx]->Score > BestScore)
 			{
@@ -3894,7 +3894,7 @@ void AUTGameMode::PostLogin( APlayerController* NewPlayer )
 void AUTGameMode::SwitchToCastingGuide(AUTPlayerController* NewCaster)
 {
 	// TODO: check if allowed
-	if (NewCaster != NULL && !NewCaster->bCastingGuide && NewCaster->PlayerState->bOnlySpectator)
+	if (NewCaster != NULL && !NewCaster->bCastingGuide && NewCaster->PlayerState->IsOnlyASpectator())
 	{
 		NewCaster->bCastingGuide = true;
 		NewCaster->CastingGuideViewIndex = 0;
@@ -3965,7 +3965,7 @@ void AUTGameMode::Logout(AController* Exiting)
 
 		if (bIsLANGame && !HostIdString.IsEmpty())
 		{
-			if ( HostIdString.Equals(PS->UniqueId.ToString(), ESearchCase::IgnoreCase) )
+			if ( HostIdString.Equals(PS->GetUniqueId().ToString(), ESearchCase::IgnoreCase) )
 			{
 				SendEveryoneBackToLobby();
 				// Now exit in about a second to make sure everyone get's told to exit.
@@ -4457,7 +4457,7 @@ void AUTGameMode::BroadcastSpectator(AActor* Sender, TSubclassOf<ULocalMessage> 
 	for (FConstPlayerControllerIterator Iterator = GetWorld()->GetPlayerControllerIterator(); Iterator; ++Iterator)
 	{
 		APlayerController* PC = Iterator->Get();
-		if (PC->PlayerState != nullptr && PC->PlayerState->bOnlySpectator)
+		if (PC->PlayerState != nullptr && PC->PlayerState->IsOnlyASpectator())
 		{
 			PC->ClientReceiveLocalizedMessage(Message, Switch, RelatedPlayerState_1, RelatedPlayerState_2, OptionalObject);
 		}
@@ -5057,7 +5057,7 @@ void AUTGameMode::HandleMapVote()
 	for( FConstControllerIterator Iterator = GetWorld()->GetControllerIterator(); Iterator; ++Iterator )
 	{
 		AUTPlayerController* PC = Cast<AUTPlayerController>(*Iterator);
-		if (PC != NULL && !PC->PlayerState->bOnlySpectator)
+		if (PC != NULL && !PC->PlayerState->IsOnlyASpectator())
 		{
 			PC->ClientShowMapVote();
 		}
@@ -5183,7 +5183,7 @@ void AUTGameMode::SetPlayerStateInactive(APlayerState* NewPlayerState)
 void AUTGameMode::AddInactivePlayer(APlayerState* PlayerState, APlayerController* PC)
 {
 	// don't store if it's an old PlayerState from the previous level or if it's a spectator
-	if (!PlayerState->bFromPreviousLevel && !PlayerState->bOnlySpectator)
+	if (!PlayerState->bFromPreviousLevel && !PlayerState->IsOnlyASpectator())
 	{
 		APlayerState* NewPlayerState = PlayerState->Duplicate();
 		if (NewPlayerState)
@@ -5233,7 +5233,7 @@ void AUTGameMode::AddInactivePlayer(APlayerState* PlayerState, APlayerController
 bool AUTGameMode::FindInactivePlayer(APlayerController* PC)
 {
 	// don't bother for spectators
-	if (!PC || !PC->PlayerState || PC->PlayerState->bOnlySpectator)
+	if (!PC || !PC->PlayerState || PC->PlayerState->IsOnlyASpectator())
 	{
 		return false;
 	}
@@ -5251,7 +5251,7 @@ bool AUTGameMode::FindInactivePlayer(APlayerController* PC)
 			InactivePlayerArray.RemoveAt(i, 1);
 			i--;
 		}
-		else if ((bIsConsole && (CurrentPlayerState->UniqueId == PC->PlayerState->UniqueId)) ||
+		else if ((bIsConsole && (CurrentPlayerState->UniqueId == PC->PlayerState->GetUniqueId())) ||
 			(!bIsConsole && (FCString::Stricmp(*CurrentPlayerState->SavedNetworkAddress, *NewNetworkAddress) == 0) && (FCString::Stricmp(*CurrentPlayerState->GetPlayerName(), *NewName) == 0)))
 		{
 			// found it!
@@ -5329,7 +5329,7 @@ void AUTGameMode::GetRankedTeamInfo(int32 TeamId, FRankedTeamInfo& RankedTeamInf
 	for (int32 PlayerIdx = 0; PlayerIdx < UTGameState->PlayerArray.Num(); PlayerIdx++)
 	{
 		AUTPlayerState* PS = Cast<AUTPlayerState>(UTGameState->PlayerArray[PlayerIdx]);
-		if (PS && !PS->bOnlySpectator && PS->GetTeamNum() == TeamId)
+		if (PS && !PS->IsOnlyASpectator() && PS->GetTeamNum() == TeamId)
 		{
 			FRankedTeamMemberInfo RankedMemberInfo;
 			RankedMemberInfo.AccountId = PS->StatsID;
@@ -5346,7 +5346,7 @@ void AUTGameMode::GetRankedTeamInfo(int32 TeamId, FRankedTeamInfo& RankedTeamInf
 	for (int32 PlayerIdx = 0; PlayerIdx < InactivePlayerArray.Num(); PlayerIdx++)
 	{
 		AUTPlayerState* PS = Cast<AUTPlayerState>(InactivePlayerArray[PlayerIdx]);
-		if (PS && !PS->bOnlySpectator && PS->GetTeamNum() == TeamId)
+		if (PS && !PS->IsOnlyASpectator() && PS->GetTeamNum() == TeamId)
 		{
 			FRankedTeamMemberInfo RankedMemberInfo;
 			RankedMemberInfo.AccountId = PS->StatsID;

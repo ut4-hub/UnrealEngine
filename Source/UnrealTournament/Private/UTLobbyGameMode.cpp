@@ -420,7 +420,7 @@ void AUTLobbyGameMode::RconAuth(AUTBasePlayerController* Admin, const FString& P
 		{
 			if (UTLobbyGameState->AvailableMatches[i]->InstanceBeacon)
 			{
-				UTLobbyGameState->AvailableMatches[i]->InstanceBeacon->Instance_AuthorizeAdmin(Admin->UTPlayerState->UniqueId.ToString(), true);
+				UTLobbyGameState->AvailableMatches[i]->InstanceBeacon->Instance_AuthorizeAdmin(Admin->UTPlayerState->GetUniqueId().ToString(), true);
 			}
 		}
 	}
@@ -437,7 +437,7 @@ void AUTLobbyGameMode::RconNormal(AUTBasePlayerController* Admin)
 		{
 			if (UTLobbyGameState->AvailableMatches[i]->InstanceBeacon)
 			{
-				UTLobbyGameState->AvailableMatches[i]->InstanceBeacon->Instance_AuthorizeAdmin(Admin->UTPlayerState->UniqueId.ToString(),false);
+				UTLobbyGameState->AvailableMatches[i]->InstanceBeacon->Instance_AuthorizeAdmin(Admin->UTPlayerState->GetUniqueId().ToString(),false);
 			}
 		}
 	}

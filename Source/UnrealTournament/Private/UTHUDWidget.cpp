@@ -417,7 +417,7 @@ void UUTHUDWidget::PreDraw(float DeltaTime, AUTHUD* InUTHUDOwner, UCanvas* InCan
 		{
 			AUTPlayerState* PS = UTPlayerOwner->UTPlayerState;
 			static const FName NAME_FreeCam = FName(TEXT("FreeCam"));
-			UTCharacterOwner = (PS && PS->bOnlySpectator && UTPlayerOwner->PlayerCameraManager && (UTPlayerOwner->PlayerCameraManager->CameraStyle == NAME_FreeCam))
+			UTCharacterOwner = (PS && PS->IsOnlyASpectator() && UTPlayerOwner->PlayerCameraManager && (UTPlayerOwner->PlayerCameraManager->CameraStyle == NAME_FreeCam))
 									? NULL
 									: Cast<AUTCharacter>(UTPlayerOwner->GetViewTarget());
 		}

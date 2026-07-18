@@ -101,7 +101,7 @@ bool UUTLocalMessage::IsLocalForAnnouncement(const FClientReceiveData& ClientDat
 	AUTPlayerController* PC = Cast<AUTPlayerController>(ClientData.LocalPC);
 	if ((PC != NULL) && (PC->Announcer != NULL))
 	{
-		APlayerState* ViewedPS = (PC && PC->PlayerState && PC->PlayerState->bOnlySpectator && PC->LastSpectatedPlayerState) ? PC->LastSpectatedPlayerState : PC->PlayerState;
+		APlayerState* ViewedPS = (PC && PC->PlayerState && PC->PlayerState->IsOnlyASpectator() && PC->LastSpectatedPlayerState) ? PC->LastSpectatedPlayerState : PC->PlayerState;
 		if (bCheckFirstPS && ViewedPS && (ClientData.RelatedPlayerState_1 == ViewedPS))
 		{
 			return true;

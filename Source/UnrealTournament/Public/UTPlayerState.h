@@ -1181,7 +1181,7 @@ public:
 	UFUNCTION(BlueprintCallable, Category = PlayerState)
 	bool IsOnlySpectator() const
 	{
-		return bOnlySpectator;
+		return IsOnlyASpectator();
 	}
 
 	virtual void MakeJsonReport(TSharedPtr<FJsonObject> JsonObject);
@@ -1204,7 +1204,11 @@ public:
 
 	TMap< UClass*, int32> DamageDelt;
 
-	virtual void SetUniqueId(const TSharedPtr<const FUniqueNetId>& InUniqueId) override;
+	/** UE5 port: APlayerState::SetUniqueId is non-virtual and takes
+	 * FUniqueNetIdRepl. OnSetUniqueId() is the subclass hook Epic added
+	 * for exactly this: run work once the id has been set.
+	 */
+	virtual void OnSetUniqueId() override;
 
 	UPROPERTY(BlueprintReadWrite, Category = PlayerState)
 		FVector LastPostRenderedLocation;
@@ -1321,10 +1325,10 @@ struct FRemotePlayerInfo
 	}
 
 	FRemotePlayerInfo(AUTPlayerState* PlayerState, int32 InRankCheck)
-		: PlayerID(PlayerState->UniqueId)
-		, bIsSpectator(PlayerState->bOnlySpectator)
+		: PlayerID(PlayerState->GetUniqueId())
+		, bIsSpectator(PlayerState->IsOnlyASpectator())
 		, PlayerName(PlayerState->GetPlayerName())
-		, PlayerScore(PlayerState->Score)
+		, PlayerScore(PlayerState->GetScore())
 		, RankCheck(InRankCheck)
 		, XPLevel(PlayerState->GetPrevXP())
 		, TeamNum(PlayerState->GetTeamNum())

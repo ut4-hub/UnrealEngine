@@ -624,7 +624,7 @@ void UUTMatchmaking::LookupTeamElo(EQosCompletionResult QoSResult, const FString
 		int32 PartySize = PartyMembers.Num();
 		for (int32 i = 0; i < PartySize; i++)
 		{
-			AccountIds.Add(PartyMembers[i]->UniqueId);
+			AccountIds.Add(PartyMembers[i]->GetUniqueId());
 		}
 
 		McpUtils->GetTeamElo(MatchRatingType, AccountIds, PartySize, [this, InParams](const FOnlineError& TeamEloResult, const FTeamElo& Response)
@@ -746,7 +746,7 @@ void UUTMatchmaking::ConnectToReservationBeacon(FOnlineSessionSearchResult Searc
 	UWorld* World = GetWorld();
 
 	AUTBasePlayerController* PC = GetOwningController();
-	if (PC && PC->PlayerState && PC->PlayerState->UniqueId.IsValid())
+	if (PC && PC->PlayerState && PC->PlayerState->GetUniqueId().IsValid())
 	{
 		if (PC->IsPartyLeader())
 		{
@@ -762,7 +762,7 @@ void UUTMatchmaking::ConnectToReservationBeacon(FOnlineSessionSearchResult Searc
 				ReservationBeaconClient->OnReservationFull().BindUObject(this, &ThisClass::OnReservationFull);
 				ReservationBeaconClient->OnAllowedToProceedFromReservation().BindUObject(this, &ThisClass::OnAllowedToProceedFromReservation);
 				ReservationBeaconClient->OnAllowedToProceedFromReservationTimeout().BindUObject(this, &ThisClass::OnAllowedToProceedFromReservationTimeout);
-				ReservationBeaconClient->Reconnect(SearchResult, PC->PlayerState->UniqueId);
+				ReservationBeaconClient->Reconnect(SearchResult, PC->PlayerState->GetUniqueId());
 
 				// Advertise the search result found
 				OnConnectToLobby().Broadcast(SearchResult);
@@ -984,7 +984,7 @@ void UUTMatchmaking::OnClientSessionIdChanged(const FString& SessionId)
 	UUTLocalPlayer* LP = Cast<UUTLocalPlayer>(GetWorld()->GetFirstLocalPlayerFromController());
 	if (LP)
 	{
-		if (LP->LastSession.GetSessionIdStr() == SessionId && !LP->IsMenuGame() && LP->PlayerController && !LP->PlayerController->PlayerState->bOnlySpectator)
+		if (LP->LastSession.GetSessionIdStr() == SessionId && !LP->IsMenuGame() && LP->PlayerController && !LP->PlayerController->PlayerState->IsOnlyASpectator())
 		{
 			return;
 		}

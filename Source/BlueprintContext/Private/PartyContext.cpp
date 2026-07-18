@@ -399,7 +399,7 @@ void UPartyContext::GetLocalPartyMemberIDs(TArray<FUniqueNetIdRepl>& PartyMember
 
 	for (UPartyMemberState* PartyMember : PartyMembers)
 	{	
-		PartyMemberIDs.Add(PartyMember->UniqueId);
+		PartyMemberIDs.Add(PartyMember->GetUniqueId());
 	}
 }
 

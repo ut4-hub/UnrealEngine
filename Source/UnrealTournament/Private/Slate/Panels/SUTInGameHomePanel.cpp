@@ -35,7 +35,7 @@ void SUTInGameHomePanel::ConstructPanel(FVector2D CurrentViewportSize)
 	AUTGameMode* Game = PlayerOwner->GetWorld()->GetAuthGameMode<AUTGameMode>();
 	AUTGameState* GS = PlayerOwner->GetWorld()->GetGameState<AUTGameState>();
 	AUTPlayerState* PS = PlayerOwner->PlayerController ? Cast<AUTPlayerState>(PlayerOwner->PlayerController->PlayerState) : NULL;
-	bool bIsSpectator = PS && PS->bOnlySpectator;
+	bool bIsSpectator = PS && PS->IsOnlyASpectator();
 
 	TSharedPtr<SVerticalBox> MatchBox;
 	TSharedPtr<SHorizontalBox> MatchButtonBox;
@@ -400,7 +400,7 @@ void SUTInGameHomePanel::ShowContextMenu(UUTScoreboard* Scoreboard, FVector2D Co
 					]
 				];
 
-				if (!SelectedPlayer->bIsABot && !PlayerOwner->IsAFriend(SelectedPlayer->UniqueId))
+				if (!SelectedPlayer->bIsABot && !PlayerOwner->IsAFriend(SelectedPlayer->GetUniqueId()))
 				{
 					MenuBox->AddSlot()
 					.AutoHeight()
@@ -415,7 +415,7 @@ void SUTInGameHomePanel::ShowContextMenu(UUTScoreboard* Scoreboard, FVector2D Co
 
 				if (OwnerPlayerState && 
 						!UTGameState->bDisableVoteKick && 
-						!OwnerPlayerState->bOnlySpectator && 
+						!OwnerPlayerState->IsOnlyASpectator() && 
 						!SelectedPlayer->bIsABot &&
 						(!UTGameState->bOnlyTeamCanVoteKick || UTGameState->OnSameTeam(OwnerPlayerState, SelectedPlayer.Get()))
 					)
@@ -436,7 +436,7 @@ void SUTInGameHomePanel::ShowContextMenu(UUTScoreboard* Scoreboard, FVector2D Co
 			{			
 				AUTGameState* UTGameState= PlayerOwner->GetWorld()->GetGameState<AUTGameState>();
 				bool bHasAdminPower = (OwnerPlayerState && OwnerPlayerState->bIsRconAdmin);
-				bHasAdminPower = bHasAdminPower || (UTGameState && UTGameState->GetMatchState() == MatchState::WaitingToStart && UTGameState->HostIdString == OwnerPlayerState->UniqueId.ToString());
+				bHasAdminPower = bHasAdminPower || (UTGameState && UTGameState->GetMatchState() == MatchState::WaitingToStart && UTGameState->HostIdString == OwnerPlayerState->GetUniqueId().ToString());
 
 				if (bHasAdminPower)
 				{
@@ -509,19 +509,19 @@ FReply SUTInGameHomePanel::ContextCommand(int32 CommandId, TWeakObjectPtr<AUTPla
 
 			switch (CommandId)
 			{
-				case ECONTEXT_COMMAND_ShowPlayerCard:	PlayerOwner->ShowPlayerInfo(TargetPlayerState->UniqueId.ToString(), TargetPlayerState->GetPlayerName()); break;
-				case ECONTEXT_COMMAND_FriendRequest:	PlayerOwner->RequestFriendship(TargetPlayerState->UniqueId.GetUniqueNetId()); break;
+				case ECONTEXT_COMMAND_ShowPlayerCard:	PlayerOwner->ShowPlayerInfo(TargetPlayerState->GetUniqueId().ToString(), TargetPlayerState->GetPlayerName()); break;
+				case ECONTEXT_COMMAND_FriendRequest:	PlayerOwner->RequestFriendship(TargetPlayerState->GetUniqueId().GetUniqueNetId()); break;
 				case ECONTEXT_COMMAND_KickVote: 
 						if (TargetPlayerState != MyPlayerState)
 						{
 							PC->ServerRegisterBanVote(TargetPlayerState.Get());
 						}
 						break;
-				case ECONTEXT_COMMAND_AdminKick:	PC->RconKick(TargetPlayerState->UniqueId.ToString(), false,TEXT("Kicked by Host/Admin")); break;
-				case ECONTEXT_COMMAND_AdminBan:		PC->RconKick(TargetPlayerState->UniqueId.ToString(), true,TEXT("Banned by Host/Admin")); break;
+				case ECONTEXT_COMMAND_AdminKick:	PC->RconKick(TargetPlayerState->GetUniqueId().ToString(), false,TEXT("Kicked by Host/Admin")); break;
+				case ECONTEXT_COMMAND_AdminBan:		PC->RconKick(TargetPlayerState->GetUniqueId().ToString(), true,TEXT("Banned by Host/Admin")); break;
 				case ECONTEXT_COMMAND_MutePlayer:
 				{
-					PlayerOwner->GameMutePlayer(TargetPlayerState->UniqueId.ToString());
+					PlayerOwner->GameMutePlayer(TargetPlayerState->GetUniqueId().ToString());
 					HideContextMenu();
 					break;
 				}
@@ -808,8 +808,8 @@ FSlateColor SUTInGameHomePanel::GetMatchLabelColor() const
 EVisibility SUTInGameHomePanel::GetMatchButtonVis() const
 {
 	AUTPlayerState* PS = PlayerOwner->PlayerController ? Cast<AUTPlayerState>(PlayerOwner->PlayerController->PlayerState) : NULL;
-	bool bIsSpectator = PS && PS->bOnlySpectator;
-	if (PS && !PS->bOnlySpectator)
+	bool bIsSpectator = PS && PS->IsOnlyASpectator();
+	if (PS && !PS->IsOnlyASpectator())
 	{
 		return EVisibility::Visible;
 	}

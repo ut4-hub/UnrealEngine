@@ -7,6 +7,7 @@
 #include "UTProjectileMovementComponent.h"
 #include "PhysicsEngine/BodySetup.h"
 #include "PhysicsEngine/PhysicsConstraintComponent.h"
+#include "Engine/DamageEvents.h"
 
 AUTProj_StingerShard2::AUTProj_StingerShard2(const class FObjectInitializer& ObjectInitializer)
 	: Super(ObjectInitializer)

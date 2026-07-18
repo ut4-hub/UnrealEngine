@@ -132,8 +132,8 @@ void AUTGameSessionRanked::OnVerifyAuthComplete(bool bWasSuccessful, const class
 				APlayerController* PC = It->Get();
 				if (PC != nullptr &&
 					PC->PlayerState != nullptr &&
-					PC->PlayerState->UniqueId.IsValid() &&
-					PC->PlayerState->UniqueId->ToString().Equals(AuthToken.AccountId))
+					PC->PlayerState->GetUniqueId().IsValid() &&
+					PC->PlayerState->GetUniqueId()->ToString().Equals(AuthToken.AccountId))
 				{
 					bDidFindClient = true;
 					// If gamesession is on a localplayer, then we're standalone, client will catch OnLogoutComplete delegate
@@ -794,7 +794,7 @@ void AUTGameSessionRanked::CheckForDuplicatePlayer(const FUniqueNetIdRepl& Playe
 	{
 		// Unregister the player from the session, then nullptr the id so HandlePlayerLogout (during Destroy) doesn't remove the reservation for the new logging in connection
 		UnregisterPlayer(PC);
-		PC->PlayerState->UniqueId.SetUniqueNetId(nullptr);
+		PC->PlayerState->GetUniqueId().SetUniqueNetId(nullptr);
 
 		// Kick the player (destroys pawn/controller)
 		KickPlayer(PC, NSLOCTEXT("NetworkErrors", "DuplicateReservation", "Duplicate player detected."));
@@ -916,7 +916,7 @@ void AUTGameSessionRanked::UnRegisterServer(bool bShuttingDown)
 						AUTPlayerState* PS = Cast<AUTPlayerState>(GS->PlayerArray[i]);
 						if (PS && !PS->bIsABot && !PS->StatsID.IsEmpty())
 						{
-							FPlayerGameData Player(PS->UniqueId, PS->Score);
+							FPlayerGameData Player(PS->GetUniqueId(), PS->Score);
 							PlayerData.Add(Player);
 						}
 					}

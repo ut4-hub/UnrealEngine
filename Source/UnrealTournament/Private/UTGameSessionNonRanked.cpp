@@ -412,8 +412,8 @@ bool AUTGameSessionNonRanked::BanPlayer(class APlayerController* BannedPlayer, c
 	APlayerState* PS = BannedPlayer->PlayerState;
 	if (PS)
 	{
-		UE_LOG(UT, Log, TEXT("Adding Ban for user '%s' (uid: %s) Reason '%s'"), *PS->GetPlayerName(), *PS->UniqueId.ToString(), *BanReason.ToString());
-		BannedUsers.Add(FBanInfo(PS->GetPlayerName(), PS->UniqueId.ToString()));
+		UE_LOG(UT, Log, TEXT("Adding Ban for user '%s' (uid: %s) Reason '%s'"), *PS->GetPlayerName(), *PS->GetUniqueId().ToString(), *BanReason.ToString());
+		BannedUsers.Add(FBanInfo(PS->GetPlayerName(), PS->GetUniqueId().ToString()));
 		SaveConfig();
 
 		// Send off some analytics so we can track # of bans, etc.
@@ -421,7 +421,7 @@ bool AUTGameSessionNonRanked::BanPlayer(class APlayerController* BannedPlayer, c
 		{
 			TArray<FAnalyticsEventAttribute> ParamArray;
 			ParamArray.Add(FAnalyticsEventAttribute(TEXT("UserName"), PS->GetPlayerName()));
-			ParamArray.Add(FAnalyticsEventAttribute(TEXT("UniqueId"), PS->UniqueId.ToString()));
+			ParamArray.Add(FAnalyticsEventAttribute(TEXT("UniqueId"), PS->GetUniqueId().ToString()));
 			ParamArray.Add(FAnalyticsEventAttribute(TEXT("Reason"), BanReason.ToString()));
 
 			AUTGameState* GS = GetWorld()->GetGameState<AUTGameState>();
@@ -450,7 +450,7 @@ bool AUTGameSessionNonRanked::KickPlayer(APlayerController* KickedPlayer, const 
 				UUTGameEngine* UTGameEngine = Cast<UUTGameEngine>(GEngine);
 				if (UTGameEngine)
 				{
-					UTGameEngine->InstanceBannedUsers.Add(FBanInfo(PS->GetPlayerName(), PS->UniqueId.ToString()));
+					UTGameEngine->InstanceBannedUsers.Add(FBanInfo(PS->GetPlayerName(), PS->GetUniqueId().ToString()));
 				}
 			}
 		}

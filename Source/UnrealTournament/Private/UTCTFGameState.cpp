@@ -540,7 +540,7 @@ void AUTCTFGameState::UpdateHighlights_Implementation()
 	for (TActorIterator<AUTPlayerState> It(GetWorld()); It; ++It)
 	{
 		AUTPlayerState* PS = *It;
-		if (PS && !PS->bOnlySpectator)
+		if (PS && !PS->IsOnlyASpectator())
 		{
 			int32 TeamIndex = PS->Team ? PS->Team->TeamIndex : 0;
 			if (PS->FlagCaptures > (TopFlagCaps[TeamIndex] ? TopFlagCaps[TeamIndex]->FlagCaptures : 0))
@@ -561,7 +561,7 @@ void AUTCTFGameState::UpdateHighlights_Implementation()
 	for (TActorIterator<AUTPlayerState> It(GetWorld()); It; ++It)
 	{
 		AUTPlayerState* PS = *It;
-		if (PS && !PS->bOnlySpectator)
+		if (PS && !PS->IsOnlyASpectator())
 		{
 			int32 TeamIndex = PS->Team ? PS->Team->TeamIndex : 0;
 			if ((TopFlagCaps[TeamIndex] != NULL) && (PS->FlagCaptures == TopFlagCaps[TeamIndex]->FlagCaptures))

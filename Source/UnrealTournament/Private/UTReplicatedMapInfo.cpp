@@ -59,7 +59,7 @@ bool AUTReplicatedMapInfo::IsNetRelevantFor(const AActor* RealViewer, const AAct
 	else
 	{
 		const APlayerController* PC = Cast<APlayerController>(RealViewer);
-		if (PC == NULL || PC->PlayerState == NULL || !PC->PlayerState->UniqueId.IsValid())
+		if (PC == NULL || PC->PlayerState == NULL || !PC->PlayerState->GetUniqueId().IsValid())
 		{
 			return true;
 		}
@@ -67,7 +67,7 @@ bool AUTReplicatedMapInfo::IsNetRelevantFor(const AActor* RealViewer, const AAct
 		{
 			IOnlineEntitlementsPtr EntitlementInterface = IOnlineSubsystem::Get()->GetEntitlementsInterface();
 			FUniqueEntitlementId Entitlement = GetRequiredEntitlementFromPackageName(FName(*MapPackageName));
-			return (!EntitlementInterface.IsValid() || Entitlement.IsEmpty() || EntitlementInterface->GetItemEntitlement(*PC->PlayerState->UniqueId.GetUniqueNetId().Get(), Entitlement).IsValid());
+			return (!EntitlementInterface.IsValid() || Entitlement.IsEmpty() || EntitlementInterface->GetItemEntitlement(*PC->PlayerState->GetUniqueId().GetUniqueNetId().Get(), Entitlement).IsValid());
 		}
 	}
 }

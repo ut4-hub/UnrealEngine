@@ -154,7 +154,7 @@ void AUTLobbyMatchInfo::AddPlayer(AUTLobbyPlayerState* PlayerToAdd, bool bIsOwne
 {
 	if (bIsOwner && !OwnerId.IsValid())
 	{
-		OwnerId = PlayerToAdd->UniqueId;
+		OwnerId = PlayerToAdd->GetUniqueId();
 		SetLobbyMatchState(ELobbyMatchState::Setup);
 	}
 	else
@@ -169,7 +169,7 @@ void AUTLobbyMatchInfo::AddPlayer(AUTLobbyPlayerState* PlayerToAdd, bool bIsOwne
 			}
 		}
 
-		if (IsBanned(PlayerToAdd->UniqueId))
+		if (IsBanned(PlayerToAdd->GetUniqueId()))
 		{
 			PlayerToAdd->ClientMatchError(NSLOCTEXT("LobbyMessage","Banned","You do not have permission to enter this match."));
 			return;
@@ -218,7 +218,7 @@ void AUTLobbyMatchInfo::AddPlayer(AUTLobbyPlayerState* PlayerToAdd, bool bIsOwne
 bool AUTLobbyMatchInfo::RemovePlayer(AUTLobbyPlayerState* PlayerToRemove)
 {
 	// Owners remove everyone and kill the match
-	if (OwnerId == PlayerToRemove->UniqueId)
+	if (OwnerId == PlayerToRemove->GetUniqueId())
 	{
 		// The host is removing this match, notify everyone.
 		for (int32 i=0;i<Players.Num();i++)
@@ -255,8 +255,8 @@ bool AUTLobbyMatchInfo::MatchIsReadyToJoin(AUTLobbyPlayerState* Joiner)
 	if (Joiner && CheckLobbyGameState())
 	{
 		if (	CurrentState == ELobbyMatchState::WaitingForPlayers || 
-		   (    CurrentState == ELobbyMatchState::Setup && OwnerId == Joiner->UniqueId) ||
-		   (	CurrentState == ELobbyMatchState::Launching && (Joiner->CurrentMatch == this || bJoinAnytime || OwnerId == Joiner->UniqueId) )
+		   (    CurrentState == ELobbyMatchState::Setup && OwnerId == Joiner->GetUniqueId()) ||
+		   (	CurrentState == ELobbyMatchState::Launching && (Joiner->CurrentMatch == this || bJoinAnytime || OwnerId == Joiner->GetUniqueId()) )
 		   )
 		{
 			return ( OwnerId.IsValid() );
@@ -362,7 +362,7 @@ void AUTLobbyMatchInfo::RemoveFromMatchInstance(AUTLobbyPlayerState* PlayerState
 {
 	for (int32 i=0; i<PlayersInMatchInstance.Num();i++)
 	{
-		if (PlayersInMatchInstance[i].PlayerID == PlayerState->UniqueId)
+		if (PlayersInMatchInstance[i].PlayerID == PlayerState->GetUniqueId())
 		{
 			PlayersInMatchInstance.RemoveAt(i);
 
@@ -669,8 +669,8 @@ void AUTLobbyMatchInfo::FillPlayerColumnsForDisplay(TArray<FMatchPlayerListStruc
 		{
 			if (Players[i].IsValid())
 			{
-				if (Players[i]->GetTeamNum() == 0) FirstColumn.Add( FMatchPlayerListStruct(Players[i]->GetPlayerName(), Players[i]->UniqueId.ToString(), TEXT("0"),0) );
-				else if (Players[i]->GetTeamNum() == 1) SecondColumn.Add( FMatchPlayerListStruct(Players[i]->GetPlayerName(), Players[i]->UniqueId.ToString() ,TEXT("0"),1) );
+				if (Players[i]->GetTeamNum() == 0) FirstColumn.Add( FMatchPlayerListStruct(Players[i]->GetPlayerName(), Players[i]->GetUniqueId().ToString(), TEXT("0"),0) );
+				else if (Players[i]->GetTeamNum() == 1) SecondColumn.Add( FMatchPlayerListStruct(Players[i]->GetPlayerName(), Players[i]->GetUniqueId().ToString() ,TEXT("0"),1) );
 				else 
 				{
 					Spectators = Spectators.IsEmpty() ? Players[i]->GetPlayerName() : FString::Printf(TEXT(", %s"), *Players[i]->GetPlayerName());
@@ -704,11 +704,11 @@ void AUTLobbyMatchInfo::FillPlayerColumnsForDisplay(TArray<FMatchPlayerListStruc
 				{
 					if (cnt % 2 == 0) 
 					{
-						FirstColumn.Add( FMatchPlayerListStruct(Players[i]->GetPlayerName(), Players[i]->UniqueId.ToString(), TEXT("0"),0));
+						FirstColumn.Add( FMatchPlayerListStruct(Players[i]->GetPlayerName(), Players[i]->GetUniqueId().ToString(), TEXT("0"),0));
 					}
 					else
 					{
-						SecondColumn.Add( FMatchPlayerListStruct(Players[i]->GetPlayerName(), Players[i]->UniqueId.ToString(), TEXT("0"),0));
+						SecondColumn.Add( FMatchPlayerListStruct(Players[i]->GetPlayerName(), Players[i]->GetUniqueId().ToString(), TEXT("0"),0));
 					}
 					cnt++;
 				}
@@ -765,7 +765,7 @@ int32 AUTLobbyMatchInfo::CountFriendsInMatch(const TArray<FUTFriend>& Friends)
 	{
 		for (int32 j = 0 ; j < Friends.Num(); j++)
 		{
-			if (Players[i].IsValid() && Players[i]->UniqueId.ToString() == Friends[j].UserId)
+			if (Players[i].IsValid() && Players[i]->GetUniqueId().ToString() == Friends[j].UserId)
 			{
 				NumFriends++;
 				break;
@@ -827,7 +827,7 @@ uint32 AUTLobbyMatchInfo::GetMatchFlags()
 bool AUTLobbyMatchInfo::ServerInvitePlayer_Validate(AUTLobbyPlayerState* Who, bool bInvite) { return true; }
 void AUTLobbyMatchInfo::ServerInvitePlayer_Implementation(AUTLobbyPlayerState* Who, bool bInvite)
 {
-	UE_LOG(UT,Verbose,TEXT("ServerInvitePlayer: %s -  %s [%s] to the match"), (bInvite ? TEXT("Inviting") : TEXT("Uninviting")), (Who ? *Who->GetPlayerName() : TEXT("[nullptr]")), (Who ? *Who->UniqueId.ToString() : TEXT("[nullptr]")));
+	UE_LOG(UT,Verbose,TEXT("ServerInvitePlayer: %s -  %s [%s] to the match"), (bInvite ? TEXT("Inviting") : TEXT("Uninviting")), (Who ? *Who->GetPlayerName() : TEXT("[nullptr]")), (Who ? *Who->GetUniqueId().ToString() : TEXT("[nullptr]")));
 
 	if (!Who)
 	{
@@ -836,21 +836,21 @@ void AUTLobbyMatchInfo::ServerInvitePlayer_Implementation(AUTLobbyPlayerState* W
 
 	if (bInvite)
 	{
-		if (AllowedPlayerList.Find(Who->UniqueId.ToString()) == INDEX_NONE)
+		if (AllowedPlayerList.Find(Who->GetUniqueId().ToString()) == INDEX_NONE)
 		{
 			UE_LOG(UT,Verbose,TEXT("ServerInvitePlayer: Found the player and sending the client an invite"));
 
-			AllowedPlayerList.Add(Who->UniqueId.ToString());
+			AllowedPlayerList.Add(Who->GetUniqueId().ToString());
 			Who->InviteToMatch(this);
 		}
 	}
 	else
 	{
-		if (AllowedPlayerList.Find(Who->UniqueId.ToString()) != INDEX_NONE)
+		if (AllowedPlayerList.Find(Who->GetUniqueId().ToString()) != INDEX_NONE)
 		{
 			UE_LOG(UT,Verbose,TEXT("ServerInvitePlayer: Found the player and sending the client an uninvite"));
 
-			AllowedPlayerList.Remove(Who->UniqueId.ToString());
+			AllowedPlayerList.Remove(Who->GetUniqueId().ToString());
 			Who->UninviteFromMatch(this);
 		}
 	}

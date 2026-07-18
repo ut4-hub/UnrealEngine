@@ -36,7 +36,7 @@ APlayerController* AUTDMGameMode::Login(UPlayer* NewPlayer, ENetRole InRemoteRol
 		if (UTPC != NULL)
 		{
 			static const FName VoiceChatTokenFeatureName("VoiceChatToken");
-			if (UTPC->PlayerState && !UTPC->PlayerState->bOnlySpectator && IModularFeatures::Get().IsModularFeatureAvailable(VoiceChatTokenFeatureName))
+			if (UTPC->PlayerState && !UTPC->PlayerState->IsOnlyASpectator() && IModularFeatures::Get().IsModularFeatureAvailable(VoiceChatTokenFeatureName))
 			{
 				UTVoiceChatTokenFeature* VoiceChatToken = &IModularFeatures::Get().GetModularFeature<UTVoiceChatTokenFeature>(VoiceChatTokenFeatureName);
 				UTPC->VoiceChatChannel = DMVoiceChatChannel;
@@ -69,7 +69,7 @@ void AUTDMGameMode::PrepareRankedMatchResultGameCustom(FRankedMatchResult& Match
 	for (int32 PlayerIdx = 0; PlayerIdx < UTGameState->PlayerArray.Num(); PlayerIdx++)
 	{
 		AUTPlayerState* PS = Cast<AUTPlayerState>(UTGameState->PlayerArray[PlayerIdx]);
-		if (PS && !PS->bOnlySpectator)
+		if (PS && !PS->IsOnlyASpectator())
 		{
 			FRankedTeamMemberInfo RankedMemberInfo;
 			RankedMemberInfo.AccountId = PS->StatsID;
@@ -87,7 +87,7 @@ void AUTDMGameMode::PrepareRankedMatchResultGameCustom(FRankedMatchResult& Match
 	for (int32 PlayerIdx = 0; PlayerIdx < InactivePlayerArray.Num(); PlayerIdx++)
 	{
 		AUTPlayerState* PS = Cast<AUTPlayerState>(InactivePlayerArray[PlayerIdx]);
-		if (PS && !PS->bOnlySpectator)
+		if (PS && !PS->IsOnlyASpectator())
 		{
 			FRankedTeamMemberInfo RankedMemberInfo;
 			RankedMemberInfo.AccountId = PS->StatsID;

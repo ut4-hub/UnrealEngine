@@ -104,7 +104,7 @@ void AUTCTFFlagBase::ObjectWasPickedUp(AUTCharacter* NewHolder, bool bWasHome)
 		for (FConstPlayerControllerIterator Iterator = GetWorld()->GetPlayerControllerIterator(); Iterator; ++Iterator)
 		{
 			AUTPlayerController* PC = Cast<AUTPlayerController>(*Iterator);
-			if (PC && ((PC->PlayerState && PC->PlayerState->bOnlySpectator) || (PC->GetTeamNum() == GetTeamNum())))
+			if (PC && ((PC->PlayerState && PC->PlayerState->IsOnlyASpectator()) || (PC->GetTeamNum() == GetTeamNum())))
 			{
 				PC->UTClientPlaySound(FlagTakenSound);
 			}

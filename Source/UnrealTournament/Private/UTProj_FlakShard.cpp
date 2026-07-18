@@ -4,6 +4,7 @@
 #include "UnrealTournament.h"
 #include "UTProjectileMovementComponent.h"
 #include "Particles/ParticleSystemComponent.h"
+#include "Engine/DamageEvents.h"
 
 AUTProj_FlakShard::AUTProj_FlakShard(const class FObjectInitializer& ObjectInitializer)
 	: Super(ObjectInitializer)

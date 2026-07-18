@@ -433,7 +433,7 @@ void UStatManager::AddMatchToStats(const FString& MapName, const FString& GameTy
 		if (Cast<AUTPlayerState>((*ActivePlayerStates)[i]) != nullptr)
 		{
 			const AUTPlayerState& PlayerState = *(Cast<AUTPlayerState>((*ActivePlayerStates)[i]));
-			if (!PlayerState.bOnlySpectator)
+			if (!PlayerState.IsOnlyASpectator())
 			{
 				int32 NewIndex = NewMatchStats.Players.AddZeroed();
 				FMatchStatsPlayer& MatchPlayer = NewMatchStats.Players[NewIndex];
@@ -463,7 +463,7 @@ void UStatManager::AddMatchToStats(const FString& MapName, const FString& GameTy
 		if (Cast<AUTPlayerState>((*InactivePlayerStates)[i]) != nullptr)
 		{
 			const AUTPlayerState& PlayerState = *(Cast<AUTPlayerState>((*InactivePlayerStates)[i]));
-			if (!PlayerState.bOnlySpectator)
+			if (!PlayerState.IsOnlyASpectator())
 			{
 				int32 NewIndex = NewMatchStats.Players.AddZeroed();
 				FMatchStatsPlayer& MatchPlayer = NewMatchStats.Players[NewIndex];

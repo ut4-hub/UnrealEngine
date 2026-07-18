@@ -95,7 +95,7 @@ void UUTScoreboard::PreDraw(float DeltaTime, AUTHUD* InUTHUDOwner, UCanvas* InCa
 	{
 		for (int32 i = 0; i < UTGameState->PlayerArray.Num(); i++)
 		{
-			if (UTGameState->PlayerArray[i] && !UTGameState->PlayerArray[i]->bOnlySpectator)
+			if (UTGameState->PlayerArray[i] && !UTGameState->PlayerArray[i]->IsOnlyASpectator())
 			{
 				ActualPlayerCount++;
 			}
@@ -606,7 +606,7 @@ void UUTScoreboard::DrawPlayerScores(float RenderDelta, float& YOffset)
 		AUTPlayerState* PlayerState = Cast<AUTPlayerState>(UTGameState->PlayerArray[i]);
 		if (PlayerState)
 		{
-			if (!PlayerState->bOnlySpectator)
+			if (!PlayerState->IsOnlyASpectator())
 			{
 				DrawPlayer(Place, PlayerState, RenderDelta, XOffset, YOffset);
 				YOffset += CellHeight*RenderScale;
@@ -723,7 +723,7 @@ void UUTScoreboard::DrawPlayer(int32 Index, AUTPlayerState* PlayerState, float R
 
 		for (int32 i=0; i < UTGameState->PlayerArray.Num(); i++)
 		{
-			if (!UTGameState->PlayerArray[i]->bIsSpectator && !UTGameState->PlayerArray[i]->bOnlySpectator && !UTGameState->PlayerArray[i]->bIsABot)		
+			if (!UTGameState->PlayerArray[i]->bIsSpectator && !UTGameState->PlayerArray[i]->IsOnlyASpectator() && !UTGameState->PlayerArray[i]->bIsABot)		
 			{
 				if (!UTGameState->bOnlyTeamCanVoteKick || UTGameState->OnSameTeam(PlayerState,UTGameState->PlayerArray[i]) )
 				{
@@ -843,7 +843,7 @@ void UUTScoreboard::DrawReadyText(AUTPlayerState* PlayerState, float XOffset, fl
 
 void UUTScoreboard::DrawPlayerScore(AUTPlayerState* PlayerState, float XOffset, float YOffset, float Width, FLinearColor DrawColor)
 {
-	DrawText(FText::AsNumber(int32(PlayerState->Score)), XOffset + (Width * ColumnHeaderScoreX), YOffset + ColumnY, UTHUDOwner->SmallFont, RenderScale, 1.0f, DrawColor, ETextHorzPos::Center, ETextVertPos::Center);
+	DrawText(FText::AsNumber(int32(PlayerState->GetScore())), XOffset + (Width * ColumnHeaderScoreX), YOffset + ColumnY, UTHUDOwner->SmallFont, RenderScale, 1.0f, DrawColor, ETextHorzPos::Center, ETextVertPos::Center);
 	DrawText(FText::AsNumber(PlayerState->Deaths), XOffset + (Width * ColumnHeaderDeathsX), YOffset + ColumnY, UTHUDOwner->TinyFont, RenderScale, 1.0f, DrawColor, ETextHorzPos::Center, ETextVertPos::Center);
 }
 
@@ -908,7 +908,7 @@ void UUTScoreboard::DefaultSelection(AUTGameState* GS, uint8 TeamIndex)
 		for (int32 i=0; i < GS->PlayerArray.Num(); i++)
 		{
 			AUTPlayerState* PS = Cast<AUTPlayerState>(GS->PlayerArray[i]);
-			if (PS && !PS->bIsSpectator && !PS->bOnlySpectator && (TeamIndex == 255 || PS->GetTeamNum() == TeamIndex))
+			if (PS && !PS->bIsSpectator && !PS->IsOnlyASpectator() && (TeamIndex == 255 || PS->GetTeamNum() == TeamIndex))
 			{
 				SelectedPlayer = PS;
 				return;
@@ -945,7 +945,7 @@ void UUTScoreboard::SelectNext(int32 Offset, bool bDoNoWrap)
 			}
 
 			Next = Cast<AUTPlayerState>(GS->PlayerArray[SelectedIndex]);
-			if (Next && !Next->bOnlySpectator && !Next->bIsSpectator)
+			if (Next && !Next->IsOnlyASpectator() && !Next->bIsSpectator)
 			{
 				// Valid potential player.
 				Offset -= Step;
@@ -992,7 +992,7 @@ void UUTScoreboard::SelectionClick()
 		UUTLocalPlayer* LP = Cast<UUTLocalPlayer>(UTHUDOwner->UTPlayerOwner->Player);
 		if (LP)
 		{
-			LP->ShowPlayerInfo(SelectedPlayer->UniqueId.ToString(), SelectedPlayer->GetPlayerName());
+			LP->ShowPlayerInfo(SelectedPlayer->GetUniqueId().ToString(), SelectedPlayer->GetPlayerName());
 			ClearSelection();
 		}
 	}
@@ -1018,7 +1018,7 @@ void UUTScoreboard::DrawStatsLine(FText StatsName, int32 StatValue, int32 ScoreV
 
 void UUTScoreboard::DrawPlayerStatsLine(FText StatsName, AUTPlayerState* FirstPS, AUTPlayerState* SecondPS, float DeltaTime, float XOffset, float& YPos, const FStatsFontInfo& StatsFontInfo, float ScoreWidth, int32 HighlightIndex)
 {
-	if ((HighlightIndex == 0) && UTHUDOwner && UTHUDOwner->UTPlayerOwner && UTHUDOwner->UTPlayerOwner->UTPlayerState && !UTHUDOwner->UTPlayerOwner->UTPlayerState->bOnlySpectator)
+	if ((HighlightIndex == 0) && UTHUDOwner && UTHUDOwner->UTPlayerOwner && UTHUDOwner->UTPlayerOwner->UTPlayerState && !UTHUDOwner->UTPlayerOwner->UTPlayerState->IsOnlyASpectator())
 	{
 		if (FirstPS == UTHUDOwner->UTPlayerOwner->UTPlayerState)
 		{

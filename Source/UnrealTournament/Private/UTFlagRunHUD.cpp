@@ -84,7 +84,7 @@ void AUTFlagRunHUD::GetPlayerListForIcons(TArray<AUTPlayerState*>& SortedPlayers
 	for (APlayerState* PS : GS->PlayerArray)
 	{
 		AUTPlayerState* UTPS = Cast<AUTPlayerState>(PS);
-		if (UTPS != NULL && UTPS->Team != NULL && !UTPS->bOnlySpectator && !UTPS->bIsInactive)
+		if (UTPS != NULL && UTPS->Team != NULL && !UTPS->IsOnlyASpectator() && !UTPS->bIsInactive)
 		{
 			UTPS->SelectionOrder = (UTPS == HUDPS) ? -1 : UTPS->SpectatingIDTeam;
 			SortedPlayers.Add(UTPS);
@@ -372,7 +372,7 @@ void AUTFlagRunHUD::DrawMinimapSpectatorIcons()
 	if (GS == NULL) return;
 
 	const float RenderScale = float(Canvas->SizeY) / 1080.0f;
-	bool bShowAllFlags = UTPlayerOwner && UTPlayerOwner->UTPlayerState && UTPlayerOwner->UTPlayerState->bOnlySpectator;
+	bool bShowAllFlags = UTPlayerOwner && UTPlayerOwner->UTPlayerState && UTPlayerOwner->UTPlayerState->IsOnlyASpectator();
 
 	if (GS->FlagSpawner)
 	{

@@ -136,7 +136,7 @@ APlayerController* AUTTeamGameMode::Login(class UPlayer* NewPlayer, ENetRole InR
 
 	UE_LOG(LogOnlineGame, Verbose, TEXT("AUTTeamGameMode::Login %s, Matchmaking: %d"), PC && PC->PlayerState ? *PC->PlayerState->GetPlayerName() : TEXT("no player"), bUseMatchmakingSession ? 1 : 0);
 
-	if (PC && PC->PlayerState && !PC->PlayerState->bOnlySpectator)
+	if (PC && PC->PlayerState && !PC->PlayerState->IsOnlyASpectator())
 	{
 			// FIXMESTEVE Does team get overwritten in postlogin if inactive player?
 			uint8 DesiredTeam = 1;
@@ -227,7 +227,7 @@ bool AUTTeamGameMode::ChangeTeam(AController* Player, uint8 NewTeam, bool bBroad
 	else
 	{
 		AUTPlayerState* PS = Cast<AUTPlayerState>(Player->PlayerState);
-		if (PS == NULL || PS->bOnlySpectator)
+		if (PS == NULL || PS->IsOnlyASpectator())
 		{
 			return false;
 		}
@@ -329,7 +329,7 @@ bool AUTTeamGameMode::MovePlayerToTeam(AController* Player, AUTPlayerState* PS, 
 		{
 			AUTPlayerController* UTPC = Cast<AUTPlayerController>(Player);
 			static const FName VoiceChatTokenFeatureName("VoiceChatToken");
-			if (UTPC && PS && PS->Team && !PS->bOnlySpectator && IModularFeatures::Get().IsModularFeatureAvailable(VoiceChatTokenFeatureName))
+			if (UTPC && PS && PS->Team && !PS->IsOnlyASpectator() && IModularFeatures::Get().IsModularFeatureAvailable(VoiceChatTokenFeatureName))
 			{
 				UTVoiceChatTokenFeature* VoiceChatToken = &IModularFeatures::Get().GetModularFeature<UTVoiceChatTokenFeature>(VoiceChatTokenFeatureName);
 				UTPC->VoiceChatChannel = PS->Team->VoiceChatChannel;
@@ -356,19 +356,19 @@ bool AUTTeamGameMode::MovePlayerToTeam(AController* Player, AUTPlayerState* PS, 
 				AUTPlayerController* NextPlayer = Cast<AUTPlayerController>(*Iterator);
 				if (NextPlayer)
 				{
-					TSharedPtr<const FUniqueNetId> Id = NextPlayer->PlayerState->UniqueId.GetUniqueNetId();
+					TSharedPtr<const FUniqueNetId> Id = NextPlayer->PlayerState->GetUniqueId().GetUniqueNetId();
 					bool bIsMuted = Id.IsValid() && PlayerController->IsPlayerMuted(Id.ToSharedRef().Get());
 
 					bool bOnSameTeam = MyGameState->OnSameTeam(PlayerController, NextPlayer);
 					if (bIsMuted && bOnSameTeam) 
 					{
-						PlayerController->GameplayUnmutePlayer(NextPlayer->PlayerState->UniqueId);
-						NextPlayer->GameplayUnmutePlayer(PlayerController->PlayerState->UniqueId);
+						PlayerController->GameplayUnmutePlayer(NextPlayer->PlayerState->GetUniqueId());
+						NextPlayer->GameplayUnmutePlayer(PlayerController->PlayerState->GetUniqueId());
 					}
 					if (!bIsMuted && !bOnSameTeam) 
 					{
-						PlayerController->GameplayMutePlayer(NextPlayer->PlayerState->UniqueId);
-						NextPlayer->GameplayMutePlayer(PlayerController->PlayerState->UniqueId);
+						PlayerController->GameplayMutePlayer(NextPlayer->PlayerState->GetUniqueId());
+						NextPlayer->GameplayMutePlayer(PlayerController->PlayerState->GetUniqueId());
 					}
 					
 				}

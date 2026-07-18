@@ -129,7 +129,7 @@ FReply SUTMenuBase::OnKeyUp( const FGeometry& MyGeometry, const FKeyEvent& InKey
 		{
 			AUTGameState* UTGameState = (PlayerOwner.IsValid() && PlayerOwner->GetWorld() != nullptr) ? PlayerOwner->GetWorld()->GetGameState<AUTGameState>() : nullptr;
 			AUTPlayerState* UTPlayerState = (PlayerOwner.IsValid() && PlayerOwner->PlayerController && PlayerOwner->PlayerController->PlayerState) ? Cast<AUTPlayerState>(PlayerOwner->PlayerController->PlayerState) : nullptr;
-			if (UTGameState && UTPlayerState && ((UTGameState->GetMatchState() != MatchState::WaitingToStart) || UTPlayerState->bIsWarmingUp || UTPlayerState->bOnlySpectator))
+			if (UTGameState && UTPlayerState && ((UTGameState->GetMatchState() != MatchState::WaitingToStart) || UTPlayerState->bIsWarmingUp || UTPlayerState->IsOnlyASpectator()))
 			{
 				CloseMenus();
 			}
@@ -1028,7 +1028,7 @@ FReply SUTMenuBase::OnShowPlayerCard()
 		AUTPlayerState* PlayerState = Cast<AUTPlayerState>(PlayerOwner->PlayerController->PlayerState);
 		if (PlayerState)
 		{
-			PlayerOwner->ShowPlayerInfo(PlayerState->UniqueId.ToString(), PlayerState->GetPlayerName());
+			PlayerOwner->ShowPlayerInfo(PlayerState->GetUniqueId().ToString(), PlayerState->GetPlayerName());
 		}
 	}
 	return FReply::Handled();

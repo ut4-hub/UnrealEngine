@@ -3,6 +3,7 @@
 #include "UnrealTournament.h"
 #include "UTImpactEffect.h"
 #include "UTProj_TransDisk.h"
+#include "Engine/DamageEvents.h"
 
 AUTProj_WeaponScreen::AUTProj_WeaponScreen(const FObjectInitializer& ObjectInitializer)
 : Super(ObjectInitializer)

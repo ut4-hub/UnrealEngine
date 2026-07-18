@@ -39,7 +39,7 @@ bool UUTHUDWidget_Spectator::ShouldDraw_Implementation(bool bShowScores)
 			{
 				return true;
 			}
-			return (PS->bOnlySpectator || PS->bOutOfLives || (UTCharacterOwner ? UTCharacterOwner->IsDead() : (UTHUDOwner->UTPlayerOwner->GetPawn() == NULL)));
+			return (PS->IsOnlyASpectator() || PS->bOutOfLives || (UTCharacterOwner ? UTCharacterOwner->IsDead() : (UTHUDOwner->UTPlayerOwner->GetPawn() == NULL)));
 		}
 	}
 	return false;
@@ -198,7 +198,7 @@ FText UUTHUDWidget_Spectator::GetSpectatorMessageText(FText& ShortMessage)
 			{
 				SpectatorMessage = NSLOCTEXT("UUTHUDWidget_Spectator", "WaitingForHost", "Host, Press [ENTER] to start match.");
 			}
-			else if (UTPS && UTPS->bOnlySpectator)
+			else if (UTPS && UTPS->IsOnlyASpectator())
 			{
 				SpectatorMessage = NSLOCTEXT("UUTHUDWidget_Spectator", "WaitingForReady", "Waiting for players.");
 			}
@@ -247,7 +247,7 @@ FText UUTHUDWidget_Spectator::GetSpectatorMessageText(FText& ShortMessage)
 					}
 				}
 			}
-			else if (UTPS && (UTPS->bOnlySpectator || UTPS->bOutOfLives))
+			else if (UTPS && (UTPS->IsOnlyASpectator() || UTPS->bOutOfLives))
 			{
 				AActor* ViewActor = UTHUDOwner->UTPlayerOwner->GetViewTarget();
 				AUTCharacter* ViewCharacter = Cast<AUTCharacter>(ViewActor);

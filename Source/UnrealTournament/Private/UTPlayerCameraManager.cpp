@@ -150,7 +150,7 @@ float AUTPlayerCameraManager::RatePlayerCamera(AUTPlayerState* InPS, AUTCharacte
 {
 	// 100 is about max
 	float Score = 1.f;
-	if (InPS->bOutOfLives || InPS->bOnlySpectator)
+	if (InPS->bOutOfLives || InPS->IsOnlyASpectator())
 	{
 		return -100.f;
 	}
@@ -589,7 +589,7 @@ void AUTPlayerCameraManager::ProcessViewRotation(float DeltaTime, FRotator& OutV
 {
 	AUTPlayerController* UTPC = Cast<AUTPlayerController>(PCOwner);
 	AUTPlayerState* PS = UTPC ? UTPC->UTPlayerState : NULL;
-	if (UTPC && PS && (PS->bOnlySpectator || PS->bOutOfLives) && !UTPC->bSpectatorMouseChangesView && (GetViewTarget() != PCOwner->GetSpectatorPawn()))
+	if (UTPC && PS && (PS->IsOnlyASpectator() || PS->bOutOfLives) && !UTPC->bSpectatorMouseChangesView && (GetViewTarget() != PCOwner->GetSpectatorPawn()))
 	{
 		LimitViewPitch(OutViewRotation, ViewPitchMin, ViewPitchMax);
 		return;
@@ -601,7 +601,7 @@ bool AUTPlayerCameraManager::AllowPhotographyMode() const
 {
 	AUTPlayerController* UTPC = Cast<AUTPlayerController>(PCOwner);
 	AUTPlayerState* PS = UTPC ? UTPC->UTPlayerState : NULL;
-	if (UTPC && PS && PS->bOnlySpectator)
+	if (UTPC && PS && PS->IsOnlyASpectator())
 	{
 		return true;
 	}

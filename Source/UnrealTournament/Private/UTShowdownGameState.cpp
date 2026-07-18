@@ -50,7 +50,7 @@ bool AUTShowdownGameState::IsAllowedSpawnPoint_Implementation(AUTPlayerState* Ch
 		{
 			for (APlayerState* PS : PlayerArray)
 			{
-				if (PS != Chooser && !PS->bOnlySpectator)
+				if (PS != Chooser && !PS->IsOnlyASpectator())
 				{
 					AUTPlayerState* UTPS = Cast<AUTPlayerState>(PS);
 					if (UTPS != NULL && UTPS->RespawnChoiceA != NULL)

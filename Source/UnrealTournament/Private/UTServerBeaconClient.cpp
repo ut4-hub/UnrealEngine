@@ -81,11 +81,11 @@ void AUTServerBeaconClient::ServerRequestInfo_Implementation()
 		for (int32 i = 0; i < GameState->PlayerArray.Num(); i++)
 		{
 			//Cull out players that are Replay Spectators or monsters
-			if (Cast<AUTDemoRecSpectator>(GameState->PlayerArray[i]->GetOwner()) == nullptr && Cast<AUTMonsterAI>(GameState->PlayerArray[i]->GetOwner()) == nullptr && !GameState->PlayerArray[i]->bOnlySpectator)
+			if (Cast<AUTDemoRecSpectator>(GameState->PlayerArray[i]->GetOwner()) == nullptr && Cast<AUTMonsterAI>(GameState->PlayerArray[i]->GetOwner()) == nullptr && !GameState->PlayerArray[i]->IsOnlyASpectator())
 			{
 				FString PlayerName = GameState->PlayerArray[i]->GetPlayerName();
 				FString PlayerScore = FString::Printf(TEXT("%i"), int32(GameState->PlayerArray[i]->Score));
-				FString UniqueID = GameState->PlayerArray[i]->UniqueId.IsValid() ? GameState->PlayerArray[i]->UniqueId->ToString() : TEXT("none");
+				FString UniqueID = GameState->PlayerArray[i]->GetUniqueId().IsValid() ? GameState->PlayerArray[i]->GetUniqueId()->ToString() : TEXT("none");
 				ServerInfo.ServerPlayers += FString::Printf(TEXT("%s\t%s\t%s\t"), *PlayerName, *PlayerScore, *UniqueID);
 			}
 		}

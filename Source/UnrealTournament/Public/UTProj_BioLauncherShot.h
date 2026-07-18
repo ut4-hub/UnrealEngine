@@ -4,6 +4,7 @@
 #include "UTProj_BioShot.h"
 
 #include "UTProj_BioLauncherShot.generated.h"
+#include "Engine/DamageEvents.h"
 
 UCLASS()
 class UNREALTOURNAMENT_API AUTProj_BioLauncherShot : public AUTProj_BioShot

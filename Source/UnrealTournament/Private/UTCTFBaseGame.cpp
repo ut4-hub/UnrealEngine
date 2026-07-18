@@ -383,7 +383,7 @@ void AUTCTFBaseGame::HandleMatchIntermission()
 
 int32 AUTCTFBaseGame::IntermissionTeamToView(AUTPlayerController* PC)
 {
-	if (PC && !PC->PlayerState->bOnlySpectator && (PC->GetTeamNum() < Teams.Num()))
+	if (PC && !PC->PlayerState->IsOnlyASpectator() && (PC->GetTeamNum() < Teams.Num()))
 	{
 		return PC->GetTeamNum();
 	}
@@ -425,7 +425,7 @@ void AUTCTFBaseGame::HandleExitingIntermission()
 	for (FConstControllerIterator Iterator = GetWorld()->GetControllerIterator(); Iterator; ++Iterator)
 	{
 		AController* Controller = Iterator->Get();
-		if (Controller->PlayerState != NULL && !Controller->PlayerState->bOnlySpectator)
+		if (Controller->PlayerState != NULL && !Controller->PlayerState->IsOnlyASpectator())
 		{
 			RestartPlayer(Controller);
 		}

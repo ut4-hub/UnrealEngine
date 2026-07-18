@@ -41,7 +41,7 @@ void SUTInGameMenu::BuildLeftMenuBar()
 	{
 		AUTGameState* GS = PlayerOwner->GetWorld()->GetGameState<AUTGameState>();
 		AUTPlayerState* PS = PlayerOwner->PlayerController ? Cast<AUTPlayerState>(PlayerOwner->PlayerController->PlayerState) : NULL;
-		bool bIsSpectator = PS && PS->bOnlySpectator;
+		bool bIsSpectator = PS && PS->IsOnlyASpectator();
 
 		if (GS && GS->GetMatchState() != MatchState::WaitingToStart && GS->bTeamGame && !bIsSpectator && GS->bAllowTeamSwitches)
 		{

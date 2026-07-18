@@ -4,6 +4,7 @@
 #include "Runtime/Engine/Classes/Engine/DemoNetDriver.h"
 #include "PhysicsEngine/PhysicsSettings.h"
 #include "UTAnalytics.h"
+#include "Engine/DamageEvents.h"
 
 void UUTGameplayStatics::UTPlaySound(UWorld* TheWorld, USoundBase* TheSound, AActor* SourceActor, ESoundReplicationType RepType, bool bStopWhenOwnerDestroyed, const FVector& SoundLoc, AUTPlayerController* AmpedListener, APawn* Instigator, bool bNotifyAI, ESoundAmplificationType AmpType)
 {

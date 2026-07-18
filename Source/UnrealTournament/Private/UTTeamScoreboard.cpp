@@ -76,7 +76,7 @@ void UUTTeamScoreboard::DrawPlayerScores(float RenderDelta, float& YOffset)
 			AUTPlayerState* PlayerState = Cast<AUTPlayerState>(UTGameState->PlayerArray[i]);
 			if (PlayerState)
 			{
-				if (!PlayerState->bOnlySpectator)
+				if (!PlayerState->IsOnlyASpectator())
 				{
 					if (PlayerState->GetTeamNum() == Team)
 					{
@@ -127,7 +127,7 @@ void UUTTeamScoreboard::SelectNext(int32 Offset, bool bDoNoWrap)
 			if (SelectedIndex < 0 || SelectedIndex >= GS->PlayerArray.Num()) return;
 
 			Next = Cast<AUTPlayerState>(GS->PlayerArray[SelectedIndex]);
-			if (Next && !Next->bOnlySpectator && !Next->bIsSpectator && GS->OnSameTeam(Next, SelectedPlayer.Get()))
+			if (Next && !Next->IsOnlyASpectator() && !Next->bIsSpectator && GS->OnSameTeam(Next, SelectedPlayer.Get()))
 			{
 				// Valid potential player.
 				Offset -= Step;

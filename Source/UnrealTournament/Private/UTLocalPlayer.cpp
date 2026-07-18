@@ -3790,7 +3790,7 @@ void UUTLocalPlayer::SendFriendRequest(AUTPlayerState* DesiredPlayerState)
 {
 	if (DesiredPlayerState != nullptr)
 	{
-		RequestFriendship(DesiredPlayerState->UniqueId.GetUniqueNetId());
+		RequestFriendship(DesiredPlayerState->GetUniqueId().GetUniqueNetId());
 	}
 }
 
@@ -5729,7 +5729,7 @@ void UUTLocalPlayer::OnPlayerTalkingStateChanged(TSharedRef<const FUniqueNetId> 
 		{
 			for (int32 i = 0; i < UTGameState->PlayerArray.Num(); i++)
 			{
-				if (UTGameState->PlayerArray[i] && UTGameState->PlayerArray[i]->UniqueId.ToString() == TalkerId->ToString())
+				if (UTGameState->PlayerArray[i] && UTGameState->PlayerArray[i]->GetUniqueId().ToString() == TalkerId->ToString())
 				{
 					AUTPlayerState* PS = Cast<AUTPlayerState>(UTGameState->PlayerArray[i]);
 					if (PS) PS->bIsTalking = bIsTalking;
@@ -6841,7 +6841,7 @@ void UUTLocalPlayer::CreateNewMatch(ECreateInstanceTypes::Type InstanceType, AUT
 		AUTPlayerState* PlayerState = Cast<AUTPlayerState>(PlayerController->PlayerState);
 		if (PlayerState)
 		{
-			URL += FString::Printf(TEXT("?HostId=%s"), *PlayerState->UniqueId.ToString());
+			URL += FString::Printf(TEXT("?HostId=%s"), *PlayerState->GetUniqueId().ToString());
 		}
 
 #if UE_BUILD_SHIPPING
@@ -7231,7 +7231,7 @@ void UUTLocalPlayer::UpdateVoiceMuteList()
 				if (UTGameState->PlayerArray[i] != nullptr)
 				{
 					AUTPlayerState* UTPlayerState = Cast<AUTPlayerState>(UTGameState->PlayerArray[i]);
-					FString IdString = UTPlayerState->UniqueId.ToString();
+					FString IdString = UTPlayerState->GetUniqueId().ToString();
 					if (UTPlayerState != nullptr)
 					{
 						bool bShouldBeMuted = false;
@@ -7263,5 +7263,5 @@ void UUTLocalPlayer::UpdateVoiceMuteList()
 
 bool UUTLocalPlayer::IsPlayerGameMuted(AUTPlayerState* PlayerToCheck)
 {
-	return PlayerToCheck && GameMuteList.Find(PlayerToCheck->UniqueId.ToString()) != INDEX_NONE;
+	return PlayerToCheck && GameMuteList.Find(PlayerToCheck->GetUniqueId().ToString()) != INDEX_NONE;
 }

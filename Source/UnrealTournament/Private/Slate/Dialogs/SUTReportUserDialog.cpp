@@ -34,10 +34,10 @@ void SUTReportUserDialog::Construct(const FArguments& InArgs)
 						);
 
 
-	if (DialogContent.IsValid() && Troll.IsValid() && Troll->UniqueId.IsValid())
+	if (DialogContent.IsValid() && Troll.IsValid() && Troll->GetUniqueId().IsValid())
 	{
 
-		FString TrollID = Troll->UniqueId->ToString();
+		FString TrollID = Troll->GetUniqueId()->ToString();
 		FString TrollName = Troll->GetPlayerName();
 
 		DialogContent->AddSlot()
@@ -154,9 +154,9 @@ FReply SUTReportUserDialog::OnReportClicked(int32 ReportType)
 		{
 			TArray<FAnalyticsEventAttribute> ParamArray;
 			ParamArray.Add(FAnalyticsEventAttribute(TEXT("TrollName"), Troll->GetPlayerName()));
-			ParamArray.Add(FAnalyticsEventAttribute(TEXT("TrollID"), Troll->UniqueId.ToString()));
+			ParamArray.Add(FAnalyticsEventAttribute(TEXT("TrollID"), Troll->GetUniqueId().ToString()));
 			ParamArray.Add(FAnalyticsEventAttribute(TEXT("ReportName"), PlayerState->GetPlayerName()));
-			ParamArray.Add(FAnalyticsEventAttribute(TEXT("ReportID"), PlayerState->UniqueId.ToString()));
+			ParamArray.Add(FAnalyticsEventAttribute(TEXT("ReportID"), PlayerState->GetUniqueId().ToString()));
 			ParamArray.Add(FAnalyticsEventAttribute(TEXT("DemoIKD"), GameState->ReplayID));
 
 			switch (ReportType)

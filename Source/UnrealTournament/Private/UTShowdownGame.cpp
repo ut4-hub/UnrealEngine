@@ -118,7 +118,7 @@ void AUTShowdownGame::StartMatch()
 	for (int32 i = 0; i < UTGameState->PlayerArray.Num(); i++)
 	{
 		AUTPlayerState* PS = Cast<AUTPlayerState>(UTGameState->PlayerArray[i]);
-		if (PS && !PS->bIsInactive && !PS->bOnlySpectator)
+		if (PS && !PS->bIsInactive && !PS->IsOnlyASpectator())
 		{
 			PS->SetOutOfLives(false);
 		}
@@ -156,7 +156,7 @@ void AUTShowdownGame::StartNewRound()
 	for (int32 i = 0; i < UTGameState->PlayerArray.Num(); i++)
 	{
 		AUTPlayerState* PS = Cast<AUTPlayerState>(UTGameState->PlayerArray[i]);
-		if (PS && !PS->bIsInactive && !PS->bOnlySpectator)
+		if (PS && !PS->bIsInactive && !PS->IsOnlyASpectator())
 		{
 			PS->SetOutOfLives(false);
 		}
@@ -167,7 +167,7 @@ void AUTShowdownGame::StartNewRound()
 	for (FConstControllerIterator It = GetWorld()->GetControllerIterator(); It; ++It)
 	{
 		AController* C = It->Get();
-		if (C != NULL && C->GetPawn() == NULL && C->PlayerState != NULL && !C->PlayerState->bOnlySpectator)
+		if (C != NULL && C->GetPawn() == NULL && C->PlayerState != NULL && !C->PlayerState->IsOnlyASpectator())
 		{
 			// don't spawn players that joined during spawn selection and therefore didn't get to pick yet
 			AUTPlayerState* PS = Cast<AUTPlayerState>(C->PlayerState);
@@ -652,7 +652,7 @@ void AUTShowdownGame::HandleMatchIntermission()
 				}
 			}
 			AUTPlayerState* PS = Cast<AUTPlayerState>(C->PlayerState);
-			if (PS != NULL && !PS->bOnlySpectator && PS->Team != NULL)
+			if (PS != NULL && !PS->IsOnlyASpectator() && PS->Team != NULL)
 			{
 				PS->RespawnChoiceA = NULL;
 				PS->RespawnChoiceB = NULL;

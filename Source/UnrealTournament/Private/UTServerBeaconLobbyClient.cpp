@@ -208,7 +208,7 @@ void AUTServerBeaconLobbyClient::Instance_ReceiveUserMessage_Implementation(cons
 		AUTBasePlayerController* UTPC = Cast<AUTBasePlayerController>(*Iterator);
 		if (UTPC != nullptr)
 		{
-			if (UTPC->PlayerState && UTPC->PlayerState->UniqueId.ToString() == TargetUniqueId)
+			if (UTPC->PlayerState && UTPC->PlayerState->GetUniqueId().ToString() == TargetUniqueId)
 			{
 				UTPC->ClientSay(NULL, Message, ChatDestinations::Lobby);
 			}

@@ -205,7 +205,7 @@ void SUTPlayerInfoDialog::OnUniqueIdChanged()
 	{
 		for (int32 i=0; i < UTGameState->PlayerArray.Num(); i++)
 		{
-			if (UTGameState->PlayerArray[i] && UTGameState->PlayerArray[i]->UniqueId.ToString().Equals(TargetUniqueId, ESearchCase::IgnoreCase))
+			if (UTGameState->PlayerArray[i] && UTGameState->PlayerArray[i]->GetUniqueId().ToString().Equals(TargetUniqueId, ESearchCase::IgnoreCase))
 			{
 				TargetPlayerState = Cast<AUTPlayerState>(UTGameState->PlayerArray[i]);
 				break;
@@ -529,7 +529,7 @@ void SUTPlayerInfoDialog::BuildFriendPanel()
 	}
 	else
 	{
-		NewFriendStatus = GetPlayerOwner()->IsAFriend(TargetPlayerState->UniqueId) ? FFriendsStatus::Friend : FFriendsStatus::NotAFriend;
+		NewFriendStatus = GetPlayerOwner()->IsAFriend(TargetPlayerState->GetUniqueId()) ? FFriendsStatus::Friend : FFriendsStatus::NotAFriend;
 	}
 
 	bool bRequiresRefresh = false;
@@ -735,7 +735,7 @@ AUTPlayerState* SUTPlayerInfoDialog::GetNextPlayerState(int32 dir)
 		for (NewIndex = CurrentIndex + dir; (NewIndex >= 0) && (NewIndex < GameState->PlayerArray.Num()); NewIndex = NewIndex + dir)
 		{
 			AUTPlayerState* const PlayerState = Cast<AUTPlayerState>(GameState->PlayerArray[NewIndex]);
-			if ((PlayerState != NULL) && (!PlayerState->bOnlySpectator))
+			if ((PlayerState != NULL) && (!PlayerState->IsOnlyASpectator()))
 			{
 				return PlayerState;
 			}
@@ -746,7 +746,7 @@ AUTPlayerState* SUTPlayerInfoDialog::GetNextPlayerState(int32 dir)
 		for (NewIndex = CurrentIndex + dir; (NewIndex >= 0) && (NewIndex < GameState->PlayerArray.Num()); NewIndex = NewIndex + dir)
 		{
 			AUTPlayerState* const PlayerState = Cast<AUTPlayerState>(GameState->PlayerArray[NewIndex]);
-			if ((PlayerState != NULL) && (!PlayerState->bOnlySpectator))
+			if ((PlayerState != NULL) && (!PlayerState->IsOnlyASpectator()))
 			{
 				return PlayerState;
 			}
@@ -776,7 +776,7 @@ void SUTPlayerInfoDialog::UpdatePlayerCustomization()
 	{
 		//Draw the game specific stats
 		AGameStateBase* GameState = GetPlayerOwner()->GetWorld()->GetGameState();
-		if (GameState && !TargetPlayerState->bOnlySpectator)
+		if (GameState && !TargetPlayerState->IsOnlyASpectator())
 		{
 			AUTBaseGameMode* UTDefaultGameMode = const_cast<AUTBaseGameMode*>(GameState->GetDefaultGameMode<AUTBaseGameMode>());
 			if (UTDefaultGameMode)

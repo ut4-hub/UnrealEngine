@@ -5,6 +5,7 @@
 #include "UTWorldSettings.h"
 #include "UTProj_TransDisk.h"
 #include "UTReplicatedEmitter.h"
+#include "Engine/DamageEvents.h"
 
 void AUTWeaponRedirector::InitFor_Implementation(APawn* InInstigator, const FRepCollisionShape& InCollision, UPrimitiveComponent* InBase, const FTransform& InDest)
 {

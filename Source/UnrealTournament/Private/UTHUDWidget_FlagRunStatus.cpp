@@ -185,7 +185,7 @@ void UUTHUDWidget_FlagRunStatus::DrawFlagBaseWorld(AUTFlagRunGameState* GameStat
 		float Dist = (FlagBase->GetActorLocation() - PlayerViewPoint).Size();
 		float WorldRenderScale = RenderScale * MaxIconScale;
 
-		bool bSpectating = UTPlayerOwner->PlayerState && UTPlayerOwner->PlayerState->bOnlySpectator;
+		bool bSpectating = UTPlayerOwner->PlayerState && UTPlayerOwner->PlayerState->IsOnlyASpectator();
 		bool bDrawEdgeArrow = false;
 		FVector DrawScreenPosition(0.f);
 		FVector WorldPosition = FlagBase->GetActorLocation() + FlagBase->GetActorRotation().RotateVector(Flag ? Flag->HomeBaseOffset : FVector(0.0f, 0.0f, 128.0f)) + FVector(0.f, 0.f, Flag ? Flag->Collision->GetUnscaledCapsuleHalfHeight() * 3.f : 0.0f);
@@ -236,7 +236,7 @@ void UUTHUDWidget_FlagRunStatus::DrawFlagBaseWorld(AUTFlagRunGameState* GameStat
 
 void UUTHUDWidget_FlagRunStatus::DrawFlagWorld(AUTFlagRunGameState* GameState, FVector PlayerViewPoint, FRotator PlayerViewRotation, uint8 TeamNum, AUTFlag* Flag, AUTPlayerState* FlagHolder)
 {
-	bool bSpectating = UTPlayerOwner->PlayerState && UTPlayerOwner->PlayerState->bOnlySpectator;
+	bool bSpectating = UTPlayerOwner->PlayerState && UTPlayerOwner->PlayerState->IsOnlyASpectator();
 	bool bIsEnemyFlag = Flag && GameState && !GameState->OnSameTeam(Flag, UTPlayerOwner);
 	bool bShouldDrawFlagIcon = ShouldDrawFlag(Flag, bIsEnemyFlag);
 	if (Flag && GameState && (bSpectating || bShouldDrawFlagIcon) && (Flag->Holder != UTHUDOwner->GetScorerPlayerState()))

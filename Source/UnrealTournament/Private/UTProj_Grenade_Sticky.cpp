@@ -5,6 +5,7 @@
 #include "UTWeap_GrenadeLauncher.h"
 #include "UTLift.h"
 #include "UTTeamDeco.h"
+#include "Engine/DamageEvents.h"
 
 AUTProj_Grenade_Sticky::AUTProj_Grenade_Sticky(const class FObjectInitializer& ObjectInitializer)
 	: Super(ObjectInitializer)

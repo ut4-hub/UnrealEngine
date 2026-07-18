@@ -7,6 +7,7 @@
 #include "UTGib.h"
 
 #include "UTDamageType.generated.h"
+#include "Engine/DamageEvents.h"
 
 USTRUCT(BlueprintType)
 struct FUTPointDamageEvent : public FPointDamageEvent

@@ -1928,7 +1928,7 @@ void AUTFlagRunGame::SetPlayerStateInactive(APlayerState* NewPlayerState)
 {
 	Super::SetPlayerStateInactive(NewPlayerState);
 	AUTPlayerState* PS = Cast<AUTPlayerState>(NewPlayerState);
-	if (PS && !PS->bOnlySpectator && UTGameState && UTGameState->IsMatchIntermission())
+	if (PS && !PS->IsOnlyASpectator() && UTGameState && UTGameState->IsMatchIntermission())
 	{
 		PS->RemainingLives = RoundLives;
 	}
@@ -1968,7 +1968,7 @@ int32 AUTFlagRunGame::IntermissionTeamToView(AUTPlayerController* PC)
 	{
 		return LastTeamToScore->TeamIndex;
 	}
-	if (PC && !PC->PlayerState->bOnlySpectator && (PC->GetTeamNum() < Teams.Num()))
+	if (PC && !PC->PlayerState->IsOnlyASpectator() && (PC->GetTeamNum() < Teams.Num()))
 	{
 		return PC->GetTeamNum();
 	}
@@ -2005,7 +2005,7 @@ void AUTFlagRunGame::HandleExitingIntermission()
 	for (FConstControllerIterator Iterator = GetWorld()->GetControllerIterator(); Iterator; ++Iterator)
 	{
 		AController* Controller = Iterator->Get();
-		if (Controller->PlayerState != NULL && !Controller->PlayerState->bOnlySpectator)
+		if (Controller->PlayerState != NULL && !Controller->PlayerState->IsOnlyASpectator())
 		{
 			RestartPlayer(Controller);
 
@@ -2304,7 +2304,7 @@ void AUTFlagRunGame::InitPlayerForRound(AUTPlayerState* PS)
 			PS->OnRepSpecialPlayer();
 			PS->OnRepSpecialTeamPlayer();
 		}
-		if (PS && (!PS->Team || PS->bOnlySpectator))
+		if (PS && (!PS->Team || PS->IsOnlyASpectator()))
 		{
 			PS->RemainingLives = 0;
 			PS->SetOutOfLives(true);

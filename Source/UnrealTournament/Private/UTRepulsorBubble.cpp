@@ -8,6 +8,7 @@
 #include "UTPlaceablePowerup.h"
 #include "UTProjectile.h"
 #include "UTProjectileMovementComponent.h"
+#include "Engine/DamageEvents.h"
 
 AUTRepulsorBubble::AUTRepulsorBubble(const class FObjectInitializer& ObjectInitializer)
 	: Super(ObjectInitializer)

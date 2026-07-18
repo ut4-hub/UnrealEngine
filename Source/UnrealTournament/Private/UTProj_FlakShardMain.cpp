@@ -5,6 +5,7 @@
 #include "UTProjectileMovementComponent.h"
 #include "StatNames.h"
 #include "UTRewardMessage.h"
+#include "Engine/DamageEvents.h"
 
 AUTProj_FlakShardMain::AUTProj_FlakShardMain(const class FObjectInitializer& ObjectInitializer)
 	: Super(ObjectInitializer)

@@ -55,7 +55,7 @@ bool AUTDuelGame::ChangeTeam(AController* Player, uint8 NewTeam, bool bBroadcast
 	else
 	{
 		AUTPlayerState* PS = Cast<AUTPlayerState>(Player->PlayerState);
-		if (PS == NULL || PS->bOnlySpectator || PS->Team)
+		if (PS == NULL || PS->IsOnlyASpectator() || PS->Team)
 		{
 			return false;
 		}

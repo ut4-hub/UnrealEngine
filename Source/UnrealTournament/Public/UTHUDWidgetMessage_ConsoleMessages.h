@@ -12,7 +12,7 @@ public:
 	virtual bool ShouldDraw_Implementation(bool bShowScores) override
 	{
 		return (!UTHUDOwner->UTPlayerOwner || !UTHUDOwner->UTPlayerOwner->UTPlayerState 
-			|| !UTHUDOwner->UTPlayerOwner->UTPlayerState->bOnlySpectator || !UTHUDOwner->UTPlayerOwner->bShowCameraBinds);
+			|| !UTHUDOwner->UTPlayerOwner->UTPlayerState->IsOnlyASpectator() || !UTHUDOwner->UTPlayerOwner->bShowCameraBinds);
 	}
 
 protected:

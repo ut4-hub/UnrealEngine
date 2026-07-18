@@ -15,6 +15,7 @@
 #include "UTTeamDeco.h"
 #include "UTDemoNetDriver.h"
 #include "UTDemoRecSpectator.h"
+#include "Engine/DamageEvents.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogUTProjectile, Log, All);
 

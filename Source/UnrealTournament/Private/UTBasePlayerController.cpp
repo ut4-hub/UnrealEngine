@@ -284,7 +284,7 @@ void AUTBasePlayerController::ServerSay_Implementation(const FString& inMessage,
 			return;
 		}
 
-		bool bSpectatorMsg = PlayerState->bOnlySpectator;
+		bool bSpectatorMsg = PlayerState->IsOnlyASpectator();
 
 		for (FConstPlayerControllerIterator Iterator = GetWorld()->GetPlayerControllerIterator(); Iterator; ++Iterator)
 		{
@@ -293,11 +293,11 @@ void AUTBasePlayerController::ServerSay_Implementation(const FString& inMessage,
 			{
 				if (!bTeamMessage || UTPC->GetTeamNum() == GetTeamNum())
 				{
-					TSharedPtr<const FUniqueNetId> Id = PlayerState->UniqueId.GetUniqueNetId();
+					TSharedPtr<const FUniqueNetId> Id = PlayerState->GetUniqueId().GetUniqueNetId();
 					bool bIsMuted =  Id.IsValid() && UTPC->MuteList.VoiceMuteList.IndexOfByPredicate(FUniqueNetIdMatcher(*Id)) != INDEX_NONE;
 
 					// Dont send spectator chat to players
-					if (UTPC->PlayerState != nullptr && (!bSpectatorMsg || UTPC->PlayerState->bOnlySpectator) && !bIsMuted)
+					if (UTPC->PlayerState != nullptr && (!bSpectatorMsg || UTPC->PlayerState->IsOnlyASpectator()) && !bIsMuted)
 					{
 						UTPC->ClientSay(UTPlayerState, TrimmedMessage, (bTeamMessage ? ChatDestinations::Team : ChatDestinations::Local));
 					}
@@ -335,7 +335,7 @@ void AUTBasePlayerController::DirectSay(const FString& Message)
 						FinalMessage = FinalMessage.Right(FinalMessage.Len() - TargetPlayerName.Len()).TrimStartAndEnd();
 						bSent = true;
 		
-						TSharedPtr<const FUniqueNetId> Id = UTPC->PlayerState->UniqueId.GetUniqueNetId();
+						TSharedPtr<const FUniqueNetId> Id = UTPC->PlayerState->GetUniqueId().GetUniqueNetId();
 						bool bIsMuted = Id.IsValid() && IsPlayerMuted(Id.ToSharedRef().Get());
 
 						if (!bIsMuted)
@@ -922,7 +922,7 @@ void AUTBasePlayerController::ServerRconKick_Implementation(const FString& NameO
 		// Quick out if we haven't been authenticated.
 		if (UTPlayerState == nullptr || !UTPlayerState->bIsRconAdmin)
 		{
-			if (GM->GetMatchState() != MatchState::WaitingToStart || GM->GetHostId().IsEmpty() || GM->GetHostId() != UTPlayerState->UniqueId.ToString())
+			if (GM->GetMatchState() != MatchState::WaitingToStart || GM->GetHostId().IsEmpty() || GM->GetHostId() != UTPlayerState->GetUniqueId().ToString())
 			{
 				ClientSay(UTPlayerState, TEXT("Rcon not authenticated"), ChatDestinations::System);
 				return;
@@ -1290,9 +1290,9 @@ void AUTBasePlayerController::FriendSay(FString Message)
 	{
 		for (int32 i = 0; i <  GameState->PlayerArray.Num(); i++)
 		{
-			if (LocalPlayer->IsAFriend(GameState->PlayerArray[i]->UniqueId))
+			if (LocalPlayer->IsAFriend(GameState->PlayerArray[i]->GetUniqueId()))
 			{
-				DesiredIds.Add(GameState->PlayerArray[i]->UniqueId);
+				DesiredIds.Add(GameState->PlayerArray[i]->GetUniqueId());
 			}
 		}
 	}
@@ -1314,7 +1314,7 @@ void AUTBasePlayerController::ServerFriendSay_Implementation(const FString& Mess
 			AUTBasePlayerController* UTPC = Cast<AUTBasePlayerController>(*Iterator);
 			if (UTPC != nullptr && UTPC->PlayerState != nullptr)
 			{
-				if (FriendIds.Find(UTPC->PlayerState->UniqueId) != INDEX_NONE)
+				if (FriendIds.Find(UTPC->PlayerState->GetUniqueId()) != INDEX_NONE)
 				{
 					UTPC->ClientSay(UTPlayerState, Message, ChatDestinations::Friends);
 				}

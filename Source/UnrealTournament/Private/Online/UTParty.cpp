@@ -63,7 +63,7 @@ void UUTParty::UpdatePersistentPartyLeader(const FUniqueNetIdRepl& NewPartyLeade
 		AUTLobbyBeaconClient* LobbyBeaconClient = UTGameInstance->GetLobbyBeaconClient();
 		if (LobbyBeaconClient)
 		{
-			LobbyBeaconClient->SetPartyOwnerId(UTPC->PlayerState->UniqueId, NewPartyLeader);
+			LobbyBeaconClient->SetPartyOwnerId(UTPC->PlayerState->GetUniqueId(), NewPartyLeader);
 		}
 		*/
 		//UTPC->ClientRegisterWithParty();

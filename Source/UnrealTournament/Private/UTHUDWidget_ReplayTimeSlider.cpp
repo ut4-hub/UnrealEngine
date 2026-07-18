@@ -25,7 +25,7 @@ void UUTHUDWidget_ReplayTimeSlider::InitializeWidget(AUTHUD* Hud)
 
 bool UUTHUDWidget_ReplayTimeSlider::ShouldDraw_Implementation(bool bShowScores)
 {
-	if (UTHUDOwner->UTPlayerOwner && UTHUDOwner->UTPlayerOwner->UTPlayerState && UTGameState && UTHUDOwner->UTPlayerOwner->UTPlayerState->bOnlySpectator)
+	if (UTHUDOwner->UTPlayerOwner && UTHUDOwner->UTPlayerOwner->UTPlayerState && UTGameState && UTHUDOwner->UTPlayerOwner->UTPlayerState->IsOnlyASpectator())
 	{		
 		return UTHUDOwner->UTPlayerOwner->GetWorld()->DemoNetDriver != nullptr;
 	}

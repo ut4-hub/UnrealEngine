@@ -139,7 +139,7 @@ void SUTPlayerListPanel::CheckFlags(bool &bIsHost, bool &bIsTeamGame)
 		AUTLobbyPlayerState* LobbyPlayerState = Cast<AUTLobbyPlayerState>(PlayerOwner->PlayerController->PlayerState);
 		if (LobbyPlayerState)
 		{
-			bIsHost = (LobbyPlayerState->CurrentMatch && LobbyPlayerState->CurrentMatch->OwnerId == LobbyPlayerState->UniqueId);
+			bIsHost = (LobbyPlayerState->CurrentMatch && LobbyPlayerState->CurrentMatch->OwnerId == LobbyPlayerState->GetUniqueId());
 			bIsTeamGame = (LobbyPlayerState->CurrentMatch && LobbyPlayerState->CurrentMatch->CurrentRuleset.IsValid() && LobbyPlayerState->CurrentMatch->CurrentRuleset->Data.bTeamGame);
 			return;
 		}
@@ -499,7 +499,7 @@ void SUTPlayerListPanel::Tick( const FGeometry& AllottedGeometry, const double I
 			{
 				bool bIsInMatch = IsInMatch(PlayerState);
 				AUTLobbyPlayerState* LobbyPlayerState = Cast<AUTLobbyPlayerState>(PlayerState);
-				bool bIsHost = (LobbyPlayerState && LobbyPlayerState->CurrentMatch && LobbyPlayerState->CurrentMatch->OwnerId == LobbyPlayerState->UniqueId);
+				bool bIsHost = (LobbyPlayerState && LobbyPlayerState->CurrentMatch && LobbyPlayerState->CurrentMatch->OwnerId == LobbyPlayerState->GetUniqueId());
 				bool bIsInAnyMatch = (LobbyPlayerState && LobbyPlayerState->CurrentMatch);
 
 
@@ -514,11 +514,11 @@ void SUTPlayerListPanel::Tick( const FGeometry& AllottedGeometry, const double I
 
 				bool bIsSpec = (LobbyPlayerState && LobbyPlayerState->DesiredTeamNum == 255);
 				
-//				DebugStr = DebugStr + FString::Printf(TEXT("PlayerName = %s bIsInMAtch = %i  bIsHost = %i  bIsInAnyMatch = %i bIsSpec = %i (%s)"), *PlayerState->GetPlayerName(), bIsInMatch, bIsHost, bIsInAnyMatch, bIsSpec, *LobbyPlayerState->UniqueId.ToString() );
+//				DebugStr = DebugStr + FString::Printf(TEXT("PlayerName = %s bIsInMAtch = %i  bIsHost = %i  bIsInAnyMatch = %i bIsSpec = %i (%s)"), *PlayerState->GetPlayerName(), bIsInMatch, bIsHost, bIsInAnyMatch, bIsSpec, *LobbyPlayerState->GetUniqueId().ToString() );
 
-				if (ShouldShowPlayer(PlayerState->UniqueId, TeamNum, bIsInMatch))
+				if (ShouldShowPlayer(PlayerState->GetUniqueId(), TeamNum, bIsInMatch))
 				{
-					int32 Idx = IsTracked(GameState->PlayerArray[i]->UniqueId);
+					int32 Idx = IsTracked(GameState->PlayerArray[i]->GetUniqueId());
 
 //					DebugStr = DebugStr + FString::Printf(TEXT(" TrackedIdx = %i"), Idx);
 
@@ -574,7 +574,7 @@ void SUTPlayerListPanel::Tick( const FGeometry& AllottedGeometry, const double I
 						bListNeedsUpdate = true;
 						// This is a new player.. Add them.
 
-						TrackedPlayers.Add(FTrackedPlayer::Make(PlayerState, PlayerState->UniqueId, PlayerState->GetPlayerName(), TeamNum, PlayerState->Avatar, PlayerState == PlayerOwner->PlayerController->PlayerState,bIsHost, LobbyPlayerState ? (LobbyPlayerState->DesiredTeamNum == 255) : false, 0, 0));
+						TrackedPlayers.Add(FTrackedPlayer::Make(PlayerState, PlayerState->GetUniqueId(), PlayerState->GetPlayerName(), TeamNum, PlayerState->Avatar, PlayerState == PlayerOwner->PlayerController->PlayerState,bIsHost, LobbyPlayerState ? (LobbyPlayerState->DesiredTeamNum == 255) : false, 0, 0));
 					}
 				}
 			}
@@ -713,7 +713,7 @@ void SUTPlayerListPanel::OnSubMenuSelect(FName InTag, TSharedPtr<FTrackedPlayer>
 			{
 				if ( InItem->PlayerState.IsValid() )
 				{
-					PlayerOwner->ShowPlayerInfo(InItem->PlayerState->UniqueId.ToString(),InItem->PlayerState->GetPlayerName());
+					PlayerOwner->ShowPlayerInfo(InItem->PlayerState->GetUniqueId().ToString(),InItem->PlayerState->GetPlayerName());
 				}
 				else
 				{
@@ -727,7 +727,7 @@ void SUTPlayerListPanel::OnSubMenuSelect(FName InTag, TSharedPtr<FTrackedPlayer>
 			if (PC)
 			{
 				bool bBan = InTag == EPlayerListContentCommand::ServerBan;
-				PC->RconKick(TargetPlayerState->UniqueId.ToString(), bBan, bBan ? TEXT("You have been banned by the admin.") : TEXT("You have been kicked by the admin."));
+				PC->RconKick(TargetPlayerState->GetUniqueId().ToString(), bBan, bBan ? TEXT("You have been banned by the admin.") : TEXT("You have been kicked by the admin."));
 			}
 		}
 		else if ((InTag == EPlayerListContentCommand::SendMessage))

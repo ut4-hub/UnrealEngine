@@ -44,9 +44,9 @@ void BuildPartyMembers(UWorld* World, const FUniqueNetIdRepl& PartyLeader, TArra
 
 					for (const UPartyMemberState* PartyMember : AllPartyMembers)
 					{
-						if (PartyMember->UniqueId != PartyLeader)
+						if (PartyMember->GetUniqueId() != PartyLeader)
 						{
-							PlayerRes.UniqueId = PartyMember->UniqueId;
+							PlayerRes.UniqueId = PartyMember->GetUniqueId();
 							PlayerRes.ValidationStr.Empty();
 							PartyMembers.Add(PlayerRes);
 

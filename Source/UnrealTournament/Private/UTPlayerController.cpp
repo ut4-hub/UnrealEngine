@@ -61,6 +61,7 @@
 #include "UTVoiceChatFeature.h"
 #include "UTVoiceChatTokenFeature.h"
 #include "UTPerTeamHiddenActor.h"
+#include "Engine/DamageEvents.h"
 
 static TAutoConsoleVariable<float> CVarUTKillcamStartDelay(
 	TEXT("UT.KillcamStartDelay"),
@@ -228,7 +229,7 @@ void AUTPlayerController::SendPersonalMessage(TSubclassOf<ULocalMessage> Message
 		for (FConstPlayerControllerIterator Iterator = GetWorld()->GetPlayerControllerIterator(); Iterator; ++Iterator)
 		{
 			AUTPlayerController* PC = Cast<AUTPlayerController>(*Iterator);
-			if (PC && PC->UTPlayerState && PC->UTPlayerState->bOnlySpectator && ((PC->GetViewTarget() == GetPawn()) || PC->UTPlayerState->bIsDemoRecording))
+			if (PC && PC->UTPlayerState && PC->UTPlayerState->IsOnlyASpectator() && ((PC->GetViewTarget() == GetPawn()) || PC->UTPlayerState->bIsDemoRecording))
 			{
 				PC->ClientReceivePersonalMessage(Message, Switch, RelatedPlayerState_1, RelatedPlayerState_2, OptionalObject);
 			}
@@ -808,7 +809,7 @@ bool AUTPlayerController::InputKey(FKey Key, EInputEvent EventType, float Amount
 	}
 
 #if !UE_SERVER
-	else if (UTPlayerState && (UTPlayerState->bOnlySpectator || UTPlayerState->bOutOfLives) && (Key == EKeys::LeftMouseButton || Key == EKeys::RightMouseButton) && EventType == IE_Released && bSpectatorMouseChangesView)
+	else if (UTPlayerState && (UTPlayerState->IsOnlyASpectator() || UTPlayerState->bOutOfLives) && (Key == EKeys::LeftMouseButton || Key == EKeys::RightMouseButton) && EventType == IE_Released && bSpectatorMouseChangesView)
 	{
 		SetSpectatorMouseChangesView(false);
 	}
@@ -826,7 +827,7 @@ bool AUTPlayerController::InputKey(FKey Key, EInputEvent EventType, float Amount
 				ServerCasterReady();
 				return true;
 			}
-			else if (!UTPlayerState->bOnlySpectator)
+			else if (!UTPlayerState->IsOnlyASpectator())
 			{
 				ServerToggleWarmup();
 				bPlayerIsWaiting = true;
@@ -1291,7 +1292,7 @@ void AUTPlayerController::ViewPlayerNum(int32 Index, uint8 TeamNum)
 		}
 		if (PlayerToView != NULL)
 		{
-			if (!PlayerState || !PlayerState->bOnlySpectator)
+			if (!PlayerState || !PlayerState->IsOnlyASpectator())
 			{
 				if (!GS->OnSameTeam(this, *PlayerToView))
 				{
@@ -1385,7 +1386,7 @@ bool AUTPlayerController::ServerViewFlagHolder_Validate(uint8 TeamIndex)
 
 void AUTPlayerController::ServerViewFlagHolder_Implementation(uint8 TeamIndex)
 {
-	if (IsInState(NAME_Spectating) && (PlayerState == NULL || PlayerState->bOnlySpectator || GetTeamNum() == TeamIndex))
+	if (IsInState(NAME_Spectating) && (PlayerState == NULL || PlayerState->IsOnlyASpectator() || GetTeamNum() == TeamIndex))
 	{
 		AUTCTFGameState* CTFGameState = GetWorld()->GetGameState<AUTCTFGameState>();
 		if (CTFGameState && (CTFGameState->FlagBases.Num() > TeamIndex) && CTFGameState->FlagBases[TeamIndex] && CTFGameState->FlagBases[TeamIndex]->MyFlag && CTFGameState->FlagBases[TeamIndex]->MyFlag->Holder)
@@ -1453,7 +1454,7 @@ void AUTPlayerController::ServerViewFlag_Implementation(uint8 Index)
 	if (IsInState(NAME_Spectating))
 	{
 		AUTCTFGameState* CTFGameState = GetWorld()->GetGameState<AUTCTFGameState>();
-		if (CTFGameState && (CTFGameState->FlagBases.Num() > Index) && CTFGameState->FlagBases[Index] && CTFGameState->FlagBases[Index]->MyFlag && UTPlayerState && (UTPlayerState->bOnlySpectator || CTFGameState->OnSameTeam(this, CTFGameState->FlagBases[Index]->MyFlag)))
+		if (CTFGameState && (CTFGameState->FlagBases.Num() > Index) && CTFGameState->FlagBases[Index] && CTFGameState->FlagBases[Index]->MyFlag && UTPlayerState && (UTPlayerState->IsOnlyASpectator() || CTFGameState->OnSameTeam(this, CTFGameState->FlagBases[Index]->MyFlag)))
 		{
 			SetViewTarget(CTFGameState->FlagBases[Index]->MyFlag);
 		}
@@ -1462,7 +1463,7 @@ void AUTPlayerController::ServerViewFlag_Implementation(uint8 Index)
 
 void AUTPlayerController::ViewCamera(int32 Index)
 {
-	if (IsInState(NAME_Spectating) && PlayerState->bOnlySpectator)
+	if (IsInState(NAME_Spectating) && PlayerState->IsOnlyASpectator())
 	{
 		int32 CamCount = 0;
 		for (FActorIterator It(GetWorld()); It; ++It)
@@ -1488,7 +1489,7 @@ void AUTPlayerController::ViewCamera(int32 Index)
 
 void AUTPlayerController::ViewProjectile()
 {
-	if (PlayerState && PlayerState->bOnlySpectator)
+	if (PlayerState && PlayerState->IsOnlyASpectator())
 	{
 		if (Cast<AUTProjectile>(GetViewTarget()) && LastSpectatedPlayerId >= 0)
 		{
@@ -1547,7 +1548,7 @@ bool AUTPlayerController::ServerViewProjectile_Validate()
 
 void AUTPlayerController::ServerViewProjectile_Implementation()
 {
-	if (PlayerState && PlayerState->bOnlySpectator)
+	if (PlayerState && PlayerState->IsOnlyASpectator())
 	{
 		AUTCharacter* ViewedCharacter = Cast<AUTCharacter>(GetViewTarget());
 		if (!ViewedCharacter)
@@ -1574,7 +1575,7 @@ void AUTPlayerController::ServerViewProjectile_Implementation()
 
 void AUTPlayerController::TogglePlayerInfo()
 {
-	if (PlayerState && PlayerState->bOnlySpectator)
+	if (PlayerState && PlayerState->IsOnlyASpectator())
 	{
 		//Find the playerstate of the player we are currently spectating
 		AUTPlayerState* PS = Cast<AUTPlayerState>(GetViewTarget());
@@ -1591,7 +1592,7 @@ void AUTPlayerController::TogglePlayerInfo()
 		UUTLocalPlayer* LP = Cast<UUTLocalPlayer>(Player);
 		if (PS != nullptr && LP != nullptr && PS != PlayerState)
 		{
-			LP->ShowPlayerInfo(PS->UniqueId.ToString(), PS->GetPlayerName());
+			LP->ShowPlayerInfo(PS->GetUniqueId().ToString(), PS->GetPlayerName());
 		}
 	}
 }
@@ -1614,7 +1615,7 @@ void AUTPlayerController::OnFire()
 	else if (IsInState(NAME_Spectating))
 	{
 		PlayMenuSelectSound();
-		if ((PlayerState == nullptr || !PlayerState->bOnlySpectator) && 
+		if ((PlayerState == nullptr || !PlayerState->IsOnlyASpectator()) && 
 			bPlayerIsWaiting)
 		{
 			ServerRestartPlayer();
@@ -1646,7 +1647,7 @@ void AUTPlayerController::OnAltFire()
 	else if (GetWorld()->GetGameState() != NULL && GetWorld()->GetGameState()->HasMatchStarted() && IsInState(NAME_Spectating) )
 	{
 		PlayMenuSelectSound();
-		if (PlayerState && PlayerState->bOnlySpectator)
+		if (PlayerState && PlayerState->IsOnlyASpectator())
 		{
 			bAutoCam = false;
 			ViewSelf();
@@ -2403,7 +2404,7 @@ void AUTPlayerController::UpdateHiddenComponents(const FVector& ViewLocation, TS
 			if (OtherP != NULL)
 			{
 				HideComponentTree(OtherP->FirstPersonMesh, HiddenComponents);
-				if (PlayerState != NULL && !PlayerState->bOnlySpectator)
+				if (PlayerState != NULL && !PlayerState->IsOnlyASpectator())
 				{
 					if (OtherP->VisibilityMask > 0 && (OtherP->VisibilityMask & MyVisibilityMask) == 0)
 					{
@@ -2805,7 +2806,7 @@ void AUTPlayerController::SetCameraMode( FName NewCamMode )
 
 void AUTPlayerController::ToggleTacCom()
 {
-	if (PlayerState && PlayerState->bOnlySpectator)
+	if (PlayerState && PlayerState->IsOnlyASpectator())
 	{
 		bTacComView = !bTacComView;
 
@@ -2968,9 +2969,9 @@ void AUTPlayerController::SetViewTarget(class AActor* NewViewTarget, FViewTarget
 			LastSpectatedPlayerId = -1;
 		}
 
-		// FIXME: HACK: PlayerState->bOnlySpectator check is workaround for bug possessing new Pawn where we are actually in the spectating state for a short time after getting the new pawn as viewtarget
+		// FIXME: HACK: PlayerState->IsOnlyASpectator() check is workaround for bug possessing new Pawn where we are actually in the spectating state for a short time after getting the new pawn as viewtarget
 		//				happens because Pawn is replicated via property replication and ViewTarget is RPC'ed so comes first
-		if (IsLocalController() && bSpectateBehindView && PlayerState && PlayerState->bOnlySpectator && (NewViewTarget != GetSpectatorPawn()) && NewViewTarget)
+		if (IsLocalController() && bSpectateBehindView && PlayerState && PlayerState->IsOnlyASpectator() && (NewViewTarget != GetSpectatorPawn()) && NewViewTarget)
 		{
 			// pick good starting rotation
 			FindGoodView(NewViewTarget->GetActorLocation(), false);
@@ -3301,7 +3302,7 @@ void AUTPlayerController::PlayerTick( float DeltaTime )
 	}
 	APawn* ViewTargetPawn = (PlayerCameraManager != nullptr) ? PlayerCameraManager->GetViewTargetPawn() : nullptr;
 	AUTCharacter* ViewTargetCharacter = Cast<AUTCharacter>(ViewTargetPawn);
-	if (IsInState(NAME_Spectating) && UTPlayerState && (bAutoCam || !UTPlayerState->bOnlySpectator) && (UTPlayerState->bOnlySpectator || (UTPlayerState->bOutOfLives && !Cast<AUTGameObjective>(GetViewTarget()))) && (!ViewTargetCharacter || !ViewTargetCharacter->IsRecentlyDead()))
+	if (IsInState(NAME_Spectating) && UTPlayerState && (bAutoCam || !UTPlayerState->IsOnlyASpectator()) && (UTPlayerState->IsOnlyASpectator() || (UTPlayerState->bOutOfLives && !Cast<AUTGameObjective>(GetViewTarget()))) && (!ViewTargetCharacter || !ViewTargetCharacter->IsRecentlyDead()))
 	{
 		// possibly switch cameras
 		ChooseBestCamera();
@@ -3337,12 +3338,12 @@ void AUTPlayerController::PlayerTick( float DeltaTime )
 			}
 		}
 	}
-	else if (PlayerState && PlayerState->bOnlySpectator && (GetViewTarget() == this))
+	else if (PlayerState && PlayerState->IsOnlyASpectator() && (GetViewTarget() == this))
 	{
 		ClientViewSpectatorPawn(FViewTargetTransitionParams());
 	}
 
-	if (bTacComView && PlayerState && PlayerState->bOnlySpectator)
+	if (bTacComView && PlayerState && PlayerState->IsOnlyASpectator())
 	{
 		UpdateTacComOverlays();
 	}
@@ -3361,7 +3362,7 @@ void AUTPlayerController::Tick(float DeltaTime)
 			for (TActorIterator<AUTPlayerState> It(GetWorld()); It; ++It)
 			{
 				AUTPlayerState* PS = *It;
-				if (!PS->bOnlySpectator && !PS->IsPendingKillPending())
+				if (!PS->IsOnlyASpectator() && !PS->IsPendingKillPending())
 				{
 					TSubclassOf<AUTCharacterContent> Data = PS->GetSelectedCharacter();
 					if (Data)
@@ -4206,7 +4207,7 @@ void AUTPlayerController::OnRep_CastingViewIndex()
 
 void AUTPlayerController::StartCastingGuide()
 {
-	if (!bCastingGuide && Role < ROLE_Authority && PlayerState != NULL && PlayerState->bOnlySpectator)
+	if (!bCastingGuide && Role < ROLE_Authority && PlayerState != NULL && PlayerState->IsOnlyASpectator())
 	{
 		ServerStartCastingGuide();
 	}
@@ -4217,7 +4218,7 @@ bool AUTPlayerController::ServerStartCastingGuide_Validate()
 }
 void AUTPlayerController::ServerStartCastingGuide_Implementation()
 {
-	if (!bCastingGuide && Role == ROLE_Authority && Cast<UNetConnection>(Player) != NULL && Cast<UChildConnection>(Player) == NULL && PlayerState != NULL && PlayerState->bOnlySpectator)
+	if (!bCastingGuide && Role == ROLE_Authority && Cast<UNetConnection>(Player) != NULL && Cast<UChildConnection>(Player) == NULL && PlayerState != NULL && PlayerState->IsOnlyASpectator())
 	{
 		AUTGameMode* Game = GetWorld()->GetAuthGameMode<AUTGameMode>();
 		if (Game != NULL)
@@ -4414,7 +4415,7 @@ bool AUTPlayerController::ServerRegisterBanVote_Validate(AUTPlayerState* BadGuy)
 void AUTPlayerController::ServerRegisterBanVote_Implementation(AUTPlayerState* BadGuy)
 {
 	AUTGameState* GameState = GetWorld()->GetGameState<AUTGameState>();
-	if (GameState && UTPlayerState && BadGuy && !UTPlayerState->bOnlySpectator)
+	if (GameState && UTPlayerState && BadGuy && !UTPlayerState->IsOnlyASpectator())
 	{
 		if ( GameState->VoteForTempBan(BadGuy, UTPlayerState) )
 		{
@@ -4422,9 +4423,9 @@ void AUTPlayerController::ServerRegisterBanVote_Implementation(AUTPlayerState* B
 			{
 				TArray<FAnalyticsEventAttribute> ParamArray;
 				ParamArray.Add(FAnalyticsEventAttribute(TEXT("TrollName"), BadGuy->GetPlayerName()));
-				ParamArray.Add(FAnalyticsEventAttribute(TEXT("TrollID"), BadGuy->UniqueId.ToString()));
+				ParamArray.Add(FAnalyticsEventAttribute(TEXT("TrollID"), BadGuy->GetUniqueId().ToString()));
 				ParamArray.Add(FAnalyticsEventAttribute(TEXT("ReportName"), UTPlayerState->GetPlayerName()));
-				ParamArray.Add(FAnalyticsEventAttribute(TEXT("ReportID"), UTPlayerState->UniqueId.ToString()));
+				ParamArray.Add(FAnalyticsEventAttribute(TEXT("ReportID"), UTPlayerState->GetUniqueId().ToString()));
 				ParamArray.Add(FAnalyticsEventAttribute(TEXT("DemoIKD"), GameState->ReplayID));
 				ParamArray.Add(FAnalyticsEventAttribute(TEXT("Abuse"), TEXT("KickVote")));
 				FUTAnalytics::SetClientInitialParameters(this, ParamArray, false);
@@ -4436,7 +4437,7 @@ void AUTPlayerController::ServerRegisterBanVote_Implementation(AUTPlayerState* B
 
 FRotator AUTPlayerController::GetControlRotation() const
 {
-	if (UTPlayerState && (UTPlayerState->bOnlySpectator || UTPlayerState->bOutOfLives) && !IsBehindView() && (GetViewTarget() != GetSpectatorPawn()) && (GetViewTarget() != GetPawn()) && (!IsLineUpActive()))
+	if (UTPlayerState && (UTPlayerState->IsOnlyASpectator() || UTPlayerState->bOutOfLives) && !IsBehindView() && (GetViewTarget() != GetSpectatorPawn()) && (GetViewTarget() != GetPawn()) && (!IsLineUpActive()))
 	{
 		return BlendedTargetViewRotation;
 	}
@@ -4893,7 +4894,7 @@ void AUTPlayerController::ProcessVoiceDebug(const FString& Command)
 		{
 			if (GameState->PlayerArray[i])
 			{
-				UE_LOG(UT,Log,TEXT("Player %i %s = %s"),i, *GameState->PlayerArray[i]->GetPlayerName(), *GameState->PlayerArray[i]->UniqueId.ToString());
+				UE_LOG(UT,Log,TEXT("Player %i %s = %s"),i, *GameState->PlayerArray[i]->GetPlayerName(), *GameState->PlayerArray[i]->GetUniqueId().ToString());
 			}
 		}
 

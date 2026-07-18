@@ -7,6 +7,7 @@
 #include "UTDamageType.h"
 #include "UTLift.h"
 #include "UTReachSpec_HighJump.h"
+#include "Engine/DamageEvents.h"
 
 AUTProj_TransDisk::AUTProj_TransDisk(const class FObjectInitializer& ObjectInitializer)
 	: Super(ObjectInitializer)

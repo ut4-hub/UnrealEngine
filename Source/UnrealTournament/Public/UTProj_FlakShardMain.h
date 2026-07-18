@@ -4,6 +4,7 @@
 #include "UTProj_FlakShard.h"
 #include "Shakes/LegacyCameraShake.h"
 #include "UTProj_FlakShardMain.generated.h"
+#include "Engine/DamageEvents.h"
 
 /**
  * Flak Cannon Main Shard

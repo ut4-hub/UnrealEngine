@@ -980,7 +980,7 @@ void AUTPlayerState::ServerReceiveWeaponSkin_Implementation(const FString& NewWe
 	}
 #endif
 
-	if (!bOnlySpectator)
+	if (!IsOnlyASpectator())
 	{
 		UUTWeaponSkin* WeaponSkin = LoadObject<UUTWeaponSkin>(NULL, *NewWeaponSkin, NULL, GetCosmeticLoadFlags(), NULL);
 		
@@ -1090,7 +1090,7 @@ bool AUTPlayerState::ServerReceiveEyewearVariant_Validate(int32 NewVariant)
 
 void AUTPlayerState::ServerReceiveHatClass_Implementation(const FString& NewHatClass)
 {
-	if (!bOnlySpectator && (GetWorld()->IsPlayInEditor() || GetNetMode() == NM_Standalone || HatClass == NULL || !GetWorld()->GetGameState()->HasMatchStarted()))
+	if (!IsOnlyASpectator() && (GetWorld()->IsPlayInEditor() || GetNetMode() == NM_Standalone || HatClass == NULL || !GetWorld()->GetGameState()->HasMatchStarted()))
 	{
 		if (!NewHatClass.IsEmpty())
 		{
@@ -1130,7 +1130,7 @@ bool AUTPlayerState::ServerReceiveHatClass_Validate(const FString& NewHatClass)
 
 void AUTPlayerState::ServerReceiveLeaderHatClass_Implementation(const FString& NewLeaderHatClass)
 {
-	if (!bOnlySpectator && (GetNetMode() == NM_Standalone || LeaderHatClass == NULL || !GetWorld()->GetGameState()->HasMatchStarted()))
+	if (!IsOnlyASpectator() && (GetNetMode() == NM_Standalone || LeaderHatClass == NULL || !GetWorld()->GetGameState()->HasMatchStarted()))
 	{
 		if (!NewLeaderHatClass.IsEmpty())
 		{
@@ -1156,7 +1156,7 @@ bool AUTPlayerState::ServerReceiveLeaderHatClass_Validate(const FString& NewHatC
 
 void AUTPlayerState::ServerReceiveEyewearClass_Implementation(const FString& NewEyewearClass)
 {
-	if (!bOnlySpectator && (GetNetMode() == NM_Standalone || EyewearClass == NULL || !GetWorld()->GetGameState()->HasMatchStarted()))
+	if (!IsOnlyASpectator() && (GetNetMode() == NM_Standalone || EyewearClass == NULL || !GetWorld()->GetGameState()->HasMatchStarted()))
 	{
 		if (!NewEyewearClass.IsEmpty())
 		{
@@ -1183,7 +1183,7 @@ bool AUTPlayerState::ServerReceiveEyewearClass_Validate(const FString& NewEyewea
 
 void AUTPlayerState::ServerReceiveGroupTauntClass_Implementation(const FString& NewGroupTauntClass)
 {
-	if (!bOnlySpectator)
+	if (!IsOnlyASpectator())
 	{
 		GroupTauntClass = LoadClass<AUTGroupTaunt>(NULL, *NewGroupTauntClass, NULL, GetCosmeticLoadFlags(), NULL);
 		if (GroupTauntClass != NULL)
@@ -1200,7 +1200,7 @@ bool AUTPlayerState::ServerReceiveGroupTauntClass_Validate(const FString& NewEye
 
 void AUTPlayerState::ServerReceiveTauntClass_Implementation(const FString& NewTauntClass)
 {
-	if (!bOnlySpectator)
+	if (!IsOnlyASpectator())
 	{
 		OldTauntClass = TauntClass;
 
@@ -1219,7 +1219,7 @@ bool AUTPlayerState::ServerReceiveTauntClass_Validate(const FString& NewTauntCla
 
 void AUTPlayerState::ServerReceiveTaunt2Class_Implementation(const FString& NewTauntClass)
 {
-	if (!bOnlySpectator)
+	if (!IsOnlyASpectator())
 	{
 		OldTaunt2Class = Taunt2Class;
 
@@ -1238,7 +1238,7 @@ bool AUTPlayerState::ServerReceiveTaunt2Class_Validate(const FString& NewTauntCl
 
 void AUTPlayerState::ServerReceiveIntroClass_Implementation(const FString& NewIntroClass)
 {
-	if (!bOnlySpectator)
+	if (!IsOnlyASpectator())
 	{
 		OldIntroClass = IntroClass;
 		IntroClass = LoadClass<AUTIntro>(NULL, *NewIntroClass, NULL, GetCosmeticLoadFlags(), NULL);
@@ -1585,9 +1585,9 @@ void AUTPlayerState::ServerSetCharacter_Implementation(const FString& CharacterP
 {
 #if WITH_EDITOR
 	// Don't allow character loading during join in progress right now, it causes poor performance
-	if (!bOnlySpectator && (GetNetMode() == NM_Standalone || !GetWorld()->GetGameState()->HasMatchStarted() || (nullptr != GetWorld()->GetAuthGameMode<AUTLobbyGameMode>())))
+	if (!IsOnlyASpectator() && (GetNetMode() == NM_Standalone || !GetWorld()->GetGameState()->HasMatchStarted() || (nullptr != GetWorld()->GetAuthGameMode<AUTLobbyGameMode>())))
 #else
-	if (!bOnlySpectator && (GetNetMode() == NM_Standalone || SelectedCharacter == NULL || !GetWorld()->GetGameState()->HasMatchStarted()))
+	if (!IsOnlyASpectator() && (GetNetMode() == NM_Standalone || SelectedCharacter == NULL || !GetWorld()->GetGameState()->HasMatchStarted()))
 #endif
 	{
 		AUTCharacter* MyPawn = GetUTCharacter();
@@ -1688,7 +1688,7 @@ void AUTPlayerState::ReadStatsFromCloud()
 	}
 
 	// Don't read stats from cloud if we've already written them, consider memory to be a valid representation of the stats
-	if (!StatsID.IsEmpty() && OnlineUserCloudInterface.IsValid() && !bWroteStatsToCloud && !bOnlySpectator && StatManager && !GetWorld()->IsPlayInEditor() && !bSuccessfullyReadStatsFromCloud)
+	if (!StatsID.IsEmpty() && OnlineUserCloudInterface.IsValid() && !bWroteStatsToCloud && !IsOnlyASpectator() && StatManager && !GetWorld()->IsPlayInEditor() && !bSuccessfullyReadStatsFromCloud)
 	{
 		OnlineUserCloudInterface->ReadUserFile(FUniqueNetIdString(*StatsID), GetStatsFilename());
 	}
@@ -1890,7 +1890,7 @@ void AUTPlayerState::WriteStatsToCloud()
 	if (!StatsID.IsEmpty() && StatManager != nullptr)
 	{
 		// Write the stats stored in the cloud file
-		if (bReadStatsFromCloud && OnlineUserCloudInterface.IsValid() && !bOnlySpectator)
+		if (bReadStatsFromCloud && OnlineUserCloudInterface.IsValid() && !IsOnlyASpectator())
 		{
 			TArray<uint8> FileContents;
 			TSharedPtr<FJsonObject> StatsJson = MakeShareable(new FJsonObject);
@@ -3405,7 +3405,7 @@ void AUTPlayerState::OnRep_PlayerName()
 	}
 	else
 	{
-		int32 WelcomeMessageNum = bOnlySpectator ? 16 : 1;
+		int32 WelcomeMessageNum = IsOnlyASpectator() ? 16 : 1;
 		bHasBeenWelcomed = true;
 
 		if (ShouldBroadCastWelcomeMessage())
@@ -3450,7 +3450,7 @@ bool AUTPlayerState::LogBanRequest(AUTPlayerState* Voter)
 	float CurrentTime = GetWorld()->GetRealTimeSeconds();
 	for (int32 i=0; i < BanVotes.Num(); i++)
 	{
-		if (BanVotes[i].Voter->ToString() == Voter->UniqueId.GetUniqueNetId()->ToString())
+		if (BanVotes[i].Voter->ToString() == Voter->GetUniqueId().GetUniqueNetId()->ToString())
 		{
 			if (BanVotes[i].BanTime < CurrentTime - 120.0)
 			{
@@ -3461,7 +3461,7 @@ bool AUTPlayerState::LogBanRequest(AUTPlayerState* Voter)
 		}
 	}
 
-	BanVotes.Add(FTempBanInfo(Voter->UniqueId.GetUniqueNetId(), CurrentTime));
+	BanVotes.Add(FTempBanInfo(Voter->GetUniqueId().GetUniqueNetId(), CurrentTime));
 	return true;
 }
 
@@ -3485,7 +3485,7 @@ int32 AUTPlayerState::CountBanVotes()
 				// only count bans of people online
 				for (int32 i=0; i < GameState->PlayerArray.Num(); i++)
 				{
-					if (GameState->PlayerArray[i]->UniqueId.GetUniqueNetId() == BanVotes[Idx].Voter)
+					if (GameState->PlayerArray[i]->GetUniqueId().GetUniqueNetId() == BanVotes[Idx].Voter)
 					{
 						VoteCount++;
 						break;
@@ -3566,7 +3566,7 @@ void AUTPlayerState::ModifyStatsValue(FName StatsName, float Change)
 bool AUTPlayerState::RegisterVote_Validate(AUTReplicatedMapInfo* VoteInfo) { return true; }
 void AUTPlayerState::RegisterVote_Implementation(AUTReplicatedMapInfo* VoteInfo)
 {
-	if (bOnlySpectator)
+	if (IsOnlyASpectator())
 	{
 		// spectators can't vote
 		return;
@@ -4054,7 +4054,7 @@ void AUTPlayerState::PostRenderFor(APlayerController* PC, UCanvas* Canvas, FVect
 {
 	AUTGameState* GS = GetWorld()->GetGameState<AUTGameState>();
 	AUTPlayerController* UTPC = Cast<AUTPlayerController>(PC);
-	const bool bSpectating = PC && PC->PlayerState && PC->PlayerState->bOnlySpectator;
+	const bool bSpectating = PC && PC->PlayerState && PC->PlayerState->IsOnlyASpectator();
 	const bool bTacCom = bSpectating && UTPC && UTPC->bTacComView;
 	const bool bOnSameTeam = GS != NULL && GS->OnSameTeam(PC, this);
 	const bool bRecentlyRendered = (GetWorld()->TimeSeconds - GetLastRenderTime() < 0.5f);

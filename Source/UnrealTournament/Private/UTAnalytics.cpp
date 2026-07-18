@@ -445,7 +445,7 @@ void FUTAnalytics::SetMatchInitialParameters(AUTGameMode* UTGM, TArray<FAnalytic
 			for (FConstPlayerControllerIterator It = UTGM->GetWorld()->GetPlayerControllerIterator(); It; ++It)
 			{
 				AUTPlayerController* UTPC = Cast<AUTPlayerController>(*It);
-				if (UTPC && UTPC->UTPlayerState && !UTPC->UTPlayerState->bOnlySpectator)
+				if (UTPC && UTPC->UTPlayerState && !UTPC->UTPlayerState->IsOnlyASpectator())
 				{
 					ELOStats.Add(GetEpicAccountName(UTPC), UTGM->GetEloFor(UTPC->UTPlayerState, bIsRankedMatch));
 				}
@@ -508,7 +508,7 @@ void FUTAnalytics::AddPlayerListToParameters(AUTGameMode* UTGM, TArray<FAnalytic
 		for (FConstControllerIterator It = UTGM->GetWorld()->GetControllerIterator(); It; ++It)
 		{
 			AUTPlayerController* UTPC = Cast<AUTPlayerController>(*It);
-			if (UTPC && UTPC->PlayerState && !UTPC->PlayerState->bOnlySpectator)
+			if (UTPC && UTPC->PlayerState && !UTPC->PlayerState->IsOnlyASpectator())
 			{
 				PlayerGUIDs.Add(GetEpicAccountName(UTPC), UTPC->GetTeamNum());
 			}
@@ -554,7 +554,7 @@ void FUTAnalytics::AddPlayerStatsToParameters(AUTGameMode* UTGM, TArray <FAnalyt
 			
 				//try and pull Epic Account Name
 				AUTPlayerController* UTPC = Cast<AUTPlayerController>(*It);
-				if (UTPC && UTPS->bOnlySpectator)
+				if (UTPC && UTPS->IsOnlyASpectator())
 				{
 					PlayerName = GetEpicAccountName(UTPC);
 				}
@@ -1081,7 +1081,7 @@ void FUTAnalytics::FireEvent_PlayerContextLocationPerMinute(AUTBasePlayerControl
 				ParamArray.Add(FAnalyticsEventAttribute(GetGenericParamName(EGenericAnalyticParam::NumKills), UTPC->UTPlayerState->Kills));
 				ParamArray.Add(FAnalyticsEventAttribute(GetGenericParamName(EGenericAnalyticParam::NumDeaths), UTPC->UTPlayerState->Deaths));
 				ParamArray.Add(FAnalyticsEventAttribute(GetGenericParamName(EGenericAnalyticParam::NumAssists), UTPC->UTPlayerState->Assists));
-				ParamArray.Add(FAnalyticsEventAttribute(GetGenericParamName(EGenericAnalyticParam::PointsScored), UTPC->UTPlayerState->Score));
+				ParamArray.Add(FAnalyticsEventAttribute(GetGenericParamName(EGenericAnalyticParam::PointsScored), UTPC->UTPlayerState->GetScore()));
 			}
 
 			AnalyticsProvider->RecordEvent(GetGenericParamName(EGenericAnalyticParam::PlayerContextLocationPerMinute), ParamArray);

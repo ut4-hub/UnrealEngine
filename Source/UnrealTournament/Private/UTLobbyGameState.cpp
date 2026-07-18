@@ -216,7 +216,7 @@ AUTLobbyMatchInfo* AUTLobbyGameState::FindMatchPlayerIsIn(FString PlayerID)
 				{
 					if (AvailableMatches[i]->Players[j].IsValid())
 					{
-						if (AvailableMatches[i]->Players[j]->UniqueId.IsValid() && AvailableMatches[i]->Players[j]->UniqueId.ToString() == PlayerID)
+						if (AvailableMatches[i]->Players[j]->GetUniqueId().IsValid() && AvailableMatches[i]->Players[j]->GetUniqueId().ToString() == PlayerID)
 						{
 							return AvailableMatches[i];
 						}
@@ -282,7 +282,7 @@ void AUTLobbyGameState::JoinMatch(AUTLobbyMatchInfo* MatchInfo, AUTLobbyPlayerSt
 			NewPlayer->ClientConnectToInstance(MatchInfo->GameInstanceGUID, NewPlayer->DesiredTeamNum, bAsSpectator);
 			return;	
 		}
-		if (MatchInfo->IsBanned(NewPlayer->UniqueId))
+		if (MatchInfo->IsBanned(NewPlayer->GetUniqueId()))
 		{
 			NewPlayer->ClientMatchError(NSLOCTEXT("LobbyMessage","Banned","You do not have permission to enter this match."));
 			return;
@@ -292,7 +292,7 @@ void AUTLobbyGameState::JoinMatch(AUTLobbyMatchInfo* MatchInfo, AUTLobbyPlayerSt
 		{
 			// Look to see if this player has the key to the match
 	
-			if (!NewPlayer->PartyLeader.Equals(MatchInfo->OwnerId.ToString(),ESearchCase::IgnoreCase) && MatchInfo->AllowedPlayerList.Find(NewPlayer->UniqueId.ToString()) == INDEX_NONE)
+			if (!NewPlayer->PartyLeader.Equals(MatchInfo->OwnerId.ToString(),ESearchCase::IgnoreCase) && MatchInfo->AllowedPlayerList.Find(NewPlayer->GetUniqueId().ToString()) == INDEX_NONE)
 			{
 				NewPlayer->ClientMatchError(NSLOCTEXT("LobbyMessage","Private","Sorry, but the match you are trying to join is private."));
 				return;

@@ -3,6 +3,7 @@
 
 #include "UTProjectile.h"
 #include "UTProj_FlakShard.generated.h"
+#include "Engine/DamageEvents.h"
 
 /**
  * Flak Cannon Shard

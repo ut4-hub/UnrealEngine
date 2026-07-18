@@ -4,6 +4,7 @@
 
 #include "UTProjectile.h"
 #include "UTProj_BioShot.generated.h"
+#include "Engine/DamageEvents.h"
 
 UENUM(BlueprintType)
 enum EHitType

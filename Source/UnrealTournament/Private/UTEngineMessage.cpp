@@ -25,7 +25,7 @@ Super(ObjectInitializer)
 
 FText UUTEngineMessage::GetText(int32 Switch, bool bTargetsPlayerState1, class APlayerState* RelatedPlayerState_1, class APlayerState* RelatedPlayerState_2, class UObject* OptionalObject) const
 {
-	if (RelatedPlayerState_1 && RelatedPlayerState_1->bOnlySpectator)
+	if (RelatedPlayerState_1 && RelatedPlayerState_1->IsOnlyASpectator())
 	{
 		if (Switch != 16)
 		{

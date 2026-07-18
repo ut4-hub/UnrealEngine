@@ -8,6 +8,7 @@
 #include "UTResetInterface.h"
 
 #include "UTRepulsorBubble.generated.h"
+#include "Engine/DamageEvents.h"
 
 UENUM()
 enum class RepulsorLastHitType: uint8

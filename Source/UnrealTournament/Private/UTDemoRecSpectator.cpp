@@ -6,6 +6,7 @@
 #include "UTKillcamPlayback.h"
 #include "UTHUD_InstantReplay.h"
 #include "UTLocalMessage.h"
+#include "Engine/DamageEvents.h"
 
 DEFINE_LOG_CATEGORY(LogUTDemoRecSpectator);
 
@@ -212,7 +213,7 @@ APlayerState* AUTDemoRecSpectator::GetNextViewablePlayer(int32 dir)
 	for (NewIndex = CurrentIndex + dir; (NewIndex >= 0) && (NewIndex < GameState->PlayerArray.Num()); NewIndex = NewIndex + dir)
 	{
 		APlayerState* const PlayerStateIter = GameState->PlayerArray[NewIndex];
-		if (PlayerStateIter != NULL && !PlayerStateIter->bOnlySpectator)
+		if (PlayerStateIter != NULL && !PlayerStateIter->IsOnlyASpectator())
 		{
 			for (FConstPawnIterator It = GetWorld()->GetPawnIterator(); It; ++It)
 			{
@@ -229,7 +230,7 @@ APlayerState* AUTDemoRecSpectator::GetNextViewablePlayer(int32 dir)
 	for (NewIndex = CurrentIndex + dir; (NewIndex >= 0) && (NewIndex < GameState->PlayerArray.Num()); NewIndex = NewIndex + dir)
 	{
 		APlayerState* const PlayerStateIter = GameState->PlayerArray[NewIndex];
-		if (PlayerStateIter != NULL && !PlayerStateIter->bOnlySpectator)
+		if (PlayerStateIter != NULL && !PlayerStateIter->IsOnlyASpectator())
 		{
 			for (FConstPawnIterator It = GetWorld()->GetPawnIterator(); It; ++It)
 			{
@@ -412,7 +413,7 @@ void AUTDemoRecSpectator::InitPlayerState()
 	{
 		if (!NetDriver->bIsLocalReplay)
 		{
-			PlayerState->bOnlySpectator = true;
+			PlayerState->SetIsOnlyASpectator(true);
 		}
 	}
 

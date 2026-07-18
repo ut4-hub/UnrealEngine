@@ -57,7 +57,7 @@ void AUTHUD_CTF::DrawMinimapSpectatorIcons()
 	if (GS == NULL) return;
 
 	const float RenderScale = float(Canvas->SizeY) / 1080.0f;
-	bool bShowAllFlags = UTPlayerOwner && UTPlayerOwner->UTPlayerState && UTPlayerOwner->UTPlayerState->bOnlySpectator;
+	bool bShowAllFlags = UTPlayerOwner && UTPlayerOwner->UTPlayerState && UTPlayerOwner->UTPlayerState->IsOnlyASpectator();
 
 	for (int32 TeamIndex = 0; TeamIndex < 2; TeamIndex++)
 	{

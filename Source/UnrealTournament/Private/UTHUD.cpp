@@ -298,7 +298,7 @@ void AUTHUD::DrawActorOverlays(FVector Viewpoint, FRotator ViewRotation)
 		for (int32 i = 0; i < UTGameState->PlayerArray.Num(); i++)
 		{
 			AUTPlayerState* PlayerState = Cast<AUTPlayerState>(UTGameState->PlayerArray[i]);
-			if (PlayerState && !PlayerState->bOnlySpectator)
+			if (PlayerState && !PlayerState->IsOnlyASpectator())
 			{
 				PlayerState->bPawnWasPostRendered = false;
 			}
@@ -326,7 +326,7 @@ void AUTHUD::DrawActorOverlays(FVector Viewpoint, FRotator ViewRotation)
 		for (i = 0; i < UTGameState->PlayerArray.Num(); i++)
 		{
 			AUTPlayerState* PlayerState = Cast<AUTPlayerState>(UTGameState->PlayerArray[i]);
-			if (PlayerState && !PlayerState->bOnlySpectator && !PlayerState->bPawnWasPostRendered && !PlayerState->LastPostRenderedLocation.IsZero() && (GetWorld()->GetTimeSeconds() - PlayerState->PawnPostRenderedTime < 5.f))
+			if (PlayerState && !PlayerState->IsOnlyASpectator() && !PlayerState->bPawnWasPostRendered && !PlayerState->LastPostRenderedLocation.IsZero() && (GetWorld()->GetTimeSeconds() - PlayerState->PawnPostRenderedTime < 5.f))
 			{
 				PlayerState->PostRenderFor(PlayerOwner, Canvas, Viewpoint, ViewDir);
 			}
@@ -372,7 +372,7 @@ UFont* AUTHUD::GetFontFromSizeIndex(int32 FontSizeIndex) const
 AUTPlayerState* AUTHUD::GetScorerPlayerState()
 {
 	AUTPlayerState* PS = UTPlayerOwner->UTPlayerState;
-	if (PS && !PS->bOnlySpectator)
+	if (PS && !PS->IsOnlyASpectator())
 	{
 		// view your own score unless you are a spectator
 		return PS;
@@ -607,7 +607,7 @@ void AUTHUD::ToggleScoreboard(bool bShow)
 		if (UTGameState->PlayerArray[i] != UTPlayerOwner->PlayerState)
 		{
 			AUTPlayerState* UTPlayerState = Cast<AUTPlayerState>(UTGameState->PlayerArray[i]);
-			UTPlayerState->bIsFriend = UTLocalPlayer->IsAFriend(UTPlayerState->UniqueId);
+			UTPlayerState->bIsFriend = UTLocalPlayer->IsAFriend(UTPlayerState->GetUniqueId());
 		}
 	}
 	}
@@ -755,7 +755,7 @@ bool AUTHUD::ScoreboardIsUp()
 {
 	AUTGameState* GS = GetWorld()->GetGameState<AUTGameState>();
 	AUTPlayerState* PS = UTPlayerOwner ? UTPlayerOwner->UTPlayerState : nullptr;
-	bool bPreMatchScoreBoard = (GS && !GS->HasMatchStarted() && !GS->IsMatchInCountdown()) && PS && !PS->bIsWarmingUp && (!PS->bOnlySpectator || !Cast<AUTCharacter>(UTPlayerOwner->GetViewTarget()));
+	bool bPreMatchScoreBoard = (GS && !GS->HasMatchStarted() && !GS->IsMatchInCountdown()) && PS && !PS->bIsWarmingUp && (!PS->IsOnlyASpectator() || !Cast<AUTCharacter>(UTPlayerOwner->GetViewTarget()));
 	bShowScoresWhileDead = bShowScoresWhileDead && GS && GS->IsMatchInProgress() && !GS->IsMatchIntermission() && UTPlayerOwner && !UTPlayerOwner->GetPawn() && !UTPlayerOwner->IsInState(NAME_Spectating);
 	return bShowScores || bPreMatchScoreBoard || bForceScores || bShowScoresWhileDead || bDisplayMatchSummary;
 }
@@ -869,7 +869,7 @@ void AUTHUD::DrawHUD()
 			}
 			else 
 			{
-				if (!UTPlayerOwner->UTPlayerState || !UTPlayerOwner->UTPlayerState->bOnlySpectator)
+				if (!UTPlayerOwner->UTPlayerState || !UTPlayerOwner->UTPlayerState->IsOnlyASpectator())
 				{
 					DrawDamageIndicators();
 				}
@@ -887,7 +887,7 @@ void AUTHUD::DrawHUD()
 				}
 				if (ShouldDrawMinimap())
 				{
-					bool bSpectatingMinimap = UTPlayerOwner->UTPlayerState && (UTPlayerOwner->UTPlayerState->bOnlySpectator || UTPlayerOwner->UTPlayerState->bOutOfLives);
+					bool bSpectatingMinimap = UTPlayerOwner->UTPlayerState && (UTPlayerOwner->UTPlayerState->IsOnlyASpectator() || UTPlayerOwner->UTPlayerState->bOutOfLives);
 					float MapScale = bSpectatingMinimap ? 0.75f : 0.25f;
 					const float MapSize = float(Canvas->SizeY) * MapScale;
 					uint8 MapAlpha = bSpectatingMinimap ? 210 : 100;
@@ -1303,7 +1303,7 @@ void AUTHUD::CalcStanding()
 		for (int32 i=0;i<GameState->PlayerArray.Num();i++)
 		{
 			AUTPlayerState* PS = Cast<AUTPlayerState>(GameState->PlayerArray[i]);
-			if (PS != NULL && !PS->bIsSpectator && !PS->bOnlySpectator)
+			if (PS != NULL && !PS->bIsSpectator && !PS->IsOnlyASpectator())
 			{
 				// Sort in to the leaderboard
 				int32 Index = -1;
@@ -1449,7 +1449,7 @@ EInputMode::Type AUTHUD::GetInputMode_Implementation() const
 		if (GameState == nullptr || GameState->GetMatchState() == MatchState::InProgress)
 		{
 			AUTPlayerState* UTPlayerState = UTPlayerOwner->UTPlayerState;
-			if (UTPlayerState && (UTPlayerState->bOnlySpectator || UTPlayerState->bOutOfLives) )
+			if (UTPlayerState && (UTPlayerState->IsOnlyASpectator() || UTPlayerState->bOutOfLives) )
 			{
 				if (bShowScores || UTPlayerOwner->bSpectatorMouseChangesView)
 				{
@@ -1696,7 +1696,7 @@ void AUTHUD::DrawMinimapSpectatorIcons()
 	}
 
 	// draw Rally Points  FIXMESTEVE move to FlagRun HUD
-	if (UTPlayerOwner && UTPlayerOwner->UTPlayerState && (UTPlayerOwner->UTPlayerState->Team || UTPlayerOwner->UTPlayerState->bOnlySpectator))
+	if (UTPlayerOwner && UTPlayerOwner->UTPlayerState && (UTPlayerOwner->UTPlayerState->Team || UTPlayerOwner->UTPlayerState->IsOnlyASpectator()))
 	{
 		AUTFlagRunGameState* GS = GetWorld()->GetGameState<AUTFlagRunGameState>();
 		for (TActorIterator<AUTRallyPoint> It(GetWorld()); It; ++It)
@@ -1714,7 +1714,7 @@ void AUTHUD::DrawMinimapSpectatorIcons()
 					IconSizeX *= Scaling;
 					IconSizeY *= Scaling;
 				}
-				if (GS && (GS->CurrentRallyPoint == RP) && (UTPlayerOwner->UTPlayerState->bOnlySpectator || GS->bEnemyRallyPointIdentified || (GS->bRedToCap == (UTPlayerOwner->UTPlayerState->Team->TeamIndex == 0))))
+				if (GS && (GS->CurrentRallyPoint == RP) && (UTPlayerOwner->UTPlayerState->IsOnlyASpectator() || GS->bEnemyRallyPointIdentified || (GS->bRedToCap == (UTPlayerOwner->UTPlayerState->Team->TeamIndex == 0))))
 				{
 					RallyColor = GS->bRedToCap ? REDHUDCOLOR : BLUEHUDCOLOR;
 					float Speed = 2.f;
@@ -1762,7 +1762,7 @@ void AUTHUD::DrawMinimapSpectatorIcons()
 	if (GS && (!GS->HasMatchStarted() || (GS->IsMatchInProgress() && !GS->IsMatchIntermission())))
 	{
 		const FVector2D PlayerIconScale = 32.f*RenderScale*FVector2D(1.f, 1.f);
-		bool bOnlyShowTeammates = !UTPlayerOwner || !UTPlayerOwner->UTPlayerState || !UTPlayerOwner->UTPlayerState->bOnlySpectator;
+		bool bOnlyShowTeammates = !UTPlayerOwner || !UTPlayerOwner->UTPlayerState || !UTPlayerOwner->UTPlayerState->IsOnlyASpectator();
 		for (FConstPawnIterator Iterator = GetWorld()->GetPawnIterator(); Iterator; ++Iterator)
 		{
 			AUTCharacter* UTChar = Cast<AUTCharacter>(*Iterator);
@@ -1770,7 +1770,7 @@ void AUTHUD::DrawMinimapSpectatorIcons()
 			{
 				// draw team colored dot at location
 				AUTPlayerState* PS = Cast<AUTPlayerState>(UTChar->PlayerState);
-				if (!PS || !UTPlayerOwner->UTPlayerState || (bOnlyShowTeammates && !PS->bOnlySpectator && (PS != UTPlayerOwner->UTPlayerState) && (!PS->Team || (PS->Team != UTPlayerOwner->UTPlayerState->Team)) && !PS->bSpecialPlayer))
+				if (!PS || !UTPlayerOwner->UTPlayerState || (bOnlyShowTeammates && !PS->IsOnlyASpectator() && (PS != UTPlayerOwner->UTPlayerState) && (!PS->Team || (PS->Team != UTPlayerOwner->UTPlayerState->Team)) && !PS->bSpecialPlayer))
 				{
 					continue;
 				}
@@ -1807,7 +1807,7 @@ void AUTHUD::DrawMinimapSpectatorIcons()
 		for (int32 i = 0; i < GS->PlayerArray.Num(); i++)
 		{
 			AUTPlayerState* PlayerState = Cast<AUTPlayerState>(GS->PlayerArray[i]);
-			if (PlayerState && !PlayerState->bOnlySpectator && !PlayerState->bPawnWasPostRendered && !PlayerState->LastPostRenderedLocation.IsZero())
+			if (PlayerState && !PlayerState->IsOnlyASpectator() && !PlayerState->bPawnWasPostRendered && !PlayerState->LastPostRenderedLocation.IsZero())
 			{
 				FLinearColor SkullColor = PlayerState->Team ? PlayerState->Team->TeamColor : FLinearColor::White;
 				FVector2D Pos(WorldToMapToScreen(PlayerState->LastPostRenderedLocation));

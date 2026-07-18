@@ -9,6 +9,7 @@
 #include "StatNames.h"
 #include "UTRewardMessage.h"
 #include "UTAvoidMarker.h"
+#include "Engine/DamageEvents.h"
 
 AUTProj_BioShot::AUTProj_BioShot(const class FObjectInitializer& ObjectInitializer)
 	: Super(ObjectInitializer)

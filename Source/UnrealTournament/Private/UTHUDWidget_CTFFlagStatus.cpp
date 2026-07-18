@@ -155,7 +155,7 @@ void UUTHUDWidget_CTFFlagStatus::DrawFlagWorld(AUTCTFGameState* GameState, FVect
 	{
 		bScaleByDesignedResolution = false;
 
-		bool bSpectating = UTPlayerOwner->PlayerState && UTPlayerOwner->PlayerState->bOnlySpectator;
+		bool bSpectating = UTPlayerOwner->PlayerState && UTPlayerOwner->PlayerState->IsOnlyASpectator();
 		bool bIsEnemyFlag = !GameState->OnSameTeam(Flag, UTPlayerOwner);
 
 		FlagIconTemplate.RenderColor = GameState->Teams.IsValidIndex(TeamNum) ? GameState->Teams[TeamNum]->TeamColor : FLinearColor::Green;
@@ -320,7 +320,7 @@ void UUTHUDWidget_CTFFlagStatus::DrawFlagBaseWorld(AUTCTFGameState* GameState, F
 		float Dist = (FlagBase->GetActorLocation() - PlayerViewPoint).Size();
 		float WorldRenderScale = RenderScale * MaxIconScale;
 
-		bool bSpectating = UTPlayerOwner->PlayerState && UTPlayerOwner->PlayerState->bOnlySpectator;
+		bool bSpectating = UTPlayerOwner->PlayerState && UTPlayerOwner->PlayerState->IsOnlyASpectator();
 		bool bIsEnemyFlag = !GameState->OnSameTeam(FlagBase, UTPlayerOwner);
 		bool bDrawEdgeArrow = false;
 		FVector DrawScreenPosition(0.f);

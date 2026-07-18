@@ -4,6 +4,7 @@
 #include "UTPlayerController.h"
 
 #include "UTDemoRecSpectator.generated.h"
+#include "Engine/DamageEvents.h"
 
 UNREALTOURNAMENT_API DECLARE_LOG_CATEGORY_EXTERN(LogUTDemoRecSpectator, Log, All);
 

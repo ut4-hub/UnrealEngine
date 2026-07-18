@@ -50,6 +50,7 @@
 #include "UTDroppedArmor.h"
 #include "UTJumpBoots.h"
 #include "UTBotCharacter.h"
+#include "Engine/DamageEvents.h"
 
 static FName NAME_HatSocket(TEXT("HatSocket"));
 
@@ -4752,7 +4753,7 @@ void AUTCharacter::Tick(float DeltaTime)
 		bool bSendHealthToOverlay = false;
 		for (FLocalPlayerIterator It(GEngine, GetWorld()); It; ++It)
 		{
-			if (It->PlayerController != NULL && It->PlayerController->PlayerState != NULL && It->PlayerController->PlayerState->bOnlySpectator)
+			if (It->PlayerController != NULL && It->PlayerController->PlayerState != NULL && It->PlayerController->PlayerState->IsOnlyASpectator())
 			{
 				bSendHealthToOverlay = true;
 				break;
@@ -5812,7 +5813,7 @@ void AUTCharacter::PostRenderFor(APlayerController* PC, UCanvas* Canvas, FVector
 	}
 
 	AUTPlayerController* UTPC = Cast<AUTPlayerController>(PC);
-	const bool bSpectating = PC && PC->PlayerState && PC->PlayerState->bOnlySpectator;
+	const bool bSpectating = PC && PC->PlayerState && PC->PlayerState->IsOnlyASpectator();
 	const bool bTacCom = bSpectating && UTPC && UTPC->bTacComView;
 	const bool bOnSameTeam = GS != NULL && GS->OnSameTeam(PC, this);
 	const bool bRecentlyRendered = (GetWorld()->TimeSeconds - GetLastRenderTime() < 0.5f);

@@ -7,6 +7,7 @@
 #include "UTRewardMessage.h"
 #include "UTGameMode.h"
 #include "UTProj_TransDisk.h"
+#include "Engine/DamageEvents.h"
 
 AUTProj_ShockBall::AUTProj_ShockBall(const class FObjectInitializer& ObjectInitializer)
 	: Super(ObjectInitializer)

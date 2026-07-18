@@ -3,6 +3,7 @@
 #include "UnrealTournament.h"
 #include "UTAnnouncer.h"
 #include "UTTimedPowerup.h"
+#include "Engine/DamageEvents.h"
 
 UUTDamageType::UUTDamageType(const FObjectInitializer& ObjectInitializer)
 : Super(ObjectInitializer)

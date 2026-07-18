@@ -277,7 +277,7 @@ void AUTHUD_Showdown::DrawHUD()
 				for (APlayerState* PS : GS->PlayerArray)
 				{
 					AUTPlayerState* UTPS = Cast<AUTPlayerState>(PS);
-					if (UTPS != NULL && UTPS->Team != NULL && !UTPS->bOnlySpectator && !UTPS->bOutOfLives && !UTPS->bIsInactive)
+					if (UTPS != NULL && UTPS->Team != NULL && !UTPS->IsOnlyASpectator() && !UTPS->bOutOfLives && !UTPS->bIsInactive)
 					{
 						if (UTPS->Team->TeamIndex == 0)
 						{
@@ -379,7 +379,7 @@ void AUTHUD_Showdown::DrawPlayerList()
 	for (APlayerState* PS : GS->PlayerArray)
 	{
 		AUTPlayerState* UTPS = Cast<AUTPlayerState>(PS);
-		if (UTPS != NULL && UTPS->Team != NULL && !UTPS->bOnlySpectator && UTPS->SelectionOrder != 255)
+		if (UTPS != NULL && UTPS->Team != NULL && !UTPS->IsOnlyASpectator() && UTPS->SelectionOrder != 255)
 		{
 			LivePlayers.Add(UTPS);
 		}
