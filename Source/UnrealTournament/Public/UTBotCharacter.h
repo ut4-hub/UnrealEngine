@@ -31,25 +31,25 @@ public:
 	FBotPersonality Personality;
 	
 	/** character content (primary mesh/material) */
-	UPROPERTY(EditAnywhere, Meta = (MetaClass = "UTCharacterContent"), Category = Cosmetics)
-	FStringClassReference Character;
+	UPROPERTY(EditAnywhere, Meta = (MetaClass = "/Script/UnrealTournament.UTCharacterContent"), Category = Cosmetics)
+	FSoftClassPath Character;
 
 	/** hat to use */
-	UPROPERTY(EditAnywhere, Meta = (MetaClass = "UTHat"), Category=Cosmetics)
-	FStringClassReference HatType;
+	UPROPERTY(EditAnywhere, Meta = (MetaClass = "/Script/UnrealTournament.UTHat"), Category=Cosmetics)
+	FSoftClassPath HatType;
 	/** optional hat variant ID */
 	UPROPERTY(EditAnywhere)
 	int32 HatVariantId;
 	/** eyewear to use */
-	UPROPERTY(EditAnywhere, Meta = (MetaClass = "UTEyewear"), Category = Cosmetics)
-	FStringClassReference EyewearType;
+	UPROPERTY(EditAnywhere, Meta = (MetaClass = "/Script/UnrealTournament.UTEyewear"), Category = Cosmetics)
+	FSoftClassPath EyewearType;
 	/** optional eyewear variant ID */
 	UPROPERTY(EditAnywhere)
 	int32 EyewearVariantId;
 
 	/* Voice associated with this character. */
-	UPROPERTY(EditAnywhere, Meta = (MetaClass = "UTCharacterVoice"), Category = Cosmetics)
-	FStringClassReference CharacterVoice;
+	UPROPERTY(EditAnywhere, Meta = (MetaClass = "/Script/UnrealTournament.UTCharacterVoice"), Category = Cosmetics)
+	FSoftClassPath CharacterVoice;
 
 	/** If greater than 1, can multijump. */
 	UPROPERTY(EditAnywhere, Category = Movement)

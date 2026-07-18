@@ -35,10 +35,10 @@ public:
 	UPROPERTY(EditAnywhere)
 	UMaterialInstance* Material;
 
-	UPROPERTY(EditAnywhere, Meta = (MetaClass = "UTWeapon"))
-	FStringClassReference WeaponType;
+	UPROPERTY(EditAnywhere, Meta = (MetaClass = "/Script/UnrealTournament.UTWeapon"))
+	FSoftClassPath WeaponType;
 
-	UPROPERTY(EditAnywhere, Meta = (MetaClass = "UTWeapon"))
+	UPROPERTY(EditAnywhere, Meta = (MetaClass = "/Script/UnrealTournament.UTWeapon"))
 	FName WeaponSkinCustomizationTag;
 
 };

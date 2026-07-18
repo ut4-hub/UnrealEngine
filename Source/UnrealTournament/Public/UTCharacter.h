@@ -1891,8 +1891,11 @@ public:
 
 	virtual void PostRenderForInGameIntro(APlayerController* PC, UCanvas *Canvas, FVector CameraPosition, FVector CameraDir);
 
-	/** returns true if any local PlayerController is viewing this Pawn */
-	UFUNCTION(BlueprintCallable, BlueprintPure, Category = PlayerController)
+	/** returns true if any local PlayerController is viewing this Pawn.
+	 * UE5 port: APawn::IsLocallyViewed() exists as of UE5 (Pawn.h:169), so this
+	 * is now an override. UHT forbids re-declaring UFUNCTION() on an override —
+	 * it inherits the parent declaration.
+	 */
 	bool IsLocallyViewed() const
 	{
 		for (FLocalPlayerIterator It(GEngine, GetWorld()); It; ++It)

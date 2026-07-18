@@ -69,11 +69,11 @@ class UNREALTOURNAMENT_API UUTGlobals : public UObject
 		return *static_cast<UUTGlobals*>(GEngine->GameSingleton);
 	}
 	
-	/** A helper function to load a TAssetPtr */
+	/** A helper function to load a TSoftObjectPtr */
 	template<typename AssetType>
-	AssetType* SynchronouslyLoadAsset(const TAssetPtr<AssetType>& AssetPointer)
+	AssetType* SynchronouslyLoadAsset(const TSoftObjectPtr<AssetType>& AssetPointer)
 	{
-		const FStringAssetReference& StringReference = AssetPointer.ToSoftObjectPath();
+		const FSoftObjectPath& StringReference = AssetPointer.ToSoftObjectPath();
 		if (StringReference.IsValid())
 		{
 			SCOPE_LOG_TIME_IN_SECONDS(*FString::Printf(TEXT("Loaded UTGlobals asset %s"), *StringReference.ToString()), nullptr)
@@ -112,8 +112,8 @@ class UNREALTOURNAMENT_API UUTGlobals : public UObject
 	bool GetIsUsingGamepad() const { return false; }
 
 	/** Asset to load as the default WidgetData */
-	UPROPERTY(config, EditAnywhere, Category = "Widget Data", meta = (AllowedClasses = "UTWidgetData", DisplayName = "WidgetDataName"))
-	FStringAssetReference WidgetDataNameRef;
+	UPROPERTY(config, EditAnywhere, Category = "Widget Data", meta = (AllowedClasses = "/Script/UnrealTournament.UTWidgetData", DisplayName = "WidgetDataName"))
+	FSoftObjectPath WidgetDataNameRef;
 
 	/** Holds all the UUserWidgets that can be accessed from Native Code */
 	UPROPERTY()
@@ -135,12 +135,12 @@ class UNREALTOURNAMENT_API UUTGlobals : public UObject
 	void LoadObjectLibrary(EUTObjectLibrary::Type LibraryType, UClass* BaseClass, bool bInHasBlueprintClasses, bool bFullyLoad, EUtItemType ItemType, const TArray<FString>& Paths);
 
 	/** UT GameData: this contains balance sheet references and other properties. */
-	UPROPERTY(config, EditAnywhere, Category = "UT Game Data", meta=(AllowedClasses="UTGameData", DisplayName="Game Data"))
-	FStringAssetReference GameDataRef;
+	UPROPERTY(config, EditAnywhere, Category = "UT Game Data", meta=(DisplayName="Game Data"))
+	FSoftObjectPath GameDataRef;
 
 	/** UT GameUIData: contains references and properties needed for the UI. */
-	UPROPERTY(config, EditAnywhere, Category = "UT Game UI Data", meta=(AllowedClasses="UTGameUIData", DisplayName="Game UI Data"))
-	FStringAssetReference GameUIDataRef;
+	UPROPERTY(config, EditAnywhere, Category = "UT Game UI Data", meta=(AllowedClasses = "/Script/UnrealTournament.UTGameUIData", DisplayName="Game UI Data"))
+	FSoftObjectPath GameUIDataRef;
 
 	/** Holds the table of all rewards to how to get them*/
 	UPROPERTY()
