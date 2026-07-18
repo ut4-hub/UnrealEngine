@@ -10,6 +10,11 @@ public class UnrealTournamentTarget : TargetRules
 	{
 		Type = TargetType.Game;
 		DefaultBuildSettings = BuildSettingsVersion.V2;
+		// UE 5.8 removed C++17: CppStandardVersion.Minimum = Cpp20
+		// (5.6 had Minimum = Cpp17). Set the standard explicitly rather than
+		// bumping DefaultBuildSettings, which would also escalate the V4-V7
+		// warning levels to errors.
+		CppStandard = CppStandardVersion.Cpp20;
 
 		ExtraModuleNames.AddRange(new string[] {
 			"UnrealTournament",
@@ -25,7 +30,7 @@ public class UnrealTournamentTarget : TargetRules
 			AdditionalCompilerArguments = "-Wno-error -Wno-bitwise-instead-of-logical -Wno-unused-but-set-variable -Wno-ordered-compare-function-pointers -Wno-deprecated-builtins";
 
 			// CEF3 (Chromium Embedded Framework) has no ARM64 Mac binaries
-			if (Target.Architecture == "arm64")
+			if (Target.Architecture == UnrealArch.Arm64)
 			{
 				bCompileCEF3 = false;
 			}
