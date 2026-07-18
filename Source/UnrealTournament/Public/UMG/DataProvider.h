@@ -42,7 +42,7 @@ namespace DPPrivate
 		{
 			if ( TickHandle.IsValid() )
 			{
-				FTicker::GetCoreTicker().RemoveTicker( TickHandle );
+				FTSTicker::GetCoreTicker().RemoveTicker( TickHandle );
 				TickHandle.Reset();
 			}
 		}
@@ -244,7 +244,7 @@ namespace DPPrivate
 			}
 
 			TickHandle =
-			    FTicker::GetCoreTicker().AddTicker( FTickerDelegate::CreateLambda( [=]( float Delta ) -> bool { return OnUpdate( Delta ); } ) );
+			    FTSTicker::GetCoreTicker().AddTicker( FTickerDelegate::CreateLambda( [=]( float Delta ) -> bool { return OnUpdate( Delta ); } ) );
 		}
 
 		/**
@@ -252,7 +252,7 @@ namespace DPPrivate
 		 */
 		bool OnUpdate( float )
 		{
-			FTicker::GetCoreTicker().RemoveTicker( TickHandle );
+			FTSTicker::GetCoreTicker().RemoveTicker( TickHandle );
 			TickHandle.Reset();
 
 			if ( TIsPointer<T>::Value )

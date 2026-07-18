@@ -11,7 +11,7 @@ AUTProj_WeaponScreen::AUTProj_WeaponScreen(const FObjectInitializer& ObjectIniti
 	CollisionBox->SetBoxExtent(FVector(5.0f, 50.0f, 50.0f), false);
 	CollisionBox->SetCollisionProfileName(TEXT("ProjectileShootable"));
 	FCollisionResponseContainer Responses = CollisionBox->GetCollisionResponseToChannels();
-	for (int32 i = 0; i < ARRAY_COUNT(Responses.EnumArray); i++)
+	for (int32 i = 0; i < UE_ARRAY_COUNT(Responses.EnumArray); i++)
 	{
 		if (Responses.EnumArray[i] == ECollisionResponse::ECR_Block)
 		{

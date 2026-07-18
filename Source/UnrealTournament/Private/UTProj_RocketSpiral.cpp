@@ -36,7 +36,7 @@ void AUTProj_RocketSpiral::UpdateSpiral()
 		UTProjMovement->Velocity = UTProjMovement->InitialSpeed * (InitialDir * 0.5 * UTProjMovement->InitialSpeed + UTProjMovement->Velocity).GetSafeNormal();
 
 		// Work out force between flock to add madness
-		for (int32 i = ARRAY_COUNT(Flock) - 1; i >= 0; i--)
+		for (int32 i = UE_ARRAY_COUNT(Flock) - 1; i >= 0; i--)
 		{
 			if (Flock[i] != NULL)
 			{

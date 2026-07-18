@@ -627,7 +627,7 @@ void AUTCarriedObject::TossObject(AUTCharacter* ObjectHolder)
 		bool bSuccess = false;
 		const float AdjustDist = ObjectHolder->GetSimpleCollisionRadius() * 0.5f;
 		const FVector TestLocs[] = { Loc, Loc + FVector(AdjustDist, 0.0f, 0.0f), Loc - FVector(AdjustDist, 0.0f, 0.0f), Loc + FVector(0.0f, AdjustDist, 0.0f), Loc - FVector(0.0f, AdjustDist, 0.0f) };
-		for (int32 i = 0; i < ARRAY_COUNT(TestLocs); i++)
+		for (int32 i = 0; i < UE_ARRAY_COUNT(TestLocs); i++)
 		{
 			FVector AdjustedLoc = TestLocs[i];
 			// make sure adjusted teleport location won't push flag through wall

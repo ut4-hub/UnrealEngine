@@ -1,0 +1,27 @@
+{
+	"TargetName": "UnrealTournament",
+	"Platform": "Linux",
+	"Configuration": "Development",
+	"BuildSettingsVersion": "V2",
+	"TargetBuildEnvironment": "Shared",
+	"TargetType": "Game",
+	"IsTestTarget": false,
+	"Architecture": "x64",
+	"Project": "../../UnrealTournament.uproject",
+	"Version": 
+	{
+		"MajorVersion": 5,
+		"MinorVersion": 8,
+		"PatchVersion": 0,
+		"Changelist": 55116800,
+		"CompatibleChangelist": 0,
+		"IsLicenseeVersion": 0,
+		"IsPromotedBuild": 0,
+		"BranchName": "++UE5+Release-5.8",
+		"BuildId": "55116800"
+	},
+	"BuildProducts": [
+	],
+	"RuntimeDependencies": [
+	]
+}

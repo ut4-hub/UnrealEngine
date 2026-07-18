@@ -496,7 +496,7 @@ class UNREALTOURNAMENT_API AUTGameState : public AGameState
 	/** find an overlay in the OverlayMaterials list, return its index */
 	int32 FindOverlayMaterial(UMaterialInterface* TestOverlay) const
 	{
-		for (int32 i = 0; i < ARRAY_COUNT(OverlayEffects); i++)
+		for (int32 i = 0; i < UE_ARRAY_COUNT(OverlayEffects); i++)
 		{
 			if (OverlayEffects[i].Material == TestOverlay)
 			{
@@ -507,7 +507,7 @@ class UNREALTOURNAMENT_API AUTGameState : public AGameState
 	}
 	int32 FindOverlayEffect(const FOverlayEffect& TestEffect) const
 	{
-		for (int32 i = 0; i < ARRAY_COUNT(OverlayEffects); i++)
+		for (int32 i = 0; i < UE_ARRAY_COUNT(OverlayEffects); i++)
 		{
 			if (OverlayEffects[i] == TestEffect)
 			{
@@ -519,7 +519,7 @@ class UNREALTOURNAMENT_API AUTGameState : public AGameState
 	/** get overlay material from index */
 	FOverlayEffect GetOverlayMaterial(int32 Index, bool bFirstPerson)
 	{
-		if (Index >= 0 && Index < ARRAY_COUNT(OverlayEffects))
+		if (Index >= 0 && Index < UE_ARRAY_COUNT(OverlayEffects))
 		{
 			return (bFirstPerson && OverlayEffects1P[Index].IsValid()) ? OverlayEffects1P[Index] : OverlayEffects[Index];
 		}
@@ -538,7 +538,7 @@ class UNREALTOURNAMENT_API AUTGameState : public AGameState
 		}
 		else
 		{
-			for (int32 i = 0; i < ARRAY_COUNT(OverlayEffects); i++)
+			for (int32 i = 0; i < UE_ARRAY_COUNT(OverlayEffects); i++)
 			{
 				if (Flags & (1 << i))
 				{

@@ -158,7 +158,7 @@ void AUTTeamShowdownGame::DiscardInventory(APawn* Other, AController* Killer)
 			if (*It != UTC->GetWeapon())
 			{
 				FVector FinalDir;
-				if (i < ARRAY_COUNT(ThrowDirs))
+				if (i < UE_ARRAY_COUNT(ThrowDirs))
 				{
 					FinalDir = ThrowDirs[i];
 				}

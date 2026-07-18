@@ -1523,7 +1523,7 @@ void AUTHUD::UpdateMinimapTexture(UCanvas* C, int32 Width, int32 Height)
 					// don't draw triangles in water
 					bool bInWater = false;
 					FVector Verts[3] = { TriList.Verts[Tri.Indices[0]], TriList.Verts[Tri.Indices[1]], TriList.Verts[Tri.Indices[2]] };
-					for (int32 i = 0; i < ARRAY_COUNT(Verts); i++)
+					for (int32 i = 0; i < UE_ARRAY_COUNT(Verts); i++)
 					{
 						UUTPathNode* Node = NavMesh->FindNearestNode(Verts[i], NavMesh->GetHumanPathSize().GetExtent());
 						if (Node != NULL && Node->PhysicsVolume != NULL && Node->PhysicsVolume->bWaterVolume)

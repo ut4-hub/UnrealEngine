@@ -387,7 +387,7 @@ void AUTGameMode::InitGame( const FString& MapName, const FString& Options, FStr
 	InOpt = UGameplayStatics::ParseOption(Options, TEXT("Demorec"));
 	if (InOpt.Len() > 0)
 	{
-		bRecordDemo = InOpt != TEXT("off") && InOpt != TEXT("false") && InOpt != TEXT("0") && InOpt != TEXT("no") && InOpt != GFalse.ToString() && InOpt != GNo.ToString();
+		bRecordDemo = InOpt != TEXT("off") && InOpt != TEXT("false") && InOpt != TEXT("0") && InOpt != TEXT("no") && InOpt != FCoreTexts::Get().False.ToString() && InOpt != FCoreTexts::Get().No.ToString();
 		if (bRecordDemo)
 		{
 			DemoFilename = InOpt;

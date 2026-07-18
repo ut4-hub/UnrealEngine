@@ -1149,7 +1149,7 @@ void AUTBot::UpdateMovementOptions(bool bNewPath)
 			FVector DodgeDirs[] = { RotMat.GetUnitAxis(EAxis::X), -RotMat.GetUnitAxis(EAxis::X), RotMat.GetUnitAxis(EAxis::Y), -RotMat.GetUnitAxis(EAxis::Y) };
 			float BestAngle = -1.0f;
 			int32 BestIndex = INDEX_NONE;
-			for (int32 i = 0; i < ARRAY_COUNT(DodgeDirs); i++)
+			for (int32 i = 0; i < UE_ARRAY_COUNT(DodgeDirs); i++)
 			{
 				float Angle = DodgeDirs[i] | MoveDir;
 				if (Angle > BestAngle)
@@ -1904,7 +1904,7 @@ void AUTBot::NotifyMoveBlocked(const FHitResult& Impact)
 							const FVector Side = (MovePoint - MyLoc).GetSafeNormal() ^ FVector(0.0f, 0.0f, 1.0f);
 							const float AdjustDist = GetPawn()->GetSimpleCollisionRadius() * 1.5f;
 							FVector TestLocs[] = { MyLoc + Impact.Normal * AdjustDist, MyLoc + Side * AdjustDist, MyLoc - Side * AdjustDist };
-							for (int32 i = 0; i < ARRAY_COUNT(TestLocs); i++)
+							for (int32 i = 0; i < UE_ARRAY_COUNT(TestLocs); i++)
 							{
 								if (!GetWorld()->LineTraceTestByChannel(MyLoc, TestLocs[i], ECC_Pawn, Params))
 								{
@@ -1935,7 +1935,7 @@ void AUTBot::NotifyMoveBlocked(const FHitResult& Impact)
 							}
 							FVector TestLocs[] = { ClosestPoint, ClosestPoint + (LastReachedMovePoint - ClosestPoint).GetSafeNormal() * GetCharacter()->GetCapsuleComponent()->GetUnscaledCapsuleRadius() * 2.0f,
 								MyLoc + Side * (ClosestPoint - MyLoc).Size() };
-							for (int32 i = 0; i < ARRAY_COUNT(TestLocs); i++)
+							for (int32 i = 0; i < UE_ARRAY_COUNT(TestLocs); i++)
 							{
 								if (!GetWorld()->LineTraceTestByChannel(MyLoc, TestLocs[i], ECC_Pawn, Params))
 								{

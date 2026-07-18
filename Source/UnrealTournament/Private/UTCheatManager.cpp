@@ -768,7 +768,7 @@ void UUTCheatManager::UnlockTutorials()
 void UUTCheatManager::TestAMDAllocation()
 {
 #if WITH_EDITOR
-	FTexture2DRHIRef ReadbackTextures[2];
+	FTextureRHIRef ReadbackTextures[2];
 	int32 VideoWidth = 1920;
 	int32 VideoHeight = 1080;
 	ENQUEUE_RENDER_COMMAND(FWebMRecordCreateBufers)(

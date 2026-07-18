@@ -38,7 +38,7 @@ struct FUTObjectLibraryEntry
  * Ex:
  * TSharedPtr< FClassType > = NewShared< FClassType >( Arg1, Arg2, ArgN... );
  */
-template <typename DataType, ESPMode ModeType = ESPMode::Fast, typename... TS>
+template <typename DataType, ESPMode ModeType = ESPMode::NotThreadSafe, typename... TS>
 FORCEINLINE TSharedPtr<DataType, ModeType> NewShared( TS&&... Arguments )
 {
 	return MakeShareable( new DataType( Forward<TS>( Arguments )... ) );

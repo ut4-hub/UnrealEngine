@@ -985,7 +985,7 @@ FReply SUTChallengePanel::ChallengeClicked(FName ChallengeTag)
 				FText Parsed = FText::GetEmpty();
 				if (MapDescription != nullptr)
 				{
-					FTextStringHelper::ReadFromString(**MapDescription, Parsed);
+					FTextStringHelper::ReadFromBuffer(**MapDescription, Parsed);
 				}
 
 				if (MapDescription != NULL)
