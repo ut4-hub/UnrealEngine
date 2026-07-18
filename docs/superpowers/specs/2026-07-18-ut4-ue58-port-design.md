@@ -155,8 +155,20 @@ row below still holds in 5.8 unless noted. Deltas found only in 5.8 are in §2.6
 | Matinee | — | **REMOVED** (5.0) |
 | PhysX | — | **REMOVED**; Chaos only, `FPhysicsActorHandle` → `FSingleParticlePhysicsProxy*` |
 
-**Open question 1 is resolved:** `OnlineFramework` ships in public 5.6, so UT4's Party/Lobby code
-(84 and 82 file references) is **ported, not deleted**.
+**Open question 1 is resolved:** `OnlineFramework` ships in public 5.6 **and 5.8** — all 8 modules
+at the same path, Party/Lobby public headers effectively identical between versions.
+
+**But two corrections to how that was scoped, both found during 5.8 re-verification:**
+
+- **The "84 files Party / 82 Lobby" figure was word-frequency, not coupling.** Real hard
+  dependency is **6 files on Party, 6 on Qos, and 0 on Lobby** — UT4's `Lobby` hits are almost
+  entirely its own `AUTLobbyGameState` / `AUTLobbyMatchInfo` / `AUTLobbyPlayerState` classes.
+  The scope risk this finding "retired" was smaller than believed in *both* directions.
+- **Party is a rewrite, not a port — and always was.** UT4 subclasses `UPartyGameState` and
+  `UPartyMemberState`, which are absent from **5.6 and 5.8 alike**; Epic replaced them with
+  `USocialParty`/`USocialManager` around 4.20. This is not a 5.8 delta, but the earlier claim
+  that Party is "ported, not deleted" was wrong for either engine version. Per §4.2 Phase 5 the
+  goal here is *compiling*, so the header-only stubs stay — the real replacement is P3's job.
 
 **Two false alarms, recorded so they don't come back.** Both were "absent from the 5.6 tree,
 therefore removed" inferences, and both were wrong:
@@ -250,10 +262,51 @@ never seen: ambiguous `operator==` from rewritten comparison candidates, `u8` li
 changes, stricter two-phase template lookup. **This cannot be sized by inspection** — it is
 the one open variable in the 5.8 re-target, and Phase 0's error census is what closes it.
 
-### 2.6c Other 5.8-only changes
+### 2.6c 5.8-only removals: ~20 hard-error sites
 
-- **`FTexture2DRHIRef` deleted** (was `UE_DEPRECATED(5.5)` in 5.6's `RHIFwd.h:148`). One UT4
-  site, `UTCheatManager.cpp:771` → `FTextureRHIRef`. Minutes.
+Found by intersecting "deprecated in 5.6" ∩ "used by UT4" ∩ "absent from 5.8". All fail loudly
+at compile time — no silent failures in this group.
+
+| Removed API | UT4 sites | 5.8 replacement |
+|---|---|---|
+| `ANY_PACKAGE` | 3 | Real Outer or `FTopLevelAssetPath`. `#define` gone from `ObjectMacros.h`, all `bAnyPackage` `StaticFindObject*` overloads deleted. Sites: `UTAudioSettings.cpp:15`, `UnrealTournament.cpp:526`, `UTGameMode.cpp:1156` |
+| `APawn::GetPawnPhysicsVolume()` | 10 | `GetPhysicsVolume()` — **a virtual override** at `UTCharacter.h:953` |
+| `AActor::MarkComponentsAsPendingKill()` | 2 | `MarkComponentsAsGarbage(bool bModify=true)` — **a virtual override** at `UTWeaponAttachment.h:179` |
+| `GConfig->GetSectionPrivate(...)` | 1 | `GetSection(Section, Force, Filename)` — returns `const FConfigSection*`, drops the `Const` param |
+| `FAudioDevice::GetSoundClassPropertyMap()` | 1 | No direct replacement; `SoundClasses` is now private. Use `GetSoundClassCurrentProperties()` — needs restructuring |
+| `GTrue` / `GFalse` | 3 | `FCoreTexts::Get().True` / `.False` |
+| `FTextStringHelper::ReadFromString` | 2 | `ReadFromBuffer` |
+| `FTexture2DRHIRef` | 1 | `FTextureRHIRef` (`UTCheatManager.cpp:771`) |
+
+Two of these are `override`s of virtuals that no longer exist, so they fail unambiguously
+rather than hiding — the opposite of the §2.6a movement-base problem.
+
+Also changed but harmless: `FCollisionObjectQueryParams::ObjectTypesToQuery` widened to 64-bit
+with the `int32` field kept as `UE_DEPRECATED(5.8)`; UT4's 3 uses pass an `ECollisionChannel`
+to the constructor and are unaffected. Not new, but confirmed absent in both trees: `FTicker`
+(4 UT4 sites) → `FTSTicker`.
+
+### 2.6d 5.8-only: the include-order floor rose three releases
+
+`EngineIncludeOrderVersion.Oldest` moved **`Unreal5_3` → `Unreal5_6`**:
+
+```csharp
+Latest = Unreal5_8,
+Oldest = Unreal5_6,
+```
+
+`Unreal5_1`…`Unreal5_5` are all `[Obsolete("...is unsupported.")]`, and `GetDeprecationDefine`
+now **throws** below the floor. Only the `UE_ENABLE_INCLUDE_ORDER_DEPRECATED_IN_5_6/_5_7/_5_8`
+guards remain.
+
+**This reverses the advice in §4.2 Phase 2.** Leaving `IncludeOrderVersion` unset no longer
+buys maximum compatibility — UT4's three 4.27-era targets land on `Oldest` = `Unreal5_6` and
+must absorb all 5.3→5.6 include fallout unconditionally. Set it explicitly to
+`EngineIncludeOrderVersion.Unreal5_6` so the constraint is documented rather than implicit, and
+budget revisiting it at 5.9, when `Unreal5_6` is itself scheduled to become unsupported.
+
+Note also: `TargetRules.cs` moved to `Configuration/Rules/TargetRules.cs` in 5.8. Any patch
+script keyed on the old path silently no-ops.
 - `FCollisionObjectQueryParams::ObjectTypesToQuery` widened to 64-bit with the `int32` field
   kept as `UE_DEPRECATED(5.8)`. UT4's 3 uses pass an `ECollisionChannel` to the constructor —
   unaffected.
@@ -489,8 +542,12 @@ a pristine engine. The 4.27 branch stays as a reference for *why* things were ch
    - `HTTPServer` needs no change, and the "`PreLoadingScreen` → `PreLoadScreen`" rename is a
      non-issue: `PreLoadingScreen` is a *LoadingPhase* enum value, still present in 5.8
      (`ModuleDescriptor.h:41`), and UT4 never references the `PreLoadScreen` *module*.
-   - Leave `IncludeOrderVersion` unset initially; that preserves legacy include ordering, which
-     is the compatible starting point. Set it deliberately later, not as a reflex.
+   - **TODO — set `IncludeOrderVersion = EngineIncludeOrderVersion.Unreal5_6` explicitly.**
+     An earlier draft said to leave it unset for maximum compatibility; §2.6d shows that is
+     wrong in 5.8, where `Oldest` rose to `Unreal5_6` and anything lower now throws. Unset
+     lands on `Oldest` anyway, so making it explicit costs nothing and documents the constraint.
+     Not yet applied — pending the Phase 0 census, which will size the 5.3→5.6 include fallout
+     this forces us to absorb.
 3. **Mechanical migrations.** Codebase-wide, scriptable, low-judgement:
    `UProperty` → `FProperty` (16), `ARRAY_COUNT` → `UE_ARRAY_COUNT` (27), `ESPMode::Fast` (1),
    `bAllowShrinking` → `EAllowShrinking` (3), direct `bTearOff`/`bHidden`/`Role`/`Instigator`
