@@ -191,19 +191,45 @@ detailed public writeup abandons that approach and switches to a Docker image.
 - **G5.** The UE 5.6 editor launches with UT4 game modules loaded and `DefaultEngine.ini`
   restored to the real UT classes.
 
+- **G6.** A **playable local match** — `UTDMGameMode` with bots, on placeholder content.
+- **G7.** The **dedicated server target** (`UnrealTournamentServer.Target.cs`) builds and hosts
+  a local match in sync with the client.
+
 ### Non-goals
 
-- **A playable game.** With content unavailable (§2.1), G5 yields an editor that loads UT4 code
-  against an empty content set. Success here means *the code is alive on 5.6*, not *the game runs*.
+- **UT4's original look and feel.** Content is unavailable (§2.1), so G6 runs on gray-box
+  geometry, engine-default meshes, and the UE5 mannequin standing in for `UTCharacter`. The
+  *code* is validated; the *game* looks nothing like UT4 until P2.
 - Content recovery (P2), the online layer (P3), master server (P4), deployment (P5).
 - Windows and macOS builds. **Linux only** for this phase.
 - Preserving any category (c) engine patch.
 
 ### Explicit completion definition
 
-P0+P1 is done when, on nixtop, a single command produces a UE 5.6 editor binary with UT4's
-modules linked in, that launches without crashing, from an engine tree diverging from upstream
-`5.6` by at most two files — and the build is repeatable from a clean checkout.
+P0+P1 is done when, on nixtop, a single command produces UE 5.6 client and dedicated-server
+binaries with UT4's modules linked in, from an engine tree diverging from upstream `5.6` by at
+most two files, repeatable from a clean checkout — **and a local deathmatch against bots is
+playable on a placeholder map.**
+
+Playable means: the match starts, a player pawn spawns and moves under `UTCharacterMovement`
+(including dodge), bots navigate and engage, at least one weapon fires and applies damage,
+the HUD renders, and the match reaches its end condition. Placeholder art throughout is expected.
+
+**Why this bar, not "the editor launches":** UT4's gameplay is C++, so a local match needs *any*
+content, not *UT4's* content. Reaching this bar exercises the exact subsystems carrying the most
+port risk — `UTCharacterMovement` net prediction, `UTRecastNavMesh` bot navigation, Chaos-backed
+damage and ragdolls — none of which a clean startup log would touch. It is the cheapest available
+test that would actually catch a broken port.
+
+### Note on naming
+
+Two distinct things share the name `UnrealTournamentServer`:
+
+- **The module** (`Source/UnrealTournamentServer/`) — zero source files, only a `Build.cs`
+  referencing a nonexistent `UnrealTournamentGame` module and a Paragon include path. Not in
+  the `.uproject`. **Delete this.**
+- **The target** (`Source/UnrealTournamentServer.Target.cs`) — the real dedicated-server target,
+  which builds the `UnrealTournament` module. **Keep and port this** (G7).
 
 ---
 
@@ -275,13 +301,16 @@ a pristine engine. The 4.27 branch stays as a reference for *why* things were ch
    `float`, printf-style formatting of components, and any custom serialization. Concentrated in
    `UTCharacter.cpp` (7,496), `UTCharacterMovement.cpp` (2,340), `UTBot.cpp` (5,047).
 5. **Subsystem ports**, hardest last:
-   - `UTRecastNavMesh.cpp` (3,122) — subclasses Recast internals; `Navmesh` reworked. **Highest risk.**
-   - `UTCharacterMovement.cpp` (2,340) — custom dodge/wall-dodge with network prediction; 5.x
-     reworked prediction internals. Second-highest risk, and gameplay-critical.
+   - `UTRecastNavMesh.cpp` (3,122) — subclasses Recast internals. **Highest risk**; gates bot
+     navigation, which G6 requires.
+   - `UTCharacterMovement.cpp` (2,340) — custom dodge/wall-dodge with network prediction.
+     Second-highest risk, and gameplay-critical.
    - Chaos physics — ragdolls and constraints in `UTCharacter.cpp`.
-   - `GameplayCameras` — rewritten, not source-compatible.
-   - WebBrowser cluster (21 files) — plugin move + CEF3 phase-out.
-   - `MoviePlayer` → `PreLoadScreen`.
+   - `GameplayCameras` — present at the same path in 5.6; source-compatibility TBD by survey.
+     Note UT4's only reference is `UnrealTournament.Build.cs:79` — check whether it is used at all.
+   - WebBrowser cluster (21 files) — module present in 5.6; CEF3 phase-out is the real question.
+     **Menu-only; not on the G6 path** — stub it out rather than block a playable match on it.
+   - `MoviePlayer` — present in 5.6. Startup movies are not on the G6 path either.
    - Vendored sqlite → UE's `SQLiteCore` plugin (current vendoring has no Mac/Linux linkage anyway).
    - **Online (`Private/Online/`, 17 files / 5,815 lines) — compile-only.** The goal here is
      *linking*, not working matchmaking. Port against OSSv1 (present in 5.6, §2.6), keep
@@ -289,9 +318,26 @@ a pristine engine. The 4.27 branch stays as a reference for *why* things were ch
      as they already are. P3 replaces this layer wholesale; do not invest in it here beyond
      what G3 requires.
 6. **Slate/UMG.** 180 files / 48,202 lines. Individually mechanical, collectively the largest
-   line count. Deferred deliberately: it is volume, not risk.
+   line count. Deferred deliberately: it is volume, not risk. **Not on the G6 path** — a local
+   match needs the HUD, not the menu system. Get it compiling; defer polish.
 7. **Restore UT identity.** Revert `DefaultEngine.ini` to `UTGameEngine`/`UTGameInstance`/
    `UTDMGameMode`, and confirm the editor launches with UT modules loaded (G5).
+8. **Placeholder content + playable match (G6, G7).** The payoff phase. Build the minimum
+   content set for a deathmatch, all authored fresh in the 5.6 editor:
+   - One gray-box map with a `NavMeshBoundsVolume` (bot navigation needs a built navmesh —
+     this is what actually exercises `UTRecastNavMesh`).
+   - `PlayerStart` actors, a skeletal mesh for `UTCharacter` (UE5 mannequin; expect retarget
+     work for UT4's animation blueprints, or accept T-posing initially).
+   - One weapon with placeholder mesh and no VFX — enough to fire and apply damage.
+   Then verify the completion definition in §3: match starts, movement and dodge work, bots
+   navigate and engage, a weapon damages, HUD renders, match ends. Run it against the
+   dedicated-server target too (G7), not just standalone/PIE — client-server is where the
+   ported net-prediction code actually gets tested.
+
+**Ordering rationale.** Phases 5 and 8 carry nearly all the risk; Phases 3, 4, and 6 carry
+nearly all the volume. If schedule pressure appears, cut scope from 6 (Slate polish) and the
+non-G6 items in 5 (WebBrowser, MoviePlayer) — never from 8, which is the only phase that
+proves the port actually works.
 
 **The circular dependency** between `UnrealTournament` and `BlueprintContext`
 (`CircularlyReferencedDependentModules`) is a known friction point under 5.6's stricter IWYU.
