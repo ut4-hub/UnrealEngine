@@ -129,12 +129,30 @@ An earlier doc-derived version of this section overstated several risks; those c
 | `MoviePlayer` | `Engine/Source/Runtime/MoviePlayer` | **PRESENT**; `PreLoadScreen` also present |
 | `SQLiteCore` | — | **PRESENT** (`Plugins/Runtime/Database/SQLiteCore`) |
 | Cascade **runtime** | `Runtime/Engine/Classes/Particles` | **PRESENT** (42 entries) |
-| Cascade **editor** | `Engine/Source/Editor/Cascade` | **REMOVED** — particles run but cannot be authored |
+| Cascade **editor** | `Engine/Source/Editor/Cascade` | **PRESENT — moved** to `Engine/Plugins/FX/Cascade` (`"Type": "Editor"`, `"EnabledByDefault": true`). Particle assets load, render, and remain editable. |
+| `UMatineeCameraShake` | present in 4.27 | **REMOVED** tree-wide. UT4 has 2 sites — introduced *by the 4.27 port* (`UCameraShake` → `UMatineeCameraShake`). Also `ClientPlayCameraShake` is gone from `PlayerController.h`. Replacement lives in the `EngineCameras` plugin (`ULegacyCameraShake`). |
+| `AActor::Role` | public in 4.27 | **`private:` in 5.6** (`Actor.h:811` precedes `:814`). ~255 bare sites in UT4 → `GetLocalRole()`/`SetRole()`. |
 | Matinee | — | **REMOVED** (5.0) |
 | PhysX | — | **REMOVED**; Chaos only, `FPhysicsActorHandle` → `FSingleParticlePhysicsProxy*` |
 
 **Open question 1 is resolved:** `OnlineFramework` ships in public 5.6, so UT4's Party/Lobby code
 (84 and 82 file references) is **ported, not deleted**.
+
+**Two false alarms, recorded so they don't come back.** Both were "absent from the 5.6 tree,
+therefore removed" inferences, and both were wrong:
+
+- **Cascade's editor was not removed** — it moved from `Engine/Source/Editor/Cascade` to
+  `Engine/Plugins/FX/Cascade`. Checking one path and concluding removal is exactly the error
+  this document warns about elsewhere; it happened here too.
+- **`FComponentBasedPosition` is UT4's own struct**, declared at `UTPathNode.h:49` and present
+  identically in the 4.15 baseline. Epic wrote it in 2015 *because* the engine's `FBasedPosition`
+  only works with `RootComponent`. It reads as "deleted from 5.6" because it was never an engine
+  type. **All 70 sites stay as-is; port impact zero.** This was briefly mis-scoped as the
+  project's highest risk.
+
+Related: `AAIController::GetFocalPoint` was **already non-virtual in 4.27** (`AIController.h:286`),
+so UT4's `virtual FVector GetFocalPoint()` has always been name-hiding rather than an override.
+No change needed.
 
 Corrections worth stating explicitly, because they were wrong in the first draft and shrink the
 estimate: `HTTPServer` is **not** a porting issue at all — path and build-file casing are identical
@@ -157,13 +175,50 @@ diffable. Results:
   `SNumericEntryBox.h` → `Widgets/Input/SNumericEntryBox.h` ×11, `CoreMinimal.h` added ×27),
   plus `USTRUCT()` → `USTRUCT(BlueprintType)` ×26 for 4.27 UHT strictness.
 
-**Implication for P1:** a full major-version port of this codebase cost ~4,000 changed lines of
-almost entirely mechanical work. That is evidence the 4.27 → 5.6 port may be similarly shaped, with
-real risk concentrated in LWC (new, pervasive, no 4.15→4.27 analogue) and the specific subsystems
-in Phase 5 — rather than distributed across the whole tree. Keep the upstream checkout available
-throughout P1; it is the only way to distinguish "UT4 always did this" from "the 4.27 port did this."
+**Do NOT extrapolate this to a schedule.** An earlier draft of this section argued the 4.27→5.6
+port "may be similarly shaped." That is a category error, and it is the most dangerous sentence
+this document has contained:
 
-### 2.7 Build host: nixtop
+- §2.3 establishes that the 4.27 branch **does not run UT4**. It boots a stock engine with the UT
+  classes removed from config.
+- So the 17,063-line diff measures the cost of getting UT4 code to **compile** across a minor
+  version step *within UE4*. The runtime half of that port's cost was never paid, so it never
+  appeared in the diff.
+- The 4.27→5.6 step crosses the UE5 boundary: LWC, Chaos, Matinee removal, IoStore, and five
+  releases of deprecation deletions. Nothing in the 4.15→4.27 diff bounds any of that.
+
+The diff's real value is diagnostic, not predictive: keep the upstream checkout available
+throughout P1 as the only way to distinguish "UT4 always did this" from "the 4.27 port did this."
+§4.2's ordering is built to generate **runtime signal early** precisely because this analogy
+cannot be trusted.
+
+### 2.8 Content is referenced from C++ by hardcoded path — and those assets are gone
+
+Verified by grep on 2026-07-18. This is the gap between "the code compiles" and "a match runs":
+
+- **140 `ConstructorHelpers` sites across 52 files**; **234 hardcoded `"/Game/..."` string literals**.
+- The playable pawn is a **Blueprint**: `UTGameMode.cpp:86` sets
+  `PlayerPawnObject = FStringAssetReference("/Game/RestrictedAssets/Blueprints/DefaultCharacter.DefaultCharacter_C")`.
+- `UTCharacter.cpp:72` resolves `CharacterData` via
+  `ConstructorHelpers::FObjectFinder<UClass>("Class'/Game/RestrictedAssets/Character/Malcom_New/Malcolm_New.Malcolm_New_C'")`.
+
+Both are cooked-only Blueprint assets and are **permanently unavailable** (§2.1). With
+`CharacterData` null, `CharacterData.GetDefaultObject()->JumpSound` (`UTCharacter.cpp:3895`)
+is a **null dereference on the first jump** — and the same pattern recurs on death, pain, and
+swim. These fail at *runtime*, not compile time.
+
+Consequence: G6 is not "author three placeholder assets." It is an audit of ~52 files plus
+authoring Blueprint stand-ins for every content class the C++ demands. All the base classes are
+C++, so the stand-ins are authorable — this is bounded work, not a trap — but it must be scoped
+explicitly. **Do the audit grep in Phase 1**, not Phase 8.
+
+### 2.9 Slate is compiled out of the server target
+
+**87 of 89** `.cpp` files under `Private/Slate/` are wrapped in `#if !UE_SERVER`. The dedicated
+server target therefore skips almost the entire 48,202-line Slate body. This is the single most
+useful scheduling fact in this document — see §4.2's ordering.
+
+### 2.10 Build host: nixtop
 
 `192.168.72.19`, hostname `nixtop`, SSH as `lucaspick` (key auth; `lucas` is rejected).
 Same machine as the `nixtop` ssh alias at `.110`.
@@ -284,27 +339,84 @@ delta is ~90% cooked-content hacks (§2.5) that are invalid on 5.6. Attempting t
 Instead: check out clean `5.6`, copy `UnrealTournament/Source` in, and port forward against
 a pristine engine. The 4.27 branch stays as a reference for *why* things were changed.
 
-**Phase ordering** — each phase ends in a compiling (or explicitly-known-broken) state:
+**Phase ordering.** Two principles override "easiest first":
 
+- **Resolve schedule-resizing unknowns in week 1**, not month 4. A finding that changes P1's
+  size is worth more early, even if the work is harder.
+- **Generate runtime signal as early as possible.** §2.7 explains why compile-only gates give
+  false confidence here. The server target is the lever: per §2.9, **87 of 89 Slate files are
+  `#if !UE_SERVER`**, so `UnrealTournamentServer.Target.cs` can reach first full link while
+  skipping ~48,000 lines of Slate. **Build the server target first.** It yields a runnable
+  headless match loop potentially months before the client links.
+
+0. **Week-one spikes.** Before committing to the schedule. All four are days, not weeks:
+   - **Error census.** Point UBT at the module against stock 5.6, capture every error,
+     categorize. Replaces estimation-by-analogy with data. (~1 day.)
+   - **`UTRecastNavMesh` spike.** The one unknown that can resize P1 — see Phase 5.
+   - **Content-reference audit.** Grep the 140 `ConstructorHelpers` / 234 `/Game/` literals
+     (§2.8) and classify what G6 actually requires. It is a grep; do it now.
+   - **Editor-on-nixtop smoke test.** Can UE 5.6's editor *run* on a Radeon 680M iGPU with
+     30 GB and no swap, through first-launch shader compilation? Phase 8 needs interactive
+     editor sessions plus concurrent editor/client/server. Answer this before depending on it.
+   - **Behavioral baseline.** The shipped 4.15 build in `/Applications/Unreal Tournament 4.15`
+     *runs*. Record dodge/wall-dodge timings and velocities from it now, as the golden
+     reference for validating the ported movement code.
 1. **Foundations.** Clean 5.6 checkout; container builds stock engine; disk and toolchain
-   verified. Keep the upstream 4.15 sparse checkout available for baseline diffing (§2.7).
-2. **Build plumbing.** Three `.Target.cs` files: add `IncludeOrderVersion`, fix
-   `Target.Architecture == "arm64"` (now `UnrealArch`, not `string` — a hard compile error),
-   drop the Mac warning-suppression block for a Linux-only build. (`HTTPServer` needs no
-   change — §2.6.) Delete `UnrealTournamentServer/`. Get UBT to *plan* a build.
+   verified. Keep the upstream 4.15 sparse checkout for baseline diffing (§2.7).
+2. **Build plumbing.** Three `.Target.cs` files: fix `Target.Architecture == "arm64"` (now
+   `UnrealArch`, not `string` — a hard compile error), drop the Mac warning-suppression block
+   for a Linux-only build. (`HTTPServer` needs no change — §2.6.) Delete the dead
+   `UnrealTournamentServer/` **module**; keep the target. Get UBT to *plan* a build.
+   - **Keep `DefaultBuildSettings = BuildSettingsVersion.V2`.** Bumping to V5 — the reflexive
+     UE5-port move — enables compile-time format-string validation and turns **978 `UE_LOG`
+     sites** into static_assert candidates overnight.
+   - Leave `IncludeOrderVersion` unset initially; that preserves legacy include ordering, which
+     is the compatible starting point. Set it deliberately later, not as a reflex.
 3. **Mechanical migrations.** Codebase-wide, scriptable, low-judgement:
-   `FStringAssetReference` → `FSoftObjectPath` (39), `FStringClassReference` → `FSoftClassPath` (42),
-   `UProperty` → `FProperty` (16), direct `bTearOff`/`bHidden`/`Role`/`Instigator` member access
-   → 5.6 accessors (~100 sites — this is what deletes engine category (a)).
-4. **Large World Coordinates.** `FVector`/`FRotator`/`FTransform` are double-precision in 5.6.
-   Expect the widest blast radius: implicit float↔double narrowing, component assignments to
-   `float`, printf-style formatting of components, and any custom serialization. Concentrated in
-   `UTCharacter.cpp` (7,496), `UTCharacterMovement.cpp` (2,340), `UTBot.cpp` (5,047).
-5. **Subsystem ports**, hardest last:
-   - `UTRecastNavMesh.cpp` (3,122) — subclasses Recast internals. **Highest risk**; gates bot
-     navigation, which G6 requires.
+   `UProperty` → `FProperty` (16), `ARRAY_COUNT` → `UE_ARRAY_COUNT` (27), `ESPMode::Fast` (1),
+   `bAllowShrinking` → `EAllowShrinking` (3), direct `bTearOff`/`bHidden`/`Role`/`Instigator`
+   member access → 5.6 accessors (~100 sites — this is what deletes engine category (a)),
+   and `Hit.Actor` → `Hit.GetActor()` (**94 sites**; `FHitResult::Actor` was removed in 5.0).
+   - **`TAssetPtr`/`FStringAssetReference` (58 sites) is NOT sed-tier.** These are deleted in
+     5.6, and they are UPROPERTY *types* — renaming changes serialized property names, so saved
+     assets need redirectors or values drop silently. The 4.27 port already half-migrated this
+     (`UTGlobals.h:76` uses `ToSoftObjectPath()` while the types remain dead aliases); that
+     half-state is what breaks. Plan it; don't script it.
+4. **Large World Coordinates — fold into compile burn-down, do not schedule as a phase.**
+   The scary numbers are noise: 303 double→float narrowing sites and 950 `float` UPROPERTYs
+   need **no action** (UE doesn't enable `-Wconversion`; `float` is still a valid UPROPERTY
+   type; precision loss at UT4's ±20k-unit scale is irrelevant). `TObjectPtr` is near-zero work.
+   `FMath::Min/Max/Clamp` mixed float/double compiles via 5.6's mixing overloads. Note also
+   that printf-style formatting is **not** an LWC hazard — varargs promote `float` to `double`,
+   so `%f` is unchanged. Targeted attention belongs on exactly two things: the 19 float-pointer
+   aliasing sites in `UTRecastNavMesh.cpp` (Phase 5) and `UTCharacterMovement`'s saved-move
+   serialization and net quantization.
+5. **Subsystem ports.** `UTRecastNavMesh` is spiked in Phase 0 and resolved here:
+   - `UTRecastNavMesh.cpp` (3,122) — **the one unknown that can resize P1.** Three distinct
+     breakage vectors: (a) it includes `NavMesh/PImplRecastNavMesh.h` and raw
+     `Detour/DetourNavMesh.h` internals — `FPImplRecastNavMesh` is a *private* engine class, so
+     header availability and shape in 5.6 must be checked, not assumed; (b) 19 float/double
+     aliasing sites against Detour's now-`double` `dtReal`, all loud compile errors, ~half a
+     day; (c) **it depends on Matinee** — `UTRecastNavMesh.cpp:20` includes `UTMatineeActor.h`
+     and `:628-635` uses `FMatineeGuard(AUTMatineeActor*)`, where
+     `AUTMatineeActor : public AMatineeActor` (`UTMatineeActor.h:9`) and **Matinee was removed
+     in 5.0** (§2.6). That dependency has no owner in any other phase.
+     If the spike says this file cannot port, the fallback is stock `ARecastNavMesh` — but that
+     is **not a local mitigation**: `UTBot.cpp` (5,047 lines) is built on UTRecastNavMesh's
+     custom POI/reachspec graph, so the fallback forces a bot redesign and changes what G6's
+     "bots navigate and engage" means. That is why it is spiked first.
    - `UTCharacterMovement.cpp` (2,340) — custom dodge/wall-dodge with network prediction.
-     Second-highest risk, and gameplay-critical.
+     **Downgraded from high risk:** `FSavedMove_Character`'s 13 virtuals are signature-identical
+     in 5.6 (it only *adds* `AddStructReferencedObjects`), `FNetworkPredictionData_Client_Character`
+     is unchanged, and packed movement RPCs were already the 4.27 default. The genuine break is
+     `ClientAdjustPosition_Implementation`, which gained a 9th parameter
+     (`TOptional<FRotator> OptionalRotation`), plus its `ClientNoBaseAdjustPosition` helper.
+     Validate against the Phase 0 behavioral baseline under `Net PktLag`/`PktLoss` emulation —
+     LWC precision drift here compiles clean and manifests as desync.
+   - **Other confirmed virtual signature breaks:** `PreSave` (14 sites, now takes
+     `FObjectPreSaveContext`), `CalcSceneView`, `GetLedgeMove`, and `InputKey`/`InputAxis` —
+     where `InputAxis` no longer exists on `APlayerController` and one `InputKey` overload is
+     `final`. Those two need real rework via `FInputKeyEventArgs`; the rest are edits.
    - Chaos physics — ragdolls and constraints in `UTCharacter.cpp`.
    - `GameplayCameras` — present at the same path in 5.6; source-compatibility TBD by survey.
      Note UT4's only reference is `UnrealTournament.Build.cs:79` — check whether it is used at all.
@@ -352,15 +464,27 @@ member-invite menu items, and the QoS datacenter lookup (fakes success; no QoS s
 
 ## 5. Risks
 
+**The risk profile inverted once surveyed against real 5.6 source.** Four of the five subsystems
+originally ranked hardest are low-risk or non-issues. What remains is mechanical volume plus one
+genuine unknown.
+
 | Risk | Severity | Mitigation |
 |---|---|---|
-| **No playable game at the end** (§2.1) | Certain | Stated as a non-goal. P2 decision point below. |
-| `UTRecastNavMesh` doesn't port | High | Isolate in Phase 5. Fallback: stock `ARecastNavMesh`, accepting bot-behaviour regressions. |
-| Custom movement net-prediction breaks | High | Gameplay-critical and hard to detect without content to test against. May be undiagnosable until P2 lands. |
-| ~~`OnlineFramework` absent from 5.6~~ | — | **Retired** — verified present (§2.6). |
+| **No original content at the end** (§2.1) | Certain | Non-goal. G6 runs on placeholders. P2 decision point below. |
+| **C++ hard-references to missing Blueprint assets** (§2.8) | **High** | 140 `ConstructorHelpers` / 52 files / 234 `/Game/` literals. Null-derefs at runtime, not compile time — `CharacterData` null → crash on first jump. Audit in Phase 0; author stand-ins in Phase 8. |
+| **Late runtime signal** (§2.7) | **High** | The plan's structural risk: every gate through Phase 6 is "compiles," and the monolithic 971-file module has no partial link. Mitigated by server-target-first (§2.9) and the Phase 0 spikes. |
+| The 5 `NavData->` signatures UTBot depends on | Medium | `UTBot.cpp:611,830,665/955,918/919,921`. If the navmesh port changes their shape, cost cascades into `UTBot::Tick` and reclassifies AI from moderate to hard. Settled by the Phase 0 spike. |
+| `TAssetPtr`/`FStringAssetReference` (58 sites) | Medium | The only **silent-data-loss** finding: UPROPERTY type renames change serialized property names. Needs redirectors. The 4.27 port left this half-migrated. |
+| `WORLD_MAX` → `UE_LARGE_WORLD_MAX` | Medium | Compiles clean; produces a pathological dirty-area box in navmesh building. Silent behavioural break. |
 | OOM during link (30 GB, no swap) | Medium | Cap link parallelism up front. |
-| LWC fallout wider than estimated | Medium | Phase 4 is the schedule's main uncertainty. |
-| Build times make iteration painful | Medium | G2 measures; escalation is a beefier build host. |
+| **Editor may not run on nixtop** | Medium | Radeon 680M iGPU, 30 GB, no swap, hours of first-launch shader compilation — and Phase 8 needs editor+client+server concurrently. Phase 0 smoke test. |
+| ~~`UTRecastNavMesh` doesn't port~~ | **Downgraded** | Does *not* subclass the generator, does *not* override engine pathfinding (`FindPath`/`TestPath` are non-virtual shadows that `checkSlow(false)`), defines no custom nav areas. Real work is 22 `dtReal` sites + Matinee removal. **1–2 days.** |
+| ~~Movement net-prediction breaks~~ | **Downgraded** | `FSavedMove_Character` signature-identical; legacy compressed-flags path not deprecated; packed RPCs already 4.27's default. Validate against the Phase 0 behavioural baseline under `Net PktLag`. |
+| ~~PhysX → Chaos~~ | **Retired** | UT4 has **zero** PhysX exposure — 0 hits for `physx::`, `Px*`, `WITH_PHYSX`, `FPhysicsActorHandle`. It only ever used Epic's wrapper layer. |
+| ~~AI/bot port~~ | **Downgraded** | All 8 `AAIController` overrides signature-identical. UT4 replaced the engine AI stack wholesale in 2015 — 0 uses of PathFollowing, BehaviorTree, Blackboard, EQS, or Perception. **1–2 days**, conditional on the navmesh signatures. |
+| ~~`OnlineFramework` absent~~ | **Retired** | Verified present (§2.6). |
+| ~~Cascade editor removed~~ | **Retired** | False alarm — moved to a plugin (§2.6). |
+| ~~`FComponentBasedPosition` deleted~~ | **Retired** | False alarm — it is UT4's own struct (§2.6). |
 
 ### The P2 decision point
 
