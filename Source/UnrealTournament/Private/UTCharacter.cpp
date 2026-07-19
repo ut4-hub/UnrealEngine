@@ -2748,7 +2748,7 @@ void AUTCharacter::ClearFiringInfo()
 }
 void AUTCharacter::FiringInfoReplicated()
 {
-	if (GetWorld()->DemoNetDriver && GetWorld()->DemoNetDriver->IsFastForwarding())
+	if (GetWorld()->GetDemoNetDriver() && GetWorld()->GetDemoNetDriver()->IsFastForwarding())
 	{
 		return;
 	}
@@ -2820,7 +2820,7 @@ void AUTCharacter::FiringInfoUpdated()
 
 void AUTCharacter::FiringExtraUpdated()
 {
-	if (GetWorld()->DemoNetDriver && GetWorld()->DemoNetDriver->IsFastForwarding())
+	if (GetWorld()->GetDemoNetDriver() && GetWorld()->GetDemoNetDriver()->IsFastForwarding())
 	{
 		return;
 	}

@@ -17,53 +17,6 @@ void UUTDemoNetDriver::WriteGameSpecificDemoHeader(TArray<FString>& GameSpecific
 	}
 }
 
-bool UUTDemoNetDriver::ShouldSaveCheckpoint() const
-{
-#if UE_SERVER
-	return Super::ShouldSaveCheckpoint();
-#endif
-
-	const double TimeElapsed = DemoCurrentTime - LastCheckpointTime;
-
-	if (TimeElapsed > 600.0)
-	{
-		return true;
-	}
-
-	if (TimeElapsed > 30.0)
-	{
-		AUTGameState* GS = GetWorld()->GetGameState<AUTGameState>();
-		if (GS && GS->IsMatchIntermission())
-		{
-			return Super::ShouldSaveCheckpoint();
-		}
-
-		APlayerController* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
-		if (PC)
-		{
-			// Spectator should just save checkpoints
-			if (PC->PlayerState && PC->PlayerState->IsOnlyASpectator())
-			{
-				return true;
-			}
-
-			// If playercontroller has no pawn, probably dead and ok to checkpoint
-			AUTCharacter* Char = Cast<AUTCharacter>(PC->GetPawn());
-			if ((Char == nullptr && !PC->GetPawn()) || 
-				(Char != nullptr && Char->IsDead()))
-			{
-				return true;
-			}
-		}
-		else
-		{
-			return Super::ShouldSaveCheckpoint();
-		}
-	}
-
-	return false;
-}
-
 bool UUTDemoNetDriver::ProcessGameSpecificDemoHeader(const TArray<FString>& GameSpecificData, FString& Error)
 {
 	UUTGameInstance* GI = Cast<UUTGameInstance>(GetWorld()->GetGameInstance());

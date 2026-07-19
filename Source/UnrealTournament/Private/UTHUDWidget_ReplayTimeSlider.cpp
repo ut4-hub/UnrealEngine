@@ -40,8 +40,8 @@ void UUTHUDWidget_ReplayTimeSlider::Draw_Implementation(float DeltaTime)
 	UDemoNetDriver* DemoDriver = UTHUDOwner->UTPlayerOwner->GetWorld()->GetDemoNetDriver();
 	if (DemoDriver)
 	{
-		float CurrentTime = DemoDriver->DemoCurrentTime;
-		float TotalTime = DemoDriver->DemoTotalTime;
+		float CurrentTime = DemoDriver->GetDemoCurrentTime();
+		float TotalTime = DemoDriver->GetDemoTotalTime();
 		float TimeDilation = UTHUDOwner->UTPlayerOwner->GetWorldSettings()->DemoPlayTimeDilation;
 		bool bPaused = (UTHUDOwner->UTPlayerOwner->GetWorldSettings()->GetPauserPlayerState() != nullptr);
 
@@ -66,7 +66,7 @@ void UUTHUDWidget_ReplayTimeSlider::Draw_Implementation(float DeltaTime)
 			Canvas->SetLinearDrawColor(FLinearColor::White);
 			Canvas->DrawTile(Canvas->DefaultTexture, MousePosition.X, StartBarPos.Y, 5, CachedSliderHeight, 0, 0, 1, 1);
 			float TimelinePercentage = (float)(MousePosition.X - CachedSliderOffset) / (float)(CachedSliderLength);
-			float SeekToTime = TimelinePercentage * DemoDriver->DemoTotalTime;
+			float SeekToTime = TimelinePercentage * DemoDriver->GetDemoTotalTime();
 			FFormatNamedArguments Args;
 			Args.Add("SeekTimeText", FText::AsTimespan(FTimespan(0, 0, static_cast<int32>(SeekToTime))));
 			FText TimeText = FText::Format(FText::FromString(TEXT("Seek to {SeekTimeText}")), Args);
@@ -97,7 +97,7 @@ bool UUTHUDWidget_ReplayTimeSlider::SelectionClick(FVector2D InMousePosition)
 		UDemoNetDriver* DemoDriver = UTHUDOwner->UTPlayerOwner->GetWorld()->GetDemoNetDriver();
 		if (DemoDriver)
 		{
-			DemoDriver->GotoTimeInSeconds(TimelinePercentage * DemoDriver->DemoTotalTime);
+			DemoDriver->GotoTimeInSeconds(TimelinePercentage * DemoDriver->GetDemoTotalTime());
 			return true;
 		}
 	}

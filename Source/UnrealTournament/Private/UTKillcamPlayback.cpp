@@ -213,7 +213,7 @@ void UUTKillcamPlayback::KillcamGoToTime(const float TimeInSeconds, const FNetwo
 
 		if (KillcamWorld->GetWorldSettings() != nullptr)
 		{
-			KillcamWorld->GetWorldSettings()->Pauser = nullptr;
+			KillcamWorld->GetWorldSettings()->SetPauserPlayerState(nullptr);
 		}
 		
 		// Add the replay spectator's GUID and its pawn's GUID to the non-queued list, so that it's
@@ -222,7 +222,7 @@ void UUTKillcamPlayback::KillcamGoToTime(const float TimeInSeconds, const FNetwo
 		// the killcam world can be null.
 		if(SourceWorld.IsValid() && SourceWorld->GetDemoNetDriver() != nullptr)
 		{
-			const APlayerController* Spectator = SourceWorld->GetDemoNetDriver()->SpectatorController;
+			const APlayerController* Spectator = SourceWorld->GetDemoNetDriver()->GetSpectatorController();
 			const FNetworkGUID SpectatorGUID = SourceWorld->GetDemoNetDriver()->GetGUIDForActor(Spectator);
 			KillcamWorld->GetDemoNetDriver()->AddNonQueuedGUIDForScrubbing(SpectatorGUID);
 			
@@ -298,9 +298,9 @@ void UUTKillcamPlayback::KillcamStop()
 
 	if (KillcamWorld != nullptr && KillcamWorld->GetDemoNetDriver() != nullptr)
 	{
-		if (KillcamWorld->GetWorldSettings() != nullptr && KillcamWorld->GetDemoNetDriver()->SpectatorController != nullptr)
+		if (KillcamWorld->GetWorldSettings() != nullptr && KillcamWorld->GetDemoNetDriver()->GetSpectatorController() != nullptr)
 		{
-			KillcamWorld->GetWorldSettings()->Pauser = KillcamWorld->GetDemoNetDriver()->SpectatorController->PlayerState;
+			KillcamWorld->GetWorldSettings()->SetPauserPlayerState(KillcamWorld->GetDemoNetDriver()->GetSpectatorController()->PlayerState);
 		}
 
 		HideKillcamFromUser();
@@ -364,7 +364,7 @@ APlayerController* UUTKillcamPlayback::GetKillcamSpectatorController()
 {
 	if (KillcamWorld != nullptr && KillcamWorld->GetDemoNetDriver() != nullptr)
 	{
-		return KillcamWorld->GetDemoNetDriver()->SpectatorController;
+		return KillcamWorld->GetDemoNetDriver()->GetSpectatorController();
 	}
 
 	return nullptr;
@@ -409,8 +409,8 @@ void UUTKillcamPlayback::OnKillcamReady(bool bWasSuccessful, FNetworkGUID InKill
 	AActor* KillcamActor = KillcamWorld->GetDemoNetDriver()->GetActorForGUID(InKillcamViewTargetGuid);
 	if (KillcamActor == nullptr)
 	{
-		UE_LOG(LogUTKillcam, Warning, TEXT("Couldn't find killcam actor for NetGUID %d"), InKillcamViewTargetGuid.Value);
-		SpecController->SetQueuedViewTargetGuid(InKillcamViewTargetGuid.Value);
+		UE_LOG(LogUTKillcam, Warning, TEXT("Couldn't find killcam actor for NetGUID %s"), *InKillcamViewTargetGuid.ToString());
+		SpecController->SetQueuedViewTargetGuid(InKillcamViewTargetGuid);
 	}
 	else
 	{
@@ -428,7 +428,7 @@ void UUTKillcamPlayback::OnKillcamReady(bool bWasSuccessful, FNetworkGUID InKill
 		SpecController->bSpectateBehindView = true;
 		SpecController->BehindView(SpecController->bSpectateBehindView);
 		// Just in case we ever get moved off this view target guid
-		SpecController->SetQueuedViewTargetGuid(InKillcamViewTargetGuid.Value);
+		SpecController->SetQueuedViewTargetGuid(InKillcamViewTargetGuid);
 		/*
 		UUTSpectatorCamComp_Chase* const SpectatorCameraComponent = KillcamActor->FindComponentByClass<UUTSpectatorCamComp_Chase>();
 		if (SpectatorCameraComponent != nullptr)

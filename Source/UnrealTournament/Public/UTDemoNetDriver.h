@@ -23,7 +23,11 @@ public:
 		}
 	}
 
-	virtual bool ShouldSaveCheckpoint() const override;
+	// UE5-PORT-DEFERRED(replay-checkpoint): 4.15 overrode ShouldSaveCheckpoint() to defer
+	// checkpoint saves while the local player is alive and mid-action (hitch avoidance).
+	// 5.8 moved the policy into non-virtual FReplayHelper::ShouldSaveCheckpoint
+	// (ReplayHelper.h:102, DemoNetDriver.cpp:1776) with no delegate; engine cadence
+	// (demo.CheckpointUploadDelayInSeconds) applies. See docs/PORT-DEBT.md.
 
 	// WriteGameSpecificDemoHeader and ProcessGameSpecificDemoHeader were removed in 4.27
 	void WriteGameSpecificDemoHeader(TArray<FString>& GameSpecificData);

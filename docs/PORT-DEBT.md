@@ -50,6 +50,17 @@ RPC plumbing (ProcessServerMove / UTServerMoveHandleClientError) still uses the
 deprecated UPrimitiveComponent MovementBaseUtility overloads — deprecated but
 functional; churn only, not silent failure.
 
+## `replay-checkpoint` — UT checkpoint-timing polish dropped. Tagged in UTDemoNetDriver.h.
+
+4.15 overrode UDemoNetDriver::ShouldSaveCheckpoint() to defer replay checkpoint
+saves while the local player was alive and mid-action (hitch avoidance) and force
+them at intermission/death. 5.8 moved the policy into non-virtual
+FReplayHelper::ShouldSaveCheckpoint (ReplayHelper.h:102, called at
+DemoNetDriver.cpp:1776) with no delegate or virtual seam. Engine cadence
+(`demo.CheckpointUploadDelayInSeconds`, default-driven) now applies. Cost: possible
+hitches at checkpoint time mid-fight in replays; no gameplay impact. Revisit only
+if replay UX matters.
+
 ## Unverified-edit categories (no compiler has read these)
 
 - ~18 files under `#if !UE_SERVER` edited by sweep, never compiled — the client
