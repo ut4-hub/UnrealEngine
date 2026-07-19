@@ -5,7 +5,7 @@
 #include "UTLocalPlayer.h"
 #include "SUWindowsStyle.h"
 #include "UTDMGameMode.h"
-#include "AssetData.h"
+#include "AssetRegistry/AssetData.h"
 #include "UTLevelSummary.h"
 #include "../Widgets/SUTScaleBox.h"
 #include "UTMutator.h"

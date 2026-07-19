@@ -5,7 +5,7 @@
 #include "UTPickupWeapon.h"
 #include "UTPickupAmmo.h"
 #include "UTGameMode.h"
-#include "AssetData.h"
+#include "AssetRegistry/AssetData.h"
 
 #if !UE_SERVER
 #include "Blueprint/UserWidget.h"

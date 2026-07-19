@@ -74,7 +74,7 @@ void FBlueprintContextManager::DestructContextsForPlayer( ULocalPlayer* LocalPla
 		for ( auto Iter = PlayerContexts->CreateIterator(); Iter; ++Iter )
 		{
 			Iter.Value()->PreDestructContext( World );
-			Iter.Value()->MarkPendingKill();
+			Iter.Value()->MarkAsGarbage();
 		}
 	}
 

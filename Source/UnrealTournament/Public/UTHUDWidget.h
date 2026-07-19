@@ -38,7 +38,12 @@ protected:
 	// UT version appropriately handles distance field fonts by slightly overlapping triangles to give the shadows more space
 	void UTDrawStringInternal(class FCanvas* InCanvas, const FVector2D& DrawPos, const FLinearColor& DrawColor);
 private:
-	void DrawStringInternal(class FCanvas* InCanvas, const FVector2D& DrawPos, const FLinearColor& DrawColor)
+	/** UE5 port: FCanvasTextItem::DrawStringInternal gained a 4th parameter,
+	 * TArrayView<FTextEffect>, and is pure virtual (CanvasItem.h:409). The old
+	 * 3-arg form hid it rather than overriding it, which -Woverloaded-virtual
+	 * now rejects. UT's implementation does not use text effects.
+	 */
+	virtual void DrawStringInternal(class FCanvas* InCanvas, const FVector2D& DrawPos, const FLinearColor& DrawColor, TArrayView<FTextEffect> TextEffects) override
 	{
 		UTDrawStringInternal(InCanvas, DrawPos, DrawColor);
 	}

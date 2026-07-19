@@ -54,6 +54,14 @@ public:
 
 	// FGCObject
 	virtual void AddReferencedObjects( FReferenceCollector& Collector ) override;
+
+	/** UE5 port: FGCObject::GetReferencerName() is pure virtual as of
+	 * UE 4.24 (GCObject.h:198); without it this class is abstract.
+	 */
+	virtual FString GetReferencerName() const override
+	{
+		return TEXT("FBlueprintContextManager");
+	}
 	// FGCObject
 
 private:

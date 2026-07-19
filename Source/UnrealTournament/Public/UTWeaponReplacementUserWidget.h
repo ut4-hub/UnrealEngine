@@ -2,7 +2,7 @@
 #pragma once
 
 #include "Blueprint/UserWidget.h"
-#include "AssetData.h"
+#include "AssetRegistry/AssetData.h"
 #include "UTWeapon.h"
 #include "UTWeaponReplacementUserWidget.generated.h"
 

@@ -5,7 +5,7 @@
 #include "UTPickupWeapon.h"
 #include "UTPickupAmmo.h"
 #include "UTGameMode.h"
-#include "AssetData.h"
+#include "AssetRegistry/AssetData.h"
 #include "UTWeap_Translocator.h"
 
 #if !UE_SERVER

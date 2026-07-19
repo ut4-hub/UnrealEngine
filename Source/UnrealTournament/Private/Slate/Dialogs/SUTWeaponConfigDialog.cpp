@@ -15,7 +15,7 @@
 #include "UTPlayerCameraManager.h"
 #include "Engine/UserInterfaceSettings.h"
 #include "../Widgets/SUTButton.h"
-#include "AssetData.h"
+#include "AssetRegistry/AssetData.h"
 #include "Widgets/Layout/SScaleBox.h"
 #include "Widgets/SDragImage.h"
 #include "../Widgets/SUTBorder.h"

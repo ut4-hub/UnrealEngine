@@ -6,7 +6,7 @@
 #include "UTWeapon.h"
 #include "UTPickupAmmo.h"
 #include "UTGameMode.h"
-#include "AssetData.h"
+#include "AssetRegistry/AssetData.h"
 
 
 UUTWeaponReplacementUserWidget::UUTWeaponReplacementUserWidget(const FObjectInitializer& ObjectInitializer)

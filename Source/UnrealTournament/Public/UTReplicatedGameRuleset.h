@@ -2,7 +2,7 @@
 #pragma once
 #include "GameFramework/Info.h"
 
-#include "AssetData.h"
+#include "AssetRegistry/AssetData.h"
 #include "UTATypes.h"
 #include "UTReplicatedGameRuleset.generated.h"
 

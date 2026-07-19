@@ -23,7 +23,7 @@
 #include "Runtime/AppFramework/Public/Widgets/Colors/SColorPicker.h"
 #endif
 
-#include "AssetData.h"
+#include "AssetRegistry/AssetData.h"
 
 #if !UE_SERVER
 
