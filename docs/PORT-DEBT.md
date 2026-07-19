@@ -3,6 +3,11 @@
 **MILESTONE 2026-07-19: UnrealTournamentServer compiles (0 errors) and LINKS.**
 Census log: census32.log. Editor target build in progress.
 
+Smoke test (docker, content bind-mounted): binary boots, engine initializes,
+then SIGSEGV loading the 4.15-era uncooked UT-Entry package
+(FPackageFileSummary / FEngineVersion read past buffer). Uncooked 4.15 assets
+must go through the editor upgrade path before runtime targets can use them.
+
 Grep tag: `UE5-PORT-DEFERRED`. Anything that COMPILES but is wrong at runtime
 goes here. The census loop cannot see these — that is the whole point.
 
