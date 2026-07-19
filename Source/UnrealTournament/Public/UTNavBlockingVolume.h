@@ -5,8 +5,9 @@
 #include "NavigationOctree.h"
 #include "AI/Navigation/NavRelevantInterface.h"
 
-#include "UTNavBlockingVolume.generated.h"
 #include "AI/Navigation/NavigationElement.h"
+
+#include "UTNavBlockingVolume.generated.h"
 
 UCLASS(CustomConstructor)
 class UNREALTOURNAMENT_API AUTNavBlockingVolume : public AVolume, public INavRelevantInterface // can't sublcass ABlockingVolume either...
