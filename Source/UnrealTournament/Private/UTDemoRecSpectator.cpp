@@ -40,7 +40,7 @@ void AUTDemoRecSpectator::PlayerTick(float DeltaTime)
 		UUTLocalPlayer* LP = Cast<UUTLocalPlayer>(Player);
 		if (!GetWorld()->IsPaused() && LP && !LP->IsKillcamReplayActive() && GetWorld()->GetWorldSettings())
 		{
-			GetWorld()->GetWorldSettings()->Pauser = PlayerState;
+			GetWorld()->GetWorldSettings()->SetPauserPlayerState(PlayerState);
 		}
 		else if (!Cast<APawn>(GetViewTarget()))
 		{

@@ -62,6 +62,12 @@ class UNREALTOURNAMENT_API AUTPainVolume : public APainCausingVolume, public IIn
 
 	//~ Begin IInterface_PostProcessVolume Interface
 	virtual bool EncompassesPoint(FVector Point, float SphereRadius/*=0.f*/, float* OutDistanceToPoint) override;
+	// UE5: IInterface_PostProcessVolume gained pure virtual GetDebugName()
+	// (Interface_PostProcessVolume.h:48); engine idiom from PostProcessVolume.h:73
+	virtual FString GetDebugName() const override
+	{
+		return GetActorNameOrLabel();
+	}
 	virtual FPostProcessVolumeProperties GetProperties() const override
 	{
 		FPostProcessVolumeProperties Ret;

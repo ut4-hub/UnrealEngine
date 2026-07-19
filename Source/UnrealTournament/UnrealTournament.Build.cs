@@ -82,6 +82,7 @@ public class UnrealTournament : ModuleRules
             "PerfCounters",
             "HTTPServer",
             "GameplayCameras",
+            "EngineCameras",  // ULegacyCameraShake moved here in UE5 (Plugins/Cameras/EngineCameras, Shakes/LegacyCameraShake.h)
             "PakFile",
             "BuildSettings",
             "UnrealTournamentFullScreenMovie",

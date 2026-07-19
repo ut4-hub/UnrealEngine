@@ -4357,26 +4357,26 @@ void AUTPlayerController::UpdateWeaponGroupKeys()
 	UInputSettings* InputSettings = UInputSettings::StaticClass()->GetDefaultObject<UInputSettings>();
 
 	//Look though ActionMappings
-	for (int32 i = 0; i < InputSettings->ActionMappings.Num(); i++)
+	for (int32 i = 0; i < InputSettings->GetActionMappings().Num(); i++)
 	{
-		int32 GroupIdx = ParseWeaponBind(InputSettings->ActionMappings[i].ActionName.ToString());
+		int32 GroupIdx = ParseWeaponBind(InputSettings->GetActionMappings()[i].ActionName.ToString());
 		if (GroupIdx >= 0)
 		{
 			if (!WeaponGroupKeys.Find(GroupIdx))
 			{
-				WeaponGroupKeys.Add(GroupIdx, FixedupKeyname(InputSettings->ActionMappings[i].Key.ToString()));
+				WeaponGroupKeys.Add(GroupIdx, FixedupKeyname(InputSettings->GetActionMappings()[i].Key.ToString()));
 			}
 		}
 	}
 	
-	for (int32 i = 0; i < InputSettings->AxisMappings.Num(); i++)
+	for (int32 i = 0; i < InputSettings->GetAxisMappings().Num(); i++)
 	{
-		int32 GroupIdx = ParseWeaponBind(InputSettings->AxisMappings[i].AxisName.ToString());
+		int32 GroupIdx = ParseWeaponBind(InputSettings->GetAxisMappings()[i].AxisName.ToString());
 		if (GroupIdx >= 0)
 		{
 			if (!WeaponGroupKeys.Find(GroupIdx))
 			{
-				WeaponGroupKeys.Add(GroupIdx, FixedupKeyname(InputSettings->AxisMappings[i].AxisName.ToString()));
+				WeaponGroupKeys.Add(GroupIdx, FixedupKeyname(InputSettings->GetAxisMappings()[i].AxisName.ToString()));
 			}
 		}
 	}

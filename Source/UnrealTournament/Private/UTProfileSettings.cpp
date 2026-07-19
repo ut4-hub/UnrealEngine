@@ -381,55 +381,55 @@ bool UUTProfileSettings::ValidateGameActions()
 				for (int32 j = 0; j < Action->ActionMappings.Num(); j++)
 				{
 					FName ActionName = Action->ActionMappings[j].ActionName;
-					int32 k = 0;
-					while (k < InputSettings->ActionMappings.Num())
+					TArray<FInputActionKeyMapping> MappingsToRemove;
+					for (const FInputActionKeyMapping& Mapping : InputSettings->GetActionMappings())
 					{
-						if (InputSettings->ActionMappings[k].ActionName == ActionName )
+						if (Mapping.ActionName == ActionName)
 						{
-							InputSettings->ActionMappings.RemoveAt(k,1);
+							MappingsToRemove.Add(Mapping);
 						}
-						else
-						{
-							k++;
-						}
+					}
+					for (const FInputActionKeyMapping& Mapping : MappingsToRemove)
+					{
+						InputSettings->RemoveActionMapping(Mapping, false);
 					}
 				}
 
 				for (int32 j = 0; j < Action->CustomBindings.Num(); j++)
 				{
 					FString Command = Action->CustomBindings[j].Command;
-					int32 k = 0;
-					while (k < InputSettings->ActionMappings.Num())
+					TArray<FInputActionKeyMapping> MappingsToRemove;
+					for (const FInputActionKeyMapping& Mapping : InputSettings->GetActionMappings())
 					{
-						FString ActionName = InputSettings->ActionMappings[k].ActionName.ToString();
+						FString ActionName = Mapping.ActionName.ToString();
 						// NOTE: StartActivePowerup and ToggleComMenu were once placed in the wrong group.
 						if (ActionName.Equals(Command, ESearchCase::IgnoreCase) 
 							|| ActionName.Equals(TEXT("StartActivatePowerup"),ESearchCase::IgnoreCase)		
 							|| ActionName.Equals(TEXT("ToggleComMenu"),ESearchCase::IgnoreCase))
 						{
-							InputSettings->ActionMappings.RemoveAt(k,1);
+							MappingsToRemove.Add(Mapping);
 						}
-						else
-						{
-							k++;
-						}
+					}
+					for (const FInputActionKeyMapping& Mapping : MappingsToRemove)
+					{
+						InputSettings->RemoveActionMapping(Mapping, false);
 					}
 				}
 
 				for (int32 j = 0; j < Action->AxisMappings.Num(); j++)
 				{
 					FName AxisName = Action->AxisMappings[j].AxisName;
-					int32 k = 0;
-					while (k < InputSettings->AxisMappings.Num())
+					TArray<FInputAxisKeyMapping> AxisToRemove;
+					for (const FInputAxisKeyMapping& Mapping : InputSettings->GetAxisMappings())
 					{
-						if (InputSettings->AxisMappings[k].AxisName == AxisName)
+						if (Mapping.AxisName == AxisName)
 						{
-							InputSettings->AxisMappings.RemoveAt(k,1);
+							AxisToRemove.Add(Mapping);
 						}
-						else
-						{
-							k++;
-						}
+					}
+					for (const FInputAxisKeyMapping& Mapping : AxisToRemove)
+					{
+						InputSettings->RemoveAxisMapping(Mapping, false);
 					}
 				}
 			}
