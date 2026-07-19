@@ -16,7 +16,7 @@ AUTReplicatedEmitter::AUTReplicatedEmitter(const FObjectInitializer& ObjectIniti
 	DedicatedServerLifeSpan = 0.5f;
 
 	SetReplicates(true);
-	bReplicateMovement = true;
+	SetReplicatingMovement(true);
 	bNetTemporary = true;
 }
 

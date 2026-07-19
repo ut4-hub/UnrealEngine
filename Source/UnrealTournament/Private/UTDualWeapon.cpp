@@ -249,7 +249,7 @@ void AUTDualWeapon::AttachLeftMesh()
 		LeftMesh->SetRelativeScale3D(FVector(1.0f,1.0f,1.0f));
 		if (Cast<APlayerController>(UTOwner->Controller) != NULL && UTOwner->IsLocallyControlled())
 		{
-			LeftMesh->LastRenderTime = GetWorld()->TimeSeconds;
+			LeftMesh->SetLastRenderTime(GetWorld()->TimeSeconds);
 			LeftMesh->bRecentlyRendered = true;
 		}
 
@@ -281,12 +281,12 @@ void AUTDualWeapon::AttachLeftMesh()
 			if (ShouldPlay1PVisuals())
 			{
 				LeftMesh->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPose; // needed for anims to be ticked even if weapon is not currently displayed, e.g. sniper zoom
-				LeftMesh->LastRenderTime = GetWorld()->TimeSeconds;
+				LeftMesh->SetLastRenderTime(GetWorld()->TimeSeconds);
 				LeftMesh->bRecentlyRendered = true;
 				if (LeftOverlayMesh != NULL)
 				{
 					LeftOverlayMesh->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPose;
-					LeftOverlayMesh->LastRenderTime = GetWorld()->TimeSeconds;
+					LeftOverlayMesh->SetLastRenderTime(GetWorld()->TimeSeconds);
 					LeftOverlayMesh->bRecentlyRendered = true;
 				}
 			}

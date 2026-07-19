@@ -12,7 +12,7 @@ AUTReplicatedMapInfo::AUTReplicatedMapInfo(const class FObjectInitializer& Objec
 	SetRemoteRoleForBackwardsCompat(ROLE_SimulatedProxy);
 	bReplicates = true;
 	bAlwaysRelevant = true;
-	bReplicateMovement = false;
+	SetReplicatingMovement(false);
 	bNetLoadOnClient = false;
 
 	bHasRights = false;

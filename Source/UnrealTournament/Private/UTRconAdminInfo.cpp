@@ -12,7 +12,7 @@ AUTRconAdminInfo::AUTRconAdminInfo(const class FObjectInitializer& ObjectInitial
 	SetRemoteRoleForBackwardsCompat(ROLE_SimulatedProxy);
 	bReplicates = true;
 	bOnlyRelevantToOwner = true;
-	bReplicateMovement = false;
+	SetReplicatingMovement(false);
 	bNetLoadOnClient = false;
 }
 

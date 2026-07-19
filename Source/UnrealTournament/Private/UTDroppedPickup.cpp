@@ -27,7 +27,7 @@ AUTDroppedPickup::AUTDroppedPickup(const FObjectInitializer& ObjectInitializer)
 	PrimaryActorTick.bStartWithTickEnabled = true;
 
 	SetReplicates(true);
-	bReplicateMovement = true;
+	SetReplicatingMovement(true);
 	NetUpdateFrequency = 1.0f;
 }
 

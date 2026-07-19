@@ -6054,7 +6054,7 @@ void AUTCharacter::PostRenderForInGameIntro(APlayerController* PC, UCanvas *Canv
 					BadgeTextItem.bCentreY = false;
 					Canvas->DrawItem(BadgeTextItem);
 
-					if (!UTPS->bIsABot)
+					if (!UTPS->IsABot())
 					{
 						ScreenPosition.X += 48.f*BadgeScale;
 

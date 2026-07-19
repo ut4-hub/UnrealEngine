@@ -32,7 +32,7 @@ AUTCarriedObject::AUTCarriedObject(const FObjectInitializer& ObjectInitializer)
 	MovementComponent->OnProjectileStop.AddDynamic(this, &AUTCarriedObject::OnStop);
 
 	SetReplicates(true);
-	bReplicateMovement = true;
+	SetReplicatingMovement(true);
 	NetPriority = 3.0;
 	LastGameMessageTime = 0.f;
 	AutoReturnTime = 30.0f;

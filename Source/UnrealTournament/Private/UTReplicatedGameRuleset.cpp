@@ -15,7 +15,7 @@ AUTReplicatedGameRuleset::AUTReplicatedGameRuleset(const class FObjectInitialize
 	SetRemoteRoleForBackwardsCompat(ROLE_SimulatedProxy);
 	bReplicates = true;
 	bAlwaysRelevant = true;
-	bReplicateMovement = false;
+	SetReplicatingMovement(false);
 	bNetLoadOnClient = false;
 }
 

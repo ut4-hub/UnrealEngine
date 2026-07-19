@@ -3027,7 +3027,7 @@ void AUTPlayerState::BuildPlayerInfo(TSharedPtr<SUTTabWidget> TabWidget, TArray<
 		}
 	}
 
-	if (bIsABot || UniqueId.ToString().Equals(TEXT("INVALID"),ESearchCase::IgnoreCase) ||FParse::Param(FCommandLine::Get(), TEXT("oldplayercard")))
+	if (IsABot() || UniqueId.ToString().Equals(TEXT("INVALID"),ESearchCase::IgnoreCase) ||FParse::Param(FCommandLine::Get(), TEXT("oldplayercard")))
 	{
 
 		FText EpicAccountNameText = FText::GetEmpty();

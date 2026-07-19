@@ -18,7 +18,7 @@ void AUTWeaponRedirector::InitFor_Implementation(APawn* InInstigator, const FRep
 	{
 		RootComponent->AttachToComponent(InBase, FAttachmentTransformRules::KeepWorldTransform);
 	}
-	bReplicateMovement = (InBase != NULL);
+	SetReplicatingMovement(InBase != NULL);
 }
 
 void AUTWeaponRedirector::UpdateCollisionShape()

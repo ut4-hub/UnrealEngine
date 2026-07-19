@@ -80,7 +80,7 @@ AUTProjectile::AUTProjectile(const class FObjectInitializer& ObjectInitializer)
 	bIsEnergyProjectile = false;
 	bFakeClientProjectile = false;
 	bReplicateUTMovement = false;
-	bReplicateMovement = false;
+	SetReplicatingMovement(false);
 	bMoveFakeToReplicatedPos = true;
 	bCanHitTeammates = false;
 	SlomoTime = 5.f;

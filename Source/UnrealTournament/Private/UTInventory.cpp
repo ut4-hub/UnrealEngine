@@ -130,7 +130,7 @@ bool AUTInventory::AllowPickupBy(AUTCharacter* Other) const
 
 void AUTInventory::GivenTo(AUTCharacter* NewOwner, bool bAutoActivate)
 {
-	Instigator = NewOwner;
+	SetInstigator(NewOwner);
 	SetOwner(NewOwner);
 	UTOwner = NewOwner;
 	PrimaryActorTick.AddPrerequisite(UTOwner, UTOwner->PrimaryActorTick);
@@ -149,7 +149,7 @@ void AUTInventory::Removed()
 
 	ClientRemoved(); // must be first, since it won't replicate after Owner is lost
 
-	Instigator = NULL;
+	SetInstigator(NULL);
 	SetOwner(NULL);
 	UTOwner = NULL;
 	NextInventory = NULL;
@@ -178,7 +178,7 @@ void AUTInventory::ClientGivenTo_Implementation(APawn* NewInstigator, bool bAuto
 {
 	if (NewInstigator != nullptr)
 	{
-		Instigator = NewInstigator;
+		SetInstigator(NewInstigator);
 	}
 	FlashTimer = InitialFlashTime;
 
@@ -215,7 +215,7 @@ void AUTInventory::ClientRemoved_Implementation()
 	eventClientRemoved();
 	SetOwner(NULL);
 	UTOwner = NULL;
-	Instigator = NULL;
+	SetInstigator(NULL);
 
 	// This will come through replication
 	if (GetLocalRole() == ROLE_Authority)
@@ -241,7 +241,7 @@ void AUTInventory::DropFrom(const FVector& StartLocation, const FVector& TossVel
 		{
 			UTOwner->RemoveInventory(this);
 		}
-		Instigator = NULL;
+		SetInstigator(NULL);
 		SetOwner(NULL);
 		if (DroppedPickupClass != NULL && !IsPendingKillPending())
 		{

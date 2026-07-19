@@ -695,6 +695,12 @@ public:
 	/** Return synchronized time (timestamp currently being used on server, timestamp being sent on client) */
 	virtual float GetCurrentSynchTime() const;
 
+	/** UE5-PORT: replaces FNetworkPredictionData_Client_Character::ClientUpdateTime (removed in
+	 * 5.8). The successor ClientUpdateRealTime holds undilated real-time seconds
+	 * (CharacterMovementComponent.h:3164) - a different clock than the move TimeStamps UT stores
+	 * here, so renaming would corrupt the move-send throttle. 4.15 semantics preserved. */
+	float UTClientUpdateTime = 0.f;
+
 	virtual class FNetworkPredictionData_Client* GetPredictionData_Client() const override;
 
 	virtual void MoveAutonomous(float ClientTimeStamp, float DeltaTime, uint8 CompressedFlags, const FVector& NewAccel) override;

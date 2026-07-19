@@ -702,7 +702,7 @@ void UUTCharacterMovement::UTCallServerMove()
 		// @TODO FIXMESTEVE - base acceptable netmovedelta on CurrentNetSpeed
 		float NetMoveDelta = NewMove->IsImportantMove(ClientData->LastAckedMove) ? 0.017f : 0.033f;
 
-		if (((NewMove->TimeStamp - ClientData->ClientUpdateTime) * CharacterOwner->GetWorldSettings()->GetEffectiveTimeDilation() < NetMoveDelta))
+		if (((NewMove->TimeStamp - UTClientUpdateTime) * CharacterOwner->GetWorldSettings()->GetEffectiveTimeDilation() < NetMoveDelta))
 		{
 			//UE_LOG(UT, Warning, TEXT("Delay sending %f flags %d netspeed %d"), NewMove->TimeStamp, NewMove->GetCompressedFlags(), CurrentNetSpeed);
 			return;
@@ -722,7 +722,7 @@ void UUTCharacterMovement::UTCallServerMove()
 		for (int32 i = 0; i < ClientData->SavedMoves.Num() - 1; i++)
 		{
 			const FSavedMovePtr& CurrentMove = ClientData->SavedMoves[i];
-			if (CurrentMove->TimeStamp > ClientData->ClientUpdateTime)
+			if (CurrentMove->TimeStamp > UTClientUpdateTime)
 			{
 				// move hasn't been sent yet
 				break;
@@ -750,10 +750,10 @@ void UUTCharacterMovement::UTCallServerMove()
 	for (int32 i = 0; i<ClientData->SavedMoves.Num()-1; i++)
 	{
 		const FSavedMovePtr& MoveToSend = ClientData->SavedMoves[i];
-		if (MoveToSend.IsValid() && (MoveToSend->TimeStamp > ClientData->ClientUpdateTime))
+		if (MoveToSend.IsValid() && (MoveToSend->TimeStamp > UTClientUpdateTime))
 		{
 			//if (ClientData->LastAckedMove.IsValid() && MoveToSend->IsImportantMove(ClientData->LastAckedMove)) UE_LOG(UTNet, Warning, TEXT("Sending important pending %f  flags %d"), MoveToSend->TimeStamp, int32(MoveToSend->GetCompressedFlags()));
-			ClientData->ClientUpdateTime = MoveToSend->TimeStamp;
+			UTClientUpdateTime = MoveToSend->TimeStamp;
 			if (((FSavedMove_UTCharacter*)(MoveToSend.Get()))->NeedsRotationSent())
 			{
 				UTCharacterOwner->UTServerMoveSaved(MoveToSend->TimeStamp, MoveToSend->Acceleration, MoveToSend->GetCompressedFlags(), MoveToSend->SavedControlRotation.Yaw, MoveToSend->SavedControlRotation.Pitch);
@@ -765,7 +765,7 @@ void UUTCharacterMovement::UTCallServerMove()
 		}
 	}
 
-	if (NewMove.IsValid() && (NewMove->TimeStamp > ClientData->ClientUpdateTime))
+	if (NewMove.IsValid() && (NewMove->TimeStamp > UTClientUpdateTime))
 	{
 		// Determine if we send absolute or relative location
 		UPrimitiveComponent* ClientMovementBase = NewMove->EndBase.Get();
@@ -778,7 +778,7 @@ void UUTCharacterMovement::UTCallServerMove()
 			NewMove->EndBoneName = NAME_None;
 		}
 		//UE_LOG(UTNet, Warning, TEXT("Sending current move %f relative %d flags %d  dodge %d dodgelanding %d shotspawned %d"), NewMove->TimeStamp, bUseRelativeLocation, NewMove->GetCompressedFlags(), (((const FSavedMove_UTCharacter*)NewMove.Get())->bPressedDodgeForward || ((const FSavedMove_UTCharacter*)NewMove.Get())->bPressedDodgeForward || ((const FSavedMove_UTCharacter*)NewMove.Get())->bPressedDodgeForward), ((const FSavedMove_UTCharacter*)NewMove.Get())->bSavedIsDodgeLanding, ((const FSavedMove_UTCharacter*)NewMove.Get())->bShotSpawned);
-		ClientData->ClientUpdateTime = NewMove->TimeStamp;
+		UTClientUpdateTime = NewMove->TimeStamp;
 		UTCharacterOwner->UTServerMove
 			(
 			NewMove->TimeStamp,

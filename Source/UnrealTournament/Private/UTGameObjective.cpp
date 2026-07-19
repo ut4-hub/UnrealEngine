@@ -13,7 +13,7 @@ AUTGameObjective::AUTGameObjective(const FObjectInitializer& ObjectInitializer)
 	CarriedObjectClass = NULL;
 	InitialSpawnDelay = 0.0f;
 	SetReplicates(true);
-	bReplicateMovement = true;
+	SetReplicatingMovement(true);
 	bAlwaysRelevant = true;
 	NetPriority=1.0;
 	BestViewYaw = 0.f;

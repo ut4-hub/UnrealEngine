@@ -2163,7 +2163,7 @@ void AUTGameMode::BeginGame()
 		AActor* TestActor = *It;
 		if (TestActor && !TestActor->IsPendingKill() && TestActor->IsA<AUTPlayerState>())
 		{
-			Cast<AUTPlayerState>(TestActor)->StartTime = 0;
+			Cast<AUTPlayerState>(TestActor)->SetStartTime(0);
 			Cast<AUTPlayerState>(TestActor)->bSentLogoutAnalytics = false;
 		}
 	}
@@ -2326,7 +2326,7 @@ void AUTGameMode::AwardXP()
 				UTPS->GiveXP(FNewScoreXP(FMath::Max<int32>(0, FMath::TruncToInt(GetScoreForXP(UTPS)))));
 				if (XPCapPerMin > 0)
 				{
-					UTPS->ClampXP(XPCapPerMin * (((UTGameState->ElapsedTime - PS->StartTime) / 60) + 1));
+					UTPS->ClampXP(XPCapPerMin * (((UTGameState->ElapsedTime - PS->GetStartTime()) / 60) + 1));
 				}
 				if (!bIsQuickMatch && GameSession->MaxPlayers > 2 && (NumPlayers == 1 || NumPlayers < NumBots))
 				{
@@ -3517,7 +3517,7 @@ bool AUTGameMode::HasMatchEnded() const
 
 bool AUTGameMode::IsPlayerIdle(AUTPlayerState* PS)
 {
-	return PS && !PS->bIsABot && !PS->IsOnlyASpectator() && !PS->bOutOfLives && !PS->IsInactive() && (GetWorld()->GetTimeSeconds() - PS->LastActiveTime > IDLE_TIMEOUT_TIME) && HasMatchStarted();
+	return PS && !PS->IsABot() && !PS->IsOnlyASpectator() && !PS->bOutOfLives && !PS->IsInactive() && (GetWorld()->GetTimeSeconds() - PS->LastActiveTime > IDLE_TIMEOUT_TIME) && HasMatchStarted();
 }
 
 /**	I needed to rework the ordering of SetMatchState until it can be corrected in the engine. **/
@@ -3765,13 +3765,13 @@ AUTPlayerState* AUTGameMode::IsThereAWinner_Implementation(bool& bTied)
 	{
 		if ((UTGameState->PlayerArray[PlayerIdx] != NULL) && !UTGameState->PlayerArray[PlayerIdx]->IsOnlyASpectator())
 		{
-			if (BestPlayer == NULL || UTGameState->PlayerArray[PlayerIdx]->Score > BestScore)
+			if (BestPlayer == NULL || UTGameState->PlayerArray[PlayerIdx]->GetScore() > BestScore)
 			{
 				BestPlayer = Cast<AUTPlayerState>(UTGameState->PlayerArray[PlayerIdx]);
-				BestScore = BestPlayer->Score;
+				BestScore = BestPlayer->GetScore();
 				bTied = 0;
 			}
-			else if (UTGameState->PlayerArray[PlayerIdx]->Score == BestScore)
+			else if (UTGameState->PlayerArray[PlayerIdx]->GetScore() == BestScore)
 			{
 				bTied = 1;
 			}
@@ -3784,7 +3784,7 @@ bool AUTGameMode::CheckScore_Implementation(AUTPlayerState* Scorer)
 {
 	if (Scorer != NULL)
 	{
-		if ((GoalScore > 0) && (Scorer->Score >= GoalScore))
+		if ((GoalScore > 0) && (Scorer->GetScore() >= GoalScore))
 		{
 			EndGame(Scorer, FName(TEXT("fraglimit")));
 		}
@@ -3820,7 +3820,7 @@ void AUTGameMode::GenericPlayerInitialization(AController* C)
 		if (C && Cast<AUTPlayerController>(C) && C->PlayerState)
 		{
 			AUTPlayerState* PlayerState = Cast<AUTPlayerState>(C->PlayerState);
-			if (PlayerState && !PlayerState->bIsDemoRecording && !PlayerState->bIsABot)
+			if (PlayerState && !PlayerState->bIsDemoRecording && !PlayerState->IsABot())
 			{
 				LobbyBeacon->UpdatePlayer(this, PlayerState, false);
 			}
@@ -3935,7 +3935,7 @@ void AUTGameMode::SendLogoutAnalytics(AUTPlayerState* PS)
 	if ((PS != nullptr) && !PS->bSentLogoutAnalytics && FUTAnalytics::IsAvailable() && (Cast<AUTPlayerController>(PS->GetOwner()) != nullptr) && (Cast<AUTDemoRecSpectator>(PS->GetOwner()) == nullptr))
 	{
 		PS->bSentLogoutAnalytics = true;
-		float TotalTimeOnline = UTGameState->ElapsedTime - PS->StartTime;
+		float TotalTimeOnline = UTGameState->ElapsedTime - PS->GetStartTime();
 		TArray<FAnalyticsEventAttribute> ParamArray;
 		ParamArray.Add(FAnalyticsEventAttribute(TEXT("ID"), PS->StatsID));
 		ParamArray.Add(FAnalyticsEventAttribute(TEXT("PlayerName"), PS->GetPlayerName()));
@@ -4010,7 +4010,7 @@ void AUTGameMode::Logout(AController* Exiting)
 
 	if (IsGameInstanceServer() && LobbyBeacon)
 	{
-		if ( PS && !PS->bIsABot && !PS->bIsDemoRecording )
+		if ( PS && !PS->IsABot() && !PS->bIsDemoRecording )
 		{
 			LobbyBeacon->UpdatePlayer(this, PS, true);
 		}
@@ -4569,7 +4569,7 @@ void AUTGameMode::UpdateLobbyPlayerList()
 		for (int32 i=0;i<UTGameState->PlayerArray.Num();i++)
 		{
 			AUTPlayerState* PS = Cast<AUTPlayerState>(UTGameState->PlayerArray[i]);
-			if ( PS && !PS->bIsABot && !PS->bIsDemoRecording )
+			if ( PS && !PS->IsABot() && !PS->bIsDemoRecording )
 			{
 				LobbyBeacon->UpdatePlayer(this, PS, false);
 			}
@@ -4789,7 +4789,7 @@ void AUTGameMode::BuildScoreInfo(AUTPlayerState* PlayerState, TSharedPtr<class S
 	NewPlayerInfoLine(LeftPane, NSLOCTEXT("AUTGameMode", "Suicides", "Suicides"), MakeShareable(new TAttributeStat(PlayerState, NAME_Suicides)), StatList);
 	NewPlayerInfoLine(LeftPane, NSLOCTEXT("AUTGameMode", "ScorePM", "Score Per Minute"), MakeShareable(new TAttributeStat(PlayerState, NAME_None, [](const AUTPlayerState* PS, const TAttributeStat* Stat) -> float
 	{
-		return (PS->StartTime < PS->GetWorld()->GetGameState<AUTGameState>()->ElapsedTime) ? PS->Score * 60.f / (PS->GetWorld()->GetGameState<AUTGameState>()->ElapsedTime - PS->StartTime) : 0.f;
+		return (PS->GetStartTime() < PS->GetWorld()->GetGameState<AUTGameState>()->ElapsedTime) ? PS->GetScore() * 60.f / (PS->GetWorld()->GetGameState<AUTGameState>()->ElapsedTime - PS->GetStartTime()) : 0.f;
 	}, TwoDecimal)), StatList);
 	NewPlayerInfoLine(LeftPane, NSLOCTEXT("AUTGameMode", "KDRatio", "K/D Ratio"), MakeShareable(new TAttributeStat(PlayerState, NAME_None, [](const AUTPlayerState* PS, const TAttributeStat* Stat) -> float
 	{
@@ -5340,8 +5340,8 @@ void AUTGameMode::GetRankedTeamInfo(int32 TeamId, FRankedTeamInfo& RankedTeamInf
 		{
 			FRankedTeamMemberInfo RankedMemberInfo;
 			RankedMemberInfo.AccountId = PS->StatsID;
-			RankedMemberInfo.IsBot = PS->bIsABot;
-			if (PS->bIsABot)
+			RankedMemberInfo.IsBot = PS->IsABot();
+			if (PS->IsABot())
 			{
 				RankedMemberInfo.AccountId = PS->GetPlayerName();
 			}
@@ -5357,8 +5357,8 @@ void AUTGameMode::GetRankedTeamInfo(int32 TeamId, FRankedTeamInfo& RankedTeamInf
 		{
 			FRankedTeamMemberInfo RankedMemberInfo;
 			RankedMemberInfo.AccountId = PS->StatsID;
-			RankedMemberInfo.IsBot = PS->bIsABot;
-			if (PS->bIsABot)
+			RankedMemberInfo.IsBot = PS->IsABot();
+			if (PS->IsABot())
 			{
 				RankedMemberInfo.AccountId = PS->GetPlayerName();
 			}

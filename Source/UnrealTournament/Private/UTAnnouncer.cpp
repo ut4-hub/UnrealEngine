@@ -310,7 +310,7 @@ void UUTAnnouncer::RequestReaction()
 /*	for (int32 i = 0; i < UTGameState->PlayerArray.Num(); i++)
 	{
 		AUTPlayerState* PS = Cast<AUTPlayerState>(UTGameState->PlayerArray[i]);
-		if (PS != NULL && PS->bIsABot)
+		if (PS != NULL && PS->IsABot())
 		{
 
 			if (!BestReacter || (!BestReacter->))

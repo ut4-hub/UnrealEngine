@@ -18,6 +18,6 @@ class UNREALTOURNAMENT_API AUTViewPlaceholder : public AActor
 		RootComponent = SceneComponent;
 		RootComponent->Mobility = EComponentMobility::Static;
 
-		bHidden = true;
+		SetHidden(true);
 	}
 };

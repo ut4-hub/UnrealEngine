@@ -288,15 +288,15 @@ AUTPlayerState* UUTTeamScoreboard::FindTopTeamSPMFor(uint8 TeamNum)
 	MemberPS.Sort([](const AUTPlayerState& A, const AUTPlayerState& B) -> bool
 	{
 		float ElapsedTime = A.GetWorld()->GetGameState<AGameState>()->ElapsedTime;
-		if (A.StartTime == ElapsedTime)
+		if (A.GetStartTime() == ElapsedTime)
 		{
 			return false;
 		}
-		if (B.StartTime == ElapsedTime)
+		if (B.GetStartTime() == ElapsedTime)
 		{
 			return true;
 		}
-		return A.GetScore() / (ElapsedTime - A.StartTime) > B.GetScore() / (ElapsedTime - B.StartTime);
+		return A.GetScore() / (ElapsedTime - A.GetStartTime()) > B.GetScore() / (ElapsedTime - B.GetStartTime());
 	});
 	return ((MemberPS.Num() > 0) && (MemberPS[0]->GetScore() > 0.f)) ? MemberPS[0] : NULL;
 }

@@ -323,7 +323,7 @@ void SUTInGameHomePanel::ShowContextMenu(UUTScoreboard* Scoreboard, FVector2D Co
 			}
 		}
 
-		if (!SelectedPlayer->bIsABot)
+		if (!SelectedPlayer->IsABot())
 		{
 			// Add the show player card
 			MenuBox->AddSlot()
@@ -356,7 +356,7 @@ void SUTInGameHomePanel::ShowContextMenu(UUTScoreboard* Scoreboard, FVector2D Co
 		{
 			if (PlayerOwner->PlayerController == nullptr || SelectedPlayer.Get() != PlayerOwner->PlayerController->PlayerState)
 			{
-				if (!SelectedPlayer->bReported && !SelectedPlayer->bIsABot)
+				if (!SelectedPlayer->bReported && !SelectedPlayer->IsABot())
 				{
 					// Report a player
 					MenuBox->AddSlot()
@@ -372,7 +372,7 @@ void SUTInGameHomePanel::ShowContextMenu(UUTScoreboard* Scoreboard, FVector2D Co
 
 				AUTGameState* UTGameState = PlayerOwner->GetWorld()->GetGameState<AUTGameState>();
 
-				if (!SelectedPlayer->bIsABot && SelectedPlayer.Get() != PlayerOwner->PlayerController->PlayerState)
+				if (!SelectedPlayer->IsABot() && SelectedPlayer.Get() != PlayerOwner->PlayerController->PlayerState)
 				{
 					// Mute Player
 					MenuBox->AddSlot()
@@ -400,7 +400,7 @@ void SUTInGameHomePanel::ShowContextMenu(UUTScoreboard* Scoreboard, FVector2D Co
 					]
 				];
 
-				if (!SelectedPlayer->bIsABot && !PlayerOwner->IsAFriend(SelectedPlayer->GetUniqueId()))
+				if (!SelectedPlayer->IsABot() && !PlayerOwner->IsAFriend(SelectedPlayer->GetUniqueId()))
 				{
 					MenuBox->AddSlot()
 					.AutoHeight()
@@ -416,7 +416,7 @@ void SUTInGameHomePanel::ShowContextMenu(UUTScoreboard* Scoreboard, FVector2D Co
 				if (OwnerPlayerState && 
 						!UTGameState->bDisableVoteKick && 
 						!OwnerPlayerState->IsOnlyASpectator() && 
-						!SelectedPlayer->bIsABot &&
+						!SelectedPlayer->IsABot() &&
 						(!UTGameState->bOnlyTeamCanVoteKick || UTGameState->OnSameTeam(OwnerPlayerState, SelectedPlayer.Get()))
 					)
 				{

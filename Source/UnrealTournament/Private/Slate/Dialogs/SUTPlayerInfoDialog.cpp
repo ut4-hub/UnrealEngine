@@ -523,7 +523,7 @@ void SUTPlayerInfoDialog::BuildFriendPanel()
 	{
 		NewFriendStatus = FFriendsStatus::IsYou;
 	}
-	else if (TargetPlayerState->bIsABot)
+	else if (TargetPlayerState->IsABot())
 	{
 		NewFriendStatus = FFriendsStatus::IsBot;
 	}
