@@ -14,6 +14,7 @@
 #include "Runtime/PakFile/Public/IPlatformFilePak.h"
 #include "Misc/NetworkVersion.h"
 #include "AssetRegistry/ARFilter.h"
+#include "MaterialDomain.h" // MD_Surface moved here in 5.x
 #include "Runtime/Launch/Resources/Version.h"
 
 #if WITH_PROFILE
@@ -193,13 +194,13 @@ UMeshComponent* CreateCustomDepthOutlineMesh(UMeshComponent* Archetype, AActor* 
 		CustomDepthMesh->SetMaterial(i, UMaterial::GetDefaultMaterial(MD_Surface));
 	}
 	CustomDepthMesh->BoundsScale = 15000.f;
-	CustomDepthMesh->bVisible = true;
-	CustomDepthMesh->bHiddenInGame = false;
+	CustomDepthMesh->SetVisibility(true);
+	CustomDepthMesh->SetHiddenInGame(false);
 	CustomDepthMesh->bRenderInMainPass = false;
 	CustomDepthMesh->bRenderCustomDepth = true;
 	CustomDepthMesh->AttachToComponent(Archetype, FAttachmentTransformRules::SnapToTargetNotIncludingScale);
-	CustomDepthMesh->RelativeLocation = FVector::ZeroVector;
-	CustomDepthMesh->RelativeRotation = FRotator::ZeroRotator;
+	CustomDepthMesh->SetRelativeLocation_Direct(FVector::ZeroVector);
+	CustomDepthMesh->SetRelativeRotation_Direct(FRotator::ZeroRotator);
 	CustomDepthMesh->SetRelativeScale3D_Direct(FVector(1.0f, 1.0f, 1.0f));
 	return CustomDepthMesh;
 }
@@ -237,10 +238,10 @@ static TMap<FName, FString> HackedEntitlementTable = []()
 
 FString GetRequiredEntitlementFromAsset(const FAssetData& Asset)
 {
-	const FString* ReqEntitlementId = Asset.TagsAndValues.Find(TEXT("Entitlement"));
-	if (ReqEntitlementId != NULL && !ReqEntitlementId->IsEmpty())
+	const FAssetTagValueRef ReqEntitlementTag = Asset.TagsAndValues.FindTag(FName(TEXT("Entitlement")));
+	if (ReqEntitlementTag.IsSet() && !ReqEntitlementTag.AsString().IsEmpty())
 	{
-		return *ReqEntitlementId;
+		return ReqEntitlementTag.AsString();
 	}
 	else
 	{
@@ -443,16 +444,16 @@ void GetAllAssetData(UClass* BaseClass, TArray<FAssetData>& AssetList, bool bReq
 			}
 			else
 			{
-				const FString* ReqAchievement = AssetList[i].TagsAndValues.Find(FName(TEXT("RequiredAchievement")));
-				if (ReqAchievement != NULL && !LocallyHasAchievement(**ReqAchievement))
+				const FAssetTagValueRef ReqAchievementTag = AssetList[i].TagsAndValues.FindTag(FName(TEXT("RequiredAchievement")));
+				if (ReqAchievementTag.IsSet() && !LocallyHasAchievement(*ReqAchievementTag.AsString()))
 				{
 					UE_LOG(UT, Verbose, TEXT("Don't have achievement for %s"), *AssetList[i].AssetName.ToString());
 					AssetList.RemoveAt(i);
 				}
 				else
 				{
-					const FString* NeedsItem = AssetList[i].TagsAndValues.Find(FName(TEXT("bRequiresItem")));
-					if (NeedsItem != NULL && NeedsItem->ToBool() && !LocallyOwnsItemFor(AssetList[i].ObjectPath.ToString()))
+					const FAssetTagValueRef NeedsItemTag = AssetList[i].TagsAndValues.FindTag(FName(TEXT("bRequiresItem")));
+					if (NeedsItemTag.IsSet() && NeedsItemTag.AsString().ToBool() && !LocallyOwnsItemFor(AssetList[i].GetObjectPathString()))
 					{
 						AssetList.RemoveAt(i);
 					}
@@ -521,10 +522,12 @@ void GetAllBlueprintAssetData(UClass* BaseClass, TArray<FAssetData>& AssetList, 
 		// first pass: determine the inheritance that we can trivially verify are the correct class because their parent is in memory
 		for (int32 i = 0; i < LocalAssetList.Num(); i++)
 		{
-			const FString* LoadedParentClass = LocalAssetList[i].TagsAndValues.Find("ParentClass");
+			const FAssetTagValueRef LoadedParentClassTag = LocalAssetList[i].TagsAndValues.FindTag(FName(TEXT("ParentClass")));
+			const FString LoadedParentClassStr = LoadedParentClassTag.IsSet() ? LoadedParentClassTag.AsString() : FString();
+			const FString* LoadedParentClass = LoadedParentClassTag.IsSet() ? &LoadedParentClassStr : nullptr;
 			if (LoadedParentClass != NULL && !LoadedParentClass->IsEmpty())
 			{
-				UClass* Class = FindObject<UClass>(ANY_PACKAGE, **LoadedParentClass);
+				UClass* Class = FindObject<UClass>(nullptr, **LoadedParentClass); // full path lookup; ANY_PACKAGE removed
 				if (Class == NULL)
 				{
 					// apparently you have to 'load' native classes once for FindObject() to reach them
@@ -545,10 +548,10 @@ void GetAllBlueprintAssetData(UClass* BaseClass, TArray<FAssetData>& AssetList, 
 					if (Class->IsChildOf(BaseClass))
 					{
 						AssetList.Add(LocalAssetList[i]);
-						const FString* GenClassPath = LocalAssetList[i].TagsAndValues.Find("GeneratedClass");
-						if (GenClassPath != NULL)
+						const FAssetTagValueRef GenClassTag = LocalAssetList[i].TagsAndValues.FindTag(FName(TEXT("GeneratedClass")));
+						if (GenClassTag.IsSet())
 						{
-							UnloadedBaseClassPaths.Add(*GenClassPath);
+							UnloadedBaseClassPaths.Add(GenClassTag.AsString());
 						}
 					}
 					LocalAssetList.RemoveAt(i);
@@ -570,13 +573,14 @@ void GetAllBlueprintAssetData(UClass* BaseClass, TArray<FAssetData>& AssetList, 
 			bFoundAny = false;
 			for (int32 i = 0; i < LocalAssetList.Num(); i++)
 			{
-				if (UnloadedBaseClassPaths.Find(*LocalAssetList[i].TagsAndValues.Find("ParentClass")))
+				const FAssetTagValueRef ParentClassTag = LocalAssetList[i].TagsAndValues.FindTag(FName(TEXT("ParentClass")));
+				if (ParentClassTag.IsSet() && UnloadedBaseClassPaths.Find(ParentClassTag.AsString()))
 				{
 					AssetList.Add(LocalAssetList[i]);
-					const FString* GenClassPath = LocalAssetList[i].TagsAndValues.Find("GeneratedClass");
-					if (GenClassPath != NULL)
+					const FAssetTagValueRef GenClassTag2 = LocalAssetList[i].TagsAndValues.FindTag(FName(TEXT("GeneratedClass")));
+					if (GenClassTag2.IsSet())
 					{
-						UnloadedBaseClassPaths.Add(*GenClassPath);
+						UnloadedBaseClassPaths.Add(GenClassTag2.AsString());
 					}
 					LocalAssetList.RemoveAt(i);
 					i--;
@@ -597,16 +601,16 @@ void GetAllBlueprintAssetData(UClass* BaseClass, TArray<FAssetData>& AssetList, 
 			}
 			else
 			{
-				const FString* ReqAchievement = AssetList[i].TagsAndValues.Find(FName(TEXT("RequiredAchievement")));
-				if (ReqAchievement != NULL && !LocallyHasAchievement(**ReqAchievement))
+				const FAssetTagValueRef ReqAchievementTag = AssetList[i].TagsAndValues.FindTag(FName(TEXT("RequiredAchievement")));
+				if (ReqAchievementTag.IsSet() && !LocallyHasAchievement(*ReqAchievementTag.AsString()))
 				{
 					UE_LOG(UT, Verbose, TEXT("Don't have achievement for %s"), *AssetList[i].AssetName.ToString());
 					AssetList.RemoveAt(i);
 				}
 				else
 				{
-					const FString* NeedsItem = AssetList[i].TagsAndValues.Find(FName(TEXT("bRequiresItem")));
-					if (NeedsItem != NULL && NeedsItem->ToBool() && !LocallyOwnsItemFor(AssetList[i].ObjectPath.ToString()))
+					const FAssetTagValueRef NeedsItemTag = AssetList[i].TagsAndValues.FindTag(FName(TEXT("bRequiresItem")));
+					if (NeedsItemTag.IsSet() && NeedsItemTag.AsString().ToBool() && !LocallyOwnsItemFor(AssetList[i].GetObjectPathString()))
 					{
 						AssetList.RemoveAt(i);
 					}
@@ -626,11 +630,11 @@ FString GetModPakFilenameFromPkg(const FString& PkgName)
 	else
 	{
 		FString Filename;
-		if (FPackageName::DoesPackageExist(PkgName, NULL, &Filename))
+		if (FPackageName::DoesPackageExist(PkgName, &Filename))
 		{
-			FPakFile* Pak = NULL;
-			PakFileMgr->FindFileInPakFiles(*Filename, &Pak);
-			return (Pak != NULL && !FPaths::GetBaseFilename(Pak->GetFilename()).StartsWith(TEXT("unrealtournament-"))) ? Pak->GetFilename() : FString();
+			TRefCountPtr<FPakFile> Pak;
+			PakFileMgr->FindFileInPakFiles(*Filename, &Pak); // TRefCountPtr out-param (IPlatformFilePak.h:2281)
+			return (Pak.IsValid() && !FPaths::GetBaseFilename(Pak->GetFilename()).StartsWith(TEXT("unrealtournament-"))) ? Pak->GetFilename() : FString();
 		}
 		else
 		{
