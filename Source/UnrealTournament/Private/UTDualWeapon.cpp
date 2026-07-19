@@ -339,7 +339,7 @@ void AUTDualWeapon::UpdateWeaponHand()
 	Super::UpdateWeaponHand();
 	if (bDualWeaponMode)
 	{
-		LeftMesh->SetRelativeLocationAndRotation(GetClass()->GetDefaultObject<AUTDualWeapon>()->LeftMesh->GetRelativeLocation(), GetClass()->GetDefaultObject<AUTDualWeapon>()->LeftMesh->RelativeRotation);
+		LeftMesh->SetRelativeLocationAndRotation(GetClass()->GetDefaultObject<AUTDualWeapon>()->LeftMesh->GetRelativeLocation(), GetClass()->GetDefaultObject<AUTDualWeapon>()->LeftMesh->GetRelativeRotation());
 	}
 }
 

@@ -19,6 +19,7 @@
 #include "UTShowdownStatusMessage.h"
 #include "UTFirstBloodMessage.h"
 #include "UTMutator.h"
+#include "Engine/PawnIterator.h"
 
 AUTTeamShowdownGame::AUTTeamShowdownGame(const FObjectInitializer& OI)
 	: Super(OI)

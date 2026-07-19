@@ -73,8 +73,8 @@ void AUTDMGameMode::PrepareRankedMatchResultGameCustom(FRankedMatchResult& Match
 		{
 			FRankedTeamMemberInfo RankedMemberInfo;
 			RankedMemberInfo.AccountId = PS->StatsID;
-			RankedMemberInfo.IsBot = PS->bIsABot;
-			if (PS->bIsABot)
+			RankedMemberInfo.IsBot = PS->IsABot();
+			if (PS->IsABot())
 			{
 				RankedMemberInfo.AccountId = PS->GetPlayerName();
 			}
@@ -91,8 +91,8 @@ void AUTDMGameMode::PrepareRankedMatchResultGameCustom(FRankedMatchResult& Match
 		{
 			FRankedTeamMemberInfo RankedMemberInfo;
 			RankedMemberInfo.AccountId = PS->StatsID;
-			RankedMemberInfo.IsBot = PS->bIsABot;
-			if (PS->bIsABot)
+			RankedMemberInfo.IsBot = PS->IsABot();
+			if (PS->IsABot())
 			{
 				RankedMemberInfo.AccountId = PS->GetPlayerName();
 			}

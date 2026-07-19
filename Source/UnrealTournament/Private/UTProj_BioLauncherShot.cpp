@@ -166,8 +166,8 @@ void AUTProj_BioLauncherShot::SpawnWebEffects()
 			const FVector Dir = HitLoc - MyLoc;
 			WebMesh->SetCollisionProfileName(TEXT("NoCollision"));
 			WebMesh->SetStaticMesh(WebStringMesh);
-			WebMesh->RelativeRotation = Dir.Rotation();
-			WebMesh->RelativeRotation.Roll += 360.0f * FMath::FRand();
+			WebMesh->SetRelativeRotation_Direct(Dir.Rotation());
+			WebMesh->GetRelativeRotation().Roll += 360.0f * FMath::FRand();
 			WebMesh->bAbsoluteRotation = true;
 			WebMesh->RelativeScale3D.X = Dir.Size() / 190.0f; // TODO: probably should use content bounds
 			WebMesh->bAbsoluteScale = true;

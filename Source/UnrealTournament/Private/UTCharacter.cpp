@@ -51,6 +51,8 @@
 #include "UTJumpBoots.h"
 #include "UTBotCharacter.h"
 #include "Engine/DamageEvents.h"
+#include "Engine/PawnIterator.h"
+#include "Engine/OverlapResult.h"
 
 static FName NAME_HatSocket(TEXT("HatSocket"));
 
@@ -1880,7 +1882,7 @@ void AUTCharacter::StopRagdoll()
 	UTCharacterMovement->PendingLaunchVelocity = FVector::ZeroVector;
 
 	GetCapsuleComponent()->DetachFromComponent(FDetachmentTransformRules::KeepWorldTransform);
-	FRotator FixedRotation = GetCapsuleComponent()->RelativeRotation;
+	FRotator FixedRotation = GetCapsuleComponent()->GetRelativeRotation();
 	FixedRotation.Pitch = FixedRotation.Roll = 0.0f;
 	if (Controller != NULL)
 	{
@@ -1933,7 +1935,7 @@ void AUTCharacter::StopRagdoll()
 			}
 
 			const USkeletalMeshComponent* DefaultMesh = GetClass()->GetDefaultObject<AUTCharacter>()->GetMesh();
-			FTransform RelativeTransform(DefaultMesh->RelativeRotation, DefaultMesh->RelativeLocation, DefaultMesh->RelativeScale3D);
+			FTransform RelativeTransform(DefaultMesh->GetRelativeRotation(), DefaultMesh->GetRelativeLocation(), DefaultMesh->RelativeScale3D);
 			GetMesh()->SetWorldTransform(RelativeTransform * GetCapsuleComponent()->GetComponentTransform(), false, nullptr, ETeleportType::TeleportPhysics);
 
 			if (RagdollRecoveryMontage)

@@ -34,6 +34,7 @@
 #include "UTDemoRecSpectator.h"
 #include "UTGameVolume.h"
 #include "UserActivityTracking.h"
+#include "Engine/PawnIterator.h"
 
 AUTGameState::AUTGameState(const class FObjectInitializer& ObjectInitializer)
 : Super(ObjectInitializer)
@@ -1597,7 +1598,7 @@ bool AUTGameState::VoteForTempBan(AUTPlayerState* BadGuy, AUTPlayerState* Voter)
 		int32 NumPlayers = 0;
 		for (int32 i = 0; i <PlayerArray.Num(); i++)
 		{
-			if (!PlayerArray[i]->bIsSpectator && !PlayerArray[i]->IsOnlyASpectator() && !PlayerArray[i]->bIsABot)
+			if (!PlayerArray[i]->bIsSpectator && !PlayerArray[i]->IsOnlyASpectator() && !PlayerArray[i]->IsABot())
 			{
 				if (!bOnlyTeamCanVoteKick || OnSameTeam(BadGuy, PlayerArray[i]))
 				{
@@ -1893,7 +1894,7 @@ bool AUTGameState::AreAllPlayersReady()
 		for (int32 i = 0; i < PlayerArray.Num(); i++)
 		{
 			AUTPlayerState* PS = Cast<AUTPlayerState>(PlayerArray[i]);
-			if (PS != NULL && !PS->IsOnlyASpectator() && !PS->bIsWarmingUp && !PS->bIsInactive && !PS->bIsABot)
+			if (PS != NULL && !PS->IsOnlyASpectator() && !PS->bIsWarmingUp && !PS->bIsInactive && !PS->IsABot())
 			{
 				return false;
 			}
@@ -1971,7 +1972,7 @@ void AUTGameState::UpdateHighlights_Implementation()
 		{
 			int32 TeamIndex = PS->Team ? PS->Team->TeamIndex : 0;
 
-			if (PS->Score > (TopScorer[TeamIndex] ? TopScorer[TeamIndex]->Score : 0))
+			if (PS->GetScore() > (TopScorer[TeamIndex] ? TopScorer[TeamIndex]->GetScore() : 0))
 			{
 				TopScorer[TeamIndex] = PS;
 			}

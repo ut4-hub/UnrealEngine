@@ -875,10 +875,10 @@ void AUTRallyPoint::DrawChargingThermometer(APlayerController* PC, UCanvas* Canv
 		UTexture* Texture = UTPC->MyUTHUD->HUDAtlas;
 		float DistanceScaling = 1.f;
 
-		float U = 127.f / Texture->Resource->GetSizeX();
-		float V = 641.f / Texture->Resource->GetSizeY();
-		float UL = U + (Width*ChargePct / Texture->Resource->GetSizeX());
-		float VL = V + (Height / Texture->Resource->GetSizeY());
+		float U = 127.f / Texture->GetResource()->GetSizeX();
+		float V = 641.f / Texture->GetResource()->GetSizeY();
+		float UL = U + (Width*ChargePct / Texture->GetResource()->GetSizeX());
+		float VL = V + (Height / Texture->GetResource()->GetSizeY());
 		FVector2D RenderPos = FVector2D(0.5f*Canvas->ClipX - (0.5f*Width), 0.4f*Canvas->ClipY - (0.5f*Height));
 		if (!bFixedPosition)
 		{
@@ -896,14 +896,14 @@ void AUTRallyPoint::DrawChargingThermometer(APlayerController* PC, UCanvas* Canv
 		FLinearColor DrawColor = FLinearColor::White;
 		DrawColor.A = 0.8f;
 
-		FCanvasTileItem ImageItem(RenderPos, Texture->Resource, DistanceScaling*FVector2D(Width*ChargePct, Height), FVector2D(U, V), FVector2D(UL, VL), DrawColor);
+		FCanvasTileItem ImageItem(RenderPos, Texture->GetResource(), DistanceScaling*FVector2D(Width*ChargePct, Height), FVector2D(U, V), FVector2D(UL, VL), DrawColor);
 		ImageItem.BlendMode = ESimpleElementBlendMode::SE_BLEND_Translucent;
 		Canvas->DrawItem(ImageItem);
 
-		V = 612.f / Texture->Resource->GetSizeY();
-		UL = U + (Width / Texture->Resource->GetSizeX());
-		VL = V + (Height / Texture->Resource->GetSizeY());
-		FCanvasTileItem ImageItemB(RenderPos, Texture->Resource, DistanceScaling*FVector2D(Width, Height), FVector2D(U, V), FVector2D(UL, VL), DrawColor);
+		V = 612.f / Texture->GetResource()->GetSizeY();
+		UL = U + (Width / Texture->GetResource()->GetSizeX());
+		VL = V + (Height / Texture->GetResource()->GetSizeY());
+		FCanvasTileItem ImageItemB(RenderPos, Texture->GetResource(), DistanceScaling*FVector2D(Width, Height), FVector2D(U, V), FVector2D(UL, VL), DrawColor);
 		ImageItemB.BlendMode = ESimpleElementBlendMode::SE_BLEND_Translucent;
 		Canvas->DrawItem(ImageItemB);
 	}

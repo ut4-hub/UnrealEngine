@@ -419,9 +419,9 @@ void UUTKillcamPlayback::OnKillcamReady(bool bWasSuccessful, FNetworkGUID InKill
 
 	//	SpecController->SetSpectatorCameraType(ESpectatorCameraType::Chase);
 		APawn* KillcamPawn = Cast<APawn>(KillcamActor);
-		if (KillcamPawn && KillcamPawn->PlayerState)
+		if (KillcamPawn && KillcamPawn->GetPlayerState<APlayerState>())
 		{
-			UE_LOG(LogUTKillcam, Log, TEXT("Killcam viewing %s"), *KillcamPawn->PlayerState->GetPlayerName());
+			UE_LOG(LogUTKillcam, Log, TEXT("Killcam viewing %s"), *KillcamPawn->GetPlayerState<APlayerState>()->GetPlayerName());
 		}
 		SpecController->ViewPawn(KillcamPawn);
 		// Weapon isn't replicated so first person view doesn't have a class to spawn for first person visuals
@@ -464,7 +464,7 @@ void UUTKillcamPlayback::OnCoolMomentCamReady(bool bWasSuccessful, FUniqueNetIdR
 	APlayerState* PS = nullptr;
 	for (int32 i = 0; i < KillcamWorld->GetGameState()->PlayerArray.Num(); i++)
 	{
-		if (KillcamWorld->GetGameState()->PlayerArray[i]->UniqueId == InCoolMomentViewTargetNetId)
+		if (KillcamWorld->GetGameState()->PlayerArray[i]->GetUniqueId() == InCoolMomentViewTargetNetId)
 		{
 			PS = KillcamWorld->GetGameState()->PlayerArray[i];
 		}

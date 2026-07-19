@@ -390,14 +390,14 @@ void AUTProjectile::BeginFakeProjectileSynch(AUTProjectile* InFakeProjectile)
 
 	if (bMoveFakeToReplicatedPos)
 	{
-		MyFakeProjectile->ReplicatedMovement.Location = GetActorLocation();
-		MyFakeProjectile->ReplicatedMovement.Rotation = GetActorRotation();
+		MyFakeProjectile->GetReplicatedMovement().Location = GetActorLocation();
+		MyFakeProjectile->GetReplicatedMovement().Rotation = GetActorRotation();
 		MyFakeProjectile->PostNetReceiveLocationAndRotation();
 	}
 	else
 	{
-		ReplicatedMovement.Location = MyFakeProjectile->GetActorLocation();
-		ReplicatedMovement.Rotation = MyFakeProjectile->GetActorRotation();
+		GetReplicatedMovement().Location = MyFakeProjectile->GetActorLocation();
+		GetReplicatedMovement().Rotation = MyFakeProjectile->GetActorRotation();
 		PostNetReceiveLocationAndRotation();
 	}
 	AUTPlayerController* MyPlayer = Cast<AUTPlayerController>(InstigatorController ? InstigatorController : GEngine->GetFirstLocalPlayerController(GetWorld()));
@@ -577,12 +577,12 @@ void AUTProjectile::OnRep_UTProjReplicatedMovement()
 	if (GetLocalRole() == ROLE_SimulatedProxy)
 	{
 		//ReplicatedAccel = UTReplicatedMovement.Acceleration;
-		ReplicatedMovement.Location = UTProjReplicatedMovement.Location;
-		ReplicatedMovement.Rotation = UTProjReplicatedMovement.Rotation;
-		ReplicatedMovement.LinearVelocity = UTProjReplicatedMovement.LinearVelocity;
-		ReplicatedMovement.AngularVelocity = FVector(0.f);
-		ReplicatedMovement.bSimulatedPhysicSleep = false;
-		ReplicatedMovement.bRepPhysics = false;
+		GetReplicatedMovement().Location = UTProjReplicatedMovement.Location;
+		GetReplicatedMovement().Rotation = UTProjReplicatedMovement.Rotation;
+		GetReplicatedMovement().LinearVelocity = UTProjReplicatedMovement.LinearVelocity;
+		GetReplicatedMovement().AngularVelocity = FVector(0.f);
+		GetReplicatedMovement().bSimulatedPhysicSleep = false;
+		GetReplicatedMovement().bRepPhysics = false;
 
 		OnRep_ReplicatedMovement();
 	}
@@ -593,7 +593,7 @@ void AUTProjectile::PostNetReceiveLocationAndRotation()
 	if (!bMoveFakeToReplicatedPos && MyFakeProjectile)
 	{
 		// use fake proj position
-		ReplicatedMovement.Location = MyFakeProjectile->GetActorLocation();
+		GetReplicatedMovement().Location = MyFakeProjectile->GetActorLocation();
 		ReplicatedMovement.Rotation = MyFakeProjectile->GetActorRotation();
 	}
 	Super::PostNetReceiveLocationAndRotation();

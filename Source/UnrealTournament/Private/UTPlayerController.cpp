@@ -62,6 +62,7 @@
 #include "UTVoiceChatTokenFeature.h"
 #include "UTPerTeamHiddenActor.h"
 #include "Engine/DamageEvents.h"
+#include "Engine/PawnIterator.h"
 
 static TAutoConsoleVariable<float> CVarUTKillcamStartDelay(
 	TEXT("UT.KillcamStartDelay"),
@@ -1412,12 +1413,12 @@ void AUTPlayerController::ViewClosestVisiblePlayer()
 	for (FConstPawnIterator It = GetWorld()->GetPawnIterator(); It; ++It)
 	{
 		AUTCharacter *UTChar = Cast<AUTCharacter>(*It);
-		if (UTChar && (UTChar->Health > 0) && Cast<AUTPlayerState>(UTChar->PlayerState) && (GetWorld()->GetTimeSeconds() - UTChar->GetLastRenderTime() < 0.1f))
+		if (UTChar && (UTChar->Health > 0) && Cast<AUTPlayerState>(UTChar->GetPlayerState<APlayerState>()) && (GetWorld()->GetTimeSeconds() - UTChar->GetLastRenderTime() < 0.1f))
 		{
 			float NewDist = (UTChar->GetActorLocation() - GetViewTarget()->GetActorLocation()).Size();
 			if (!BestChar || (NewDist < BestDist))
 			{
-				BestChar = Cast<AUTPlayerState>(UTChar->PlayerState);
+				BestChar = Cast<AUTPlayerState>(UTChar->GetPlayerState<APlayerState>());
 				BestDist = NewDist;
 			}
 		}
@@ -1508,7 +1509,7 @@ void AUTPlayerController::ViewProjectile()
 				APawn* PawnIter = Iterator->Get();
 				if (PawnIter != nullptr)
 				{
-					AUTPlayerState* PS = Cast<AUTPlayerState>(PawnIter->PlayerState);
+					AUTPlayerState* PS = Cast<AUTPlayerState>(PawnIter->GetPlayerState<APlayerState>());
 					if (PS && PS->SpectatingID == LastSpectatedPlayerId)
 					{
 						bAutoCam = false;
@@ -1532,7 +1533,7 @@ void AUTPlayerController::ViewProjectile()
 				}
 				if (ViewedCharacter)
 				{
-					AUTPlayerState* PS = Cast<AUTPlayerState>(ViewedCharacter->PlayerState);
+					AUTPlayerState* PS = Cast<AUTPlayerState>(ViewedCharacter->GetPlayerState<APlayerState>());
 					if (PS)
 					{
 						LastSpectatedPlayerId = PS->SpectatingID;
@@ -1594,7 +1595,7 @@ void AUTPlayerController::TogglePlayerInfo()
 			APawn* PawnViewTarget = Cast<APawn>(GetViewTarget());
 			if (PawnViewTarget)
 			{
-				PS = Cast<AUTPlayerState>(PawnViewTarget->PlayerState);
+				PS = Cast<AUTPlayerState>(PawnViewTarget->GetPlayerState<APlayerState>());
 			}
 		}
 

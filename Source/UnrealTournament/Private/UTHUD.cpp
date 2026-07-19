@@ -37,6 +37,7 @@
 #include "UTFlagRunGameState.h"
 #include "UTHUDWidgetAnnouncements.h"
 #include "SUTWindowBase.h"
+#include "Engine/PawnIterator.h"
 
 static FName NAME_Intensity(TEXT("Intensity"));
 
@@ -1170,7 +1171,7 @@ void AUTHUD::DrawDamageIndicators()
 			float Size = 384 * (Canvas->ClipY / 720.0f);
 			float Half = Size * 0.5f;
 
-			FCanvasTileItem ImageItem(FVector2D((Canvas->ClipX * 0.5f) - Half, (Canvas->ClipY * 0.5f) - Half), DamageIndicatorTexture->Resource, FVector2D(Size, Size), FVector2D(0.f,0.f), FVector2D(1.f,1.f), DrawColor);
+			FCanvasTileItem ImageItem(FVector2D((Canvas->ClipX * 0.5f) - Half, (Canvas->ClipY * 0.5f) - Half), DamageIndicatorTexture->GetResource(), FVector2D(Size, Size), FVector2D(0.f,0.f), FVector2D(1.f,1.f), DrawColor);
 			float AngleAdjust = (DamageIndicators[i].bCausedByWorld || !UTC) ? 0 : UTC->GetActorRotation().Yaw;
 			ImageItem.Rotation = FRotator(0.f,DamageIndicators[i].RotationAngle - AngleAdjust,0.f);
 			ImageItem.PivotPoint = FVector2D(0.5f,0.5f);
@@ -1352,7 +1353,7 @@ void AUTHUD::CalcStanding()
 			CurrentPlayerSpread = MyPS->GetScore() - Leaderboard[MyIndex+1]->GetScore();
 		}
 
-		if ( Leaderboard.Num() > 0 && Leaderboard[0]->Score == MyPS->Score && Leaderboard[0] != MyPS)
+		if ( Leaderboard.Num() > 0 && Leaderboard[0]->GetScore() == MyPS->GetScore() && Leaderboard[0] != MyPS)
 		{
 			// Bubble this player to the top
 			Leaderboard.Remove(MyPS);
@@ -1418,7 +1419,7 @@ UTexture2D* AUTHUD::ResolveFlag(AUTPlayerState* PS, FTextureUVs& UV)
 		FName FlagName = PS->CountryFlag;
 		if (FlagName == NAME_None)
 		{
-			if (PS->bIsABot)
+			if (PS->IsABot())
 			{
 				if (PS->Team)
 				{
@@ -1535,7 +1536,7 @@ void AUTHUD::UpdateMinimapTexture(UCanvas* C, int32 Width, int32 Height)
 					}
 					if (!bInWater)
 					{
-						FCanvasTriangleItem Item(FVector2D(Verts[0]), FVector2D(Verts[1]), FVector2D(Verts[2]), C->DefaultTexture->Resource);
+						FCanvasTriangleItem Item(FVector2D(Verts[0]), FVector2D(Verts[1]), FVector2D(Verts[2]), C->DefaultTexture->GetResource());
 						C->DrawItem(Item);
 					}
 				}
@@ -1769,7 +1770,7 @@ void AUTHUD::DrawMinimapSpectatorIcons()
 			if (UTChar)
 			{
 				// draw team colored dot at location
-				AUTPlayerState* PS = Cast<AUTPlayerState>(UTChar->PlayerState);
+				AUTPlayerState* PS = Cast<AUTPlayerState>(UTChar->GetPlayerState<APlayerState>());
 				if (!PS || !UTPlayerOwner->UTPlayerState || (bOnlyShowTeammates && !PS->IsOnlyASpectator() && (PS != UTPlayerOwner->UTPlayerState) && (!PS->Team || (PS->Team != UTPlayerOwner->UTPlayerState->Team)) && !PS->bSpecialPlayer))
 				{
 					continue;
@@ -1856,19 +1857,19 @@ void AUTHUD::DrawMinimapIcon(UTexture2D* Texture, FVector2D Pos, FVector2D DrawS
 	float Height = DrawSize.X * RenderScale;
 	float Width = DrawSize.Y * RenderScale;
 	FVector2D RenderPos = FVector2D(Pos.X - (Width * 0.5f), Pos.Y - (Height * 0.5f));
-	float U = UV.X / Texture->Resource->GetSizeX();
-	float V = UV.Y / Texture->Resource->GetSizeY();;
-	float UL = U + (UVL.X / Texture->Resource->GetSizeX());
-	float VL = V + (UVL.Y / Texture->Resource->GetSizeY());
+	float U = UV.X / Texture->GetResource()->GetSizeX();
+	float V = UV.Y / Texture->GetResource()->GetSizeY();;
+	float UL = U + (UVL.X / Texture->GetResource()->GetSizeX());
+	float VL = V + (UVL.Y / Texture->GetResource()->GetSizeY());
 	if (bDropShadow)
 	{
-		FCanvasTileItem ImageItemShadow(FVector2D(RenderPos.X - 1.f, RenderPos.Y - 1.f), Texture->Resource, FVector2D(Width, Height), FVector2D(U, V), FVector2D(UL, VL), FLinearColor::Black);
+		FCanvasTileItem ImageItemShadow(FVector2D(RenderPos.X - 1.f, RenderPos.Y - 1.f), Texture->GetResource(), FVector2D(Width, Height), FVector2D(U, V), FVector2D(UL, VL), FLinearColor::Black);
 		ImageItemShadow.Rotation = FRotator(0.f, 0.f, 0.f);
 		ImageItemShadow.PivotPoint = FVector2D(0.f, 0.f);
 		ImageItemShadow.BlendMode = ESimpleElementBlendMode::SE_BLEND_Translucent;
 		Canvas->DrawItem(ImageItemShadow);
 	}
-	FCanvasTileItem ImageItem(RenderPos, Texture->Resource, FVector2D(Width, Height), FVector2D(U, V), FVector2D(UL, VL), DrawColor);
+	FCanvasTileItem ImageItem(RenderPos, Texture->GetResource(), FVector2D(Width, Height), FVector2D(U, V), FVector2D(UL, VL), DrawColor);
 	ImageItem.Rotation = FRotator(0.f, 0.f, 0.f);
 	ImageItem.PivotPoint = FVector2D(0.f, 0.f);
 	ImageItem.BlendMode = ESimpleElementBlendMode::SE_BLEND_Translucent;

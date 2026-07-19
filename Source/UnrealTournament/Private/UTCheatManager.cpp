@@ -50,6 +50,7 @@
 #if WITH_PROFILE
 #include "OnlineSubsystemMcp.h"
 #include "GameServiceMcp.h"
+#include "Engine/PawnIterator.h"
 #endif
 
 UUTCheatManager::UUTCheatManager(const class FObjectInitializer& ObjectInitializer)

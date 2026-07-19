@@ -27,6 +27,7 @@
 #if !UE_SERVER && WITH_EDITOR
 #include "Widgets/Notifications/SNotificationList.h"
 #include "Framework/Notifications/NotificationManager.h"
+#include "Engine/OverlapResult.h"
 #endif
 
 void DrawDebugRoute(UWorld* World, APawn* QueryPawn, const TArray<FRouteCacheItem>& Route)

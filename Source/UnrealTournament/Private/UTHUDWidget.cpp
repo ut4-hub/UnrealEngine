@@ -238,10 +238,10 @@ void FUTCanvasTextItem::UTDrawStringInternal(class FCanvas* InCanvas, const FVec
 			(Tex = Font->Textures[Char.TextureIndex]) != nullptr &&
 			Tex->GetResource() != nullptr)
 		{
-			if (LastTexture != Tex->Resource || BatchedElements == NULL)
+			if (LastTexture != Tex->GetResource() || BatchedElements == NULL)
 			{
 				FBatchedElementParameters* TempBatchedElementParameters = NULL;
-				BatchedElements = InCanvas->GetBatchedElements(FCanvas::ET_Triangle, TempBatchedElementParameters, Tex->Resource, BlendMode, FontRenderInfo.GlowInfo);
+				BatchedElements = InCanvas->GetBatchedElements(FCanvas::ET_Triangle, TempBatchedElementParameters, Tex->GetResource(), BlendMode, FontRenderInfo.GlowInfo);
 				check(BatchedElements != NULL);
 				// trade-off between memory and performance by pre-allocating more reserved space 
 				// for the triangles/vertices of the batched elements used to render the text tiles
@@ -252,7 +252,7 @@ void FUTCanvasTextItem::UTDrawStringInternal(class FCanvas* InCanvas, const FVec
 				InvTextureSize.X = 1.0f / (float)ImportedTextureSize.X;
 				InvTextureSize.Y = 1.0f / (float)ImportedTextureSize.Y;
 			}
-			LastTexture = Tex->Resource;
+			LastTexture = Tex->GetResource();
 
 			const float X = CurrentPos.X + DrawPos.X - ExtraXSpace * Scale.X;
 			const float Y = CurrentPos.Y + DrawPos.Y + (Char.VerticalOffset - ExtraYSpace) * Scale.Y;
@@ -290,8 +290,8 @@ void FUTCanvasTextItem::UTDrawStringInternal(class FCanvas* InCanvas, const FVec
 				InColour,
 				HitProxyId);
 
-			BatchedElements->AddTriangle(V00, V10, V11, Tex->Resource, BlendMode, FontRenderInfo.GlowInfo);
-			BatchedElements->AddTriangle(V00, V11, V01, Tex->Resource, BlendMode, FontRenderInfo.GlowInfo);
+			BatchedElements->AddTriangle(V00, V10, V11, Tex->GetResource(), BlendMode, FontRenderInfo.GlowInfo);
+			BatchedElements->AddTriangle(V00, V11, V01, Tex->GetResource(), BlendMode, FontRenderInfo.GlowInfo);
 
 			// if we have another non-whitespace character to render, add the font's kerning.
 			if (Chars[i + 1] && !FChar::IsWhitespace(Chars[i + 1]))
@@ -630,7 +630,7 @@ void UUTHUDWidget::DrawTexture(UTexture* Texture, float X, float Y, float Width,
 {
 	float ImageAspectScale = Height > 0 ? Width / Height : 0.0f;
 
-	if (Texture && Texture->Resource )
+	if (Texture && Texture->GetResource() )
 	{
 		if (bScaleByDesignedResolution)
 		{
@@ -643,14 +643,14 @@ void UUTHUDWidget::DrawTexture(UTexture* Texture, float X, float Y, float Width,
 
 		FVector2D RenderPos = FVector2D(RenderPosition.X + X - (Width * RenderOffset.X), RenderPosition.Y + Y - (Height * RenderOffset.Y));
 
-		U = U / Texture->Resource->GetSizeX();
-		V = V / Texture->Resource->GetSizeY();
-		UL = U + (UL / Texture->Resource->GetSizeX());
-		VL = V + (VL / Texture->Resource->GetSizeY());
+		U = U / Texture->GetResource()->GetSizeX();
+		V = V / Texture->GetResource()->GetSizeY();
+		UL = U + (UL / Texture->GetResource()->GetSizeX());
+		VL = V + (VL / Texture->GetResource()->GetSizeY());
 
 		DrawColor.A = Opacity * DrawOpacity * (bIgnoreHUDOpacity ? 1.0f : UTHUDOwner->WidgetOpacity);
 
-		FCanvasTileItem ImageItem(RenderPos, Texture->Resource, FVector2D(Width, Height), FVector2D(U,V), FVector2D(UL,VL), DrawColor);
+		FCanvasTileItem ImageItem(RenderPos, Texture->GetResource(), FVector2D(Width, Height), FVector2D(U,V), FVector2D(UL,VL), DrawColor);
 		ImageItem.Rotation = FRotator(0,Rotation,0);
 		ImageItem.PivotPoint = RotPivot;
 		ImageItem.BlendMode = ESimpleElementBlendMode::SE_BLEND_Translucent;

@@ -109,7 +109,7 @@ void AUTProj_Rocket::Destroyed()
 void AUTProj_Rocket::PostRenderFor(APlayerController* PC, UCanvas* Canvas, FVector CameraPosition, FVector CameraDir)
 {
 	AUTPlayerController* UTPC = Cast<AUTPlayerController>(PC);
-	if (bExploded || IsPendingKillPending() || !UTPC || !UTPC->MyUTHUD || !TargetActor || (PC->GetViewTarget() != TargetActor) || !LockCrosshairTexture || !LockCrosshairTexture->Resource)
+	if (bExploded || IsPendingKillPending() || !UTPC || !UTPC->MyUTHUD || !TargetActor || (PC->GetViewTarget() != TargetActor) || !LockCrosshairTexture || !LockCrosshairTexture->GetResource())
 	{
 		if (PC->MyHUD)
 		{
@@ -132,10 +132,10 @@ void AUTProj_Rocket::PostRenderFor(APlayerController* PC, UCanvas* Canvas, FVect
 		FLinearColor DrawColor = FLinearColor::Red;
 		DrawColor.A = 0.8f;
 		float RenderScale = 2.f * Canvas->ClipX / 1920.f;
-		float UL = W / LockCrosshairTexture->Resource->GetSizeX();
-		float VL = H / LockCrosshairTexture->Resource->GetSizeY();
+		float UL = W / LockCrosshairTexture->GetResource()->GetSizeX();
+		float VL = H / LockCrosshairTexture->GetResource()->GetSizeY();
 		FVector2D RenderPos = FVector2D(ScreenPosition.X - (W*RenderScale * 0.5f), ScreenPosition.Y - (H *RenderScale * 0.5f));
-		FCanvasTileItem ImageItem(RenderPos, LockCrosshairTexture->Resource, FVector2D(W*RenderScale, H*RenderScale), FVector2D(0.f, 0.f), FVector2D(UL, VL), DrawColor);
+		FCanvasTileItem ImageItem(RenderPos, LockCrosshairTexture->GetResource(), FVector2D(W*RenderScale, H*RenderScale), FVector2D(0.f, 0.f), FVector2D(UL, VL), DrawColor);
 		ImageItem.Rotation = FRotator(0, 2.5f*CrosshairRot, 0);
 		ImageItem.PivotPoint = FVector2D(0.5f, 0.5f);
 		ImageItem.BlendMode = ESimpleElementBlendMode::SE_BLEND_Translucent;

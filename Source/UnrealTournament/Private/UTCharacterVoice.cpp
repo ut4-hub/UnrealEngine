@@ -428,7 +428,7 @@ void UUTCharacterVoice::PrecacheAnnouncements_Implementation(UUTAnnouncer* Annou
 
 bool UUTCharacterVoice::ShouldPlayAnnouncement(const FClientReceiveData& ClientData) const
 {
-	if (ClientData.RelatedPlayerState_1 && ClientData.RelatedPlayerState_1->bIsABot && (TauntMessages.Num() > ClientData.MessageIndex))
+	if (ClientData.RelatedPlayerState_1 && ClientData.RelatedPlayerState_1->IsABot() && (TauntMessages.Num() > ClientData.MessageIndex))
 	{
 		UUTGameUserSettings* GS = Cast<UUTGameUserSettings>(GEngine->GetGameUserSettings());
 		if (GS != NULL && GS->GetBotSpeech() < BSO_All)

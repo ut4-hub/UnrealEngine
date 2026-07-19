@@ -57,6 +57,7 @@
 #include "UTLineUpHelper.h"
 #include "UTRewardMessage.h"
 #include "UTVoiceChatTokenFeature.h"
+#include "Engine/PawnIterator.h"
 
 DEFINE_LOG_CATEGORY(LogUTGame);
 
@@ -1406,13 +1407,13 @@ bool AUTGameMode::IsEnemy(AController * First, AController* Second)
 
 void AUTGameMode::UpdateSkillAdjust(const AUTPlayerState* KillerPlayerState, const AUTPlayerState* KilledPlayerState)
 {
-	if (KillerPlayerState && (KillerPlayerState->bIsABot != KilledPlayerState->bIsABot))
+	if (KillerPlayerState && (KillerPlayerState->IsABot() != KilledPlayerState->IsABot()))
 	{
 		// a bot vs player kill occurred, so adjust skill accordingly
 		bool bKillerOnBlue = KillerPlayerState->Team && (KillerPlayerState->Team->TeamIndex == 1);
 		if (bKillerOnBlue)
 		{
-			if (KillerPlayerState->bIsABot)
+			if (KillerPlayerState->IsABot())
 			{
 				BlueTeamKills++;
 			}
@@ -1423,7 +1424,7 @@ void AUTGameMode::UpdateSkillAdjust(const AUTPlayerState* KillerPlayerState, con
 		}
 		else
 		{
-			if (KillerPlayerState->bIsABot)
+			if (KillerPlayerState->IsABot())
 			{
 				RedTeamKills++;
 			}
@@ -1432,7 +1433,7 @@ void AUTGameMode::UpdateSkillAdjust(const AUTPlayerState* KillerPlayerState, con
 				RedTeamDeaths++;
 			}
 		}
-		if (KillerPlayerState->bIsABot)
+		if (KillerPlayerState->IsABot())
 		{
 			// decrease skill level for bot team
 			float MinSkill = bBasicTrainingGame ? 0.f : 1.f;
@@ -1831,7 +1832,7 @@ void AUTGameMode::DiscardInventory(APawn* Other, AController* Killer)
 					UTC->TossInventory(UTC->GetWeapon());
 					if (OldWeapon && !OldWeapon->IsPendingKillPending() && OldWeapon->bShouldAnnounceDrops && (OldWeapon->Ammo > 0) && (OldWeapon->PickupAnnouncementName != NAME_None) && bAllowPickupAnnouncements && IsMatchInProgress())
 					{
-						AUTPlayerState* UTPS = Cast<AUTPlayerState>(Other->PlayerState);
+						AUTPlayerState* UTPS = Cast<AUTPlayerState>(Other->GetPlayerState<APlayerState>());
 						if (UTPS)
 						{
 							UTPS->AnnounceStatus(OldWeapon->PickupAnnouncementName, 2);
@@ -1856,7 +1857,7 @@ void AUTGameMode::DiscardInventory(APawn* Other, AController* Killer)
 					UTC->TossInventory(*It, FVector(FMath::FRandRange(0.0f, 200.0f), FMath::FRandRange(-400.0f, 400.0f), FMath::FRandRange(0.0f, 200.0f)));
 					if (It->bShouldAnnounceDrops && (It->PickupAnnouncementName != NAME_None) && bAllowPickupAnnouncements && IsMatchInProgress())
 					{
-						AUTPlayerState* UTPS = Cast<AUTPlayerState>(Other->PlayerState);
+						AUTPlayerState* UTPS = Cast<AUTPlayerState>(Other->GetPlayerState<APlayerState>());
 						AUTWeapon* Weap = Cast<AUTWeapon>(*It);
 						if (UTPS && (!Weap || Weap->Ammo > 0))
 						{
@@ -1879,9 +1880,9 @@ void AUTGameMode::FindAndMarkHighScorer()
 		AUTPlayerState *PS = Cast<AUTPlayerState>(UTGameState->PlayerArray[i]);
 		if (PS && !PS->IsOnlyASpectator())
 		{
-			if (BestScore == 0 || PS->Score > BestScore)
+			if (BestScore == 0 || PS->GetScore() > BestScore)
 			{
-				BestScore = PS->Score;
+				BestScore = PS->GetScore();
 			}
 		}
 	}
@@ -1892,7 +1893,7 @@ void AUTGameMode::FindAndMarkHighScorer()
 		if (PS != nullptr)
 		{
 			bool bOldHighScorer = PS->bHasHighScore;
-			PS->bHasHighScore = (BestScore == PS->Score);
+			PS->bHasHighScore = (BestScore == PS->GetScore());
 			if ((bOldHighScorer != PS->bHasHighScore) && (GetNetMode() != NM_DedicatedServer))
 			{
 				PS->OnRep_HasHighScore();

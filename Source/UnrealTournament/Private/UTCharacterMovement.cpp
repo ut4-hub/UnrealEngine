@@ -10,6 +10,8 @@
 #include "StatNames.h"
 #include "PhysicsEngine/PhysicsSettings.h"
 #include "UTCustomMovementTypes.h"
+#include "Engine/PawnIterator.h"
+#include "Engine/OverlapResult.h"
 
 const float MAX_STEP_SIDE_Z = 0.08f;	// maximum z value for the normal on the vertical side of steps
 

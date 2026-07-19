@@ -19,6 +19,7 @@
 #include "UTWeap_Translocator.h"
 #include "UTBlitzFlag.h"
 #include "UTDemoRecSpectator.h"
+#include "Engine/PawnIterator.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogUTLineUp, Log, All);
 

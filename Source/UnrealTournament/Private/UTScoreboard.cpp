@@ -723,7 +723,7 @@ void UUTScoreboard::DrawPlayer(int32 Index, AUTPlayerState* PlayerState, float R
 
 		for (int32 i=0; i < UTGameState->PlayerArray.Num(); i++)
 		{
-			if (!UTGameState->PlayerArray[i]->bIsSpectator && !UTGameState->PlayerArray[i]->IsOnlyASpectator() && !UTGameState->PlayerArray[i]->bIsABot)		
+			if (!UTGameState->PlayerArray[i]->bIsSpectator && !UTGameState->PlayerArray[i]->IsOnlyASpectator() && !UTGameState->PlayerArray[i]->IsABot())		
 			{
 				if (!UTGameState->bOnlyTeamCanVoteKick || UTGameState->OnSameTeam(PlayerState,UTGameState->PlayerArray[i]) )
 				{
@@ -768,7 +768,7 @@ void UUTScoreboard::DrawPlayer(int32 Index, AUTPlayerState* PlayerState, float R
 	}
 	if (UTGameState && UTGameState->HasMatchStarted())
 	{
-		if (PlayerState->bPendingTeamSwitch && !PlayerState->bIsABot)
+		if (PlayerState->bPendingTeamSwitch && !PlayerState->IsABot())
 		{
 			DrawText(TeamSwapText, XOffset + (ScaledCellWidth * ColumnHeaderScoreX), YOffset + ColumnY, UTHUDOwner->SmallFont, RenderScale, 1.0f, FLinearColor::White, ETextHorzPos::Center, ETextVertPos::Center);
 		}

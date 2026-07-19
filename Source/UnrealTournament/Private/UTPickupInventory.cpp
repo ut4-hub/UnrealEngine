@@ -271,7 +271,7 @@ void AUTPickupInventory::CreatePickupMesh(AActor* Pickup, UMeshComponent*& Picku
 					Child->DetachFromComponent(FDetachmentTransformRules::KeepRelativeTransform);
 				}
 
-				PickupMesh->RelativeRotation = FRotator::ZeroRotator;
+				PickupMesh->SetRelativeRotation_Direct(FRotator::ZeroRotator);
 				PickupMesh->GetRelativeLocation().Z += MeshFloatHeight;
 				if (!OverrideScale.IsZero())
 				{
@@ -286,7 +286,7 @@ void AUTPickupInventory::CreatePickupMesh(AActor* Pickup, UMeshComponent*& Picku
 				PickupMesh->AttachToComponent(Pickup->GetRootComponent(), FAttachmentTransformRules::KeepRelativeTransform);
 				FVector Offset = Pickup->GetRootComponent()->GetComponentTransform().InverseTransformVectorNoScale(PickupMesh->Bounds.Origin - PickupMesh->GetComponentToWorld().GetLocation());
 				PickupMesh->SetRelativeLocation(PickupMesh->GetRelativeTransform().GetLocation() - Offset);
-				PickupMesh->SetRelativeRotation(PickupMesh->RelativeRotation + RotationOffset);
+				PickupMesh->SetRelativeRotation(PickupMesh->GetRelativeRotation() + RotationOffset);
 				// if there's a rotation component, set it up to rotate the pickup mesh
 				if (bAllowRotating && Pickup->GetWorld()->WorldType != EWorldType::Editor) // not if editor preview, because that will cause the preview component to exist in game and we want it to be editor only
 				{

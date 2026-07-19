@@ -44,6 +44,7 @@
 #if !UE_SERVER
 #include "SlateBasics.h"
 #include "SlateExtras.h"
+#include "Engine/PawnIterator.h"
 #endif
 
 /** disables load warnings for dedicated server where invalid client input can cause unpreventable logspam, but enables on clients so developers can make sure their stuff is working */
@@ -293,7 +294,7 @@ void AUTPlayerState::CalculatePing(float NewPing)
 
 bool AUTPlayerState::ShouldAutoTaunt() const
 {
-	if (!bIsABot)
+	if (!IsABot())
 	{
 		return bShouldAutoTaunt;
 	}
@@ -3741,7 +3742,7 @@ void AUTPlayerState::OnRep_ActiveGroupTaunt()
 			{
 				if (ActiveGroupTaunt->GetDefaultObject<AUTGroupTaunt>()->bCascading)
 				{
-					if (UTChar->PlayerState == this)
+					if (UTChar->GetPlayerState<APlayerState>() == this)
 					{
 						UTChar->PlayGroupTaunt(ActiveGroupTaunt);
 					}
@@ -4033,14 +4034,14 @@ void AUTPlayerState::OnSetUniqueId()
 
 void AUTPlayerState::ForceUpdatePlayerInfo()
 {
-	if (UniqueId.IsValid())
+	if (GetUniqueId().IsValid())
 	{
 		if (GetWorld())
 		{
 			AUTGameState* UTGS = GetWorld()->GetGameState<AUTGameState>();
 			if (UTGS != nullptr)
 			{
-				TSharedRef<const FUniqueNetId> UserId = UniqueId.GetUniqueNetId().ToSharedRef();
+				TSharedRef<const FUniqueNetId> UserId = GetUniqueId().GetUniqueNetId().ToSharedRef();
 				if (UserId->IsValid())
 				{
 					UTGS->AddUserInfoQuery(UserId);

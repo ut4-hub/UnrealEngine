@@ -5,6 +5,7 @@
 #include "UTTeamPlayerStart.h"
 #include "UTTimerMessage.h"
 #include "UTShowdownGame.h"
+#include "Engine/PawnIterator.h"
 
 AUTShowdownGameState::AUTShowdownGameState(const FObjectInitializer& OI)
 : Super(OI)

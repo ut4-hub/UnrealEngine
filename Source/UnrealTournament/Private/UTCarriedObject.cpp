@@ -1001,7 +1001,7 @@ void AUTCarriedObject::FellOutOfWorld(const UDamageType& dmgType)
 	else
 	{
 		// Force it back to the last replicated location
-		SetActorLocation(ReplicatedMovement.Location);
+		SetActorLocation(GetReplicatedMovement().Location);
 	}
 }
 
@@ -1018,7 +1018,7 @@ void AUTCarriedObject::EnteredPainVolume(AUTPainVolume* PainVolume)
 	else
 	{
 		// Force it back to the last replicated location
-		SetActorLocation(ReplicatedMovement.Location);
+		SetActorLocation(GetReplicatedMovement().Location);
 	}
 }
 
@@ -1053,7 +1053,7 @@ void AUTCarriedObject::OnRep_AttachmentReplication()
 
 				RootComponent->AttachToComponent(NewParentComponent,  FAttachmentTransformRules::KeepRelativeTransform, AttachSocket);
 				RootComponent->SetRelativeLocation(GetAttachmentReplication().LocationOffset);
-				RootComponent->RelativeRotation = GetAttachmentReplication().RotationOffset;
+				RootComponent->SetRelativeRotation_Direct(GetAttachmentReplication().RotationOffset);
 				RootComponent->RelativeScale3D = NewRelativeScale3D;
 
 				RootComponent->UpdateComponentToWorld();
@@ -1095,9 +1095,9 @@ void AUTCarriedObject::GatherCurrentMovement()
 	// leaving the flag floating at the enemy flag base on clients
 	if (RootComponent != NULL && RootComponent->GetAttachParent() != NULL)
 	{
-		ReplicatedMovement.Location = RootComponent->GetComponentLocation();
-		ReplicatedMovement.Rotation = RootComponent->GetComponentRotation();
-		ReplicatedMovement.bRepPhysics = false;
+		GetReplicatedMovement().Location = RootComponent->GetComponentLocation();
+		GetReplicatedMovement().Rotation = RootComponent->GetComponentRotation();
+		GetReplicatedMovement().bRepPhysics = false;
 	}
 }
 

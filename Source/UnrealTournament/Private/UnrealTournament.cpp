@@ -100,6 +100,7 @@ FCollisionResponseParams WorldResponseParams = []()
 #include "Particles/ParticleSystemComponent.h"
 #include "Particles/ParticleModuleRequired.h"
 #include "Particles/ParticleLODLevel.h"
+#include "Engine/OverlapResult.h"
 
 bool IsLoopingParticleSystem(const UParticleSystem* PSys)
 {

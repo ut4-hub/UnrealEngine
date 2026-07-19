@@ -21,6 +21,7 @@
 #include "UTPickupAmmo.h"
 #include "UTPlayerStart.h"
 #include "UTLineUpHelper.h"
+#include "Engine/PawnIterator.h"
 
 AUTShowdownGame::AUTShowdownGame(const FObjectInitializer& OI)
 : Super(OI)

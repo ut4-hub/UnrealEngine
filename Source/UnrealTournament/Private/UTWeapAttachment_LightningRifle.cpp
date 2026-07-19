@@ -5,6 +5,7 @@
 #include "UTImpactEffect.h"
 #include "UTWeaponStateFiringBurst.h"
 #include "UTCharacter.h"
+#include "Engine/OverlapResult.h"
 
 
 AUTWeapAttachment_LightningRifle::AUTWeapAttachment_LightningRifle(const FObjectInitializer& OI)

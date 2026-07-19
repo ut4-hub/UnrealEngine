@@ -1,6 +1,7 @@
 // Copyright 1998-2016 Epic Games, Inc. All Rights Reserved.
 #include "UTWeaponStateZooming.h"
 #include "UnrealTournament.h"
+#include "Engine/PawnIterator.h"
 
 UUTWeaponStateZooming::UUTWeaponStateZooming(const FObjectInitializer& ObjectInitializer)
 : Super(ObjectInitializer)
@@ -131,7 +132,7 @@ bool UUTWeaponStateZooming::DrawHUD(UUTHUDWidget* WeaponHudWidget)
 									UpperLeft.Y = MidY - SizeY;
 									BottomRight.Y = MidY + SizeY;
 									FLinearColor TargetColor = FLinearColor(1.0f, 0.0f, 0.0f, 0.5f);
-									FCanvasTileItem HeadCircleItem(UpperLeft, TargetIndicator->Resource, BottomRight - UpperLeft, (i == 0) ? TargetColor : FLinearColor(0.7f, 0.7f, 0.7f, 0.5f));
+									FCanvasTileItem HeadCircleItem(UpperLeft, TargetIndicator->GetResource(), BottomRight - UpperLeft, (i == 0) ? TargetColor : FLinearColor(0.7f, 0.7f, 0.7f, 0.5f));
 									HeadCircleItem.BlendMode = SE_BLEND_Translucent;
 									C->DrawItem(HeadCircleItem);
 								}

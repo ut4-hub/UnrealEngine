@@ -10,6 +10,7 @@
 #include "Animation/AnimInstance.h"
 #include "UTRewardMessage.h"
 #include "UTWeaponStateFiring_LoopingFire.h"
+#include "Engine/OverlapResult.h"
 
 AUTWeap_LinkGun::AUTWeap_LinkGun(const FObjectInitializer& OI)
 : Super(OI)

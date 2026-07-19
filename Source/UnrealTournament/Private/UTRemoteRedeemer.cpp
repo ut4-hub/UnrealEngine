@@ -13,6 +13,7 @@
 #include "UTDemoNetDriver.h"
 #include "UTDemoRecSpectator.h"
 #include "Engine/DamageEvents.h"
+#include "Engine/PawnIterator.h"
 
 AUTRemoteRedeemer::AUTRemoteRedeemer(const class FObjectInitializer& ObjectInitializer)
 : Super(ObjectInitializer)
@@ -861,7 +862,7 @@ void AUTRemoteRedeemer::PostRender(AUTHUD* HUD, UCanvas* C)
 {
 	if (RedeemerDisplayOne != NULL)
 	{
-		FCanvasTileItem XHairItem(0.5f*FVector2D(C->ClipX - 0.8f*C->ClipY, 0.f), RedeemerDisplayOne->Resource, 0.8f*FVector2D(C->ClipY, C->ClipY), FLinearColor::Red);
+		FCanvasTileItem XHairItem(0.5f*FVector2D(C->ClipX - 0.8f*C->ClipY, 0.f), RedeemerDisplayOne->GetResource(), 0.8f*FVector2D(C->ClipY, C->ClipY), FLinearColor::Red);
 		XHairItem.UV0 = FVector2D(0.0f, 0.0f);
 		XHairItem.UV1 = FVector2D(1.0f, 1.0f);
 		XHairItem.BlendMode = SE_BLEND_Translucent;
@@ -901,7 +902,7 @@ void AUTRemoteRedeemer::PostRender(AUTHUD* HUD, UCanvas* C)
 						UpperLeft.Y = MidY - SizeY;
 						BottomRight.Y = MidY + SizeY;
 						FLinearColor TargetColor = FLinearColor(1.0f, 0.0f, 0.0f, 1.0f);
-						FCanvasTileItem HeadCircleItem(UpperLeft, TargetIndicator->Resource, BottomRight - UpperLeft, TargetColor);
+						FCanvasTileItem HeadCircleItem(UpperLeft, TargetIndicator->GetResource(), BottomRight - UpperLeft, TargetColor);
 						HeadCircleItem.BlendMode = SE_BLEND_Translucent;
 						C->DrawItem(HeadCircleItem);
 
@@ -977,17 +978,17 @@ void AUTRemoteRedeemer::PawnClientRestart()
 
 void AUTRemoteRedeemer::DrawTexture(UCanvas* Canvas, UTexture* Texture, float X, float Y, float Width, float Height, float U, float V, float UL, float VL, float DrawOpacity, FLinearColor DrawColor, FVector2D RenderOffset, float Rotation, FVector2D RotPivot)
 {
-	if (Texture && Texture->Resource)
+	if (Texture && Texture->GetResource())
 	{
 		FVector2D RenderPos = FVector2D(X - (Width * RenderOffset.X), Y - (Height * RenderOffset.Y));
 
-		U = U / Texture->Resource->GetSizeX();
-		V = V / Texture->Resource->GetSizeY();
-		UL = U + (UL / Texture->Resource->GetSizeX());
-		VL = V + (VL / Texture->Resource->GetSizeY());
+		U = U / Texture->GetResource()->GetSizeX();
+		V = V / Texture->GetResource()->GetSizeY();
+		UL = U + (UL / Texture->GetResource()->GetSizeX());
+		VL = V + (VL / Texture->GetResource()->GetSizeY());
 		DrawColor.A = DrawOpacity;
 
-		FCanvasTileItem ImageItem(RenderPos, Texture->Resource, FVector2D(Width, Height), FVector2D(U, V), FVector2D(UL, VL), DrawColor);
+		FCanvasTileItem ImageItem(RenderPos, Texture->GetResource(), FVector2D(Width, Height), FVector2D(U, V), FVector2D(UL, VL), DrawColor);
 		ImageItem.Rotation = FRotator(0, Rotation, 0);
 		ImageItem.PivotPoint = RotPivot;
 		ImageItem.BlendMode = ESimpleElementBlendMode::SE_BLEND_Translucent;

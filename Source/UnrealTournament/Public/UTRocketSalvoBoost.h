@@ -6,6 +6,7 @@
 #include "UTTimedPowerup.h"
 #include "UTWeap_RocketLauncher.h"
 
+#include "Engine/PawnIterator.h"
 #include "UTRocketSalvoBoost.generated.h"
 
 UCLASS()

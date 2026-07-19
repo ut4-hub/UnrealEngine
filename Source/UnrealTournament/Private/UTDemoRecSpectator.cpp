@@ -7,6 +7,7 @@
 #include "UTHUD_InstantReplay.h"
 #include "UTLocalMessage.h"
 #include "Engine/DamageEvents.h"
+#include "Engine/PawnIterator.h"
 
 DEFINE_LOG_CATEGORY(LogUTDemoRecSpectator);
 

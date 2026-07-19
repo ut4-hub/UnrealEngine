@@ -1,6 +1,7 @@
 // Copyright 1998-2016 Epic Games, Inc. All Rights Reserved.
 #include "UTPhysicsVortex.h"
 #include "UnrealTournament.h"
+#include "Engine/OverlapResult.h"
 
 AUTPhysicsVortex::AUTPhysicsVortex(const FObjectInitializer& OI)
 : Super(OI)

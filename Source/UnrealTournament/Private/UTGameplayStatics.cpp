@@ -5,6 +5,8 @@
 #include "PhysicsEngine/PhysicsSettings.h"
 #include "UTAnalytics.h"
 #include "Engine/DamageEvents.h"
+#include "Engine/PawnIterator.h"
+#include "Engine/OverlapResult.h"
 
 void UUTGameplayStatics::UTPlaySound(UWorld* TheWorld, USoundBase* TheSound, AActor* SourceActor, ESoundReplicationType RepType, bool bStopWhenOwnerDestroyed, const FVector& SoundLoc, AUTPlayerController* AmpedListener, APawn* Instigator, bool bNotifyAI, ESoundAmplificationType AmpType)
 {

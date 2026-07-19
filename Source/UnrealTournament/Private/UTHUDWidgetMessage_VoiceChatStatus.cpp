@@ -94,14 +94,14 @@ void UUTHUDWidgetMessage_VoiceChatStatus::DrawTalker(const FString& PlayerName, 
 	Canvas->DrawColor = FColor::White;
 
 	FTextureUVs ChatIconUVs = FTextureUVs(497.0f, 965.0f, 35.0f, 31.0f);
-	float U = ChatIconUVs.U / UTHUDOwner->HUDAtlas->Resource->GetSizeX();
-	float V = ChatIconUVs.V / UTHUDOwner->HUDAtlas->Resource->GetSizeY();
-	float UL = U + (ChatIconUVs.UL / UTHUDOwner->HUDAtlas->Resource->GetSizeX());
-	float VL = V + (ChatIconUVs.VL / UTHUDOwner->HUDAtlas->Resource->GetSizeY());
+	float U = ChatIconUVs.U / UTHUDOwner->HUDAtlas->GetResource()->GetSizeX();
+	float V = ChatIconUVs.V / UTHUDOwner->HUDAtlas->GetResource()->GetSizeY();
+	float UL = U + (ChatIconUVs.UL / UTHUDOwner->HUDAtlas->GetResource()->GetSizeX());
+	float VL = V + (ChatIconUVs.VL / UTHUDOwner->HUDAtlas->GetResource()->GetSizeY());
 	FVector2D ChatIconRenderPos = RenderPos;
 	ChatIconRenderPos.X += 2;
 	ChatIconRenderPos.Y += 2;
-	FCanvasTileItem ImageItem(ChatIconRenderPos, UTHUDOwner->HUDAtlas->Resource, FVector2D(23 * RenderScale, 20 * RenderScale), FVector2D(U, V), FVector2D(UL, VL), FLinearColor::White);
+	FCanvasTileItem ImageItem(ChatIconRenderPos, UTHUDOwner->HUDAtlas->GetResource(), FVector2D(23 * RenderScale, 20 * RenderScale), FVector2D(U, V), FVector2D(UL, VL), FLinearColor::White);
 	ImageItem.BlendMode = ESimpleElementBlendMode::SE_BLEND_Translucent;
 	Canvas->DrawItem(ImageItem);
 

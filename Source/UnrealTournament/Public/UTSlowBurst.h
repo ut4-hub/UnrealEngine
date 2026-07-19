@@ -9,6 +9,7 @@
 #include "UTGameState.h"
 #include "UTWeaponAttachment.h"
 
+#include "Engine/PawnIterator.h"
 #include "UTSlowBurst.generated.h"
 
 UCLASS(Blueprintable)

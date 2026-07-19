@@ -345,9 +345,9 @@ void UUTCharacterMovement::SimulateMovement_Internal(float DeltaSeconds)
 
 	// Workaround for replication not being updated initially
 	if (bIsSimulatedProxy &&
-		CharacterOwner->ReplicatedMovement.Location.IsZero() &&
-		CharacterOwner->ReplicatedMovement.Rotation.IsZero() &&
-		CharacterOwner->ReplicatedMovement.LinearVelocity.IsZero())
+		CharacterOwner->GetReplicatedMovement().Location.IsZero() &&
+		CharacterOwner->GetReplicatedMovement().Rotation.IsZero() &&
+		CharacterOwner->GetReplicatedMovement().LinearVelocity.IsZero())
 	{
 		return;
 	}
@@ -1103,7 +1103,7 @@ void UUTCharacterMovement::ClientAckGoodMove_Implementation(float TimeStamp)
 	check(ClientData);
 	//UE_LOG(UT, Warning, TEXT("Ack ping is %f vs ExactPing %f"), GetCurrentMovementTime() - TimeStamp, CharacterOwner->PlayerState->ExactPing); 
 
-	AUTPlayerState* UTPS = Cast<AUTPlayerState>(CharacterOwner->PlayerState);
+	AUTPlayerState* UTPS = Cast<AUTPlayerState>(CharacterOwner->GetPlayerState<APlayerState>());
 	if (UTPS)
 	{
 		UTPS->CalculatePing(GetCurrentMovementTime() - TimeStamp);

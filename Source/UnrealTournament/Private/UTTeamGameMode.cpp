@@ -422,7 +422,7 @@ uint8 AUTTeamGameMode::PickBalancedTeam(AUTPlayerState* PS, uint8 RequestedTeam)
 		}
 	}
 	// if is a bot, move if allowed
-	if (PS->bIsABot)
+	if (PS->IsABot())
 	{
 		for (int32 i = 0; i < BestTeams.Num(); i++)
 		{

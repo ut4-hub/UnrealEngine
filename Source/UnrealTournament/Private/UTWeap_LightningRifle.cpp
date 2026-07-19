@@ -5,6 +5,7 @@
 #include "Net/UnrealNetwork.h"
 #include "StatNames.h"
 #include "UTWeapon.h"
+#include "Engine/OverlapResult.h"
 
 AUTWeap_LightningRifle::AUTWeap_LightningRifle(const FObjectInitializer& ObjectInitializer)
 	: Super(ObjectInitializer)

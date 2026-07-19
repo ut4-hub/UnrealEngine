@@ -8,6 +8,7 @@
 #include "UTBlitzDeliveryPoint.h"
 #include "UTCTFRewardMessage.h"
 #include "UTFlagRunGameMessage.h"
+#include "Engine/PawnIterator.h"
 
 static FName NAME_Wipe(TEXT("Wipe"));
 

@@ -158,7 +158,7 @@ void AUTImpactEffect::ComponentCreated_Implementation(USceneComponent* NewComp, 
 		{
 			if (bRandomizeDecalRoll)
 			{
-				Decal->RelativeRotation.Roll += 360.0f * FMath::FRand();
+				Decal->GetRelativeRotation().Roll += 360.0f * FMath::FRand();
 			}
 			if (HitComp != NULL && HitComp->Mobility == EComponentMobility::Movable)
 			{
@@ -210,7 +210,7 @@ void AUTImpactEffect::CreateEffectComponents(UWorld* World, const FTransform& Ba
 			}
 			if (CurrentAttachment == NULL || CurrentAttachment == HitComp)
 			{
-				NewComp->SetWorldTransform(FTransform(NewComp->RelativeRotation, NewComp->GetRelativeLocation(), NewComp->RelativeScale3D) * BaseTransform);
+				NewComp->SetWorldTransform(FTransform(NewComp->GetRelativeRotation(), NewComp->GetRelativeLocation(), NewComp->RelativeScale3D) * BaseTransform);
 			}
 			NewComp->RegisterComponentWithWorld(World);
 			if (bNoLODForLocalPlayer)
@@ -246,7 +246,7 @@ void AUTImpactEffect::CreateEffectComponents(UWorld* World, const FTransform& Ba
 			}
 			if (CurrentAttachment == NULL || CurrentAttachment == HitComp)
 			{
-				NewComp->SetWorldTransform(FTransform(NewComp->RelativeRotation, NewComp->GetRelativeLocation(), NewComp->RelativeScale3D) * BaseTransform);
+				NewComp->SetWorldTransform(FTransform(NewComp->GetRelativeRotation(), NewComp->GetRelativeLocation(), NewComp->RelativeScale3D) * BaseTransform);
 			}
 			NewComp->RegisterComponentWithWorld(World);
 			if (bNoLODForLocalPlayer)

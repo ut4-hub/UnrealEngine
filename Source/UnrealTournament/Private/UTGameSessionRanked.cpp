@@ -914,7 +914,7 @@ void AUTGameSessionRanked::UnRegisterServer(bool bShuttingDown)
 					for (int i = 0; i < GS->PlayerArray.Num(); i++)
 					{
 						AUTPlayerState* PS = Cast<AUTPlayerState>(GS->PlayerArray[i]);
-						if (PS && !PS->bIsABot && !PS->StatsID.IsEmpty())
+						if (PS && !PS->IsABot() && !PS->StatsID.IsEmpty())
 						{
 							FPlayerGameData Player(PS->GetUniqueId(), PS->GetScore());
 							PlayerData.Add(Player);

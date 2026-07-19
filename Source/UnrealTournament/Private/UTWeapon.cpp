@@ -28,6 +28,8 @@
 #include "UTTeamDeco.h"
 #include "UTProj_WeaponScreen.h"
 #include "Kismet/KismetMaterialLibrary.h"
+#include "Engine/PawnIterator.h"
+#include "Engine/OverlapResult.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogUTWeapon, Log, All);
 
@@ -1014,7 +1016,7 @@ void AUTWeapon::UpdateWeaponHand()
 		{
 			USkeletalMeshComponent* DefaultHands = UTOwner->GetClass()->GetDefaultObject<AUTCharacter>()->FirstPersonMesh;
 			UTOwner->FirstPersonMesh->SetRelativeLocation(DefaultHands->GetRelativeLocation());
-			UTOwner->FirstPersonMesh->RelativeRotation = DefaultHands->RelativeRotation;
+			UTOwner->FirstPersonMesh->SetRelativeRotation_Direct(DefaultHands->GetRelativeRotation());
 			UTOwner->FirstPersonMesh->RelativeScale3D = DefaultHands->RelativeScale3D;
 			UTOwner->FirstPersonMesh->UpdateComponentToWorld();
 		}
@@ -1025,22 +1027,22 @@ void AUTWeapon::UpdateWeaponHand()
 		switch (GetWeaponHand())
 		{
 			case EWeaponHand::HAND_Center:
-				AdjustMesh->SetRelativeLocationAndRotation(AdjustMeshArchetype->GetRelativeLocation() + LowMeshOffset, AdjustMeshArchetype->RelativeRotation);
+				AdjustMesh->SetRelativeLocationAndRotation(AdjustMeshArchetype->GetRelativeLocation() + LowMeshOffset, AdjustMeshArchetype->GetRelativeRotation());
 				break;
 			case EWeaponHand::HAND_Right:
-				AdjustMesh->SetRelativeLocationAndRotation(AdjustMeshArchetype->GetRelativeLocation(), AdjustMeshArchetype->RelativeRotation);
+				AdjustMesh->SetRelativeLocationAndRotation(AdjustMeshArchetype->GetRelativeLocation(), AdjustMeshArchetype->GetRelativeRotation());
 				break;
 			case EWeaponHand::HAND_Left:
 			{
 				// TODO: should probably mirror, but mirroring breaks sockets at the moment (engine bug)
 				AdjustMesh->SetRelativeLocation(AdjustMeshArchetype->GetRelativeLocation() * FVector(1.0f, -1.0f, 1.0f));
-				FRotator AdjustedRotation = (FRotationMatrix(AdjustMeshArchetype->RelativeRotation) * FScaleMatrix(FVector(1.0f, 1.0f, -1.0f))).Rotator();
+				FRotator AdjustedRotation = (FRotationMatrix(AdjustMeshArchetype->GetRelativeRotation()) * FScaleMatrix(FVector(1.0f, 1.0f, -1.0f))).Rotator();
 				AdjustMesh->SetRelativeRotation(AdjustedRotation);
 				break;
 			}
 			case EWeaponHand::HAND_Hidden:
 			{
-				AdjustMesh->SetRelativeLocationAndRotation(AdjustMeshArchetype->GetRelativeLocation() + VeryLowMeshOffset, AdjustMeshArchetype->RelativeRotation);
+				AdjustMesh->SetRelativeLocationAndRotation(AdjustMeshArchetype->GetRelativeLocation() + VeryLowMeshOffset, AdjustMeshArchetype->GetRelativeRotation());
 				break;
 			}
 		}
@@ -1447,7 +1449,7 @@ void AUTWeapon::ClientMissedHitScan_Implementation(FVector_NetQuantize MissedHit
 bool AUTWeapon::IsFiring() const
 {
 	// first person spectating needs to use the replicated info from the owner
-	if (GetLocalRole() < ROLE_Authority && UTOwner != nullptr && UTOwner->Role < ROLE_AutonomousProxy && UTOwner->Controller == nullptr && CurrentState == InactiveState)
+	if (GetLocalRole() < ROLE_Authority && UTOwner != nullptr && UTOwner->GetLocalRole() < ROLE_AutonomousProxy && UTOwner->Controller == nullptr && CurrentState == InactiveState)
 	{
 		return UTOwner->FlashCount > 0 || !UTOwner->FlashLocation.Position.IsZero();
 	}
