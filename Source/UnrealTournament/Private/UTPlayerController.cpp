@@ -774,23 +774,32 @@ void AUTPlayerController::SetSpectatorMouseChangesView(bool bNewValue)
 	}
 }
 
-bool AUTPlayerController::InputAxis(FKey Key, float Delta, float DeltaTime, int32 NumSamples, bool bGamepad)
+// UE5 port: AUTPlayerController::InputAxis removed — APlayerController no
+// longer declares InputAxis. Its HUD-consumes-axis-first behaviour now lives in
+// the Key.IsAnalog() branch of InputKey above.
+
+
+bool AUTPlayerController::InputKey(const FInputKeyEventArgs& Params)
 {
-	if (MyUTHUD != nullptr) 
+	// UE5 port: unpack into the names the original body used, so the logic below
+	// is unchanged from 4.27.
+	const FKey Key = Params.Key;
+	const EInputEvent EventType = Params.Event;
+	const float AmountDepressed = Params.AmountDepressed;
+	const bool bGamepad = Params.IsGamepad();
+
+	// UE5 port: APlayerController::InputAxis was removed; analog movement now
+	// arrives here with the delta in AmountDepressed. This preserves the old
+	// InputAxis behaviour of letting the HUD consume axis input first.
+	if (Key.IsAnalog())
 	{
-		if ( MyUTHUD->ProcessInputAxis(Key, Delta) )
+		if (MyUTHUD != nullptr && MyUTHUD->ProcessInputAxis(Key, AmountDepressed))
 		{
 			return true;
 		}
+		return Super::InputKey(Params);
 	}
 
-	Super::InputAxis(Key, Delta, DeltaTime, NumSamples, bGamepad);
-
-	return false;
-}
-
-bool AUTPlayerController::InputKey(FKey Key, EInputEvent EventType, float AmountDepressed, bool bGamepad)
-{
 	// HACK: Ignore all input that occurred during loading to avoid Slate focus issues and other weird behaviour
 	if (GetWorld()->RealTimeSeconds < 0.5f)
 	{
@@ -843,7 +852,7 @@ bool AUTPlayerController::InputKey(FKey Key, EInputEvent EventType, float Amount
 		Input->ExecuteCustomBind(Key, EventType);
 		// ...unsure if we should eat the input on success
 	}
-	return Super::InputKey(Key, EventType, AmountDepressed, bGamepad);
+	return Super::InputKey(Params);
 }
 
 void AUTPlayerController::SwitchToBestWeapon()

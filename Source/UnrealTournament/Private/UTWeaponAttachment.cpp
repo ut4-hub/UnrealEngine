@@ -225,7 +225,7 @@ void AUTWeaponAttachment::PlayFiringEffects()
 				if (It->PlayerController != NULL)
 				{
 					FSceneViewProjectionData Projection;
-					if (It->GetProjectionData(It->ViewportClient->Viewport, eSSP_FULL, Projection))
+					if (It->GetProjectionData(It->ViewportClient->Viewport, Projection))
 					{
 						FConvexVolume Frustum;
 						GetViewFrustumBounds(Frustum, Projection.ComputeViewProjectionMatrix(), false);

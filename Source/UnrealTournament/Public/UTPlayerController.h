@@ -346,8 +346,12 @@ public:
 	/**  Added a check to see if the player's RespawnTimer is > 0	 **/
 	virtual bool CanRestartPlayer();
 
-	virtual bool InputKey(FKey Key, EInputEvent EventType, float AmountDepressed, bool bGamepad) override;
-	virtual bool InputAxis(FKey Key, float Delta, float DeltaTime, int32 NumSamples, bool bGamepad) override;
+	/** UE5 port: InputKey(const FInputKeyParams&) is final; the override point is
+	 * the FInputKeyEventArgs form. InputAxis no longer exists on APlayerController —
+	 * axis movement arrives through InputKey with the delta in AmountDepressed, so
+	 * the old InputAxis body is folded in below.
+	 */
+	virtual bool InputKey(const FInputKeyEventArgs& Params) override;
 
 	UPROPERTY(Replicated, BlueprintReadWrite, Category = Camera)
 	bool bAllowPlayingBehindView;
