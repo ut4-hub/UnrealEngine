@@ -577,6 +577,9 @@ void AUTProjectile::OnRep_UTProjReplicatedMovement()
 	if (GetLocalRole() == ROLE_SimulatedProxy)
 	{
 		//ReplicatedAccel = UTReplicatedMovement.Acceleration;
+		// UE5-PORT-DEFERRED(repphysics): bRepPhysics written without UpdateReplicatePhysicsCondition()
+		// (see AActor::SetReplicatedMovement, Actor.cpp:6969). Benign: this runs on ROLE_SimulatedProxy
+		// only, and the replicate-physics condition is a server-side replication-writer concern.
 		GetReplicatedMovement_Mutable().Location = UTProjReplicatedMovement.Location;
 		GetReplicatedMovement_Mutable().Rotation = UTProjReplicatedMovement.Rotation;
 		GetReplicatedMovement_Mutable().LinearVelocity = UTProjReplicatedMovement.LinearVelocity;

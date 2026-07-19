@@ -35,7 +35,29 @@ desync, not as an error. Tagged at UTCharacterMovement.h:705.
 - ~18 files under `#if !UE_SERVER` edited by sweep, never compiled — the client
   target has never been built.
 - Anything under `WITH_EDITOR`, and both editor modules.
-- Every engine call substituted for a raw member write whose 5.8 *body* was not
-  read. TearOff proves this audit was not done. Re-check: MarkComponentsAsGarbage,
-  SetReplicatingMovement, SetIsInactive, SetPauserPlayerState, SetScore, and the
-  `_Direct` family.
+- ~~Every engine call substituted for a raw member write whose 5.8 body was not
+  read.~~ **Audit completed 2026-07-19 — see next section.**
+
+## Desk audit of engine-call substitutions (2026-07-19)
+
+Method: read the 5.8 body in `ue58-src`, grep every port call site, compare with
+the 4.15 original. Verdicts:
+
+| Engine call | 5.8 body | Sites | Verdict |
+|---|---|---|---|
+| `AActor::TearOff()` | net-mode gated, NotifyActorTearOff (Actor.cpp:3345) | 5 | **BROKEN in standalone — fixed, see section 1** |
+| `MarkComponentsAsGarbage(bool)` | virtual (Actor.h:3291); OnComponentDestroyed + MarkAsGarbage, same shape as 4.15 MarkComponentsAsPendingKill | 1 override (UTWeaponAttachment.h:179), signature matches, calls Super | OK |
+| `SetReplicatingMovement` | raw write + MARK_PROPERTY_DIRTY (Actor.cpp) | 0 yet; 11 raw `bReplicateMovement =` ctor writes still to port | safe substitution when census reaches them |
+| `APlayerState::SetScore/SetIsInactive/SetIsSpectator/SetIsOnlyASpectator` | raw write + dirty-mark, no conditionals (PlayerState.cpp) | 7/2/0/3 | OK — faithful |
+| `AWorldSettings::SetPauserPlayerState` | inline virtual raw write (WorldSettings.h:936) | 4 | OK — faithful to 4.15 `Pauser =` |
+| `AActor::SetInstigator` | raw write + dirty-mark | 5 | OK |
+| `SetRelativeRotation_Direct` / `SetRelativeScale3D_Direct` | raw field write, **no UpdateComponentToWorld** (SceneComponent.h) | 10 | OK — every site was a raw `RelativeRotation/Scale3D =` write in 4.15; where 4.15 relied on a later transform update the port preserves it (e.g. UTCarriedObject.cpp OnRep attach block keeps the explicit `UpdateComponentToWorld()`) |
+| raw `RelativeLocation =` upgraded to full `SetRelativeLocation` | MoveComponent, sweep=false, overlap update | UTDroppedAmmoBox.h:22 (ctor), UTProjectile.cpp:143/157/501/506 (no-collision visual comp) | OK — no semantic change; UTCarriedObject.cpp:1055 switched to `_Direct` to exactly match 4.15 |
+| `GetReplicatedMovement_Mutable()` | marks ReplicatedMovement dirty on every call (Actor.cpp:6963); unlike `SetReplicatedMovement` it does NOT call `UpdateReplicatePhysicsCondition()` on bRepPhysics change (Actor.cpp:6969) | 12 | 2 reader sites fixed to const `GetReplicatedMovement()`; bRepPhysics writes tagged `UE5-PORT-DEFERRED(repphysics)` — benign while these actors never simulate physics |
+
+## `repphysics` — bRepPhysics writes skip UpdateReplicatePhysicsCondition. Benign, tagged.
+
+`AUTCarriedObject::GatherCurrentMovement` and `AUTProjectile::OnRep_UTProjReplicatedMovement`
+force `bRepPhysics = false` through `GetReplicatedMovement_Mutable()`. If either actor ever
+gains a physics-simulating root, the replicate-physics custom condition will go stale on the
+server. Tagged at both sites.

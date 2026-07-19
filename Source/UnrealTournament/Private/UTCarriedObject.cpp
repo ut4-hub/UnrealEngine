@@ -1001,7 +1001,7 @@ void AUTCarriedObject::FellOutOfWorld(const UDamageType& dmgType)
 	else
 	{
 		// Force it back to the last replicated location
-		SetActorLocation(GetReplicatedMovement_Mutable().Location);
+		SetActorLocation(GetReplicatedMovement().Location);
 	}
 }
 
@@ -1018,7 +1018,7 @@ void AUTCarriedObject::EnteredPainVolume(AUTPainVolume* PainVolume)
 	else
 	{
 		// Force it back to the last replicated location
-		SetActorLocation(GetReplicatedMovement_Mutable().Location);
+		SetActorLocation(GetReplicatedMovement().Location);
 	}
 }
 
@@ -1052,7 +1052,7 @@ void AUTCarriedObject::OnRep_AttachmentReplication()
 				}
 
 				RootComponent->AttachToComponent(NewParentComponent,  FAttachmentTransformRules::KeepRelativeTransform, AttachSocket);
-				RootComponent->SetRelativeLocation(GetAttachmentReplication().LocationOffset);
+				RootComponent->SetRelativeLocation_Direct(GetAttachmentReplication().LocationOffset);
 				RootComponent->SetRelativeRotation_Direct(GetAttachmentReplication().RotationOffset);
 				RootComponent->SetRelativeScale3D_Direct(NewRelativeScale3D);
 
@@ -1095,6 +1095,10 @@ void AUTCarriedObject::GatherCurrentMovement()
 	// leaving the flag floating at the enemy flag base on clients
 	if (RootComponent != NULL && RootComponent->GetAttachParent() != NULL)
 	{
+		// UE5-PORT-DEFERRED(repphysics): writing bRepPhysics through GetReplicatedMovement_Mutable()
+		// skips the UpdateReplicatePhysicsCondition() call AActor::SetReplicatedMovement (Actor.cpp:6969)
+		// and AActor::GatherCurrentMovement (ActorReplication.cpp) make when bRepPhysics toggles.
+		// Benign here: this actor never simulates physics, so bRepPhysics never toggles true->false.
 		GetReplicatedMovement_Mutable().Location = RootComponent->GetComponentLocation();
 		GetReplicatedMovement_Mutable().Rotation = RootComponent->GetComponentRotation();
 		GetReplicatedMovement_Mutable().bRepPhysics = false;
