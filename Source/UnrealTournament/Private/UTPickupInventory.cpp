@@ -23,7 +23,7 @@ AUTPickupInventory::AUTPickupInventory(const FObjectInitializer& ObjectInitializ
 		TimerEffect->SetHiddenInGame(true);
 		TimerEffect->SetupAttachment(RootComponent);
 		TimerEffect->LDMaxDrawDistance = 1024.0f;
-		TimerEffect->RelativeLocation.Z = 40.0f;
+		TimerEffect->GetRelativeLocation().Z = 40.0f;
 		TimerEffect->Mobility = EComponentMobility::Static;
 		TimerEffect->SetCastShadow(false);
 	}
@@ -32,7 +32,7 @@ AUTPickupInventory::AUTPickupInventory(const FObjectInitializer& ObjectInitializ
 	{
 		BaseEffect->SetupAttachment(RootComponent);
 		BaseEffect->LDMaxDrawDistance = 2048.0f;
-		BaseEffect->RelativeLocation.Z = -58.0f;
+		BaseEffect->GetRelativeLocation().Z = -58.0f;
 		BaseEffect->Mobility = EComponentMobility::Static;
 	}
 }
@@ -272,7 +272,7 @@ void AUTPickupInventory::CreatePickupMesh(AActor* Pickup, UMeshComponent*& Picku
 				}
 
 				PickupMesh->RelativeRotation = FRotator::ZeroRotator;
-				PickupMesh->RelativeLocation.Z += MeshFloatHeight;
+				PickupMesh->GetRelativeLocation().Z += MeshFloatHeight;
 				if (!OverrideScale.IsZero())
 				{
 					PickupMesh->SetWorldScale3D(OverrideScale);
@@ -284,7 +284,7 @@ void AUTPickupInventory::CreatePickupMesh(AActor* Pickup, UMeshComponent*& Picku
 				PickupMesh->bAutoRegister = false;
 				PickupMesh->RegisterComponent();
 				PickupMesh->AttachToComponent(Pickup->GetRootComponent(), FAttachmentTransformRules::KeepRelativeTransform);
-				FVector Offset = Pickup->GetRootComponent()->ComponentToWorld.InverseTransformVectorNoScale(PickupMesh->Bounds.Origin - PickupMesh->GetComponentToWorld().GetLocation());
+				FVector Offset = Pickup->GetRootComponent()->GetComponentTransform().InverseTransformVectorNoScale(PickupMesh->Bounds.Origin - PickupMesh->GetComponentToWorld().GetLocation());
 				PickupMesh->SetRelativeLocation(PickupMesh->GetRelativeTransform().GetLocation() - Offset);
 				PickupMesh->SetRelativeRotation(PickupMesh->RelativeRotation + RotationOffset);
 				// if there's a rotation component, set it up to rotate the pickup mesh
@@ -320,7 +320,7 @@ void AUTPickupInventory::CreatePickupMesh(AActor* Pickup, UMeshComponent*& Picku
 			else if (PickupMesh->GetAttachParent() != Pickup->GetRootComponent())
 			{
 				PickupMesh->AttachToComponent(Pickup->GetRootComponent(), FAttachmentTransformRules::SnapToTargetNotIncludingScale);
-				FVector Offset = Pickup->GetRootComponent()->ComponentToWorld.InverseTransformVectorNoScale(PickupMesh->Bounds.Origin - PickupMesh->GetComponentToWorld().GetLocation());
+				FVector Offset = Pickup->GetRootComponent()->GetComponentTransform().InverseTransformVectorNoScale(PickupMesh->Bounds.Origin - PickupMesh->GetComponentToWorld().GetLocation());
 				PickupMesh->SetRelativeLocation(PickupMesh->GetRelativeTransform().GetLocation() - Offset + FVector(0.0f, 0.0f, MeshFloatHeight));
 			}
 		}

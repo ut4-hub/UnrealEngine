@@ -257,7 +257,7 @@ bool UUTGameplayStatics::UTHurtRadius( UObject* WorldContextObject, float BaseDa
 		FOverlapResult const& Overlap = Overlaps[Idx];
 		AActor* const OverlapActor = Overlap.GetActor();
 
-		if (OverlapActor != NULL && OverlapActor->bCanBeDamaged && Overlap.Component.IsValid())
+		if (OverlapActor != NULL && OverlapActor->CanBeDamaged() && Overlap.Component.IsValid())
 		{
 			FHitResult Hit(OverlapActor, Overlap.Component.Get(), OverlapActor->GetActorLocation(), FVector(0,0,1.f));
 			if ((OverlapActor->GetActorLocation() - Origin).Size() <= CollisionFreeRadius || 

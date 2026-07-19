@@ -50,7 +50,7 @@ void AUTDemoRecSpectator::PlayerTick(float DeltaTime)
 
 void AUTDemoRecSpectator::ViewQueuedNetId()
 {
-	if (GetWorld()->DemoNetDriver == nullptr)
+	if (GetWorld()->GetDemoNetDriver() == nullptr)
 	{
 		return;
 	}
@@ -58,7 +58,7 @@ void AUTDemoRecSpectator::ViewQueuedNetId()
 	APlayerState* PS = nullptr;
 	for (int32 i = 0; i < GetWorld()->GetGameState()->PlayerArray.Num(); i++)
 	{
-		if (GetWorld()->GetGameState()->PlayerArray[i]->UniqueId == QueuedViewTargetNetId)
+		if (GetWorld()->GetGameState()->PlayerArray[i]->GetUniqueId() == QueuedViewTargetNetId)
 		{
 			PS = GetWorld()->GetGameState()->PlayerArray[i];
 			QueuedViewTargetNetId = FUniqueNetIdRepl();
@@ -70,7 +70,7 @@ void AUTDemoRecSpectator::ViewQueuedNetId()
 
 void AUTDemoRecSpectator::ViewQueuedGuid()
 {
-	if (GetWorld()->DemoNetDriver == nullptr)
+	if (GetWorld()->GetDemoNetDriver() == nullptr)
 	{
 		return;
 	}
@@ -536,7 +536,7 @@ void AUTDemoRecSpectator::MulticastReceiveLocalizedMessage_Implementation(TSubcl
 		return;
 	}
 
-	UDemoNetDriver* DemoDriver = GetWorld()->DemoNetDriver;
+	UDemoNetDriver* DemoDriver = GetWorld()->GetDemoNetDriver();
 	if (DemoDriver && DemoDriver->IsFastForwarding())
 	{
 		return;
@@ -557,7 +557,7 @@ void AUTDemoRecSpectator::ClientReceiveLocalizedMessage_Implementation(TSubclass
 
 	if (GetWorld()->GetNetMode() == NM_Client)
 	{
-		UDemoNetDriver* DemoDriver = GetWorld()->DemoNetDriver;
+		UDemoNetDriver* DemoDriver = GetWorld()->GetDemoNetDriver();
 		if (DemoDriver)
 		{
 			AUTDemoRecSpectator* DemoRecSpec = Cast<AUTDemoRecSpectator>(DemoDriver->SpectatorController);

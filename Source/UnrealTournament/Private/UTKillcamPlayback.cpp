@@ -245,8 +245,8 @@ void UUTKillcamPlayback::KillcamGoToTime(const float TimeInSeconds, const FNetwo
 
 		SetPlaybackWorldShouldTick(true);
 
-		KillcamWorld->DemoNetDriver->AddNonQueuedGUIDForScrubbing(FocusActor);
-		KillcamWorld->DemoNetDriver->GotoTimeInSeconds(TimeInSeconds,
+		KillcamWorld->GetDemoNetDriver()->AddNonQueuedGUIDForScrubbing(FocusActor);
+		KillcamWorld->GetDemoNetDriver()->GotoTimeInSeconds(TimeInSeconds,
 			FOnGotoTimeDelegate::CreateUObject(this, &UUTKillcamPlayback::OnKillcamGoToTimeComplete, InOnGotoTimeDelegate));
 	}
 }
@@ -296,11 +296,11 @@ void UUTKillcamPlayback::KillcamStop()
 {
 	UE_LOG(LogUTKillcam, Verbose, TEXT("UUTKillcamPlayback::KillcamStop"));
 
-	if (KillcamWorld != nullptr && KillcamWorld->DemoNetDriver != nullptr)
+	if (KillcamWorld != nullptr && KillcamWorld->GetDemoNetDriver() != nullptr)
 	{
-		if (KillcamWorld->GetWorldSettings() != nullptr && KillcamWorld->DemoNetDriver->SpectatorController != nullptr)
+		if (KillcamWorld->GetWorldSettings() != nullptr && KillcamWorld->GetDemoNetDriver()->SpectatorController != nullptr)
 		{
-			KillcamWorld->GetWorldSettings()->Pauser = KillcamWorld->DemoNetDriver->SpectatorController->PlayerState;
+			KillcamWorld->GetWorldSettings()->Pauser = KillcamWorld->GetDemoNetDriver()->SpectatorController->PlayerState;
 		}
 
 		HideKillcamFromUser();
@@ -362,9 +362,9 @@ void UUTKillcamPlayback::CleanUpKillcam(UWorld* World, bool bSessionEnded, bool 
 
 APlayerController* UUTKillcamPlayback::GetKillcamSpectatorController()
 {
-	if (KillcamWorld != nullptr && KillcamWorld->DemoNetDriver != nullptr)
+	if (KillcamWorld != nullptr && KillcamWorld->GetDemoNetDriver() != nullptr)
 	{
-		return KillcamWorld->DemoNetDriver->SpectatorController;
+		return KillcamWorld->GetDemoNetDriver()->SpectatorController;
 	}
 
 	return nullptr;
@@ -385,7 +385,7 @@ void UUTKillcamPlayback::OnKillcamReady(bool bWasSuccessful, FNetworkGUID InKill
 		return;
 	}
 
-	if (KillcamWorld == nullptr || KillcamWorld->DemoNetDriver == nullptr)
+	if (KillcamWorld == nullptr || KillcamWorld->GetDemoNetDriver() == nullptr)
 	{
 		// Cancel killcam
 		KillcamStop();
@@ -406,7 +406,7 @@ void UUTKillcamPlayback::OnKillcamReady(bool bWasSuccessful, FNetworkGUID InKill
 	SpecController->QueuedViewTargetNetId = FUniqueNetIdRepl();
 	SpecController->bAutoCam = false;
 
-	AActor* KillcamActor = KillcamWorld->DemoNetDriver->GetActorForGUID(InKillcamViewTargetGuid);
+	AActor* KillcamActor = KillcamWorld->GetDemoNetDriver()->GetActorForGUID(InKillcamViewTargetGuid);
 	if (KillcamActor == nullptr)
 	{
 		UE_LOG(LogUTKillcam, Warning, TEXT("Couldn't find killcam actor for NetGUID %d"), InKillcamViewTargetGuid.Value);

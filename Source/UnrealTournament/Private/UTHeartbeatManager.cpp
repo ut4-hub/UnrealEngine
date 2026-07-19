@@ -53,7 +53,7 @@ void UUTHeartbeatManager::DoMinuteEvents()
 		return;
 	}
 
-	if (UTPC->Role == ROLE_Authority)
+	if (UTPC->GetLocalRole() == ROLE_Authority)
 	{
 		DoMinuteEventsServer();
 	}
@@ -163,7 +163,7 @@ void UUTHeartbeatManager::SendPlayerContextLocationPerMinute()
 						PlayerConxtextLocation = TEXT("Lobby");
 					}
 
-					if ( UTPC->GetWorld()->DemoNetDriver && UTPC->IsLocalController() && UTDemoRecSpec && !UTDemoRecSpec->IsKillcamSpectator())
+					if ( UTPC->GetWorld()->GetDemoNetDriver() && UTPC->IsLocalController() && UTDemoRecSpec && !UTDemoRecSpec->IsKillcamSpectator())
 					{
 						PlayerConxtextLocation = TEXT("Replay");
 					}

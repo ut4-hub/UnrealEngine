@@ -87,7 +87,7 @@ AUTCharacter::AUTCharacter(const class FObjectInitializer& ObjectInitializer)
 	CrouchedEyeHeight = 45.f;
 	DefaultCrouchedEyeHeight = 40.f;
 	FloorSlideEyeHeight = 1.f;
-	CharacterCameraComponent->RelativeLocation = FVector(0, 0, DefaultBaseEyeHeight); // Position the camera
+	CharacterCameraComponent->SetRelativeLocation(FVector(0, 0, DefaultBaseEyeHeight)); // Position the camera
 	CharacterCameraComponent->bUsePawnControlRotation = true;
 
 	FirstPersonMeshBoundSphere = ObjectInitializer.CreateDefaultSubobject<USphereComponent>(this, TEXT("CharacterMesh1PBoundSphere"));
@@ -285,9 +285,9 @@ void AUTCharacter::BeginPlay()
 		OnHealthUpdated();
 	}
 	CharacterCameraComponent->SetRelativeLocation(FVector(0.f, 0.f, DefaultBaseEyeHeight), false);
-	if (CharacterCameraComponent->RelativeLocation.SizeSquared2D() > 0.0f)
+	if (CharacterCameraComponent->GetRelativeLocation().SizeSquared2D() > 0.0f)
 	{
-		UE_LOG(UT, Warning, TEXT("%s: CameraComponent shouldn't have X/Y translation! %f %f "), *GetName(), CharacterCameraComponent->RelativeLocation.X, CharacterCameraComponent->RelativeLocation.Y);
+		UE_LOG(UT, Warning, TEXT("%s: CameraComponent shouldn't have X/Y translation! %f %f "), *GetName(), CharacterCameraComponent->GetRelativeLocation().X, CharacterCameraComponent->GetRelativeLocation().Y);
 	}
 	// adjust MaxSavedPositionAge for bot tracking purposes
 	for (FConstControllerIterator It = GetWorld()->GetControllerIterator(); It; ++It)
@@ -639,7 +639,7 @@ FVector AUTCharacter::GetHeadLocation(float PredictionTime)
 			// important to have significant time here so any transitions complete
 			// FIXME: step size needs to be this small due to usage of framerate-dependent FInterpTo() in the anim blueprint
 			const float Step = 0.1f;
-			for (float TickTime = FMath::Min<float>(GetWorld()->TimeSeconds - GetMesh()->LastRenderTime, 1.0f); TickTime > 0.0f; TickTime -= Step)
+			for (float TickTime = FMath::Min<float>(GetWorld()->TimeSeconds - GetMesh()->GetLastRenderTime(), 1.0f); TickTime > 0.0f; TickTime -= Step)
 			{
 				GetMesh()->TickAnimation(FMath::Min<float>(TickTime, Step), false);
 			}
@@ -1307,7 +1307,7 @@ void AUTCharacter::PlayTakeHitEffects_Implementation()
 		// check blood effects
 		if (!bPlayedArmorEffect && LastTakeHitInfo.Damage > 0 && (UTDmg == NULL || UTDmg.GetDefaultObject()->bCausesBlood)) 
 		{
-			bool bRecentlyRendered = GetWorld()->TimeSeconds - GetMesh()->LastRenderTime < 0.05f;
+			bool bRecentlyRendered = GetWorld()->TimeSeconds - GetMesh()->GetLastRenderTime() < 0.05f;
 			// TODO: gore setting check
 			if (bRecentlyRendered && BloodEffects.Num() > 0)
 			{
@@ -1692,7 +1692,7 @@ bool AUTCharacter::Died(AController* EventInstigator, const FDamageEvent& Damage
 			AUTRemoteRedeemer* Redeemer = Cast<AUTRemoteRedeemer>(DrivenVehicle);
 			if (Redeemer != nullptr)
 			{
-				AUTPlayerState* PS = Cast<AUTPlayerState>(Redeemer->PlayerState);
+				AUTPlayerState* PS = Cast<AUTPlayerState>(Redeemer->GetPlayerState<APlayerState>());
 				if (PS != NULL && PS->CarriedObject != NULL)
 				{
 					PS->CarriedObject->Drop(EventInstigator);

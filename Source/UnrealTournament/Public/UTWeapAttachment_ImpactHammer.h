@@ -31,7 +31,7 @@ class UNREALTOURNAMENT_API AUTWeapAttachment_ImpactHammer : public AUTWeaponAtta
 				if (MuzzleFlash.IsValidIndex(UTOwner->FireMode) && MuzzleFlash[UTOwner->FireMode] != NULL && MuzzleFlash[UTOwner->FireMode]->Template != NULL)
 				{
 					// if we detect a looping particle system, then don't reactivate it
-					if (!MuzzleFlash[UTOwner->FireMode]->bIsActive || MuzzleFlash[UTOwner->FireMode]->bSuppressSpawning || !IsLoopingParticleSystem(MuzzleFlash[UTOwner->FireMode]->Template))
+					if (!MuzzleFlash[UTOwner->FireMode]->IsActive() || MuzzleFlash[UTOwner->FireMode]->bSuppressSpawning || !IsLoopingParticleSystem(MuzzleFlash[UTOwner->FireMode]->Template))
 					{
 						MuzzleFlash[UTOwner->FireMode]->ActivateSystem();
 					}
@@ -49,7 +49,7 @@ class UNREALTOURNAMENT_API AUTWeapAttachment_ImpactHammer : public AUTWeaponAtta
 				{
 					UParticleSystemComponent* PSC = UGameplayStatics::SpawnEmitterAtLocation(GetWorld(), FireEffect[UTOwner->FireMode], SpawnLocation, (UTOwner->FlashLocation.Position - SpawnLocation).Rotation(), true);
 					PSC->SetVectorParameter(NAME_HitLocation, UTOwner->FlashLocation.Position);
-					PSC->SetVectorParameter(NAME_LocalHitLocation, PSC->ComponentToWorld.InverseTransformPosition(UTOwner->FlashLocation.Position));
+					PSC->SetVectorParameter(NAME_LocalHitLocation, PSC->GetComponentTransform().InverseTransformPosition(UTOwner->FlashLocation.Position));
 				}
 
 				if ((UTOwner->FlashLocation.Position - LastImpactEffectLocation).Size() >= ImpactEffectSkipDistance || GetWorld()->TimeSeconds - LastImpactEffectTime >= MaxImpactEffectSkipTime)

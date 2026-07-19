@@ -223,7 +223,7 @@ void AUTWorldSettings::FadeImpactEffects(float DeltaTime)
 		UPrimitiveComponent* Prim = Cast<UPrimitiveComponent>(FadingEffects[i].EffectComp);
 		if (Prim != NULL)
 		{
-			LastRenderTime = Prim->LastRenderTime;
+			LastRenderTime = Prim->GetLastRenderTime();
 		}
 
 		float DesiredTimeout = (WorldTime - LastRenderTime < 1.0f) ? MaxImpactEffectVisibleLifetime : MaxImpactEffectInvisibleLifetime;
@@ -286,7 +286,7 @@ void AUTWorldSettings::ExpireImpactEffects()
 			UPrimitiveComponent* Prim = Cast<UPrimitiveComponent>(TimedEffects[i].EffectComp);
 			if (Prim != NULL)
 			{
-				LastRenderTime = Prim->LastRenderTime;
+				LastRenderTime = Prim->GetLastRenderTime();
 			}
 			float DesiredTimeout = (WorldTime - LastRenderTime < 1.0f) ? MaxImpactEffectVisibleLifetime : MaxImpactEffectInvisibleLifetime;
 			DesiredTimeout *= TimedEffects[i].LifetimeScaling;

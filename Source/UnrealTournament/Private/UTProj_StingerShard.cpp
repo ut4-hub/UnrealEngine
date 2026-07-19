@@ -49,7 +49,7 @@ void AUTProj_StingerShard::ProcessHit_Implementation(AActor* OtherActor, UPrimit
 	}
 
 	AUTCharacter* HitChar = Cast<AUTCharacter>(OtherActor);
-	if (HitChar != NULL || Cast<AUTProjectile>(OtherActor) != NULL || (OtherActor && OtherActor->bCanBeDamaged))
+	if (HitChar != NULL || Cast<AUTProjectile>(OtherActor) != NULL || (OtherActor && OtherActor->CanBeDamaged()))
 	{
 		if (HitChar != NULL)
 		{

@@ -17,7 +17,7 @@ UUTMatchmakingSingleSession::UUTMatchmakingSingleSession(const FObjectInitialize
 
 void UUTMatchmakingSingleSession::Init(const FMatchmakingParams& InParams)
 {
-	SessionName = GameSessionName;
+	SessionName = NAME_GameSession;
 	CurrentParams = InParams;
 
 	UUTLocalPlayer* UTLP = Cast<UUTLocalPlayer>(GEngine->GetFirstGamePlayer(GetWorld()));
@@ -34,7 +34,7 @@ void UUTMatchmakingSingleSession::StartMatchmaking()
 		Super::StartMatchmaking();
 		//CurrentSessionParams.MMStats = MMStats;
 		
-		JoinSessionById(GameSessionName, FUniqueNetIdString(CurrentParams.SessionId));
+		JoinSessionById(NAME_GameSession, FUniqueNetIdString(CurrentParams.SessionId));
 	}
 }
 
@@ -222,30 +222,30 @@ void UUTMatchmakingSingleSession::CleanupExistingSessionsAndContinue()
 	IOnlineSessionPtr SessionInt = Online::GetSessionInterface(GetWorld());
 	if (SessionInt.IsValid())
 	{
-		FOnlineSessionSettings* SessionSettings = SessionInt->GetSessionSettings(GameSessionName);
+		FOnlineSessionSettings* SessionSettings = SessionInt->GetSessionSettings(NAME_GameSession);
 		if (SessionSettings)
 		{
 			// Cleanup the existing game session before proceeding
 			FOnDestroySessionCompleteDelegate CompletionDelegate;
 			CompletionDelegate.BindUObject(this, &ThisClass::OnCleanupForJoinComplete);
-			UTGameInstance->SafeSessionDelete(GameSessionName, CompletionDelegate);
+			UTGameInstance->SafeSessionDelete(NAME_GameSession, CompletionDelegate);
 		}
 		else
 		{
 			// Proceed directly to joining the session
-			OnCleanupForJoinComplete(GameSessionName, true);
+			OnCleanupForJoinComplete(NAME_GameSession, true);
 		}
 	}
 	else
 	{
 		UE_LOG(LogOnlineGame, Verbose, TEXT("No session interface!"));
-		OnCleanupForJoinComplete(GameSessionName, false);
+		OnCleanupForJoinComplete(NAME_GameSession, false);
 	}
 }
 
 void UUTMatchmakingSingleSession::OnCleanupForJoinComplete(FName InSessionName, bool bWasSuccessful)
 {
-	if (InSessionName == GameSessionName)
+	if (InSessionName == NAME_GameSession)
 	{
 		if (bWasSuccessful)
 		{
@@ -338,7 +338,7 @@ void UUTMatchmakingSingleSession::ProcessJoinSuccess()
 void UUTMatchmakingSingleSession::ProcessFailure()
 {
 	IOnlineSessionPtr SessionInt = Online::GetSessionInterface();
-	FOnlineSessionSettings* SessionSettings = SessionInt->GetSessionSettings(GameSessionName);
+	FOnlineSessionSettings* SessionSettings = SessionInt->GetSessionSettings(NAME_GameSession);
 	if (SessionSettings)
 	{
 		UUTGameInstance* UTGameInstance = GetUTGameInstance();
@@ -347,12 +347,12 @@ void UUTMatchmakingSingleSession::ProcessFailure()
 		// Cleanup the existing game session before proceeding
 		FOnDestroySessionCompleteDelegate CompletionDelegate;
 		CompletionDelegate.BindUObject(this, &ThisClass::OnCleanupAfterFailureComplete);
-		UTGameInstance->SafeSessionDelete(GameSessionName, CompletionDelegate);
+		UTGameInstance->SafeSessionDelete(NAME_GameSession, CompletionDelegate);
 	}
 	else
 	{
 		// Failsafe case when there was no "new game" session created
-		OnCleanupAfterFailureComplete(GameSessionName, true);
+		OnCleanupAfterFailureComplete(NAME_GameSession, true);
 	}
 }
 

@@ -3116,7 +3116,7 @@ UUTGameInstance* UTGameInstance = Cast<UUTGameInstance>(GetGameInstance());
 	bJoinSessionInProgress = true;
 
 	PendingSession = SearchResult;
-	if (OnlineSessionInterface->GetSessionSettings(GameSessionName) != nullptr)
+	if (OnlineSessionInterface->GetSessionSettings(NAME_GameSession) != nullptr)
 	{
 		UE_LOG(UT, Log, TEXT("--- Already in a Session -- Deferring while I clean it up"));
 		bDelayedJoinSession = true;
@@ -3129,7 +3129,7 @@ UUTGameInstance* UTGameInstance = Cast<UUTGameInstance>(GetGameInstance());
 		SearchResult.Session.SessionSettings.Get(SETTING_TRUSTLEVEL, CurrentSessionTrustLevel);
 		bAttemptingForceJoin = false;
 		bCancelJoinSession = false;
-		OnlineSessionInterface->JoinSession(0, GameSessionName, SearchResult);
+		OnlineSessionInterface->JoinSession(0, NAME_GameSession, SearchResult);
 	}
 	return true;
 }
@@ -3143,7 +3143,7 @@ void UUTLocalPlayer::JoinPendingSession()
 		bCancelJoinSession = false;
 		PendingSession.Session.SessionSettings.Get(SETTING_TRUSTLEVEL, CurrentSessionTrustLevel);
 		OnJoinSessionCompleteDelegate = OnlineSessionInterface->AddOnJoinSessionCompleteDelegate_Handle(FOnJoinSessionCompleteDelegate::CreateUObject(this, &ThisClass::OnJoinSessionComplete));
-		OnlineSessionInterface->JoinSession(0, GameSessionName, PendingSession);
+		OnlineSessionInterface->JoinSession(0, NAME_GameSession, PendingSession);
 	}
 }
 
@@ -3312,9 +3312,9 @@ void UUTLocalPlayer::LeaveSession()
 {
 	if (OnlineIdentityInterface.IsValid())
 	{
-		if (OnlineSessionInterface.IsValid() && OnlineSessionInterface->GetSessionSettings(GameSessionName) != nullptr)
+		if (OnlineSessionInterface.IsValid() && OnlineSessionInterface->GetSessionSettings(NAME_GameSession) != nullptr)
 		{
-			OnlineSessionInterface->EndSession(GameSessionName);
+			OnlineSessionInterface->EndSession(NAME_GameSession);
 		}
 		else if (bPendingLoginCreds)
 		{
@@ -3325,7 +3325,7 @@ void UUTLocalPlayer::LeaveSession()
 
 void UUTLocalPlayer::OnEndSessionComplete(FName SessionName, bool bWasSuccessful)
 {
-	OnlineSessionInterface->DestroySession(GameSessionName);
+	OnlineSessionInterface->DestroySession(NAME_GameSession);
 }
 
 void UUTLocalPlayer::OnDestroySessionComplete(FName SessionName, bool bWasSuccessful)

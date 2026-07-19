@@ -95,7 +95,7 @@ void UUTWeaponStateFiringLinkBeam::EndState()
 void UUTWeaponStateFiringLinkBeam::Tick(float DeltaTime)
 {
 	AUTWeap_LinkGun* LinkGun = Cast<AUTWeap_LinkGun>(GetOuterAUTWeapon());
-	if (LinkGun && (LinkGun->Role == ROLE_Authority))
+	if (LinkGun && (LinkGun->GetLocalRole() == ROLE_Authority))
 	{
 		LinkGun->bLinkCausingDamage = false;
 	}
@@ -138,17 +138,17 @@ void UUTWeaponStateFiringLinkBeam::Tick(float DeltaTime)
 
 		AccumulatedFiringTime += DeltaTime;
 		float RefireTime = LinkGun->GetRefireTime(LinkGun->GetCurrentFireMode());
-		AUTPlayerState* PS = (LinkGun->Role == ROLE_Authority) && LinkGun->GetUTOwner() && LinkGun->GetUTOwner()->Controller ? Cast<AUTPlayerState>(LinkGun->GetUTOwner()->Controller->PlayerState) : NULL;
+		AUTPlayerState* PS = (LinkGun->GetLocalRole() == ROLE_Authority) && LinkGun->GetUTOwner() && LinkGun->GetUTOwner()->Controller ? Cast<AUTPlayerState>(LinkGun->GetUTOwner()->Controller->PlayerState) : NULL;
 		LinkGun->bLinkBeamImpacting = (Hit.Time < 1.f);
 		AActor* OldLinkedTarget = LinkGun->CurrentLinkedTarget;
 		LinkGun->CurrentLinkedTarget = nullptr;
-		if (IsValid(Hit.GetActor()) && Hit.GetActor()->bCanBeDamaged)
+		if (IsValid(Hit.GetActor()) && Hit.GetActor()->CanBeDamaged())
         {   
 			if (LinkGun->IsValidLinkTarget(Hit.GetActor()))
 			{
 				LinkGun->CurrentLinkedTarget = Hit.GetActor();
 			}
-			if (LinkGun->Role == ROLE_Authority)
+			if (LinkGun->GetLocalRole() == ROLE_Authority)
 			{
 				LinkGun->bLinkCausingDamage = true;
 			}
@@ -192,7 +192,7 @@ void UUTWeaponStateFiringLinkBeam::Tick(float DeltaTime)
 			LinkGun->bReadyToPull = (GetWorld()->GetTimeSeconds() - LinkGun->LinkStartTime > LinkGun->PullWarmupTime);
 		}
         // beams show a clientside beam target
-		if (LinkGun->Role < ROLE_Authority && LinkGun->GetUTOwner() != NULL) // might have lost owner due to TakeDamage() call above!
+		if (LinkGun->GetLocalRole() < ROLE_Authority && LinkGun->GetUTOwner() != NULL) // might have lost owner due to TakeDamage() call above!
         {
 			LinkGun->GetUTOwner()->SetFlashLocation(Hit.Location, LinkGun->GetCurrentFireMode());
         }

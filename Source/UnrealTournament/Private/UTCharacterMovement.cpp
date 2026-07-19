@@ -377,7 +377,7 @@ void UUTCharacterMovement::ClearFallingStateFlags()
 	if (UTCharOwner)
 	{
 		UTCharOwner->bApplyWallSlide = false;
-		if (UTCharOwner->Role != ROLE_Authority)
+		if (UTCharOwner->GetLocalRole() != ROLE_Authority)
 		{
 			UTCharOwner->bRepFloorSliding = false;
 		}
@@ -417,7 +417,7 @@ void UUTCharacterMovement::OnUnableToFollowBaseMove(const FVector& DeltaPosition
 {
 	UPrimitiveComponent* MovementBase = CharacterOwner->GetMovementBase();
 
-	if (CharacterOwner->Role == ROLE_SimulatedProxy)
+	if (CharacterOwner->GetLocalRole() == ROLE_SimulatedProxy)
 	{
 		// force it since on client
 		UpdatedComponent->SetWorldLocationAndRotation(UpdatedComponent->GetComponentLocation() + DeltaPosition, UpdatedComponent->GetComponentQuat(), false);
@@ -553,9 +553,9 @@ void UUTCharacterMovement::TickComponent(float DeltaTime, enum ELevelTick TickTy
 		}
 	}
 
-	if (CharacterOwner->Role > ROLE_SimulatedProxy)
+	if (CharacterOwner->GetLocalRole() > ROLE_SimulatedProxy)
 	{
-		if (CharacterOwner->Role == ROLE_Authority)
+		if (CharacterOwner->GetLocalRole() == ROLE_Authority)
 		{
 			// Check we are still in the world, and stop simulating if not.
 			const bool bStillInWorld = (bCheatFlying || CharacterOwner->CheckStillInWorld());
@@ -566,7 +566,7 @@ void UUTCharacterMovement::TickComponent(float DeltaTime, enum ELevelTick TickTy
 		}
 
 		// If we are a client we might have received an update from the server.
-		const bool bIsClient = (GetNetMode() == NM_Client && CharacterOwner->Role == ROLE_AutonomousProxy);
+		const bool bIsClient = (GetNetMode() == NM_Client && CharacterOwner->GetLocalRole() == ROLE_AutonomousProxy);
 		if (bIsClient && !bOwnerIsRagdoll)
 		{
 			ClientUpdatePositionAfterServerUpdate();
@@ -575,7 +575,7 @@ void UUTCharacterMovement::TickComponent(float DeltaTime, enum ELevelTick TickTy
 		// Allow root motion to move characters that have no controller.
 		if (CharacterOwner->IsLocallyControlled() || bRunPhysicsWithNoController || (!CharacterOwner->Controller && CharacterOwner->IsPlayingRootMotion()))
 		{
-			FNetworkPredictionData_Client_Character* ClientData = ((CharacterOwner->Role < ROLE_Authority) && (GetNetMode() == NM_Client)) ? GetPredictionData_Client_Character() : NULL;
+			FNetworkPredictionData_Client_Character* ClientData = ((CharacterOwner->GetLocalRole() < ROLE_Authority) && (GetNetMode() == NM_Client)) ? GetPredictionData_Client_Character() : NULL;
 			if (ClientData)
 			{
 				// Update our delta time for physics simulation.
@@ -595,7 +595,7 @@ void UUTCharacterMovement::TickComponent(float DeltaTime, enum ELevelTick TickTy
 			Acceleration = ScaleInputAcceleration(ConstrainInputAcceleration(InputVector));
 			AnalogInputModifier = ComputeAnalogInputModifier();
 
-			if ((CharacterOwner->Role == ROLE_Authority) && !bOwnerIsRagdoll)
+			if ((CharacterOwner->GetLocalRole() == ROLE_Authority) && !bOwnerIsRagdoll)
 			{
 				PerformMovement(DeltaTime);
 			}
@@ -612,14 +612,14 @@ void UUTCharacterMovement::TickComponent(float DeltaTime, enum ELevelTick TickTy
 			MaybeUpdateBasedMovement(DeltaTime);
 			SaveBaseLocation();
 		}
-		else if (!CharacterOwner->Controller && (CharacterOwner->Role == ROLE_Authority) && !bOwnerIsRagdoll)
+		else if (!CharacterOwner->Controller && (CharacterOwner->GetLocalRole() == ROLE_Authority) && !bOwnerIsRagdoll)
 		{
 			// still update forces
 			ApplyAccumulatedForces(DeltaTime);
 			PerformMovement(DeltaTime);
 		}
 	}
-	else if (!bOwnerIsRagdoll && CharacterOwner->Role == ROLE_SimulatedProxy)
+	else if (!bOwnerIsRagdoll && CharacterOwner->GetLocalRole() == ROLE_SimulatedProxy)
 	{
 		AdjustProxyCapsuleSize();
 		SimulatedTick(DeltaTime);
@@ -1048,7 +1048,7 @@ void UUTCharacterMovement::PerformFloorSlide(const FVector& DodgeDir, const FVec
 		if (UTChar)
 		{
 			UTChar->MovementEventUpdated(EME_Slide, DodgeDir);
-			if (UTChar->Role != ROLE_Authority)
+			if (UTChar->GetLocalRole() != ROLE_Authority)
 			{
 				UTChar->bRepFloorSliding = true;
 			}
@@ -1140,7 +1140,7 @@ void UUTCharacterMovement::PerformMovement(float DeltaSeconds)
 
 void UUTCharacterMovement::UpdateMovementStats(const FVector& StartLocation)
 {
-	if (CharacterOwner && CharacterOwner->Role == ROLE_Authority)
+	if (CharacterOwner && CharacterOwner->GetLocalRole() == ROLE_Authority)
 	{
 		AUTPlayerState* PS = Cast<AUTPlayerState>(CharacterOwner->GetPlayerState<APlayerState>());
 		if (PS)
@@ -1397,7 +1397,7 @@ void UUTCharacterMovement::OnTeleported()
 
 void UUTCharacterMovement::OnLineUp()
 {
-	if (CharacterOwner->Role == ROLE_SimulatedProxy)
+	if (CharacterOwner->GetLocalRole() == ROLE_SimulatedProxy)
 	{
 		FNetworkPredictionData_Client_Character* ClientData = GetPredictionData_Client_Character();
 		if (ClientData)
@@ -1451,7 +1451,7 @@ void UUTCharacterMovement::ProcessLanded(const FHitResult& Hit, float remainingT
 	if (UTCharOwner)
 	{
 		UTCharOwner->bApplyWallSlide = false;
-		if (UTCharOwner->Role != ROLE_Authority)
+		if (UTCharOwner->GetLocalRole() != ROLE_Authority)
 		{
 			UTCharOwner->bRepFloorSliding = bIsFloorSliding;
 		}
@@ -1524,7 +1524,7 @@ bool UUTCharacterMovement::DoJump(bool bReplayingMoves)
 		bNotifyApex = true;
 		bExplicitJump = true;
 		NeedsClientAdjustment(); 
-		AUTPlayerState* PS = CharacterOwner ? Cast<AUTPlayerState>(CharacterOwner->PlayerState) : NULL;
+		AUTPlayerState* PS = CharacterOwner ? Cast<AUTPlayerState>(CharacterOwner->GetPlayerState<APlayerState>()) : NULL;
 		if (PS)
 		{
 			PS->ModifyStatsValue(NAME_NumJumps, 1);
@@ -1623,7 +1623,7 @@ void UUTCharacterMovement::CheckJumpInput(float DeltaTime)
 			bIsDodgeLanding = bIsDodgeLanding && (GetCurrentMovementTime() < DodgeResetTime + DodgeLandingTimeAdjust);
 
 			AUTCharacter* UTCharOwner = Cast<AUTCharacter>(CharacterOwner);
-			if (UTCharOwner && (UTCharOwner->Role != ROLE_Authority))
+			if (UTCharOwner && (UTCharOwner->GetLocalRole() != ROLE_Authority))
 			{
 				UTCharOwner->bRepFloorSliding = bIsFloorSliding;
 			}
@@ -1713,7 +1713,7 @@ void UUTCharacterMovement::CheckWallSlide(FHitResult const& Impact)
 			if (UTCharOwner->bApplyWallSlide && bCountWallSlides)
 			{
 				bCountWallSlides = false;
-				AUTPlayerState* PS = CharacterOwner ? Cast<AUTPlayerState>(CharacterOwner->PlayerState) : NULL;
+				AUTPlayerState* PS = CharacterOwner ? Cast<AUTPlayerState>(CharacterOwner->GetPlayerState<APlayerState>()) : NULL;
 				if (PS)
 				{
 					PS->ModifyStatsValue(NAME_NumWallRuns, 1);

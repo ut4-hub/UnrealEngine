@@ -54,7 +54,7 @@ void UUTGhostComponent::TickComponent( float DeltaTime, ELevelTick TickType, FAc
 
 void UUTGhostComponent::GhostStartRecording()
 {
-	if (UTOwner->Role == ROLE_Authority && !bGhostRecording)
+	if (UTOwner->GetLocalRole() == ROLE_Authority && !bGhostRecording)
 	{
 		if (GhostData == nullptr)
 		{
@@ -87,7 +87,7 @@ void UUTGhostComponent::GhostStartRecording()
 
 void UUTGhostComponent::GhostStopRecording()
 {
-	if (bGhostRecording && UTOwner->Role == ROLE_Authority)
+	if (bGhostRecording && UTOwner->GetLocalRole() == ROLE_Authority)
 	{
 		bGhostRecording = false;
 		PrimaryComponentTick.SetTickFunctionEnable(false);
@@ -117,7 +117,7 @@ void UUTGhostComponent::GhostStartPlaying()
 		}
 
 		//Simulate this char
-		OldRole = UTOwner->Role;
+		OldRole = UTOwner->GetLocalRole();
 		UTOwner->Role = ROLE_SimulatedProxy;
 
 		PrimaryComponentTick.SetTickFunctionEnable(true);

@@ -93,7 +93,7 @@ void AUTLobbyPlayerState::AddedToMatch(AUTLobbyMatchInfo* Match)
 {
 	CurrentMatch = Match;
 	bIsInMatch = true;
-	ClientAddedToMatch( CurrentMatch->OwnerId == UniqueId );
+	ClientAddedToMatch( CurrentMatch->OwnerId == GetUniqueId() );
 }
 
 void AUTLobbyPlayerState::ClientAddedToMatch_Implementation(bool bIsHost)

@@ -118,7 +118,7 @@ void AUTGameSessionNonRanked::RegisterServer()
 		const auto SessionInterface = OnlineSub->GetSessionInterface();
 		if (SessionInterface.IsValid())
 		{
-			EOnlineSessionState::Type State = SessionInterface->GetSessionState(GameSessionName);
+			EOnlineSessionState::Type State = SessionInterface->GetSessionState(NAME_GameSession);
 			if (State == EOnlineSessionState::NoSession)
 			{
 				bSessionValid = false;
@@ -138,7 +138,7 @@ void AUTGameSessionNonRanked::RegisterServer()
 				{
 					InitHostBeacon(OnlineGameSettings.Get());
 					OnlineGameSettings->ApplyGameSettings(OnlineGameSettings.Get(), UTBaseGameMode, this);
-					SessionInterface->CreateSession(0, GameSessionName, *OnlineGameSettings);
+					SessionInterface->CreateSession(0, NAME_GameSession, *OnlineGameSettings);
 					return;
 				}
 
@@ -180,7 +180,7 @@ void AUTGameSessionNonRanked::UnRegisterServer(bool bShuttingDown)
 
 		const auto OnlineSub = IOnlineSubsystem::Get();
 		const auto SessionInterface = OnlineSub->GetSessionInterface();
-		EOnlineSessionState::Type State = SessionInterface->GetSessionState(GameSessionName);
+		EOnlineSessionState::Type State = SessionInterface->GetSessionState(NAME_GameSession);
 
 		if (OnlineSub && GetWorld()->GetNetMode() == NM_DedicatedServer)
 		{
@@ -190,7 +190,7 @@ void AUTGameSessionNonRanked::UnRegisterServer(bool bShuttingDown)
 				if (SessionInterface.IsValid())
 				{
 					OnDestroySessionCompleteDelegate = SessionInterface->AddOnDestroySessionCompleteDelegate_Handle(FOnDestroySessionCompleteDelegate::CreateUObject(this, &ThisClass::OnDestroySessionComplete));
-					SessionInterface->DestroySession(GameSessionName);
+					SessionInterface->DestroySession(NAME_GameSession);
 				}
 			}
 		}
@@ -235,7 +235,7 @@ void AUTGameSessionNonRanked::OnCreateSessionComplete(FName InSessionName, bool 
 	if (bWasSuccessful)
 	{
 		UE_LOG(UT, Verbose, TEXT("Session %s Created!"), *InSessionName.ToString());
-		UpdateSessionJoinability(GameSessionName, true, true, true, false);
+		UpdateSessionJoinability(NAME_GameSession, true, true, true, false);
 
 		// Immediately start the online session
 		StartMatch();
@@ -258,7 +258,7 @@ void AUTGameSessionNonRanked::OnCreateSessionComplete(FName InSessionName, bool 
 			AUTGameState* GameState = GetWorld()->GetGameState<AUTGameState>();
 			if (GameState)
 			{
-				FNamedOnlineSession* Session = SessionInterface->GetNamedSession(GameSessionName);
+				FNamedOnlineSession* Session = SessionInterface->GetNamedSession(NAME_GameSession);
 				if (Session && Session->SessionInfo.IsValid())
 				{
 					GameState->ServerSessionId = Session->SessionInfo->GetSessionId().ToString();
@@ -366,10 +366,10 @@ void AUTGameSessionNonRanked::UpdateGameState()
 				OnUpdateSessionCompleteDelegate = SessionInterface->AddOnUpdateSessionCompleteDelegate_Handle(FOnUpdateSessionCompleteDelegate::CreateUObject(this, &ThisClass::OnUpdateSessionComplete));
 			}
 
-			EOnlineSessionState::Type State = SessionInterface->GetSessionState(GameSessionName);
+			EOnlineSessionState::Type State = SessionInterface->GetSessionState(NAME_GameSession);
 			if (State != EOnlineSessionState::Creating && State != EOnlineSessionState::Ended && State != EOnlineSessionState::Ending && State != EOnlineSessionState::Destroying && State != EOnlineSessionState::NoSession)
 			{
-				FUTOnlineGameSettingsBase* OnlineGameSettings = (FUTOnlineGameSettingsBase*)SessionInterface->GetSessionSettings(GameSessionName);
+				FUTOnlineGameSettingsBase* OnlineGameSettings = (FUTOnlineGameSettingsBase*)SessionInterface->GetSessionSettings(NAME_GameSession);
 				OnlineGameSettings->ApplyGameSettings(OnlineGameSettings, UTBaseGameMode, this);
 				SessionInterface->UpdateSession(SessionName, *OnlineGameSettings, true);
 			}
@@ -477,7 +477,7 @@ void AUTGameSessionNonRanked::StartMatch()
 		if (SessionInterface.IsValid())
 		{
 			OnStartSessionCompleteDelegate = SessionInterface->AddOnStartSessionCompleteDelegate_Handle(FOnStartSessionCompleteDelegate::CreateUObject(this, &ThisClass::OnStartSessionComplete));
-			SessionInterface->StartSession(GameSessionName);
+			SessionInterface->StartSession(NAME_GameSession);
 		}
 	}
 

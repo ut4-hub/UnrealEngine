@@ -210,7 +210,7 @@ void AUTImpactEffect::CreateEffectComponents(UWorld* World, const FTransform& Ba
 			}
 			if (CurrentAttachment == NULL || CurrentAttachment == HitComp)
 			{
-				NewComp->SetWorldTransform(FTransform(NewComp->RelativeRotation, NewComp->RelativeLocation, NewComp->RelativeScale3D) * BaseTransform);
+				NewComp->SetWorldTransform(FTransform(NewComp->RelativeRotation, NewComp->GetRelativeLocation(), NewComp->RelativeScale3D) * BaseTransform);
 			}
 			NewComp->RegisterComponentWithWorld(World);
 			if (bNoLODForLocalPlayer)
@@ -246,7 +246,7 @@ void AUTImpactEffect::CreateEffectComponents(UWorld* World, const FTransform& Ba
 			}
 			if (CurrentAttachment == NULL || CurrentAttachment == HitComp)
 			{
-				NewComp->SetWorldTransform(FTransform(NewComp->RelativeRotation, NewComp->RelativeLocation, NewComp->RelativeScale3D) * BaseTransform);
+				NewComp->SetWorldTransform(FTransform(NewComp->RelativeRotation, NewComp->GetRelativeLocation(), NewComp->RelativeScale3D) * BaseTransform);
 			}
 			NewComp->RegisterComponentWithWorld(World);
 			if (bNoLODForLocalPlayer)

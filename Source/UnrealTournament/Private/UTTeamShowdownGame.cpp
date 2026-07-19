@@ -322,7 +322,7 @@ AInfo* AUTTeamShowdownGame::GetTiebreakWinner(FName* WinReason) const
 		AUTCharacter* UTC = Cast<AUTCharacter>(It->Get());
 		if (UTC != NULL && !UTC->IsDead())
 		{
-			AUTPlayerState* PS = Cast<AUTPlayerState>(UTC->PlayerState);
+			AUTPlayerState* PS = Cast<AUTPlayerState>(UTC->GetPlayerState<APlayerState>());
 			if (PS != NULL && PS->Team != NULL)
 			{
 				LivingPlayersPerTeam.SetNumZeroed(FMath::Max<int32>(LivingPlayersPerTeam.Num(), PS->Team->TeamIndex + 1));

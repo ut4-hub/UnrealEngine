@@ -1047,12 +1047,12 @@ void AUTCarriedObject::OnRep_AttachmentReplication()
 				if (!RootComponent->bAbsoluteScale)
 				{
 					FTransform ParentToWorld = NewParentComponent->GetSocketTransform(AttachSocket);
-					FTransform RelativeTM = RootComponent->ComponentToWorld.GetRelativeTransform(ParentToWorld);
+					FTransform RelativeTM = RootComponent->GetComponentTransform().GetRelativeTransform(ParentToWorld);
 					NewRelativeScale3D = RelativeTM.GetScale3D();
 				}
 
 				RootComponent->AttachToComponent(NewParentComponent,  FAttachmentTransformRules::KeepRelativeTransform, AttachSocket);
-				RootComponent->RelativeLocation = GetAttachmentReplication().LocationOffset;
+				RootComponent->SetRelativeLocation(GetAttachmentReplication().LocationOffset);
 				RootComponent->RelativeRotation = GetAttachmentReplication().RotationOffset;
 				RootComponent->RelativeScale3D = NewRelativeScale3D;
 

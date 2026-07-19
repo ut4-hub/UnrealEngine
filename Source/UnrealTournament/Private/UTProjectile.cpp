@@ -139,8 +139,8 @@ void AUTProjectile::PreInitializeComponents()
 		if (bDoVisualOffset && !OffsetVisualComponent)
 		{
 			OffsetVisualComponent = MeshComponents[i];
-			FinalVisualOffset = OffsetVisualComponent->RelativeLocation;
-			OffsetVisualComponent->RelativeLocation = InitialVisualOffset;
+			FinalVisualOffset = OffsetVisualComponent->GetRelativeLocation();
+			OffsetVisualComponent->SetRelativeLocation(InitialVisualOffset);
 		}
 	}
 
@@ -153,8 +153,8 @@ void AUTProjectile::PreInitializeComponents()
 		if ((PSComponents.Num() > 0) && PSComponents[0])
 		{
 			OffsetVisualComponent = PSComponents[0];
-			FinalVisualOffset = OffsetVisualComponent->RelativeLocation;
-			OffsetVisualComponent->RelativeLocation = InitialVisualOffset;
+			FinalVisualOffset = OffsetVisualComponent->GetRelativeLocation();
+			OffsetVisualComponent->SetRelativeLocation(InitialVisualOffset);
 		}
 	}
 	OffsetTime = FMath::Max(OffsetTime, 0.01f);
@@ -498,12 +498,12 @@ void AUTProjectile::TickActor(float DeltaTime, ELevelTick TickType, FActorTickFu
 			float Pct = FMath::Max((GetWorld()->GetTimeSeconds() - CreationTime) / OffsetTime, 0.f);
 			if (Pct >= 1.f)
 			{
-				OffsetVisualComponent->RelativeLocation = FinalVisualOffset;
+				OffsetVisualComponent->SetRelativeLocation(FinalVisualOffset);
 				OffsetVisualComponent = nullptr;
 			}
 			else
 			{
-				OffsetVisualComponent->RelativeLocation = Pct*FinalVisualOffset + (1.f - Pct)*InitialVisualOffset;
+				OffsetVisualComponent->SetRelativeLocation(Pct*FinalVisualOffset + (1.f - Pct)*InitialVisualOffset);
 			}
 		}
 		Super::TickActor(DeltaTime, TickType, ThisTickFunction);
@@ -529,7 +529,7 @@ void AUTProjectile::GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>& 
 	// POLGE TODO: Fix the issues with this being private
 	//DOREPLIFETIME(AActor, AttachmentReplication);
 
-	DOREPLIFETIME(AActor, Instigator);
+	DOREPLIFETIME(AActor, GetInstigator());
 	DOREPLIFETIME_CONDITION(AUTProjectile, UTProjReplicatedMovement, COND_SimulatedOrPhysics);
 	DOREPLIFETIME(AUTProjectile, Slomo);
 }

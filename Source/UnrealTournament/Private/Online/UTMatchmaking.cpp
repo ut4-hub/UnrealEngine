@@ -344,13 +344,13 @@ void UUTMatchmaking::DisconnectFromLobby()
 		IOnlineSessionPtr SessionInt = Online::GetSessionInterface();
 		if (SessionInt.IsValid())
 		{
-			FOnlineSessionSettings* SessionSettings = SessionInt->GetSessionSettings(GameSessionName);
+			FOnlineSessionSettings* SessionSettings = SessionInt->GetSessionSettings(NAME_GameSession);
 			if (SessionSettings)
 			{
 				// Cleanup the existing game session before proceeding
 				FOnDestroySessionCompleteDelegate CompletionDelegate;
 				CompletionDelegate.BindUObject(this, &ThisClass::OnDisconnectFromLobbyComplete);
-				GameInstance->SafeSessionDelete(GameSessionName, CompletionDelegate);
+				GameInstance->SafeSessionDelete(NAME_GameSession, CompletionDelegate);
 			}
 		}
 	}
@@ -393,24 +393,24 @@ void UUTMatchmaking::DisconnectFromReservationBeacon()
 		IOnlineSessionPtr SessionInt = Online::GetSessionInterface(/*World*/);
 		if (SessionInt.IsValid())
 		{
-			FOnlineSessionSettings* SessionSettings = SessionInt->GetSessionSettings(GameSessionName);
+			FOnlineSessionSettings* SessionSettings = SessionInt->GetSessionSettings(NAME_GameSession);
 			if (SessionSettings)
 			{
 				// Cleanup the existing game session before proceeding
 				FOnDestroySessionCompleteDelegate CompletionDelegate;
 				CompletionDelegate.BindUObject(this, &ThisClass::OnDisconnectFromReservationBeaconComplete);
-				GameInstance->SafeSessionDelete(GameSessionName, CompletionDelegate);
+				GameInstance->SafeSessionDelete(NAME_GameSession, CompletionDelegate);
 			}
 			else
 			{
 				// Proceed directly to disconnect
-				OnDisconnectFromReservationBeaconComplete(GameSessionName, true);
+				OnDisconnectFromReservationBeaconComplete(NAME_GameSession, true);
 			}
 		}
 		else
 		{
 			UE_LOG(LogOnlineGame, Verbose, TEXT("No session interface!"));
-			OnDisconnectFromReservationBeaconComplete(GameSessionName, false);
+			OnDisconnectFromReservationBeaconComplete(NAME_GameSession, false);
 		}
 	}
 }
@@ -964,7 +964,7 @@ void UUTMatchmaking::TravelToServer()
 	UUTGameInstance* GameInstance = GetUTGameInstance();
 	check(GameInstance);
 
-	if (GameInstance->ClientTravelToSession(ControllerId, GameSessionName))
+	if (GameInstance->ClientTravelToSession(ControllerId, NAME_GameSession))
 	{
 		bWillTravel = false;
 	}

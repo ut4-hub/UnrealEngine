@@ -749,7 +749,7 @@ void AUTRemoteRedeemer::Tick(float DeltaSeconds)
 				UMeshComponent* Mesh = (Meshes.Num() > 0) ? Meshes[0] : nullptr;
 				for (FLocalPlayerIterator It(GEngine, GetWorld()); It; ++It)
 				{
-					if (It->PlayerController != nullptr && (GS->OnSameTeam(It->PlayerController, this) || (Mesh && (GetWorld()->GetTimeSeconds() - Mesh->LastRenderTime < 0.05f))))
+					if (It->PlayerController != nullptr && (GS->OnSameTeam(It->PlayerController, this) || (Mesh && (GetWorld()->GetTimeSeconds() - Mesh->GetLastRenderTime() < 0.05f))))
 					{
 						// note: does not handle splitscreen
 						bShowOutline = true;
@@ -877,7 +877,7 @@ void AUTRemoteRedeemer::PostRender(AUTHUD* HUD, UCanvas* C)
 		for (FConstPawnIterator It = GetWorld()->GetPawnIterator(); It; ++It)
 		{
 			AUTCharacter* EnemyChar = Cast<AUTCharacter>(*It);
-			if (EnemyChar != NULL && !EnemyChar->IsDead() && !EnemyChar->IsInvisible() && (EnemyChar->DrivenVehicle != this) && !EnemyChar->IsFeigningDeath() && (EnemyChar->GetMesh()->LastRenderTime > GetWorld()->TimeSeconds - 0.15f) && (GS == NULL || !GS->OnSameTeam(EnemyChar, this)))
+			if (EnemyChar != NULL && !EnemyChar->IsDead() && !EnemyChar->IsInvisible() && (EnemyChar->DrivenVehicle != this) && !EnemyChar->IsFeigningDeath() && (EnemyChar->GetMesh()->GetLastRenderTime() > GetWorld()->TimeSeconds - 0.15f) && (GS == NULL || !GS->OnSameTeam(EnemyChar, this)))
 			{
 				FVector CircleLoc = EnemyChar->GetActorLocation();
 				static FName NAME_RedeemerHUD(TEXT("RedeemerHUD"));

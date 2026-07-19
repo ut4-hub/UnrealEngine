@@ -933,12 +933,12 @@ AUTCharacter* AUTPlayerState::GetUTCharacter()
 	
 	// iterate through all pawns and find matching playerstate ref
 	// note: this is set up to use the old character as long as possible after death, until the player respawns
-	if (CachedCharacter == NULL || CachedCharacter->IsDead() || CachedCharacter->PlayerState != this)
+	if (CachedCharacter == NULL || CachedCharacter->IsDead() || CachedCharacter->GetPlayerState<APlayerState>() != this)
 	{
 		for (FConstPawnIterator Iterator = GetWorld()->GetPawnIterator(); Iterator; ++Iterator)
 		{
 			AUTCharacter* UTChar = Cast<AUTCharacter>(*Iterator);
-			if (UTChar != NULL && UTChar->PlayerState == this && !UTChar->IsDead())
+			if (UTChar != NULL && UTChar->GetPlayerState<APlayerState>() == this && !UTChar->IsDead())
 			{
 				CachedCharacter = UTChar;
 				return UTChar;
@@ -2005,7 +2005,7 @@ bool AUTPlayerState::HasRightsFor(UObject* Obj) const
 	{
 		IOnlineEntitlementsPtr EntitlementInterface = IOnlineSubsystem::Get()->GetEntitlementsInterface();
 		FUniqueEntitlementId Entitlement = GetRequiredEntitlementFromObj(Obj);
-		if (EntitlementInterface.IsValid() && !Entitlement.IsEmpty() && !EntitlementInterface->GetItemEntitlement(*UniqueId.GetUniqueNetId().Get(), Entitlement).IsValid())
+		if (EntitlementInterface.IsValid() && !Entitlement.IsEmpty() && !EntitlementInterface->GetItemEntitlement(*GetUniqueId().GetUniqueNetId().Get(), Entitlement).IsValid())
 		{
 			return false;
 		}
@@ -2018,14 +2018,14 @@ bool AUTPlayerState::HasRightsFor(UObject* Obj) const
 
 bool AUTPlayerState::ValidateEntitlementSingleObject(UObject* Object)
 {
-	if (IOnlineSubsystem::Get() != NULL && UniqueId.IsValid() && !IsProfileItemListPending())
+	if (IOnlineSubsystem::Get() != NULL && GetUniqueId().IsValid() && !IsProfileItemListPending())
 	{
 		IOnlineEntitlementsPtr EntitlementInterface = IOnlineSubsystem::Get()->GetEntitlementsInterface();
 		if (EntitlementInterface.IsValid())
 		{
 			// we assume that any successful entitlement query is going to return at least one - the entitlement to play the game
 			TArray< TSharedRef<FOnlineEntitlement> > AllEntitlements;
-			EntitlementInterface->GetAllEntitlements(*UniqueId.GetUniqueNetId().Get(), TEXT("ut"), AllEntitlements);
+			EntitlementInterface->GetAllEntitlements(*GetUniqueId().GetUniqueNetId().Get(), TEXT("ut"), AllEntitlements);
 			if (AllEntitlements.Num() > 0)
 			{
 				if (!HasRightsFor(Object))
@@ -2041,14 +2041,14 @@ bool AUTPlayerState::ValidateEntitlementSingleObject(UObject* Object)
 
 void AUTPlayerState::ValidateEntitlements()
 {
-	if (IOnlineSubsystem::Get() != NULL && UniqueId.IsValid() && !IsProfileItemListPending())
+	if (IOnlineSubsystem::Get() != NULL && GetUniqueId().IsValid() && !IsProfileItemListPending())
 	{
 		IOnlineEntitlementsPtr EntitlementInterface = IOnlineSubsystem::Get()->GetEntitlementsInterface();
 		if (EntitlementInterface.IsValid())
 		{
 			// we assume that any successful entitlement query is going to return at least one - the entitlement to play the game
 			TArray< TSharedRef<FOnlineEntitlement> > AllEntitlements;
-			EntitlementInterface->GetAllEntitlements(*UniqueId.GetUniqueNetId().Get(), TEXT("ut"), AllEntitlements);
+			EntitlementInterface->GetAllEntitlements(*GetUniqueId().GetUniqueNetId().Get(), TEXT("ut"), AllEntitlements);
 			if (AllEntitlements.Num() > 0)
 			{
 				if (!HasRightsFor(HatClass))
@@ -2092,7 +2092,7 @@ void AUTPlayerState::OnRep_UniqueId()
 	UUTLocalPlayer* LP = Cast<UUTLocalPlayer>(GEngine->GetLocalPlayerFromControllerId(GetWorld(),0));
 	if (LP != NULL)
 	{
-		bIsFriend = LP->IsAFriend(UniqueId);
+		bIsFriend = LP->IsAFriend(GetUniqueId());
 		LP->UpdateVoiceMuteList();
 	}
 
@@ -2101,7 +2101,7 @@ void AUTPlayerState::OnRep_UniqueId()
 
 void AUTPlayerState::RegisterPlayerWithSession(bool bWasFromInvite)
 {
-	UDemoNetDriver* DemoDriver = GetWorld()->DemoNetDriver;
+	UDemoNetDriver* DemoDriver = GetWorld()->GetDemoNetDriver();
 	if (DemoDriver && DemoDriver->IsPlaying())
 	{
 		return;
@@ -2112,7 +2112,7 @@ void AUTPlayerState::RegisterPlayerWithSession(bool bWasFromInvite)
 
 void AUTPlayerState::UnregisterPlayerWithSession()
 {
-	UDemoNetDriver* DemoDriver = GetWorld()->DemoNetDriver;
+	UDemoNetDriver* DemoDriver = GetWorld()->GetDemoNetDriver();
 	if (DemoDriver && DemoDriver->IsPlaying())
 	{
 		return;

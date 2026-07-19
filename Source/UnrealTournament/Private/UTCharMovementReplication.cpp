@@ -10,14 +10,14 @@
 
 float UUTCharacterMovement::GetCurrentMovementTime() const
 {
-	return ((CharacterOwner->Role == ROLE_AutonomousProxy) || (GetNetMode() == NM_DedicatedServer) || ((GetNetMode() == NM_ListenServer) && !CharacterOwner->IsLocallyControlled()))
+	return ((CharacterOwner->GetLocalRole() == ROLE_AutonomousProxy) || (GetNetMode() == NM_DedicatedServer) || ((GetNetMode() == NM_ListenServer) && !CharacterOwner->IsLocallyControlled()))
 		? CurrentServerMoveTime
 		: CharacterOwner->GetWorld()->GetTimeSeconds();
 }
 
 float UUTCharacterMovement::GetCurrentSynchTime() const
 {
-	if (CharacterOwner->Role < ROLE_Authority)
+	if (CharacterOwner->GetLocalRole() < ROLE_Authority)
 	{
 		FNetworkPredictionData_Client_Character* ClientData = GetPredictionData_Client_Character();
 		if (ClientData)
@@ -124,7 +124,7 @@ void UUTCharacterMovement::ClientAdjustPosition_Implementation(float TimeStamp, 
 
 void UUTCharacterMovement::SmoothClientPosition(float DeltaSeconds)
 {
-	if (!HasValidData() || CharacterOwner->Role == ROLE_Authority || NetworkSmoothingMode == ENetworkSmoothingMode::Disabled)
+	if (!HasValidData() || CharacterOwner->GetLocalRole() == ROLE_Authority || NetworkSmoothingMode == ENetworkSmoothingMode::Disabled)
 	{
 		return;
 	}
@@ -341,7 +341,7 @@ void UUTCharacterMovement::SimulateMovement_Internal(float DeltaSeconds)
 		return;
 	}
 
-	const bool bIsSimulatedProxy = (CharacterOwner->Role == ROLE_SimulatedProxy);
+	const bool bIsSimulatedProxy = (CharacterOwner->GetLocalRole() == ROLE_SimulatedProxy);
 
 	// Workaround for replication not being updated initially
 	if (bIsSimulatedProxy &&

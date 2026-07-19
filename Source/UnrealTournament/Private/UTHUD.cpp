@@ -378,9 +378,9 @@ AUTPlayerState* AUTHUD::GetScorerPlayerState()
 		return PS;
 	}
 	APawn* PawnOwner = (UTPlayerOwner->GetPawn() != NULL) ? UTPlayerOwner->GetPawn() : Cast<APawn>(UTPlayerOwner->GetViewTarget());
-	if (PawnOwner != NULL && Cast<AUTPlayerState>(PawnOwner->PlayerState) != NULL)
+	if (PawnOwner != NULL && Cast<AUTPlayerState>(PawnOwner->GetPlayerState<APlayerState>()) != NULL)
 	{
-		PS = (AUTPlayerState*)PawnOwner->PlayerState;
+		PS = (AUTPlayerState*)PawnOwner->GetPlayerState<APlayerState>();
 	}
 
 	return UTPlayerOwner->LastSpectatedPlayerState ? UTPlayerOwner->LastSpectatedPlayerState : PS;
@@ -1265,7 +1265,7 @@ FLinearColor AUTHUD::GetWidgetTeamColor()
 	{
 		//return UTPlayerOwner->UTPlayerState->Team->TeamColor;
 		APawn* HUDPawn = Cast<APawn>(UTPlayerOwner->GetViewTarget());
-		AUTPlayerState* PS = HUDPawn ? Cast<AUTPlayerState>(HUDPawn->PlayerState) : NULL;
+		AUTPlayerState* PS = HUDPawn ? Cast<AUTPlayerState>(HUDPawn->GetPlayerState<APlayerState>()) : NULL;
 		if (PS != NULL)
 		{
 			return (PS->GetTeamNum() == 0) ? FLinearColor(0.15, 0.0, 0.0, 1.0) : FLinearColor(0.025, 0.025, 0.1, 1.0);
@@ -1294,7 +1294,7 @@ void AUTHUD::CalcStanding()
 
 	if (!UTPlayerOwner || !MyPS) return;	// Quick out if not ready
 
-	CurrentPlayerScore = int32(MyPS->Score);
+	CurrentPlayerScore = int32(MyPS->GetScore());
 
 	AUTGameState* GameState = GetWorld()->GetGameState<AUTGameState>();
 	if (GameState)
@@ -1309,7 +1309,7 @@ void AUTHUD::CalcStanding()
 				int32 Index = -1;
 				for (int32 j=0;j<Leaderboard.Num();j++)
 				{
-					if (PS->Score > Leaderboard[j]->Score)
+					if (PS->GetScore() > Leaderboard[j]->GetScore())
 					{
 						Index = j;
 						break;
@@ -1336,7 +1336,7 @@ void AUTHUD::CalcStanding()
 		{
 			for (int32 i=0; i < MyIndex; i++)
 			{
-				if (Leaderboard[i]->Score > MyPS->Score)
+				if (Leaderboard[i]->GetScore() > MyPS->GetScore())
 				{
 					CurrentPlayerStanding++;
 				}
@@ -1345,11 +1345,11 @@ void AUTHUD::CalcStanding()
 
 		if (CurrentPlayerStanding > 1)
 		{
-			CurrentPlayerSpread = MyPS->Score - Leaderboard[0]->Score;
+			CurrentPlayerSpread = MyPS->GetScore() - Leaderboard[0]->GetScore();
 		}
 		else if (MyIndex < Leaderboard.Num()-1)
 		{
-			CurrentPlayerSpread = MyPS->Score - Leaderboard[MyIndex+1]->Score;
+			CurrentPlayerSpread = MyPS->GetScore() - Leaderboard[MyIndex+1]->GetScore();
 		}
 
 		if ( Leaderboard.Num() > 0 && Leaderboard[0]->Score == MyPS->Score && Leaderboard[0] != MyPS)

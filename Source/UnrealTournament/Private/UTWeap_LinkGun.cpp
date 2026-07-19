@@ -214,7 +214,7 @@ void AUTWeap_LinkGun::Tick(float DeltaTime)
 		bIsInCoolDown = (OverheatFactor > 1.f);
 
 	}
-	if (ScreenTexture != NULL && Mesh->IsRegistered() && GetWorld()->TimeSeconds - Mesh->LastRenderTime < 0.1f)
+	if (ScreenTexture != NULL && Mesh->IsRegistered() && GetWorld()->TimeSeconds - Mesh->GetLastRenderTime() < 0.1f)
 	{
 		ScreenTexture->FastUpdateResource();
 	}

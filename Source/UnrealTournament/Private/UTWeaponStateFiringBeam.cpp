@@ -37,7 +37,7 @@ void UUTWeaponStateFiringBeam::Tick(float DeltaTime)
 		const FInstantHitDamageInfo& DamageInfo = GetOuterAUTWeapon()->InstantHitInfo[GetOuterAUTWeapon()->GetCurrentFireMode()];
 		FHitResult Hit;
 		GetOuterAUTWeapon()->FireInstantHit(false, &Hit);
-		if (Hit.GetActor() != NULL && Hit.GetActor()->bCanBeDamaged)
+		if (Hit.GetActor() != NULL && Hit.GetActor()->CanBeDamaged())
 		{
 			Accumulator += float(DamageInfo.Damage) / GetOuterAUTWeapon()->GetRefireTime(GetOuterAUTWeapon()->GetCurrentFireMode()) * DeltaTime;
 			if (Accumulator >= MinDamage)
@@ -49,7 +49,7 @@ void UUTWeaponStateFiringBeam::Tick(float DeltaTime)
 			}
 		}
 		// beams show a clientside beam target
-		if (GetOuterAUTWeapon()->Role < ROLE_Authority && GetOuterAUTWeapon()->GetUTOwner() != NULL) // might have lost owner due to TakeDamage() call above!
+		if (GetOuterAUTWeapon()->GetLocalRole() < ROLE_Authority && GetOuterAUTWeapon()->GetUTOwner() != NULL) // might have lost owner due to TakeDamage() call above!
 		{
 			GetOuterAUTWeapon()->GetUTOwner()->SetFlashLocation(Hit.Location, GetOuterAUTWeapon()->GetCurrentFireMode());
 		}

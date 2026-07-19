@@ -420,7 +420,7 @@ void AUTFlagRunPvEGame::FindAndMarkHighScorer()
 			AUTPlayerState *PS = Cast<AUTPlayerState>(Teams[1]->GetTeamMembers()[PlayerIdx]->PlayerState);
 			if (PS != nullptr)
 			{
-				PS->Score = PS->RoundKillAssists + PS->RoundKills;
+				PS->SetScore(PS->RoundKillAssists + PS->RoundKills);
 				if (BestScore == 0 || PS->GetScore() > BestScore)
 				{
 					BestScore = PS->GetScore();

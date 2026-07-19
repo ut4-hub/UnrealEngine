@@ -31,7 +31,7 @@ void AUTEmptyServerGameMode::InitGameState()
 		IOnlineSessionPtr SessionInt = Online::GetSessionInterface();
 		if (SessionInt.IsValid())
 		{
-			SessionSettings = SessionInt->GetSessionSettings(GameSessionName);
+			SessionSettings = SessionInt->GetSessionSettings(NAME_GameSession);
 		}
 
 		if (!SessionSettings && GameSession)

@@ -1007,13 +1007,13 @@ void AUTWeapon::UpdateWeaponHand()
 		if (HandsAttachSocket == NAME_None)
 		{
 			UTOwner->FirstPersonMesh->SetRelativeTransform(FTransform::Identity);
-			UTOwner->FirstPersonMesh->SetRelativeLocation(UTOwner->GetClass()->GetDefaultObject<AUTCharacter>()->FirstPersonMesh->RelativeLocation);
-			UTOwner->FirstPersonMeshBoundSphere->SetRelativeLocation(UTOwner->GetClass()->GetDefaultObject<AUTCharacter>()->FirstPersonMeshBoundSphere->RelativeLocation);
+			UTOwner->FirstPersonMesh->SetRelativeLocation(UTOwner->GetClass()->GetDefaultObject<AUTCharacter>()->FirstPersonMesh->GetRelativeLocation());
+			UTOwner->FirstPersonMeshBoundSphere->SetRelativeLocation(UTOwner->GetClass()->GetDefaultObject<AUTCharacter>()->FirstPersonMeshBoundSphere->GetRelativeLocation());
 		}
 		else
 		{
 			USkeletalMeshComponent* DefaultHands = UTOwner->GetClass()->GetDefaultObject<AUTCharacter>()->FirstPersonMesh;
-			UTOwner->FirstPersonMesh->RelativeLocation = DefaultHands->RelativeLocation;
+			UTOwner->FirstPersonMesh->SetRelativeLocation(DefaultHands->GetRelativeLocation());
 			UTOwner->FirstPersonMesh->RelativeRotation = DefaultHands->RelativeRotation;
 			UTOwner->FirstPersonMesh->RelativeScale3D = DefaultHands->RelativeScale3D;
 			UTOwner->FirstPersonMesh->UpdateComponentToWorld();
@@ -1025,22 +1025,22 @@ void AUTWeapon::UpdateWeaponHand()
 		switch (GetWeaponHand())
 		{
 			case EWeaponHand::HAND_Center:
-				AdjustMesh->SetRelativeLocationAndRotation(AdjustMeshArchetype->RelativeLocation + LowMeshOffset, AdjustMeshArchetype->RelativeRotation);
+				AdjustMesh->SetRelativeLocationAndRotation(AdjustMeshArchetype->GetRelativeLocation() + LowMeshOffset, AdjustMeshArchetype->RelativeRotation);
 				break;
 			case EWeaponHand::HAND_Right:
-				AdjustMesh->SetRelativeLocationAndRotation(AdjustMeshArchetype->RelativeLocation, AdjustMeshArchetype->RelativeRotation);
+				AdjustMesh->SetRelativeLocationAndRotation(AdjustMeshArchetype->GetRelativeLocation(), AdjustMeshArchetype->RelativeRotation);
 				break;
 			case EWeaponHand::HAND_Left:
 			{
 				// TODO: should probably mirror, but mirroring breaks sockets at the moment (engine bug)
-				AdjustMesh->SetRelativeLocation(AdjustMeshArchetype->RelativeLocation * FVector(1.0f, -1.0f, 1.0f));
+				AdjustMesh->SetRelativeLocation(AdjustMeshArchetype->GetRelativeLocation() * FVector(1.0f, -1.0f, 1.0f));
 				FRotator AdjustedRotation = (FRotationMatrix(AdjustMeshArchetype->RelativeRotation) * FScaleMatrix(FVector(1.0f, 1.0f, -1.0f))).Rotator();
 				AdjustMesh->SetRelativeRotation(AdjustedRotation);
 				break;
 			}
 			case EWeaponHand::HAND_Hidden:
 			{
-				AdjustMesh->SetRelativeLocationAndRotation(AdjustMeshArchetype->RelativeLocation + VeryLowMeshOffset, AdjustMeshArchetype->RelativeRotation);
+				AdjustMesh->SetRelativeLocationAndRotation(AdjustMeshArchetype->GetRelativeLocation() + VeryLowMeshOffset, AdjustMeshArchetype->RelativeRotation);
 				break;
 			}
 		}

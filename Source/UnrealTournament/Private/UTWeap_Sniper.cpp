@@ -158,7 +158,7 @@ void AUTWeap_Sniper::FireInstantHit(bool bDealDamage, FHitResult* OutHit)
 	{
 		PlayPredictedImpactEffects(Hit.Location);
 	}
-	if (Hit.GetActor() != NULL && Hit.GetActor()->bCanBeDamaged && bDealDamage)
+	if (Hit.GetActor() != NULL && Hit.GetActor()->CanBeDamaged() && bDealDamage)
 	{
 		int32 Damage = GetHitScanDamage();
 		TSubclassOf<UDamageType> DamageType = InstantHitInfo[CurrentFireMode].DamageType;

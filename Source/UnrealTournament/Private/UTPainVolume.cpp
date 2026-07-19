@@ -55,7 +55,7 @@ void AUTPainVolume::ActorEnteredVolume(class AActor* Other)
 		{
 			Flag->EnteredPainVolume(this);
 		}
-		if (bPainCausing && bEntryPain && Other->bCanBeDamaged)
+		if (bPainCausing && bEntryPain && Other->CanBeDamaged())
 		{
 			CausePainTo(Other);
 		}
@@ -93,7 +93,7 @@ void AUTPainVolume::PainTimer()
 		for (int32 iTouching = 0; iTouching < TouchingActors.Num(); ++iTouching)
 		{
 			AActor* const A = TouchingActors[iTouching];
-			if (A && A->bCanBeDamaged && !A->IsPendingKill())
+			if (A && A->CanBeDamaged() && !A->IsPendingKill())
 			{
 				CausePainTo(A);
 			}

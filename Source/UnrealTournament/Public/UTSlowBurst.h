@@ -109,7 +109,7 @@ public:
 		{
 			if (PSC != nullptr)
 			{
-				if (!PSC->bIsActive)
+				if (!PSC->IsActive())
 				{
 					PSC->DestroyComponent();
 				}
@@ -193,7 +193,7 @@ public:
 			}
 			else if (AffectedPawnPSCs[i]->GetOwner()->GetTearOff() || AffectedPawnPSCs[i]->GetOwner()->IsPendingKillPending())
 			{
-				if (AffectedPawnPSCs[i]->bIsActive)
+				if (AffectedPawnPSCs[i]->IsActive())
 				{
 					AffectedPawnPSCs[i]->bAutoDestroy = true;
 					AffectedPawnPSCs[i]->DeactivateSystem();

@@ -18,7 +18,7 @@ AUTPickupHealth::AUTPickupHealth(const FObjectInitializer& ObjectInitializer)
 		TimerEffect->SetHiddenInGame(true);
 		TimerEffect->SetupAttachment(RootComponent);
 		TimerEffect->LDMaxDrawDistance = 1024.0f;
-		TimerEffect->RelativeLocation.Z = 40.0f;
+		TimerEffect->GetRelativeLocation().Z = 40.0f;
 		TimerEffect->Mobility = EComponentMobility::Static;
 		TimerEffect->SetCastShadow(false);
 	}

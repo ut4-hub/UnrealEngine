@@ -261,7 +261,7 @@ void AUTProj_TransDisk::AddBasedCharacter_Implementation(class AUTCharacter* Bas
 
 void AUTProj_TransDisk::AddBasedCharacterNative(AUTCharacter* BasedCharacter)
 {
-	if ((GetLocalRole() == ROLE_Authority) && (Instigator == BasedCharacter) && (TransState == TLS_OnGround))
+	if ((GetLocalRole() == ROLE_Authority) && (GetInstigator() == BasedCharacter) && (TransState == TLS_OnGround))
 	{
 		Recall();
 	}

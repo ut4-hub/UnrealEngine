@@ -76,7 +76,7 @@ bool UUTProjectileMovementComponent::MoveUpdatedComponentImpl(const FVector& Del
 			FRotator RelativeRotation;
 
 			FNewableScopedMovementUpdate(USceneComponent* Component, EScopedUpdate::Type ScopeBehavior = EScopedUpdate::DeferredUpdates)
-				: FScopedMovementUpdate(Component, ScopeBehavior), RelativeLocation(Component->RelativeLocation), RelativeRotation(Component->RelativeRotation)
+				: FScopedMovementUpdate(Component, ScopeBehavior), GetRelativeLocation()(Component->GetRelativeLocation()), RelativeRotation(Component->RelativeRotation)
 			{}
 
 			// allow new and delete on FScopedMovementUpdate so we can use a dynamic number of elements
@@ -91,7 +91,7 @@ bool UUTProjectileMovementComponent::MoveUpdatedComponentImpl(const FVector& Del
 			DeferredUpdates.Add(new FNewableScopedMovementUpdate(AddlUpdatedComponents[i]));
 		}
 
-		FRotator RotChange = NewRotation.Rotator().GetNormalized() - UpdatedComponent->ComponentToWorld.GetRotation().Rotator().GetNormalized();
+		FRotator RotChange = NewRotation.Rotator().GetNormalized() - UpdatedComponent->GetComponentTransform().GetRotation().Rotator().GetNormalized();
 
 		FHitResult EarliestHit;
 		// move root
@@ -108,10 +108,10 @@ bool UUTProjectileMovementComponent::MoveUpdatedComponentImpl(const FVector& Del
 		{
 			// hack so InternalSetWorldLocationAndRotation() counts the component as moved (which will also clobber this hacked value)
 			// otherwise it will pull the updated transform from the parent above and think nothing has happened, which prevents overlaps from working
-			AddlUpdatedComponents[i]->RelativeLocation.Z += 0.1f;
+			AddlUpdatedComponents[i]->GetRelativeLocation().Z += 0.1f;
 
 			FHitResult NewHit;
-			AddlUpdatedComponents[i]->MoveComponent(Delta, AddlUpdatedComponents[i]->ComponentToWorld.GetRotation().Rotator() + RotChange, bSweep, &NewHit, MoveComponentFlags);
+			AddlUpdatedComponents[i]->MoveComponent(Delta, AddlUpdatedComponents[i]->GetComponentTransform().GetRotation().Rotator() + RotChange, bSweep, &NewHit, MoveComponentFlags);
 			if (NewHit.bBlockingHit)
 			{
 				if (NewHit.bStartPenetrating)

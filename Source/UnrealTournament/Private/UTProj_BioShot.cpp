@@ -436,7 +436,7 @@ void AUTProj_BioShot::ProcessHit_Implementation(AActor* OtherActor, UPrimitiveCo
 	{
 		MergeWithGlob(OtherBio);
 	}
-	else if (Cast<APawn>(OtherActor) != NULL || Cast<AUTProjectile>(OtherActor) != NULL || (OtherActor && OtherActor->bCanBeDamaged))
+	else if (Cast<APawn>(OtherActor) != NULL || Cast<AUTProjectile>(OtherActor) != NULL || (OtherActor && OtherActor->CanBeDamaged()))
 	{
 		AUTCharacter* TargetCharacter = Cast<AUTCharacter>(OtherActor);
 		if (TargetCharacter && ((TargetCharacter != GetInstigator()) || bCanHitInstigator))

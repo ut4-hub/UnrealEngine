@@ -562,7 +562,7 @@ void FUTAnalytics::AddPlayerStatsToParameters(AUTGameMode* UTGM, TArray <FAnalyt
 				PlayerKills.Add(PlayerName, UTPS->Kills);
 				PlayerDeaths.Add(PlayerName, UTPS->Deaths);
 				PlayerAssists.Add(PlayerName, UTPS->Assists);
-				PlayerScore.Add(PlayerName, UTPS->Score);
+				PlayerScore.Add(PlayerName, UTPS->GetScore());
 			}
 		}
 

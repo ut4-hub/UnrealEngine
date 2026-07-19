@@ -175,7 +175,7 @@ public:
 	{
 		for (int32 i=0;i<Players.Num();i++)
 		{
-			if (Players[i].IsValid() && Players[i]->UniqueId == OwnerId)
+			if (Players[i].IsValid() && Players[i]->GetUniqueId() == OwnerId)
 			{
 				return Players[i];
 			}

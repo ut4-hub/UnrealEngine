@@ -59,7 +59,7 @@ class UNREALTOURNAMENT_API UUTReachSpec_JumpPad : public UUTReachSpec
 			const FVector JumpPadZAxis = JumpPad->TriggerBox->GetComponentTransform().GetUnitAxis(EAxis::Z);
 			if (JumpPadZAxis.Z >= 0.7f)
 			{
-				JumpPadMoveLocation += JumpPadZAxis * ((AgentProps.AgentHeight * 0.5f) - JumpPad->TriggerBox->RelativeLocation.Z);
+				JumpPadMoveLocation += JumpPadZAxis * ((AgentProps.AgentHeight * 0.5f) - JumpPad->TriggerBox->GetRelativeLocation().Z);
 			}
 
 			MovePoints.Add(FComponentBasedPosition(JumpPad->GetRootComponent(), JumpPadMoveLocation));

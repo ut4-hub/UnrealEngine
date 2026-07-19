@@ -874,7 +874,7 @@ int32 AUTFlagRunGame::GetComSwitch(FName CommandTag, AActor* ContextActor, AUTPl
 
 	AUTFlagRunGameState* GS = Cast<AUTFlagRunGameState>(BlitzGameState);
 
-	if (Instigator == nullptr || GS == nullptr)
+	if (GetInstigator() == nullptr || GS == nullptr)
 	{
 		return Super::GetComSwitch(CommandTag, ContextActor, InInstigator, World);
 	}
@@ -1629,7 +1629,7 @@ void AUTFlagRunGame::ScoreAlternateWin(int32 WinningTeamIndex, uint8 Reason /* =
 				AUTPlayerState *PS = Cast<AUTPlayerState>(Teams[WinningTeamIndex]->GetTeamMembers()[PlayerIdx]->PlayerState);
 				if ((PS != nullptr) && (PS->LastKillTime >= LastKill))
 				{
-					PS->Score = PS->RoundKillAssists + PS->RoundKills;
+					PS->SetScore(PS->RoundKillAssists + PS->RoundKills);
 					if ((UTGameState->ScoringPlayerState == nullptr) || (PS->GetScore() > BestScore))
 					{
 						BestScore = PS->GetScore();
@@ -1747,7 +1747,7 @@ void AUTFlagRunGame::FindAndMarkHighScorer()
 				AUTPlayerState *PS = Cast<AUTPlayerState>(Teams[i]->GetTeamMembers()[PlayerIdx]->PlayerState);
 				if (PS != nullptr)
 				{
-					PS->Score = PS->RoundKillAssists + PS->RoundKills;
+					PS->SetScore(PS->RoundKillAssists + PS->RoundKills);
 					if (BestScore == 0 || PS->GetScore() > BestScore)
 					{
 						BestScore = PS->GetScore();
@@ -2451,7 +2451,7 @@ void AUTFlagRunGame::FlagsAreReady()
 
 void AUTFlagRunGame::AddCaptureEventToReplay(AUTPlayerState* Holder, AUTTeamInfo* Team)
 {
-	UDemoNetDriver* DemoNetDriver = GetWorld()->DemoNetDriver;
+	UDemoNetDriver* DemoNetDriver = GetWorld()->GetDemoNetDriver();
 	if (DemoNetDriver != nullptr && DemoNetDriver->ServerConnection == nullptr)
 	{
 		TArray<uint8> Data;
@@ -2472,7 +2472,7 @@ void AUTFlagRunGame::AddCaptureEventToReplay(AUTPlayerState* Holder, AUTTeamInfo
 
 void AUTFlagRunGame::AddReturnEventToReplay(AUTPlayerState* Returner, AUTTeamInfo* Team)
 {
-	UDemoNetDriver* DemoNetDriver = GetWorld()->DemoNetDriver;
+	UDemoNetDriver* DemoNetDriver = GetWorld()->GetDemoNetDriver();
 	if (Returner && DemoNetDriver != nullptr && DemoNetDriver->ServerConnection == nullptr)
 	{
 		TArray<uint8> Data;
@@ -2496,7 +2496,7 @@ void AUTFlagRunGame::AddReturnEventToReplay(AUTPlayerState* Returner, AUTTeamInf
 
 void AUTFlagRunGame::AddDeniedEventToReplay(APlayerState* KillerPlayerState, AUTPlayerState* Holder, AUTTeamInfo* Team)
 {
-	UDemoNetDriver* DemoNetDriver = GetWorld()->DemoNetDriver;
+	UDemoNetDriver* DemoNetDriver = GetWorld()->GetDemoNetDriver();
 	if (DemoNetDriver != nullptr && DemoNetDriver->ServerConnection == nullptr)
 	{
 		TArray<uint8> Data;

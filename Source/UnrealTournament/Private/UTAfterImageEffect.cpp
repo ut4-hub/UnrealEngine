@@ -60,7 +60,7 @@ void AUTAfterImageEffect::SetMeshProperties(USkeletalMeshComponent* DestComp)
 		}
 		if (TemplateComp != NULL)
 		{
-			DestComp->SetRelativeLocation(TemplateComp->RelativeLocation);
+			DestComp->SetRelativeLocation(TemplateComp->GetRelativeLocation());
 			DestComp->SetRelativeRotation(TemplateComp->RelativeRotation);
 			DestComp->SetRelativeScale3D(TemplateComp->RelativeScale3D);
 			DestComp->SetAnimInstanceClass(TemplateComp->AnimClass);

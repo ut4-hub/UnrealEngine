@@ -92,7 +92,7 @@ void AUTWeaponAttachment::AttachToOwnerNative()
 	Mesh->AttachToComponent(UTOwner->GetMesh(), FAttachmentTransformRules::KeepRelativeTransform, AttachSocket);
 	Mesh->SetRelativeLocation(AttachOffset);
 	Mesh->bRecentlyRendered = UTOwner->GetMesh()->bRecentlyRendered;
-	Mesh->LastRenderTime = UTOwner->GetMesh()->LastRenderTime;
+	Mesh->LastRenderTime = UTOwner->GetMesh()->GetLastRenderTime();
 	UpdateOverlays();
 	SetSkin(UTOwner->GetSkin());
 }
@@ -108,7 +108,7 @@ void AUTWeaponAttachment::HolsterToOwnerNative()
 	Mesh->SetRelativeLocation(HolsterOffset);
 	Mesh->SetRelativeRotation(HolsterRotation);
 	Mesh->bRecentlyRendered = UTOwner->GetMesh()->bRecentlyRendered;
-	Mesh->LastRenderTime = UTOwner->GetMesh()->LastRenderTime;
+	Mesh->LastRenderTime = UTOwner->GetMesh()->GetLastRenderTime();
 	SetSkin(UTOwner->GetSkin());
 }
 
@@ -271,7 +271,7 @@ void AUTWeaponAttachment::PlayFiringEffects()
 	if (MuzzleFlash.IsValidIndex(UTOwner->FireMode) && MuzzleFlash[UTOwner->FireMode] != NULL && MuzzleFlash[UTOwner->FireMode]->Template != NULL)
 	{
 		// if we detect a looping particle system, then don't reactivate it
-		if (!MuzzleFlash[UTOwner->FireMode]->bIsActive || MuzzleFlash[UTOwner->FireMode]->bSuppressSpawning || !IsLoopingParticleSystem(MuzzleFlash[UTOwner->FireMode]->Template))
+		if (!MuzzleFlash[UTOwner->FireMode]->IsActive() || MuzzleFlash[UTOwner->FireMode]->bSuppressSpawning || !IsLoopingParticleSystem(MuzzleFlash[UTOwner->FireMode]->Template))
 		{
 			MuzzleFlash[UTOwner->FireMode]->ActivateSystem();
 		}
@@ -285,14 +285,14 @@ void AUTWeaponAttachment::PlayFiringEffects()
 	{
 		UParticleSystemComponent* PSC = UGameplayStatics::SpawnEmitterAtLocation(GetWorld(), FireEffect[UTOwner->FireMode], SpawnLocation, (UTOwner->FlashLocation.Position - SpawnLocation).Rotation(), true);
 		PSC->SetVectorParameter(NAME_HitLocation, UTOwner->FlashLocation.Position);
-		PSC->SetVectorParameter(NAME_LocalHitLocation, PSC->ComponentToWorld.InverseTransformPosition(UTOwner->FlashLocation.Position));
+		PSC->SetVectorParameter(NAME_LocalHitLocation, PSC->GetComponentTransform().InverseTransformPosition(UTOwner->FlashLocation.Position));
 		ModifyFireEffect(PSC);
 	}
 	// perhaps the muzzle flash also contains hit effect (constant beam, etc) so set the parameter on it instead
 	else if (MuzzleFlash.IsValidIndex(UTOwner->FireMode) && MuzzleFlash[UTOwner->FireMode] != NULL)
 	{
 		MuzzleFlash[UTOwner->FireMode]->SetVectorParameter(NAME_HitLocation, UTOwner->FlashLocation.Position);
-		MuzzleFlash[UTOwner->FireMode]->SetVectorParameter(NAME_LocalHitLocation, MuzzleFlash[UTOwner->FireMode]->ComponentToWorld.InverseTransformPosition(UTOwner->FlashLocation.Position));
+		MuzzleFlash[UTOwner->FireMode]->SetVectorParameter(NAME_LocalHitLocation, MuzzleFlash[UTOwner->FireMode]->GetComponentTransform().InverseTransformPosition(UTOwner->FlashLocation.Position));
 	}
 
 	if (!UTOwner->FlashLocation.Position.IsZero() && ((UTOwner->FlashLocation.Position - LastImpactEffectLocation).Size() >= ImpactEffectSkipDistance || GetWorld()->TimeSeconds - LastImpactEffectTime >= MaxImpactEffectSkipTime))

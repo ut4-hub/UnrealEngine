@@ -240,7 +240,7 @@ void AUTPlayerController::SendPersonalMessage(TSubclassOf<ULocalMessage> Message
 void AUTPlayerController::ClientReceivePersonalMessage_Implementation(TSubclassOf<ULocalMessage> Message, int32 Switch, APlayerState* RelatedPlayerState_1, APlayerState* RelatedPlayerState_2, UObject* OptionalObject)
 {
 	// only pass on if viewing one of the playerstates
-	APlayerState* ViewTargetPS = Cast<APawn>(GetViewTarget()) ? ((APawn *)(GetViewTarget()))->PlayerState : NULL;
+	APlayerState* ViewTargetPS = Cast<APawn>(GetViewTarget()) ? ((APawn *)(GetViewTarget()))->GetPlayerState<APlayerState>() : NULL;
 	bool bViewingTarget = (ViewTargetPS == RelatedPlayerState_1) || (ViewTargetPS == RelatedPlayerState_2);
 	if (!bViewingTarget && !Cast<ASpectatorPawn>(GetViewTarget()))
 	{
@@ -677,7 +677,7 @@ void AUTPlayerController::ClientRestart_Implementation(APawn* NewPawn)
 	// This function will be called, setting the pawn back to the Character, leaving Characters PlayerState still NULL
 
 	// Probably not the best solution. Make sure the PlayerState is set
-	if (GetLocalRole() < ROLE_Authority && GetPawn() != nullptr && GetPawn()->PlayerState == nullptr)
+	if (GetLocalRole() < ROLE_Authority && GetPawn() != nullptr && GetPawn()->GetPlayerState<APlayerState>() == nullptr)
 	{
 		GetPawn()->PlayerState = PlayerState;
 	}
@@ -1177,7 +1177,7 @@ void AUTPlayerController::SwitchWeapon(int32 Group)
 
 void AUTPlayerController::DemoRestart()
 {
-	UDemoNetDriver* DemoDriver = GetWorld()->DemoNetDriver;
+	UDemoNetDriver* DemoDriver = GetWorld()->GetDemoNetDriver();
 	if (DemoDriver && !DemoDriver->IsFastForwarding())
 	{
 		OnDemoSeeking();
@@ -1187,7 +1187,7 @@ void AUTPlayerController::DemoRestart()
 
 void AUTPlayerController::DemoSeek(float DeltaSeconds)
 {
-	UDemoNetDriver* DemoDriver = GetWorld()->DemoNetDriver;
+	UDemoNetDriver* DemoDriver = GetWorld()->GetDemoNetDriver();
 	if (DemoDriver && !DemoDriver->IsFastForwarding())
 	{
 		OnDemoSeeking();
@@ -1197,7 +1197,7 @@ void AUTPlayerController::DemoSeek(float DeltaSeconds)
 
 void AUTPlayerController::DemoGoTo(float Seconds)
 {
-	UDemoNetDriver* DemoDriver = GetWorld()->DemoNetDriver;
+	UDemoNetDriver* DemoDriver = GetWorld()->GetDemoNetDriver();
 	if (DemoDriver && !DemoDriver->IsFastForwarding())
 	{
 		OnDemoSeeking();
@@ -1207,7 +1207,7 @@ void AUTPlayerController::DemoGoTo(float Seconds)
 
 void AUTPlayerController::DemoGoToLive()
 {
-	UDemoNetDriver* DemoDriver = GetWorld()->DemoNetDriver;
+	UDemoNetDriver* DemoDriver = GetWorld()->GetDemoNetDriver();
 	if (DemoDriver && !DemoDriver->IsFastForwarding())
 	{
 		OnDemoSeeking();
@@ -1225,7 +1225,7 @@ void AUTPlayerController::OnDemoSeeking()
 
 void AUTPlayerController::UTDemoPause()
 {
-	UDemoNetDriver* DemoDriver = GetWorld()->DemoNetDriver;
+	UDemoNetDriver* DemoDriver = GetWorld()->GetDemoNetDriver();
 	if (DemoDriver)
 	{
 		AWorldSettings* const WorldSettings = GetWorldSettings();

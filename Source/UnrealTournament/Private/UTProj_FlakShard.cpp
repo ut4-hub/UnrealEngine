@@ -111,7 +111,7 @@ void AUTProj_FlakShard::ProcessHit_Implementation(AActor* OtherActor, UPrimitive
 
 void AUTProj_FlakShard::OnBounce(const struct FHitResult& ImpactResult, const FVector& ImpactVelocity)
 {
-	if (IsValid(ImpactResult.GetActor()) && ImpactResult.GetActor()->bCanBeDamaged)
+	if (IsValid(ImpactResult.GetActor()) && ImpactResult.GetActor()->CanBeDamaged())
 	{
 		ProcessHit(ImpactResult.GetActor(), ImpactResult.Component.Get(), ImpactResult.ImpactPoint, ImpactResult.ImpactNormal);
 		return;

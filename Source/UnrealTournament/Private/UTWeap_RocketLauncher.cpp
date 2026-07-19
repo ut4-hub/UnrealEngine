@@ -447,7 +447,7 @@ void AUTWeap_RocketLauncher::PlayFiringEffects()
 				{
 					if (MuzzleFlash.IsValidIndex(i) && MuzzleFlash[i] != NULL && MuzzleFlash[i]->Template != NULL)
 					{
-						if (!MuzzleFlash[i]->bIsActive || MuzzleFlash[i]->Template->Emitters[0] == NULL ||
+						if (!MuzzleFlash[i]->IsActive() || MuzzleFlash[i]->Template->Emitters[0] == NULL ||
 							IsLoopingParticleSystem(MuzzleFlash[i]->Template))
 						{
 							MuzzleFlash[i]->ActivateSystem();

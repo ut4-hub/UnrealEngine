@@ -66,7 +66,7 @@ bool AUTJumpPad::IsEnabled_Implementation() const
 
 bool AUTJumpPad::CanLaunch_Implementation(AActor* TestActor)
 {
-	return (Cast<ACharacter>(TestActor) != NULL && TestActor->Role >= ROLE_AutonomousProxy);
+	return (Cast<ACharacter>(TestActor) != NULL && TestActor->GetLocalRole() >= ROLE_AutonomousProxy);
 }
 
 void AUTJumpPad::Launch_Implementation(AActor* Actor)
@@ -224,7 +224,7 @@ void AUTJumpPad::AddSpecialPaths(class UUTPathNode* MyNode, class AUTRecastNavMe
 			{
 				if (!Hit.bBlockingHit)
 				{
-					APhysicsVolume* Volume = Cast<APhysicsVolume>(Hit.Actor.Get());
+					APhysicsVolume* Volume = Cast<APhysicsVolume>(Hit.GetActor().Get());
 					if (Volume != NULL && Volume->bWaterVolume)
 					{
 						bJumpThroughWater = true;

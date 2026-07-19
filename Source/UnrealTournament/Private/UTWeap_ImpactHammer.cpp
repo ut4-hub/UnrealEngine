@@ -139,7 +139,7 @@ void AUTWeap_ImpactHammer::FireInstantHit(bool bDealDamage, FHitResult* OutHit)
 			{
 				Hit.Location = EndTrace;
 			}
-			else if (bDealDamage && Hit.GetActor() != NULL && Hit.GetActor()->bCanBeDamaged && ((Hit.Location - SpawnLocation).Size() > InstantHitInfo[CurrentFireMode].TraceRange))
+			else if (bDealDamage && Hit.GetActor() != NULL && Hit.GetActor()->CanBeDamaged() && ((Hit.Location - SpawnLocation).Size() > InstantHitInfo[CurrentFireMode].TraceRange))
 			{
 				// only accept targets beyond trace range if they are world geometry
 				bDealDamage = false;
@@ -152,7 +152,7 @@ void AUTWeap_ImpactHammer::FireInstantHit(bool bDealDamage, FHitResult* OutHit)
 		}
 		if (bDealDamage)
 		{
-			if (Hit.GetActor() != NULL && Hit.GetActor()->bCanBeDamaged)
+			if (Hit.GetActor() != NULL && Hit.GetActor()->CanBeDamaged())
 			{
 				// if we're against another hammer impacting, then player who is aiming most towards target center should win
 				if (GetLocalRole() == ROLE_Authority)
@@ -180,7 +180,7 @@ void AUTWeap_ImpactHammer::FireInstantHit(bool bDealDamage, FHitResult* OutHit)
 					}
 				}
 			}
-			if ((Hit.Component != NULL) && UTOwner != nullptr && UTOwner->UTCharacterMovement && (!IsValid(Hit.GetActor()) || !Hit.GetActor()->bCanBeDamaged || Cast<AUTLift>(Hit.GetActor())))
+			if ((Hit.Component != NULL) && UTOwner != nullptr && UTOwner->UTCharacterMovement && (!IsValid(Hit.GetActor()) || !Hit.GetActor()->CanBeDamaged() || Cast<AUTLift>(Hit.GetActor())))
 			{
 				// if we hit something undamageable (world geometry, etc) then the damage is caused to ourselves instead
 				// Special case of fixed damage and momentum

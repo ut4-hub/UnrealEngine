@@ -90,7 +90,7 @@ void AUTFlag::UpdateOutline()
 		if (!CustomDepthMesh->IsRegistered())
 		{
 			CustomDepthMesh->RegisterComponent();
-			CustomDepthMesh->LastRenderTime = GetMesh()->LastRenderTime;
+			CustomDepthMesh->LastRenderTime = GetMesh()->GetLastRenderTime();
 		}
 	}
 	else
@@ -215,10 +215,10 @@ void AUTFlag::PlayReturnedEffects()
 			ReturningMeshMID->SetScalarParameterValue(NAME_Wipe, ReturnParamCurve->GetFloatValue(0.0f));
 			ReturningMesh->RegisterComponent();
 		}
-		UGameplayStatics::SpawnEmitterAtLocation(this, ReturnSrcEffect, GetActorLocation() + GetRootComponent()->ComponentToWorld.TransformVectorNoScale(GetMesh()->RelativeLocation), GetActorRotation());
+		UGameplayStatics::SpawnEmitterAtLocation(this, ReturnSrcEffect, GetActorLocation() + GetRootComponent()->GetComponentTransform().TransformVectorNoScale(GetMesh()->GetRelativeLocation()), GetActorRotation());
 		if (HomeBase != NULL)
 		{
-			UGameplayStatics::SpawnEmitterAtLocation(this, ReturnDestEffect, GetHomeLocation() + FRotationMatrix(GetHomeRotation()).TransformVector(GetMesh()->RelativeLocation), GetHomeRotation());
+			UGameplayStatics::SpawnEmitterAtLocation(this, ReturnDestEffect, GetHomeLocation() + FRotationMatrix(GetHomeRotation()).TransformVector(GetMesh()->GetRelativeLocation()), GetHomeRotation());
 		}
 	}
 }

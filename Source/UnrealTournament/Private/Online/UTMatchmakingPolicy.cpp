@@ -18,7 +18,7 @@ UUTMatchmakingPolicy::UUTMatchmakingPolicy(const FObjectInitializer& ObjectIniti
 
 void UUTMatchmakingPolicy::Init(const FMatchmakingParams& InParams)
 {
-	SessionName = GameSessionName;
+	SessionName = NAME_GameSession;
 	CurrentParams = InParams;
 
 	MMPass = NewObject<UUTSearchPass>();
@@ -125,7 +125,7 @@ void UUTMatchmakingPolicy::CleanupJoinFailure()
 	// Need to cleanup the possibly good session that we aren't joining
 	FOnDestroySessionCompleteDelegate CompletionDelegate;
 	CompletionDelegate.BindUObject(this, &ThisClass::OnJoinFailureCleanupComplete);
-	GameInstance->SafeSessionDelete(GameSessionName, CompletionDelegate);
+	GameInstance->SafeSessionDelete(NAME_GameSession, CompletionDelegate);
 }
 
 void UUTMatchmakingPolicy::OnJoinFailureCleanupComplete(FName InSessionName, bool bWasSuccessful)

@@ -69,10 +69,10 @@ void AUTKillerTarget::InitFor(AUTCharacter* KillerPawn, AUTPlayerController* InW
 	{
 		Mesh->RegisterComponent();
 		Mesh->AttachToComponent(RootComponent, FAttachmentTransformRules::SnapToTargetNotIncludingScale);
-		Mesh->LastRenderTime = KillerPawn->GetMesh()->LastRenderTime;
+		Mesh->LastRenderTime = KillerPawn->GetMesh()->GetLastRenderTime();
 		Mesh->bVisible = true;
 		Mesh->bHiddenInGame = false;
-		Mesh->SetRelativeLocation(KillerPawn->GetMesh()->RelativeLocation);
+		Mesh->SetRelativeLocation(KillerPawn->GetMesh()->GetRelativeLocation());
 		Mesh->SetRelativeRotation(KillerPawn->GetMesh()->RelativeRotation);
 		Mesh->SetRelativeScale3D(KillerPawn->GetMesh()->RelativeScale3D);
 

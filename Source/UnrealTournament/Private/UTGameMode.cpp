@@ -667,7 +667,7 @@ void AUTGameMode::RegisterServerWithSession()
 				const IOnlineSessionPtr SessionInt = OnlineSub->GetSessionInterface();
 				if (SessionInt.IsValid())
 				{
-					SessionSettings = SessionInt->GetSessionSettings(GameSessionName);
+					SessionSettings = SessionInt->GetSessionSettings(NAME_GameSession);
 				}
 			}
 
@@ -679,7 +679,7 @@ void AUTGameMode::RegisterServerWithSession()
 				UTGameSessionRanked->InitHostBeacon(SessionSettings);
 
 				// Update the session settings (to include the new game mode setting)
-				UTGameSessionRanked->UpdateSession(GameSessionName, *SessionSettings);
+				UTGameSessionRanked->UpdateSession(NAME_GameSession, *SessionSettings);
 
 				int32 TeamCount, TeamSize, MaxPartySize;
 				UUTGameInstance* UTGameInstance = Cast<UUTGameInstance>(GetGameInstance());
@@ -1093,7 +1093,7 @@ bool AUTGameMode::AllowRemovingBot(AUTBotPlayer* B)
 			bool bHighScore = true;
 			for (APlayerState* OtherPS : GameState->PlayerArray)
 			{
-				if (OtherPS != PS && OtherPS->Score >= PS->Score)
+				if (OtherPS != PS && OtherPS->GetScore() >= PS->GetScore())
 				{
 					bHighScore = false;
 					break;
@@ -1372,7 +1372,7 @@ void AUTGameMode::DefaultTimer()
 	// Update the Replay id.
 	if ( UTIsHandlingReplays() )
 	{
-		UDemoNetDriver* DemoNetDriver = GetWorld()->DemoNetDriver;
+		UDemoNetDriver* DemoNetDriver = GetWorld()->GetDemoNetDriver();
 		if (DemoNetDriver != nullptr && DemoNetDriver->ReplayStreamer.IsValid())
 		{
 			UTGameState->ReplayID = DemoNetDriver->ReplayStreamer->GetReplayID();
@@ -1721,7 +1721,7 @@ void AUTGameMode::AddKillEventToReplay(AController* Killer, AController* Other, 
 		return;
 	}
 	
-	UDemoNetDriver* DemoNetDriver = GetWorld()->DemoNetDriver;
+	UDemoNetDriver* DemoNetDriver = GetWorld()->GetDemoNetDriver();
 	if (DemoNetDriver != nullptr && DemoNetDriver->ServerConnection == nullptr)
 	{
 		AUTPlayerState* KillerPlayerState = Cast<AUTPlayerState>(Killer->PlayerState);
@@ -1756,7 +1756,7 @@ void AUTGameMode::AddKillEventToReplay(AController* Killer, AController* Other, 
 
 void AUTGameMode::AddMultiKillEventToReplay(AController* Killer, int32 MultiKillLevel)
 {
-	UDemoNetDriver* DemoNetDriver = GetWorld()->DemoNetDriver;
+	UDemoNetDriver* DemoNetDriver = GetWorld()->GetDemoNetDriver();
 	if (Killer && DemoNetDriver != nullptr && DemoNetDriver->ServerConnection == nullptr)
 	{
 		AUTPlayerState* KillerPlayerState = Cast<AUTPlayerState>(Killer->PlayerState);
@@ -1784,7 +1784,7 @@ void AUTGameMode::AddMultiKillEventToReplay(AController* Killer, int32 MultiKill
 
 void AUTGameMode::AddSpreeKillEventToReplay(AController* Killer, int32 SpreeLevel)
 {
-	UDemoNetDriver* DemoNetDriver = GetWorld()->DemoNetDriver;
+	UDemoNetDriver* DemoNetDriver = GetWorld()->GetDemoNetDriver();
 	if (Killer && DemoNetDriver != nullptr && DemoNetDriver->ServerConnection == nullptr)
 	{
 		AUTPlayerState* KillerPlayerState = Cast<AUTPlayerState>(Killer->PlayerState);

@@ -77,7 +77,7 @@ class UNREALTOURNAMENT_API AUTWeapAttachment_RocketLauncher : public AUTWeaponAt
 				if (MuzzleFlash.IsValidIndex(i) && MuzzleFlash[i] != NULL && MuzzleFlash[i]->Template != NULL)
 				{
 					// if we detect a looping particle system, then don't reactivate it
-					if (!MuzzleFlash[i]->bIsActive || MuzzleFlash[i]->Template->Emitters[0] == NULL || IsLoopingParticleSystem(MuzzleFlash[i]->Template))
+					if (!MuzzleFlash[i]->IsActive() || MuzzleFlash[i]->Template->Emitters[0] == NULL || IsLoopingParticleSystem(MuzzleFlash[i]->Template))
 					{
 						MuzzleFlash[i]->ActivateSystem();
 					}

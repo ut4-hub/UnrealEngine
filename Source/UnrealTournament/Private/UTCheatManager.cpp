@@ -591,7 +591,7 @@ void UUTCheatManager::MatchmakeMyParty(int32 PlaylistId)
 
 void UUTCheatManager::ViewBot()
 {
-	if (GetOuterAUTPlayerController()->Role == ROLE_Authority)
+	if (GetOuterAUTPlayerController()->GetLocalRole() == ROLE_Authority)
 	{
 		AUTGameState* GS = GetWorld()->GetGameState<AUTGameState>();
 		if (GS->PlayerArray.Num() > 0)

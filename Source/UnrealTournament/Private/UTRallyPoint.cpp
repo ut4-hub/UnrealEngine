@@ -631,7 +631,7 @@ void AUTRallyPoint::Tick(float DeltaTime)
 						}
 						UUTGameplayStatics::UTPlaySound(GetWorld(), ReadyToRallySound, this, SRT_All);
 						SetRallyPointState(RallyPointStates::Powered);
-						AUTPlayerState* PS = Cast<AUTPlayerState>(NearbyFC->PlayerState);
+						AUTPlayerState* PS = Cast<AUTPlayerState>(NearbyFC->GetPlayerState<APlayerState>());
 						if (PS)
 						{
 							PS->ModifyStatsValue(NAME_RalliesPowered, 1);

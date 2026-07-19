@@ -101,7 +101,7 @@ void AUTGameSession::ValidatePlayer(const FString& Address, const FUniqueNetIdRe
 		{
 			for (int32 i=0; i < UTGameMode->InactivePlayerArray.Num(); i++)
 			{
-				if (UTGameMode->InactivePlayerArray[i] != nullptr && UTGameMode->InactivePlayerArray[i]->UniqueId == UniqueId)
+				if (UTGameMode->InactivePlayerArray[i] != nullptr && UTGameMode->InactivePlayerArray[i]->GetUniqueId() == GetUniqueId())
 				{
 					bPlayerWasInMatchAlready = true;
 					break;
@@ -219,12 +219,12 @@ void AUTGameSession::CleanupServerSession()
 	}
 
 	UUTGameInstance* const GameInstance = CastChecked<UUTGameInstance>(GetGameInstance());
-	GameInstance->SafeSessionDelete(GameSessionName, FOnDestroySessionCompleteDelegate::CreateUObject(this, &ThisClass::OnDestroySessionComplete));
+	GameInstance->SafeSessionDelete(NAME_GameSession, FOnDestroySessionCompleteDelegate::CreateUObject(this, &ThisClass::OnDestroySessionComplete));
 }
 
 void AUTGameSession::OnDestroySessionComplete(FName InSessionName, bool bWasSuccessful)
 {
-	if (InSessionName == GameSessionName)
+	if (InSessionName == NAME_GameSession)
 	{
 		UE_LOG(LogOnlineGame, Log, TEXT("[AGameSessionCommon::OnDestroySessionComplete] Previous session destroyed. SessionName: %s, bWasSuccessful: %d"), *InSessionName.ToString(), bWasSuccessful);
 

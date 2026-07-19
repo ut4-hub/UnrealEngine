@@ -46,7 +46,7 @@ void AUTWeapAttachment_Enforcer::AttachToOwnerNative()
 
 	LeftMesh->SetRelativeLocation(LeftAttachOffset);
 	LeftMesh->bRecentlyRendered = UTOwner->GetMesh()->bRecentlyRendered;
-	LeftMesh->LastRenderTime = UTOwner->GetMesh()->LastRenderTime;
+	LeftMesh->LastRenderTime = UTOwner->GetMesh()->GetLastRenderTime();
 	UpdateOverlays();
 	SetSkin(UTOwner->GetSkin());
 
@@ -105,7 +105,7 @@ void AUTWeapAttachment_Enforcer::PlayFiringEffects()
 		if (MuzzleFlash.IsValidIndex(CalculatedMuzzleFlashIndex) && MuzzleFlash[CalculatedMuzzleFlashIndex] != NULL && MuzzleFlash[CalculatedMuzzleFlashIndex]->Template != NULL)
 		{
 			// if we detect a looping particle system, then don't reactivate it
-			if (!MuzzleFlash[CalculatedMuzzleFlashIndex]->bIsActive || MuzzleFlash[CalculatedMuzzleFlashIndex]->bSuppressSpawning || !IsLoopingParticleSystem(MuzzleFlash[CalculatedMuzzleFlashIndex]->Template))
+			if (!MuzzleFlash[CalculatedMuzzleFlashIndex]->IsActive() || MuzzleFlash[CalculatedMuzzleFlashIndex]->bSuppressSpawning || !IsLoopingParticleSystem(MuzzleFlash[CalculatedMuzzleFlashIndex]->Template))
 			{
 				MuzzleFlash[CalculatedMuzzleFlashIndex]->ActivateSystem();
 			}
@@ -121,14 +121,14 @@ void AUTWeapAttachment_Enforcer::PlayFiringEffects()
 		{
 			UParticleSystemComponent* PSC = UGameplayStatics::SpawnEmitterAtLocation(GetWorld(), FireEffect[CalculatedMuzzleFlashIndex], SpawnLocation, (UTOwner->FlashLocation.Position - SpawnLocation).Rotation(), true);
 			PSC->SetVectorParameter(NAME_HitLocation, UTOwner->FlashLocation.Position);
-			PSC->SetVectorParameter(NAME_LocalHitLocation, PSC->ComponentToWorld.InverseTransformPosition(UTOwner->FlashLocation.Position));
+			PSC->SetVectorParameter(NAME_LocalHitLocation, PSC->GetComponentTransform().InverseTransformPosition(UTOwner->FlashLocation.Position));
 		}
 
 		// perhaps the muzzle flash also contains hit effect (constant beam, etc) so set the parameter on it instead
 		else if (MuzzleFlash.IsValidIndex(CalculatedMuzzleFlashIndex) && MuzzleFlash[CalculatedMuzzleFlashIndex] != NULL)
 		{
 			MuzzleFlash[CalculatedMuzzleFlashIndex]->SetVectorParameter(NAME_HitLocation, UTOwner->FlashLocation.Position);
-			MuzzleFlash[CalculatedMuzzleFlashIndex]->SetVectorParameter(NAME_LocalHitLocation, MuzzleFlash[CalculatedMuzzleFlashIndex]->ComponentToWorld.InverseTransformPosition(UTOwner->FlashLocation.Position));
+			MuzzleFlash[CalculatedMuzzleFlashIndex]->SetVectorParameter(NAME_LocalHitLocation, MuzzleFlash[CalculatedMuzzleFlashIndex]->GetComponentTransform().InverseTransformPosition(UTOwner->FlashLocation.Position));
 		}
 
 		if ((UTOwner->FlashLocation.Position - LastImpactEffectLocation).Size() >= ImpactEffectSkipDistance || GetWorld()->TimeSeconds - LastImpactEffectTime >= MaxImpactEffectSkipTime)

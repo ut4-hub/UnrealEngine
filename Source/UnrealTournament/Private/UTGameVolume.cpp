@@ -270,10 +270,10 @@ void AUTGameVolume::WarnFCIncoming(AUTCharacter* FlagCarrier)
 	if (GS)
 	{
 		GS->LastIncomingWarningTime = GetWorld()->GetTimeSeconds();
-		if (bTestBaseEntry && Cast<AUTPlayerState>(FlagCarrier->PlayerState))
+		if (bTestBaseEntry && Cast<AUTPlayerState>(FlagCarrier->GetPlayerState<APlayerState>()))
 		{
 			int32 DirectionSwitch = DetermineEntryDirection(FlagCarrier, GS);
-			((AUTPlayerState *)(FlagCarrier->PlayerState))->AnnounceStatus(StatusMessage::Incoming, DirectionSwitch);
+			((AUTPlayerState *)(FlagCarrier->GetPlayerState<APlayerState>()))->AnnounceStatus(StatusMessage::Incoming, DirectionSwitch);
 		}
 		else
 		{

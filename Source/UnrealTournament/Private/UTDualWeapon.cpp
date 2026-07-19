@@ -339,7 +339,7 @@ void AUTDualWeapon::UpdateWeaponHand()
 	Super::UpdateWeaponHand();
 	if (bDualWeaponMode)
 	{
-		LeftMesh->SetRelativeLocationAndRotation(GetClass()->GetDefaultObject<AUTDualWeapon>()->LeftMesh->RelativeLocation, GetClass()->GetDefaultObject<AUTDualWeapon>()->LeftMesh->RelativeRotation);
+		LeftMesh->SetRelativeLocationAndRotation(GetClass()->GetDefaultObject<AUTDualWeapon>()->LeftMesh->GetRelativeLocation(), GetClass()->GetDefaultObject<AUTDualWeapon>()->LeftMesh->RelativeRotation);
 	}
 }
 
@@ -423,7 +423,7 @@ void AUTDualWeapon::PlayFiringEffects()
 					if (MuzzleFlash.IsValidIndex(LeftHandMuzzleFlashIndex) && MuzzleFlash[LeftHandMuzzleFlashIndex] != NULL && MuzzleFlash[LeftHandMuzzleFlashIndex]->Template != NULL)
 					{
 						// if we detect a looping particle system, then don't reactivate it
-						if (!MuzzleFlash[LeftHandMuzzleFlashIndex]->bIsActive || MuzzleFlash[LeftHandMuzzleFlashIndex]->bSuppressSpawning || !IsLoopingParticleSystem(MuzzleFlash[LeftHandMuzzleFlashIndex]->Template))
+						if (!MuzzleFlash[LeftHandMuzzleFlashIndex]->IsActive() || MuzzleFlash[LeftHandMuzzleFlashIndex]->bSuppressSpawning || !IsLoopingParticleSystem(MuzzleFlash[LeftHandMuzzleFlashIndex]->Template))
 						{
 							MuzzleFlash[LeftHandMuzzleFlashIndex]->ActivateSystem();
 						}
@@ -435,7 +435,7 @@ void AUTDualWeapon::PlayFiringEffects()
 					if (MuzzleFlash.IsValidIndex(CurrentFireMode) && MuzzleFlash[CurrentFireMode] != NULL && MuzzleFlash[CurrentFireMode]->Template != NULL)
 					{
 						// if we detect a looping particle system, then don't reactivate it
-						if (!MuzzleFlash[CurrentFireMode]->bIsActive || !IsLoopingParticleSystem(MuzzleFlash[CurrentFireMode]->Template))
+						if (!MuzzleFlash[CurrentFireMode]->IsActive() || !IsLoopingParticleSystem(MuzzleFlash[CurrentFireMode]->Template))
 						{
 							MuzzleFlash[CurrentFireMode]->ActivateSystem();
 						}
@@ -505,13 +505,13 @@ void AUTDualWeapon::PlayImpactEffects_Implementation(const FVector& TargetLoc, u
 					? LeftSpawnLocation + MaxTracerDist * (TargetLoc - LeftSpawnLocation).GetSafeNormal()
 					: TargetLoc;
 				PSC->SetVectorParameter(NAME_HitLocation, AdjustedTargetLoc);
-				PSC->SetVectorParameter(NAME_LocalHitLocation, PSC->ComponentToWorld.InverseTransformPosition(AdjustedTargetLoc));
+				PSC->SetVectorParameter(NAME_LocalHitLocation, PSC->GetComponentTransform().InverseTransformPosition(AdjustedTargetLoc));
 			}
 			// perhaps the muzzle flash also contains hit effect (constant beam, etc) so set the parameter on it instead
 			else if (MuzzleFlash.IsValidIndex(LeftHandMuzzleFlashIndex) && MuzzleFlash[LeftHandMuzzleFlashIndex] != NULL)
 			{
 				MuzzleFlash[LeftHandMuzzleFlashIndex]->SetVectorParameter(NAME_HitLocation, TargetLoc);
-				MuzzleFlash[LeftHandMuzzleFlashIndex]->SetVectorParameter(NAME_LocalHitLocation, MuzzleFlash[LeftHandMuzzleFlashIndex]->ComponentToWorld.InverseTransformPositionNoScale(TargetLoc));
+				MuzzleFlash[LeftHandMuzzleFlashIndex]->SetVectorParameter(NAME_LocalHitLocation, MuzzleFlash[LeftHandMuzzleFlashIndex]->GetComponentTransform().InverseTransformPositionNoScale(TargetLoc));
 			}
 
 			if ((TargetLoc - LastImpactEffectLocation).Size() >= ImpactEffectSkipDistance || GetWorld()->TimeSeconds - LastImpactEffectTime >= MaxImpactEffectSkipTime)

@@ -106,7 +106,7 @@ void AUTGameSessionRanked::StartServerInternal()
 				ReservationBeaconHost->OnServerConfigurationRequest().BindUObject(this, &AUTGameSessionRanked::OnServerConfigurationRequest);
 
 				OnCreateSessionCompleteDelegateHandle = SessionInt->AddOnCreateSessionCompleteDelegate_Handle(OnCreateSessionCompleteDelegate);
-				SessionInt->CreateSession(0, GameSessionName, *HostSettings);
+				SessionInt->CreateSession(0, NAME_GameSession, *HostSettings);
 			}
 			else
 			{
@@ -200,7 +200,7 @@ void AUTGameSessionRanked::CleanUpOnlineSubsystem()
 
 void AUTGameSessionRanked::OnDestroySessionComplete(FName InSessionName, bool bWasSuccessful)
 {
-	if (InSessionName == GameSessionName)
+	if (InSessionName == NAME_GameSession)
 	{
 		IOnlineSubsystem* OnlineSub = IOnlineSubsystem::Get();
 		if (OnlineSub)
@@ -221,7 +221,7 @@ void AUTGameSessionRanked::OnDestroySessionComplete(FName InSessionName, bool bW
 
 void AUTGameSessionRanked::OnCreateSessionComplete(FName InSessionName, bool bWasSuccessful)
 {
-	if (InSessionName == GameSessionName)
+	if (InSessionName == NAME_GameSession)
 	{
 		UE_LOG(LogOnlineGame, Verbose, TEXT("OnCreateSessionComplete %s bSuccess: %d"), *InSessionName.ToString(), bWasSuccessful);
 
@@ -451,7 +451,7 @@ void AUTGameSessionRanked::OnServerConfigurationRequest(const FUniqueNetIdRepl& 
 		if (OnlineSub)
 		{
 			IOnlineSessionPtr SessionInt = OnlineSub->GetSessionInterface();
-			FOnlineSessionSettings* SessionSettings = SessionInt.IsValid() ? SessionInt->GetSessionSettings(GameSessionName) : NULL;
+			FOnlineSessionSettings* SessionSettings = SessionInt.IsValid() ? SessionInt->GetSessionSettings(NAME_GameSession) : NULL;
 			if (SessionSettings)
 			{
 				SessionSettings->bShouldAdvertise = !ReservationData.bMakePrivate;
@@ -460,7 +460,7 @@ void AUTGameSessionRanked::OnServerConfigurationRequest(const FUniqueNetIdRepl& 
 				ApplyGameSessionSettings(SessionSettings, ReservationData.PlaylistId, ReservationData.TeamElo, GameMode);
 
 				// Block all party needs
-				SetPlayerNeedsSize(GameSessionName, 0, false);
+				SetPlayerNeedsSize(NAME_GameSession, 0, false);
 
 				// Update the connection count to match the team size above
 				if (MaxPlayers != 0)
@@ -683,7 +683,7 @@ void AUTGameSessionRanked::InitHostBeacon(FOnlineSessionSettings* SessionSetting
 
 			MaxPlayers = TeamCount * TeamSize;
 
-			bBeaconInit = ReservationBeaconHost->InitHostBeacon(TeamCount, TeamSize, TeamSize * TeamCount, GameSessionName);
+			bBeaconInit = ReservationBeaconHost->InitHostBeacon(TeamCount, TeamSize, TeamSize * TeamCount, NAME_GameSession);
 		}
 
 		BeaconHostListener->RegisterHost(ReservationBeaconHost);
@@ -691,7 +691,7 @@ void AUTGameSessionRanked::InitHostBeacon(FOnlineSessionSettings* SessionSetting
 		QosBeaconHost = World->SpawnActor<AQosBeaconHost>(QosBeaconHostClass);
 		if (QosBeaconHost)
 		{
-			if (QosBeaconHost->Init(GameSessionName))
+			if (QosBeaconHost->Init(NAME_GameSession))
 			{
 				BeaconHostListener->RegisterHost(QosBeaconHost);
 				if (SessionSettings)
@@ -764,7 +764,7 @@ void AUTGameSessionRanked::UpdatePlayerNeedsStatus()
 	if (ReservationBeaconHost)
 	{
 		int32 NeedsSize = ReservationBeaconHost->GetMaxAvailableTeamSize();
-		SetPlayerNeedsSize(GameSessionName, NeedsSize, true);
+		SetPlayerNeedsSize(NAME_GameSession, NeedsSize, true);
 	}
 }
 
@@ -916,7 +916,7 @@ void AUTGameSessionRanked::UnRegisterServer(bool bShuttingDown)
 						AUTPlayerState* PS = Cast<AUTPlayerState>(GS->PlayerArray[i]);
 						if (PS && !PS->bIsABot && !PS->StatsID.IsEmpty())
 						{
-							FPlayerGameData Player(PS->GetUniqueId(), PS->Score);
+							FPlayerGameData Player(PS->GetUniqueId(), PS->GetScore());
 							PlayerData.Add(Player);
 						}
 					}

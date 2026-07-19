@@ -954,11 +954,11 @@ bool AUTGameState::InOrder( AUTPlayerState* P1, AUTPlayerState* P2 )
 	}
 
 	// sort by Score
-    if( P1->Score < P2->Score )
+    if( P1->GetScore() < P2->GetScore() )
 	{
 		return false;
 	}
-    if( P1->Score == P2->Score )
+    if( P1->GetScore() == P2->GetScore() )
     {
 		// if score tied, use deaths to sort
 		if ( P1->Deaths > P2->Deaths )
@@ -1299,7 +1299,7 @@ void AUTGameState::StartRecordingReplay()
 	UGameInstance* const GameInstance = GetGameInstance();
 
 	// Don't record for killcam if this world is already playing back a replay.
-	const UDemoNetDriver* const DemoDriver = World ? World->DemoNetDriver : nullptr;
+	const UDemoNetDriver* const DemoDriver = World ? World->GetDemoNetDriver() : nullptr;
 	const bool bIsPlayingReplay = DemoDriver ? DemoDriver->IsPlaying() : false;
 	if (!bIsPlayingReplay && GameInstance != nullptr && World->GetNetMode() == NM_Client && CVarUTEnableInstantReplay->GetInt() == 1 && bGameModeSupportsInstantReplay)
 	{

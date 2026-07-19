@@ -68,7 +68,7 @@ float AUTArmor::BotDesireability_Implementation(APawn* Asker, AController* Reque
 
 bool AUTArmor::HandleArmorEffects(AUTCharacter* HitPawn) const
 {
-	bool bRecentlyRendered = (HitPawn != NULL) && !HitPawn->IsPendingKillPending() && (HitPawn->GetWorld()->GetTimeSeconds() - HitPawn->GetMesh()->LastRenderTime < 0.05f);
+	bool bRecentlyRendered = (HitPawn != NULL) && !HitPawn->IsPendingKillPending() && (HitPawn->GetWorld()->GetTimeSeconds() - HitPawn->GetMesh()->GetLastRenderTime() < 0.05f);
 	UParticleSystem* ChosenImpactEffect = (ShieldImpactEffect && (HitPawn->GetArmorAmount() + HitPawn->LastTakeHitInfo.Damage/2 > 100)) ? ShieldImpactEffect : ArmorImpactEffect;
 	bool bResult = (ChosenImpactEffect != nullptr);
 	if (ChosenImpactEffect && bRecentlyRendered)

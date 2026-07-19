@@ -182,7 +182,7 @@ void AUTInventory::ClientGivenTo_Implementation(APawn* NewInstigator, bool bAuto
 	}
 	FlashTimer = InitialFlashTime;
 
-	if (Instigator == NULL || !Cast<AUTCharacter>(GetInstigator())->IsInInventory(this))
+	if (GetInstigator() == NULL || !Cast<AUTCharacter>(GetInstigator())->IsInInventory(this))
 	{
 		bPendingClientGivenTo = true;
 		bPendingAutoActivate = bAutoActivate;
