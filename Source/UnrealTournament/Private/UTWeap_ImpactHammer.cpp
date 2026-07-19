@@ -145,7 +145,7 @@ void AUTWeap_ImpactHammer::FireInstantHit(bool bDealDamage, FHitResult* OutHit)
 				bDealDamage = false;
 			}
 		}
-		if (Role == ROLE_Authority && bDealDamage)
+		if (GetLocalRole() == ROLE_Authority && bDealDamage)
 		{
 			UTOwner->FlashCount = 0; // used by weapon attachment
 			UTOwner->SetFlashLocation(Hit.Location, CurrentFireMode);
@@ -155,9 +155,9 @@ void AUTWeap_ImpactHammer::FireInstantHit(bool bDealDamage, FHitResult* OutHit)
 			if (Hit.GetActor() != NULL && Hit.GetActor()->bCanBeDamaged)
 			{
 				// if we're against another hammer impacting, then player who is aiming most towards target center should win
-				if (Role == ROLE_Authority)
+				if (GetLocalRole() == ROLE_Authority)
 				{
-					AUTCharacter* C = Cast<AUTCharacter>(Hit.GetActor().Get());
+					AUTCharacter* C = Cast<AUTCharacter>(Hit.GetActor());
 					if (C != NULL && C != UTOwner && C->GetWeaponClass() == GetClass() && C->GetWeapon()->GetCurrentFireMode() == CurrentFireMode)
 					{
 						UUTWeaponStateFiringCharged* EnemyWeaponState = Cast<UUTWeaponStateFiringCharged>(C->GetWeapon()->GetCurrentState());
@@ -180,7 +180,7 @@ void AUTWeap_ImpactHammer::FireInstantHit(bool bDealDamage, FHitResult* OutHit)
 					}
 				}
 			}
-			if ((Hit.Component != NULL) && UTOwner != nullptr && UTOwner->UTCharacterMovement && (!Hit.GetActor().IsValid() || !Hit.GetActor()->bCanBeDamaged || Cast<AUTLift>(Hit.GetActor().Get())))
+			if ((Hit.Component != NULL) && UTOwner != nullptr && UTOwner->UTCharacterMovement && (!IsValid(Hit.GetActor()) || !Hit.GetActor()->bCanBeDamaged || Cast<AUTLift>(Hit.GetActor())))
 			{
 				// if we hit something undamageable (world geometry, etc) then the damage is caused to ourselves instead
 				// Special case of fixed damage and momentum
@@ -257,7 +257,7 @@ void AUTWeap_ImpactHammer::Tick(float DeltaTime)
 	Super::Tick(DeltaTime);
 
 	// check for auto target
-	if (AutoHitTarget == NULL && UTOwner != NULL && Role == ROLE_Authority)
+	if (AutoHitTarget == NULL && UTOwner != NULL && GetLocalRole() == ROLE_Authority)
 	{
 		if (ChargedMode != NULL && ChargedMode->bCharging)
 		{
@@ -277,16 +277,16 @@ void AUTWeap_ImpactHammer::Tick(float DeltaTime)
 
 				FHitResult Hit;
 				FireInstantHit(false, &Hit);
-				if (!Hit.GetActor().IsValid() || !AllowAutoHit(Hit.GetActor().Get()))
+				if (!IsValid(Hit.GetActor()) || !AllowAutoHit(Hit.GetActor()))
 				{
 					// try again using forward prediction for player position, to improve behavior in netplay
 					bForwardPredictOwner = true;
 					FireInstantHit(false, &Hit);
 					bForwardPredictOwner = false;
 				}
-				if (Hit.GetActor().IsValid() && AllowAutoHit(Hit.GetActor().Get()))
+				if (IsValid(Hit.GetActor()) && AllowAutoHit(Hit.GetActor()))
 				{
-					AutoHitTarget = Hit.GetActor().Get();
+					AutoHitTarget = Hit.GetActor();
 					if (!UTOwner->IsLocallyControlled())
 					{
 						ClientAutoHit(AutoHitTarget);

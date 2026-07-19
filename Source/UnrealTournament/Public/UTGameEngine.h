@@ -5,7 +5,7 @@
 #include "Engine/GameEngine.h"
 #include "UTVideoRecordingFeature.h"
 #include "UTChallengeManager.h"
-#include "../../Engine/Source/Runtime/AssetRegistry/Public/AssetData.h"
+#include "AssetRegistry/AssetData.h"
 #include "Online.h"
 #include "OnlineSubsystemTypes.h"
 #include "Interfaces/OnlineTitleFileInterface.h"

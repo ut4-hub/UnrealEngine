@@ -100,7 +100,7 @@ int32 AUTGameVolume::DetermineEntryDirection(AUTCharacter* EnteringCharacter, AU
 void AUTGameVolume::ActorEnteredVolume(class AActor* Other)
 {
 	AUTCharacter* P = Cast<AUTCharacter>(Other);
-	if ((Role == ROLE_Authority) && P)
+	if ((GetLocalRole() == ROLE_Authority) && P)
 	{
 		P->LastGameVolume = this;
 		AUTFlagRunGameState* GS = GetWorld()->GetGameState<AUTFlagRunGameState>();

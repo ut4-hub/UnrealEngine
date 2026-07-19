@@ -1826,11 +1826,11 @@ void AUTBot::ApplyCrouch()
 void AUTBot::NotifyMoveBlocked(const FHitResult& Impact)
 {
 	// ignore impacts involving lift we are standing on - lift will tell us if we need to move to allow it to complete its path
-	if ((Cast<AUTLift>(Impact.GetActor().Get()) == NULL || APawn::GetMovementBaseActor(GetPawn()) != Impact.GetActor()) && (CurrentAction == NULL || !CurrentAction->NotifyMoveBlocked(Impact)) && GetCharacter() != NULL)
+	if ((Cast<AUTLift>(Impact.GetActor()) == NULL || APawn::GetMovementBaseActor(GetPawn()) != Impact.GetActor()) && (CurrentAction == NULL || !CurrentAction->NotifyMoveBlocked(Impact)) && GetCharacter() != NULL)
 	{
 		if (GetCharacter()->GetCharacterMovement()->MovementMode == MOVE_Walking)
 		{
-			APawn* HitPawn = Cast<APawn>(Impact.GetActor().Get());
+			APawn* HitPawn = Cast<APawn>(Impact.GetActor());
 			if (HitPawn != NULL && !IsTeammate(HitPawn))
 			{
 				UpdateEnemyInfo(HitPawn, EUT_HeardExact);

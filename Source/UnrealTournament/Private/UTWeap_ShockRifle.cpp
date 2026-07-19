@@ -432,7 +432,7 @@ void AUTWeap_ShockRifle::FireInstantHit(bool bDealDamage, FHitResult* OutHit)
 	Super::FireInstantHit(bDealDamage, OutHit);
 
 	//FlashExtra 1 will play the ComboEffects for the other clients 
-	if (Role == ROLE_Authority && UTOwner != nullptr && bIsCombo)
+	if (GetLocalRole() == ROLE_Authority && UTOwner != nullptr && bIsCombo)
 	{
 		UTOwner->SetFlashExtra(1, CurrentFireMode);
 	}

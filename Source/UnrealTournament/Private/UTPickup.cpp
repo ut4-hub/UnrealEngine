@@ -175,7 +175,7 @@ bool AUTPickup::AllowPickupBy_Implementation(APawn* Other, bool bDefaultAllowPic
 
 void AUTPickup::ProcessTouch_Implementation(APawn* TouchedBy)
 {
-	if (Role == ROLE_Authority && State.bActive && TouchedBy->Controller != NULL && AllowPickupBy(TouchedBy, true))
+	if (GetLocalRole() == ROLE_Authority && State.bActive && TouchedBy->Controller != NULL && AllowPickupBy(TouchedBy, true))
 	{
 		AUTCharacter* UTC = Cast<AUTCharacter>(TouchedBy);
 		if (!UTC || !UTC->OverrideGiveTo(this))
@@ -300,7 +300,7 @@ void AUTPickup::StartSleeping_Implementation()
 		BaseEffect->SetTemplate(BaseTemplateTaken);
 	}
 
-	if (Role == ROLE_Authority)
+	if (GetLocalRole() == ROLE_Authority)
 	{
 		State.bActive = false;
 		State.ChangeCounter++;
@@ -309,7 +309,7 @@ void AUTPickup::StartSleeping_Implementation()
 }
 void AUTPickup::PlayTakenEffects(bool bReplicate)
 {
-	if (bReplicate && Role == ROLE_Authority)
+	if (bReplicate && GetLocalRole() == ROLE_Authority)
 	{
 		State.bRepTakenEffects = true;
 		ForceNetUpdate();
@@ -345,7 +345,7 @@ void AUTPickup::WakeUp_Implementation()
 		{
 			GetWorld()->GetTimerManager().SetTimer(PreSpawnTimerHandle, this, &AUTPickup::PlayPreSpawnEffect, RespawnTime - PreSpawnTime, false);
 		}
-		if (bFixedRespawnInterval && Role == ROLE_Authority)
+		if (bFixedRespawnInterval && GetLocalRole() == ROLE_Authority)
 		{
 			bReplicateReset = !bReplicateReset;
 		}
@@ -357,7 +357,7 @@ void AUTPickup::WakeUp_Implementation()
 		TimerEffect->SetHiddenInGame(true);
 	}
 
-	if (Role == ROLE_Authority)
+	if (GetLocalRole() == ROLE_Authority)
 	{
 		State.bActive = true;
 		State.bRepTakenEffects = false;
@@ -373,7 +373,7 @@ void AUTPickup::WakeUp_Implementation()
 }
 void AUTPickup::WakeUpTimer()
 {
-	if (Role == ROLE_Authority)
+	if (GetLocalRole() == ROLE_Authority)
 	{
 		if (!bFixedRespawnInterval || !State.bActive)
 		{

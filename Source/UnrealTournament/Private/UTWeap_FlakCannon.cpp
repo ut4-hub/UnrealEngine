@@ -142,7 +142,7 @@ AUTProjectile* AUTWeap_FlakCannon::FireProjectile()
 		// increment 3rd person muzzle flash count
 		UTOwner->IncrementFlashCount(CurrentFireMode);
 
-		if (Role == ROLE_Authority)
+		if (GetLocalRole() == ROLE_Authority)
 		{
 			AUTPlayerState* PS = UTOwner->Controller ? Cast<AUTPlayerState>(UTOwner->Controller->PlayerState) : NULL;
 			if (PS && (ShotsStatsName != NAME_None))

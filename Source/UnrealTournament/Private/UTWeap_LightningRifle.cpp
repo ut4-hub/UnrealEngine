@@ -46,7 +46,7 @@ void AUTWeap_LightningRifle::OnContinuedFiring_Implementation()
 void AUTWeap_LightningRifle::OnStoppedFiring_Implementation()
 {
 	Super::OnStoppedFiring_Implementation();
-	if (!bZoomHeld && (CurrentFireMode == 0) && (Role == ROLE_Authority))
+	if (!bZoomHeld && (CurrentFireMode == 0) && (GetLocalRole() == ROLE_Authority))
 	{
 		bIsFullyPowered = false;
 		bZoomHeld = true;
@@ -119,7 +119,7 @@ void AUTWeap_LightningRifle::OnRep_ZoomState_Implementation()
 	{
 		bZoomHeld = false;
 		ChargePct = 0.f;
-		if (bIsFullyPowered && (UTOwner->GetWeapon() == this) && (Role == ROLE_Authority))
+		if (bIsFullyPowered && (UTOwner->GetWeapon() == this) && (GetLocalRole() == ROLE_Authority))
 		{
 			UTOwner->SetFlashExtra(0, CurrentFireMode);
 		}
@@ -179,7 +179,7 @@ int32 AUTWeap_LightningRifle::GetHitScanDamage()
 
 void AUTWeap_LightningRifle::PlayFiringSound(uint8 EffectFiringMode)
 {
-	if (bIsFullyPowered && (Role == ROLE_Authority))
+	if (bIsFullyPowered && (GetLocalRole() == ROLE_Authority))
 	{
 		// will choose fire sound depending on hit or miss
 		return;
@@ -192,7 +192,7 @@ void AUTWeap_LightningRifle::PlayFiringSound(uint8 EffectFiringMode)
 
 void AUTWeap_LightningRifle::SetFlashExtra(AActor* HitActor)
 {
-	if (UTOwner && (Role == ROLE_Authority))
+	if (UTOwner && (GetLocalRole() == ROLE_Authority))
 	{
 		if (bIsFullyPowered)
 		{
@@ -225,7 +225,7 @@ void AUTWeap_LightningRifle::Tick(float DeltaTime)
 
 	if (UTOwner)
 	{
-		if (Role == ROLE_Authority)
+		if (GetLocalRole() == ROLE_Authority)
 		{
 			if (UTOwner->GetWeapon() == this)
 			{
@@ -332,7 +332,7 @@ void AUTWeap_LightningRifle::FireShot()
 				FHitResult OutHit;
 				FireInstantHit(true, &OutHit);
 
-				AUTCharacter* PoweredHitCharacter = bFullPowerShot ? Cast<AUTCharacter>(OutHit.GetActor().Get()) : nullptr;
+				AUTCharacter* PoweredHitCharacter = bFullPowerShot ? Cast<AUTCharacter>(OutHit.GetActor()) : nullptr;
 				if (PoweredHitCharacter && (!PoweredHitCharacter->GetTearOff() || (PoweredHitCharacter->TimeOfDeath == GetWorld()->GetTimeSeconds())))
 				{
 					ChainLightning(OutHit);
@@ -395,7 +395,7 @@ void AUTWeap_LightningRifle::ChainLightning(FHitResult Hit)
 	{
 		FOverlapResult const& Overlap = Overlaps[Idx];
 		AUTCharacter* const OverlapChar = Cast<AUTCharacter>(Overlap.GetActor());
-		if (OverlapChar && !OverlapChar->IsDead() && (OverlapChar != Hit.GetActor().Get()) && !GS->OnSameTeam(UTOwner, OverlapChar) && Overlap.Component.IsValid())
+		if (OverlapChar && !OverlapChar->IsDead() && (OverlapChar != Hit.GetActor()) && !GS->OnSameTeam(UTOwner, OverlapChar) && Overlap.Component.IsValid())
 		{
 			FHitResult ChainHit(OverlapChar, Overlap.Component.Get(), OverlapChar->GetActorLocation(), FVector(0, 0, 1.f));
 			if (UUTGameplayStatics::ComponentIsVisibleFrom(Overlap.Component.Get(), BeamHitLocation, UTOwner, ChainHit, nullptr))

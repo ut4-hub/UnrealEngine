@@ -25,7 +25,7 @@ void AUTRconAdminInfo::GetLifetimeReplicatedProps(TArray< FLifetimeProperty > & 
 
 void AUTRconAdminInfo::BeginPlay()
 {
-	if (Role == ROLE_Authority)
+	if (GetLocalRole() == ROLE_Authority)
 	{
 		UpdateList();
 		GetWorldTimerManager().SetTimer(UpdateTimerHandle, this, &AUTRconAdminInfo::UpdateList, 2.0, true);
@@ -54,7 +54,7 @@ void AUTRconAdminInfo::BeginPlay()
 
 void AUTRconAdminInfo::UpdateList()
 {
-	if (Role == ROLE_Authority)
+	if (GetLocalRole() == ROLE_Authority)
 	{
 		AUTGameState* GameState = GetWorld()->GetGameState<AUTGameState>();
 		if (GameState)

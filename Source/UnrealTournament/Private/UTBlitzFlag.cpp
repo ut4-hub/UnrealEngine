@@ -28,7 +28,7 @@ AUTBlitzFlag::AUTBlitzFlag(const FObjectInitializer& ObjectInitializer)
 
 void AUTBlitzFlag::SendHomeWithNotify()
 {
-	if ((Role == ROLE_Authority) && bWaitForNearbyPlayer)
+	if ((GetLocalRole() == ROLE_Authority) && bWaitForNearbyPlayer)
 	{
 		// if team member nearby, wait a bit longer
 		AUTFlagRunGameState* GameState = GetWorld()->GetGameState<AUTFlagRunGameState>();

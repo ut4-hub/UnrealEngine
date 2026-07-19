@@ -116,7 +116,7 @@ void AUTWeap_Enforcer::GotoState(UUTWeaponState* NewState)
 {
 	Super::GotoState(NewState);
 
-	if ((CurrentState == ActiveState) && (Role == ROLE_Authority) && !Super::HasAnyAmmo() && UTOwner)
+	if ((CurrentState == ActiveState) && (GetLocalRole() == ROLE_Authority) && !Super::HasAnyAmmo() && UTOwner)
 	{
 		// @TODO FIXMESTEVE - if keep this functionality and have animation, need full weapon state to support
 		if (Cast<AUTPlayerController>(UTOwner->GetController()))
@@ -129,7 +129,7 @@ void AUTWeap_Enforcer::GotoState(UUTWeaponState* NewState)
 
 void AUTWeap_Enforcer::PlayReloadSound()
 {
-	if (!Super::HasAnyAmmo() && (CurrentState == ActiveState) && (Role == ROLE_Authority))
+	if (!Super::HasAnyAmmo() && (CurrentState == ActiveState) && (GetLocalRole() == ROLE_Authority))
 	{
 		Cast<AUTPlayerController>(UTOwner->GetController())->UTClientPlaySound(ReloadClipSound);
 	}
@@ -137,7 +137,7 @@ void AUTWeap_Enforcer::PlayReloadSound()
 
 void AUTWeap_Enforcer::ReloadClip()
 {
-	if (!Super::HasAnyAmmo() && (CurrentState == ActiveState) && (Role == ROLE_Authority))
+	if (!Super::HasAnyAmmo() && (CurrentState == ActiveState) && (GetLocalRole() == ROLE_Authority))
 	{
 		AddAmmo(20);
 	}

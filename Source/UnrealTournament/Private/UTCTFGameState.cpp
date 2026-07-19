@@ -373,7 +373,7 @@ AUTCTFFlagBase* AUTCTFGameState::GetLeadTeamFlagBase()
 
 void AUTCTFGameState::AddScoringPlay(const FCTFScoringPlay& NewScoringPlay)
 {
-	if (Role == ROLE_Authority)
+	if (GetLocalRole() == ROLE_Authority)
 	{
 		ScoringPlays.AddUnique(NewScoringPlay);
 	}

@@ -115,7 +115,7 @@ void AUTProj_WeaponScreen::OnStop(const FHitResult& Hit)
 
 	if (bExplodeOnStop)
 	{
-		if (Role == ROLE_Authority)
+		if (GetLocalRole() == ROLE_Authority)
 		{
 			TearOff();
 			bReplicateUTMovement = true; // so position of explosion is accurate even if flight path was a little off

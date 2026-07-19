@@ -22,7 +22,7 @@ void AUTProj_Grenade_Sticky::BeginPlay()
 {
 	Super::BeginPlay();
 
-	if (Role == ROLE_Authority && !bFakeClientProjectile)
+	if (GetLocalRole() == ROLE_Authority && !bFakeClientProjectile)
 	{
 		AUTCharacter* UTCharacter = Cast<AUTCharacter>(GetInstigator());
 		if (UTCharacter)
@@ -68,7 +68,7 @@ void AUTProj_Grenade_Sticky::ShutDown()
 {
 	Super::ShutDown();
 
-	if (Role == ROLE_Authority)
+	if (GetLocalRole() == ROLE_Authority)
 	{
 		GetWorldTimerManager().ClearTimer(FLifeTimeHandle);
 
@@ -88,7 +88,7 @@ void AUTProj_Grenade_Sticky::Destroyed()
 {
 	Super::Destroyed();
 
-	if (Role == ROLE_Authority)
+	if (GetLocalRole() == ROLE_Authority)
 	{
 		GetWorldTimerManager().ClearTimer(FLifeTimeHandle);
 
@@ -168,9 +168,9 @@ void AUTProj_Grenade_Sticky::OnStop(const FHitResult& Hit)
 
 	CollisionComp->SetCollisionObjectType(COLLISION_PROJECTILE_SHOOTABLE);
 
-	if (Hit.GetActor().IsValid())
+	if (IsValid(Hit.GetActor()))
 	{
-		AUTLift* Lift = Cast<AUTLift>(Hit.GetActor().Get());
+		AUTLift* Lift = Cast<AUTLift>(Hit.GetActor());
 		if (Lift && Lift->GetEncroachComponent())
 		{
 			AttachToComponent(Lift->GetEncroachComponent(), FAttachmentTransformRules::KeepWorldTransform);

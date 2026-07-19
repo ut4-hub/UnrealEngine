@@ -279,7 +279,7 @@ void AUTCharacter::BeginPlay()
 			PC->MyHUD->AddPostRenderedActor(this);
 		}
 	}
-	if (Health == 0 && Role == ROLE_Authority)
+	if (Health == 0 && GetLocalRole() == ROLE_Authority)
 	{
 		Health = HealthMax;
 		OnHealthUpdated();
@@ -992,7 +992,7 @@ float AUTCharacter::TakeDamage(float Damage, const FDamageEvent& DamageEvent, AC
 				{
 					AppliedDamage += Health;
 				}
-				else if (EventInstigator && Cast<AUTPlayerState>(EventInstigator->PlayerState) && (ResultDamage > 0) && (Role == ROLE_Authority) && (EventInstigator != GetController()))
+				else if (EventInstigator && Cast<AUTPlayerState>(EventInstigator->PlayerState) && (ResultDamage > 0) && (GetLocalRole() == ROLE_Authority) && (EventInstigator != GetController()))
 				{
 					if (HitArmor)
 					{
@@ -1541,7 +1541,7 @@ void AUTCharacter::TargetedBy(APawn* Targeter, AUTPlayerState* PS)
 
 void AUTCharacter::NotifyTakeHit(AController* InstigatedBy, int32 AppliedDamage, int32 Damage, FVector Momentum, AUTInventory* HitArmor, const FDamageEvent& DamageEvent)
 {
-	if (Role == ROLE_Authority)
+	if (GetLocalRole() == ROLE_Authority)
 	{
 		AUTCarriedObject* Flag = GetCarriedObject();
 		AUTGameState* GS = GetWorld()->GetGameState<AUTGameState>();
@@ -1634,7 +1634,7 @@ void AUTCharacter::OnRepFloorSliding()
 	{
 		UTCharacterMovement->bIsFloorSliding = bRepFloorSliding;
 		// replay sim breaks if the capsule doesn't get updated correctly but SimulatedTick() doesn't do that for slide, force it here
-		if (Role < ROLE_AutonomousProxy && UTCharacterMovement->NetworkSmoothingMode == ENetworkSmoothingMode::Replay)
+		if (GetLocalRole() < ROLE_AutonomousProxy && UTCharacterMovement->NetworkSmoothingMode == ENetworkSmoothingMode::Replay)
 		{
 			if (bRepFloorSliding)
 			{
@@ -1656,7 +1656,7 @@ bool AUTCharacter::K2_Died(AController* EventInstigator, TSubclassOf<UDamageType
 
 bool AUTCharacter::Died(AController* EventInstigator, const FDamageEvent& DamageEvent, AActor* DamageCauser)
 {
-	if (Role < ROLE_Authority || IsDead())
+	if (GetLocalRole() < ROLE_Authority || IsDead())
 	{
 		// can't kill pawns on client
 		// can't kill pawns that are already dead :)
@@ -1889,7 +1889,7 @@ void AUTCharacter::StopRagdoll()
 	}
 	GetCapsuleComponent()->SetRelativeRotation(FixedRotation);
 	GetCapsuleComponent()->SetRelativeScale3D(GetClass()->GetDefaultObject<AUTCharacter>()->GetCapsuleComponent()->RelativeScale3D);
-	if ((Role == ROLE_Authority) || IsLocallyControlled())
+	if ((GetLocalRole() == ROLE_Authority) || IsLocallyControlled())
 	{
 		GetCapsuleComponent()->SetCapsuleSize(GetCapsuleComponent()->GetUnscaledCapsuleRadius(), GetCharacterMovement()->CrouchedHalfHeight);
 		bIsCrouched = true;
@@ -2281,7 +2281,7 @@ void AUTCharacter::ServerFeignDeath_Implementation()
 
 	AUTGameState* GS = GetWorld()->GetGameState<AUTGameState>();
 	AUTPlayerState* PS = Cast<AUTPlayerState>(PlayerState);
-	if (Role == ROLE_Authority && 
+	if (GetLocalRole() == ROLE_Authority && 
 		!IsDead() && 
 		(!GS || (GS->IsMatchInProgress() && !GS->IsMatchIntermission()) || (GS->GetMatchState() == MatchState::WaitingToStart && PS && PS->bIsWarmingUp)) &&
 		!BlockFeignDeath())
@@ -2345,7 +2345,7 @@ void AUTCharacter::PlayFeignDeath()
 	if (bFeigningDeath)
 	{
 		UUTGameplayStatics::UTPlaySound(GetWorld(), CharacterData.GetDefaultObject()->DeathSound, this, SRT_None, false, FVector::ZeroVector, NULL, NULL, false, SAT_PainSound);
-		if (Role == ROLE_Authority)
+		if (GetLocalRole() == ROLE_Authority)
 		{
 			DropFlag();
 		}
@@ -2403,7 +2403,7 @@ void AUTCharacter::PlayFeignDeath()
 
 void AUTCharacter::ForceFeignDeath(float MinRecoveryTime)
 {
-	if (!bFeigningDeath && Role == ROLE_Authority && !IsDead())
+	if (!bFeigningDeath && GetLocalRole() == ROLE_Authority && !IsDead())
 	{
 		bFeigningDeath = true;
 		FeignDeathRecoverStartTime = GetWorld()->TimeSeconds + MinRecoveryTime;
@@ -2827,7 +2827,7 @@ void AUTCharacter::FiringExtraUpdated()
 	{
 		WeaponAttachment->FiringExtraUpdated();
 	}
-	if (Weapon != nullptr && UTPC == nullptr && Role < ROLE_Authority)
+	if (Weapon != nullptr && UTPC == nullptr && GetLocalRole() < ROLE_Authority)
 	{
 		Weapon->FiringExtraUpdated(FlashExtra, FireMode);
 	}
@@ -3057,7 +3057,7 @@ void AUTCharacter::RemoveInventory(AUTInventory* InvToRemove)
 					WeaponChanged();
 				}
 				// note: this function is called for spectators when switching viewed player but we need to make sure not to mess with replicated properties for non-owners
-				else if (Role == ROLE_Authority || IsLocallyControlled())
+				else if (GetLocalRole() == ROLE_Authority || IsLocallyControlled())
 				{
 					WeaponClass = NULL;
 					WeaponAttachmentClass = NULL;
@@ -3093,7 +3093,7 @@ bool AUTCharacter::IsInInventory(const AUTInventory* TestInv) const
 
 void AUTCharacter::TossInventory(AUTInventory* InvToToss, FVector ExtraVelocity)
 {
-	if (Role == ROLE_Authority)
+	if (GetLocalRole() == ROLE_Authority)
 	{
 		if (InvToToss == NULL)
 		{
@@ -3165,7 +3165,7 @@ void AUTCharacter::SwitchWeapon(AUTWeapon* NewWeapon)
 {
 	if (NewWeapon != NULL && !IsDead() && ((Weapon == nullptr) || !IsSwitchingDisabled()))
 	{
-		if (Role == ROLE_Authority)
+		if (GetLocalRole() == ROLE_Authority)
 		{
 			ClientSwitchWeapon(NewWeapon);
 			// NOTE: we don't call LocalSwitchWeapon() here; we ping back from the client so all weapon switches are lead by the client
@@ -3177,7 +3177,7 @@ void AUTCharacter::SwitchWeapon(AUTWeapon* NewWeapon)
 		}
 		else
 		{
-			if (Role < ROLE_Authority)
+			if (GetLocalRole() < ROLE_Authority)
 			{
 				ServerSwitchWeapon(NewWeapon);
 			}
@@ -3201,7 +3201,7 @@ void AUTCharacter::LocalSwitchWeapon(AUTWeapon* NewWeapon)
 	if (!IsDead())
 	{
 		// make sure clients don't try to switch to weapons that haven't been fully replicated/initialized or that have been removed and the client doesn't know yet
-		if (NewWeapon != NULL && (NewWeapon->GetUTOwner() == NULL || (Role == ROLE_Authority && !IsInInventory(NewWeapon))))
+		if (NewWeapon != NULL && (NewWeapon->GetUTOwner() == NULL || (GetLocalRole() == ROLE_Authority && !IsInInventory(NewWeapon))))
 		{
 			ClientSwitchWeapon(Weapon);
 		}
@@ -3245,7 +3245,7 @@ void AUTCharacter::LocalSwitchWeapon(AUTWeapon* NewWeapon)
 
 void AUTCharacter::ClientSwitchWeapon_Implementation(AUTWeapon* NewWeapon)
 {
-	if (Role < ROLE_Authority)
+	if (GetLocalRole() < ROLE_Authority)
 	{
 		ServerSwitchWeapon(NewWeapon);
 	}
@@ -3266,7 +3266,7 @@ bool AUTCharacter::ServerSwitchWeapon_Validate(AUTWeapon* NewWeapon)
 
 void AUTCharacter::ServerVerifyWeapon_Implementation(AUTWeapon* NewWeapon)
 {
-	if (Role == ROLE_Authority && !IsLocallyControlled() && NewWeapon != nullptr && Weapon != NewWeapon && PendingWeapon != NewWeapon)
+	if (GetLocalRole() == ROLE_Authority && !IsLocallyControlled() && NewWeapon != nullptr && Weapon != NewWeapon && PendingWeapon != NewWeapon)
 	{
 		UE_LOG(UT, Warning, TEXT("%s (%s) weapon mismatch: server %s, client %s"), *GetName(), (PlayerState != nullptr) ? *PlayerState->GetPlayerName() : TEXT("None"), *GetNameSafe((PendingWeapon != nullptr) ? PendingWeapon : Weapon), *GetNameSafe(NewWeapon));
 		LocalSwitchWeapon(NewWeapon);
@@ -3317,7 +3317,7 @@ void AUTCharacter::WeaponChanged(float OverflowTime)
 		UpdateWeaponAttachment();
 	}
 
-	if (Role < ROLE_Authority)
+	if (GetLocalRole() < ROLE_Authority)
 	{
 		ServerVerifyWeapon(Weapon);
 	}
@@ -3328,7 +3328,7 @@ void AUTCharacter::WeaponChanged(float OverflowTime)
 	}
 
 	// Reset the speed modifier if we need to.
-	if (Role == ROLE_Authority)
+	if (GetLocalRole() == ROLE_Authority)
 	{
 		ResetMaxSpeedPctModifier();
 	}
@@ -3443,7 +3443,7 @@ void AUTCharacter::UpdateWeaponAttachment()
 
 void AUTCharacter::SetHolsteredWeaponAttachmentClass(TSubclassOf<AUTWeaponAttachment> NewWeaponAttachmentClass)
 {
-	if (Role == ROLE_Authority &&  HolsteredWeaponAttachmentClass != NewWeaponAttachmentClass)
+	if (GetLocalRole() == ROLE_Authority &&  HolsteredWeaponAttachmentClass != NewWeaponAttachmentClass)
 	{
 		HolsteredWeaponAttachmentClass = NewWeaponAttachmentClass;
 	}
@@ -3992,7 +3992,7 @@ void AUTCharacter::Landed(const FHitResult& Hit)
 			}
 		}
 
-		if (Role == ROLE_Authority)
+		if (GetLocalRole() == ROLE_Authority)
 		{
 			MakeNoise(FMath::Clamp<float>(GetCharacterMovement()->Velocity.Z / (MaxSafeFallSpeed * -0.5f), 0.0f, 1.0f));
 		}
@@ -4095,7 +4095,7 @@ void AUTCharacter::MoveBlockedBy(const FHitResult& Impact)
 
 void AUTCharacter::TakeFallingDamage(const FHitResult& Hit, float FallingSpeed)
 {
-	if (Role == ROLE_Authority && UTCharacterMovement)
+	if (GetLocalRole() == ROLE_Authority && UTCharacterMovement)
 	{
 		if (FallingSpeed < -1.f * MaxSafeFallSpeed && !HandleFallingDamage(FallingSpeed, Hit))
 		{
@@ -4159,7 +4159,7 @@ void AUTCharacter::SetCharacterOverlay(UMaterialInterface* NewOverlay, bool bEna
 }
 void AUTCharacter::SetCharacterOverlayEffect(const struct FOverlayEffect& NewOverlay, bool bEnabled)
 {
-	if (Role == ROLE_Authority && NewOverlay.IsValid())
+	if (GetLocalRole() == ROLE_Authority && NewOverlay.IsValid())
 	{
 		AUTGameState* GS = GetWorld()->GetGameState<AUTGameState>();
 		if (GS != NULL)
@@ -4194,7 +4194,7 @@ void AUTCharacter::SetWeaponOverlay(UMaterialInterface* NewOverlay, bool bEnable
 }
 void AUTCharacter::SetWeaponOverlayEffect(const FOverlayEffect& NewOverlay, bool bEnabled)
 {
-	if (Role == ROLE_Authority && NewOverlay.IsValid())
+	if (GetLocalRole() == ROLE_Authority && NewOverlay.IsValid())
 	{
 		AUTGameState* GS = GetWorld()->GetGameState<AUTGameState>();
 		if (GS != NULL)
@@ -4226,7 +4226,7 @@ void AUTCharacter::SetWeaponOverlayEffect(const FOverlayEffect& NewOverlay, bool
 
 void AUTCharacter::SetWeaponAttachmentClass(TSubclassOf<AUTWeaponAttachment> NewWeaponAttachmentClass)
 {
-	if (Role == ROLE_Authority && NewWeaponAttachmentClass != NULL && WeaponAttachmentClass != NewWeaponAttachmentClass)
+	if (GetLocalRole() == ROLE_Authority && NewWeaponAttachmentClass != NULL && WeaponAttachmentClass != NewWeaponAttachmentClass)
 	{
 		WeaponAttachmentClass = NewWeaponAttachmentClass;
 	}
@@ -4365,7 +4365,7 @@ void AUTCharacter::UpdateCharOverlays()
 
 void AUTCharacter::SetOutlineServer(bool bNowOutlined, bool bWhenUnoccluded, uint8 TeamMask)
 {
-	if (Role == ROLE_Authority)
+	if (GetLocalRole() == ROLE_Authority)
 	{
 		// outline not allowed on corpses
 		if (IsDead())
@@ -4638,7 +4638,7 @@ void AUTCharacter::Tick(float DeltaTime)
 		TopRagdollSpeed = FMath::Max<float>(TopRagdollSpeed, GetMesh()->GetComponentVelocity().Size());
 	}
 
-	if (Role == ROLE_Authority)
+	if (GetLocalRole() == ROLE_Authority)
 	{
 		bIsInCombat = (GetWorld()->GetTimeSeconds() - FMath::Max(LastTargetingTime, LastTargetedTime) < 2.5f);
 
@@ -4972,7 +4972,7 @@ void AUTCharacter::Tick(float DeltaTime)
 			GetMesh()->AddForce(0.04f*FluidForce + 5000.f * (GetMesh()->GetBoneLocation(TEXT("foot_l")) - SpineLoc).GetSafeNormal2D(), FName((TEXT("foot_l"))));
 			GetMesh()->AddForce(0.04f*FluidForce + 5000.f * (GetMesh()->GetBoneLocation(TEXT("foot_r")) - SpineLoc).GetSafeNormal2D(), FName((TEXT("foot_r"))));
 		}
-		if ((Role == ROLE_Authority) && (Health > 0))
+		if ((GetLocalRole() == ROLE_Authority) && (Health > 0))
 		{
 			bool bHeadWasUnderwater = bHeadIsUnderwater;
 			bHeadIsUnderwater = IsRagdoll() || HeadIsUnderWater();
@@ -5151,7 +5151,7 @@ void AUTCharacter::PossessedBy(AController* NewController)
 		UTCharacterMovement->ResetTimers();
 	}
 
-	if (Role == ROLE_Authority)
+	if (GetLocalRole() == ROLE_Authority)
 	{
 		SetCosmeticsFromPlayerState();
 	}
@@ -5439,7 +5439,7 @@ void AUTCharacter::PlayerChangedTeam()
 
 void AUTCharacter::PlayerSuicide()
 {
-	if (Role == ROLE_Authority)
+	if (GetLocalRole() == ROLE_Authority)
 	{
 		FHitResult FakeHit(this, NULL, GetActorLocation(), GetActorRotation().Vector());
 		FUTPointDamageEvent FakeDamageEvent(0, FakeHit, FVector(0, 0, 0), UUTDmgType_Suicide::StaticClass());
@@ -5767,7 +5767,7 @@ bool AUTCharacter::CanBlockTelefrags()
 
 void AUTCharacter::OnOverlapBegin(AActor* OverlappedActor, AActor* OtherActor)
 {
-	if (Role == ROLE_Authority && OtherActor != this && GetCapsuleComponent()->GetCollisionObjectType() == COLLISION_TELEPORTING_OBJECT) // need to make sure this ISN'T reflexive, only teleporting Pawn should be checking for telefrags
+	if (GetLocalRole() == ROLE_Authority && OtherActor != this && GetCapsuleComponent()->GetCollisionObjectType() == COLLISION_TELEPORTING_OBJECT) // need to make sure this ISN'T reflexive, only teleporting Pawn should be checking for telefrags
 	{
 		AUTCharacter* OtherC = Cast<AUTCharacter>(OtherActor);
 		if (OtherC != NULL)
@@ -6479,7 +6479,7 @@ void AUTCharacter::ResetTaunt()
 		GetMesh()->VisibilityBasedAnimTickOption = GetClass()->GetDefaultObject<AUTCharacter>()->GetMesh()->VisibilityBasedAnimTickOption;
 	}
 
-	if (Role == ROLE_Authority)
+	if (GetLocalRole() == ROLE_Authority)
 	{
 		AUTPlayerState* PS = Cast<AUTPlayerState>(PlayerState);
 		if (PS)
@@ -6598,7 +6598,7 @@ void AUTCharacter::UTUpdateSimulatedPosition(const FVector & NewLocation, const 
 
 void AUTCharacter::PostNetReceiveLocationAndRotation()
 {
-	if (Role == ROLE_SimulatedProxy)
+	if (GetLocalRole() == ROLE_SimulatedProxy)
 	{
 		// Don't change transform if using relative position (it should be nearly the same anyway, or base may be slightly out of sync)
 		if (!ReplicatedBasedMovement.HasRelativeLocation())
@@ -6713,7 +6713,7 @@ bool AUTCharacter::GatherUTMovement()
 	UPrimitiveComponent* RootPrimComp = Cast<UPrimitiveComponent>(GetRootComponent());
 	if (RootPrimComp && RootPrimComp->IsSimulatingPhysics())
 	{
-		if (Role == ROLE_Authority)
+		if (GetLocalRole() == ROLE_Authority)
 		{
 			FRigidBodyState RBState;
 			RootPrimComp->GetRigidBodyState(RBState);
@@ -6722,7 +6722,7 @@ bool AUTCharacter::GatherUTMovement()
 	}
 	else if (RootComponent != NULL)
 	{
-		if (Role == ROLE_SimulatedProxy)
+		if (GetLocalRole() == ROLE_SimulatedProxy)
 		{
 			return (RootComponent->GetAttachParent() == NULL);
 		}
@@ -6784,7 +6784,7 @@ bool AUTCharacter::GatherUTMovement()
 
 void AUTCharacter::OnRep_UTReplicatedMovement()
 {
-	if (Role == ROLE_SimulatedProxy)
+	if (GetLocalRole() == ROLE_SimulatedProxy)
 	{
 		ReplicatedMovement.Location = UTReplicatedMovement.Location;
 		ReplicatedMovement.Rotation = UTReplicatedMovement.Rotation;
@@ -7207,7 +7207,7 @@ void AUTCharacter::MovementEventUpdated(EMovementEvent MovementEventType, FVecto
 
 void AUTCharacter::MovementEventReplicated()
 {
-	if (Role == ROLE_SimulatedProxy)
+	if (GetLocalRole() == ROLE_SimulatedProxy)
 	{
 		MovementEventDir = UTCharacterMovement->Velocity.GetSafeNormal();
 	}

@@ -99,7 +99,7 @@ void AUTJumpBoots::ClientRemoved_Implementation()
 
 void AUTJumpBoots::OwnerEvent_Implementation(FName EventName)
 {
-	if (Role == ROLE_Authority)
+	if (GetLocalRole() == ROLE_Authority)
 	{
 		bool bIsFlagCarrier = UTOwner && UTOwner->GetCarriedObject();
 

@@ -34,7 +34,7 @@ void AUTCTFFlagBase::GetLifetimeReplicatedProps(TArray< FLifetimeProperty > & Ou
 void AUTCTFFlagBase::OnOverlapBegin(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
 {
 	AUTCharacter* Character = Cast<AUTCharacter>(OtherActor);
-	if (Character != NULL && Role == ROLE_Authority)
+	if (Character != NULL && GetLocalRole() == ROLE_Authority)
 	{
 		AUTFlag* CharFlag = Cast<AUTFlag>(Character->GetCarriedObject());
 		if ( CharFlag != NULL && CharFlag != CarriedObject && (CarriedObject == NULL || CarriedObject->ObjectState == CarriedObjectState::Home) && CharFlag->GetTeamNum() != GetTeamNum() &&

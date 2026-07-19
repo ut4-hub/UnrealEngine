@@ -27,7 +27,7 @@ AUTProj_RocketGrenade::AUTProj_RocketGrenade(const class FObjectInitializer& Obj
 }
 void AUTProj_RocketGrenade::BeginPlay()
 {
-	if (Role == ROLE_Authority)
+	if (GetLocalRole() == ROLE_Authority)
 	{
 		//Roll the dice
 		RNGStream.GenerateNewSeed();

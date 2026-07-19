@@ -25,7 +25,7 @@ void AUTCTFFlag::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifeti
 
 void AUTCTFFlag::PlayCaptureEffect()
 {
-	if (Role == ROLE_Authority)
+	if (GetLocalRole() == ROLE_Authority)
 	{
 		CaptureEffectLoc = GetActorLocation();
 		ForceNetUpdate();

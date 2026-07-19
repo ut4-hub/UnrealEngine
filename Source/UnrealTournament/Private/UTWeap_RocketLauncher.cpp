@@ -183,7 +183,7 @@ void AUTWeap_RocketLauncher::ClearLoadedRockets()
 	CurrentRocketFireMode = 0;
 	NumLoadedBarrels = 0;
 	NumLoadedRockets = 0;
-	if (Role == ROLE_Authority)
+	if (GetLocalRole() == ROLE_Authority)
 	{
 		SetLockTarget(nullptr);
 		PendingLockedTarget = nullptr;
@@ -253,7 +253,7 @@ void AUTWeap_RocketLauncher::OnMultiPress_Implementation(uint8 OtherFireMode)
 			UUTGameplayStatics::UTPlaySound(GetWorld(), AltFireModeChangeSound, UTOwner, SRT_AllButOwner, false, FVector::ZeroVector, NULL, NULL, true, SAT_WeaponFoley);
 
 			//Update Extraflash so spectators can see the hud text
-			if (Role == ROLE_Authority)
+			if (GetLocalRole() == ROLE_Authority)
 			{
 				SetRocketFlashExtra(CurrentFireMode, NumLoadedRockets + 1, CurrentRocketFireMode, bDrawRocketModeString);
 			}
@@ -335,7 +335,7 @@ AUTProjectile* AUTWeap_RocketLauncher::FireProjectile()
 		}
 
 		//Only play Muzzle flashes if the Rocket mode permits ie: Grenades no flash
-		if ((Role == ROLE_Authority)/* && RocketFireModes.IsValidIndex(CurrentRocketFireMode) && RocketFireModes[CurrentRocketFireMode].bCauseMuzzleFlash*/)
+		if ((GetLocalRole() == ROLE_Authority)/* && RocketFireModes.IsValidIndex(CurrentRocketFireMode) && RocketFireModes[CurrentRocketFireMode].bCauseMuzzleFlash*/)
 		{
 			UTOwner->IncrementFlashCount(NumLoadedRockets);
 			if (PS && (ShotsStatsName != NAME_None))
@@ -349,7 +349,7 @@ AUTProjectile* AUTWeap_RocketLauncher::FireProjectile()
 	else
 	{
 		checkSlow(ProjClass.IsValidIndex(CurrentFireMode) && ProjClass[CurrentFireMode] != NULL);
-		if (Role == ROLE_Authority)
+		if (GetLocalRole() == ROLE_Authority)
 		{
 			UTOwner->IncrementFlashCount(CurrentFireMode);
 			if (PS && (ShotsStatsName != NAME_None))
@@ -561,7 +561,7 @@ float AUTWeap_RocketLauncher::GetSpread(int32 ModeIndex)
 // Target Locking Code
 void AUTWeap_RocketLauncher::StateChanged()
 {
-	if (Role == ROLE_Authority && CurrentState != InactiveState && CurrentState != EquippingState && CurrentState != UnequippingState)
+	if (GetLocalRole() == ROLE_Authority && CurrentState != InactiveState && CurrentState != EquippingState && CurrentState != UnequippingState)
 	{
 		GetWorldTimerManager().SetTimer(UpdateLockHandle, this, &AUTWeap_RocketLauncher::UpdateLock, LockCheckTime, true);
 	}
@@ -1080,7 +1080,7 @@ void AUTWeap_RocketLauncher::FiringExtraUpdated_Implementation(uint8 NewFlashExt
 
 void AUTWeap_RocketLauncher::SetRocketFlashExtra(uint8 InFireMode, int32 InNumLoadedRockets, int32 InCurrentRocketFireMode, bool bInDrawRocketModeString)
 {
-	if (UTOwner != nullptr && Role == ROLE_Authority)
+	if (UTOwner != nullptr && GetLocalRole() == ROLE_Authority)
 	{
 		if (InFireMode == 0)
 		{

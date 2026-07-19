@@ -432,7 +432,7 @@ void AUTGameState::AddOverlayMaterial(UMaterialInterface* NewOverlay, UMaterialI
 
 void AUTGameState::AddOverlayEffect(const FOverlayEffect& NewOverlay, const FOverlayEffect& NewOverlay1P)
 {
-	if (NewOverlay.IsValid() && Role == ROLE_Authority)
+	if (NewOverlay.IsValid() && GetLocalRole() == ROLE_Authority)
 	{
 		if (HasActorBegunPlay())
 		{
@@ -856,7 +856,7 @@ void AUTGameState::ChangeTeamSides(uint8 Offset)
 
 void AUTGameState::OnTeamSideSwap()
 {
-	if (TeamSwapSidesOffset != PrevTeamSwapSidesOffset && Teams.Num() > 0 && (Role == ROLE_Authority || Teams.Num() == NumTeams))
+	if (TeamSwapSidesOffset != PrevTeamSwapSidesOffset && Teams.Num() > 0 && (GetLocalRole() == ROLE_Authority || Teams.Num() == NumTeams))
 	{
 		uint8 TotalOffset;
 		if (TeamSwapSidesOffset < PrevTeamSwapSidesOffset)
@@ -904,7 +904,7 @@ void AUTGameState::OnTeamSideSwap()
 				}
 			}
 		}
-		if (Role == ROLE_Authority)
+		if (GetLocalRole() == ROLE_Authority)
 		{
 			// re-initialize all AI squads, in case objectives have changed sides
 			for (AUTTeamInfo* Team : Teams)
@@ -1393,7 +1393,7 @@ void AUTGameState::OnRep_MatchState()
 			}
 		}
 	}
-	if ((Role < ROLE_Authority) && (GetMatchState() == MatchState::PlayerIntro))
+	if ((GetLocalRole() < ROLE_Authority) && (GetMatchState() == MatchState::PlayerIntro))
 	{
 		// destroy torn off pawns
 		TArray<APawn*> PawnsToDestroy;
@@ -1475,7 +1475,7 @@ void AUTGameState::AddPlayerState(APlayerState* PlayerState)
 
 void AUTGameState::CompactSpectatingIDs()
 {
-	if (Role == ROLE_Authority)
+	if (GetLocalRole() == ROLE_Authority)
 	{
 		// get sorted list of UTPlayerStates that have been assigned an ID
 		TArray<AUTPlayerState*> PlayerArrayCopy;
@@ -1769,7 +1769,7 @@ AUTReplicatedMapInfo* AUTGameState::CreateMapInfo(const FAssetData& MapAsset)
 		MapInfo->OptimalPlayerCount = OptimalPlayerCount;
 		MapInfo->OptimalTeamPlayerCount = OptimalTeamPlayerCount;
 
-		if (Role == ROLE_Authority)
+		if (GetLocalRole() == ROLE_Authority)
 		{
 			// Look up it's redirect information if it has any.
 			AUTBaseGameMode* BaseGameMode = GetWorld()->GetAuthGameMode<AUTBaseGameMode>();
@@ -1808,7 +1808,7 @@ void AUTGameState::CreateMapVoteInfo(const FString& MapPackage,const FString& Ma
 		MapVoteInfo->Title = MapTitle;
 		MapVoteInfo->MapScreenshotReference = MapScreenshotReference;
 
-		if (Role == ROLE_Authority)
+		if (GetLocalRole() == ROLE_Authority)
 		{
 			// Look up it's redirect information if it has any.
 

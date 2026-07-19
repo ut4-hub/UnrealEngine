@@ -37,7 +37,7 @@ void AUTProj_FlakShell::Explode_Implementation(const FVector& HitLocation, const
 		Super::Explode_Implementation(HitLocation, HitNormal, HitComp);
 
 		// On explosion spawn additional flak shards
-		if (Role == ROLE_Authority && ShardClass != NULL && ShardSpawnCount > 0)
+		if (GetLocalRole() == ROLE_Authority && ShardClass != NULL && ShardSpawnCount > 0)
 		{
 			if (Cast<APawn>(ImpactedActor))
 			{

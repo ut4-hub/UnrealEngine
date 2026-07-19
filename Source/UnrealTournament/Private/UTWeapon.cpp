@@ -365,7 +365,7 @@ bool AUTWeapon::ShouldDropOnDeath()
 
 void AUTWeapon::DropFrom(const FVector& StartLocation, const FVector& TossVelocity)
 {
-	if (Role == ROLE_Authority)
+	if (GetLocalRole() == ROLE_Authority)
 	{
 		if (UTOwner != NULL && bMustBeHolstered)
 		{
@@ -491,7 +491,7 @@ void AUTWeapon::StartFire(uint8 FireModeNum)
 
 void AUTWeapon::ResendNextFireEvent()
 {
-/*	if ((Role == ROLE_Authority) && (GetNetmode() != NM_Standalone))
+/*	if ((GetLocalRole() == ROLE_Authority) && (GetNetmode() != NM_Standalone))
 	{
 		UE_LOG(UT, Warning, TEXT("*********************************Server side weapon timer BAD!"));
 		return;
@@ -561,7 +561,7 @@ void AUTWeapon::ClearFireEvents()
 {
 	ResendFireEvents.Empty();
 	GetWorldTimerManager().ClearTimer(ResendFireHandle);
-	if (Role == ROLE_Authority)
+	if (GetLocalRole() == ROLE_Authority)
 	{
 		FireEventIndex = 0;
 	}
@@ -725,7 +725,7 @@ bool AUTWeapon::BeginFiringSequence(uint8 FireModeNum, bool bClientFired)
 	if (UTOwner)
 	{
 		// Flag this player as not being idle
-		if (Role == ROLE_Authority)
+		if (GetLocalRole() == ROLE_Authority)
 		{
 			AUTPlayerState* UTPlayerState = Cast<AUTPlayerState>(UTOwner->GetPlayerState<APlayerState>());
 			if (UTPlayerState != nullptr)
@@ -1049,7 +1049,7 @@ void AUTWeapon::UpdateWeaponHand()
 
 EWeaponHand AUTWeapon::GetWeaponHand() const
 {
-	if (UTOwner == NULL && Role == ROLE_Authority)
+	if (UTOwner == NULL && GetLocalRole() == ROLE_Authority)
 	{
 		return EWeaponHand::HAND_Right;
 	}
@@ -1058,7 +1058,7 @@ EWeaponHand AUTWeapon::GetWeaponHand() const
 		AUTPlayerController* Viewer = NULL;
 		if (UTOwner != NULL)
 		{
-			if (Role == ROLE_Authority)
+			if (GetLocalRole() == ROLE_Authority)
 			{
 				Viewer = Cast<AUTPlayerController>(UTOwner->Controller);
 			}
@@ -1187,7 +1187,7 @@ void AUTWeapon::PlayFiringEffects()
 	if (UTOwner != NULL)
 	{
 		//UE_LOG(UT, Warning, TEXT("PlayFiringEffects at %f"), GetWorld()->GetTimeSeconds());
-		uint8 EffectFiringMode = (Role == ROLE_Authority || UTOwner->Controller != NULL) ? CurrentFireMode : UTOwner->FireMode;
+		uint8 EffectFiringMode = (GetLocalRole() == ROLE_Authority || UTOwner->Controller != NULL) ? CurrentFireMode : UTOwner->FireMode;
 		PlayFiringSound(EffectFiringMode);
 
 		// reload sound on local shooter
@@ -1389,11 +1389,11 @@ void AUTWeapon::FireShot()
 				if (bTrackHitScanReplication && (UTOwner == nullptr || !UTOwner->IsLocallyControlled() || Cast<APlayerController>(UTOwner->GetController()) != nullptr))
 				{
 					HitScanHitChar = Cast<AUTCharacter>(OutHit.Actor.Get());
-					if ((Role < ROLE_Authority) && HitScanHitChar)
+					if ((GetLocalRole() < ROLE_Authority) && HitScanHitChar)
 					{
 						ServerHitScanHit(HitScanHitChar, FireEventIndex);
 					}
-					else if ((Role == ROLE_Authority) && !HitScanHitChar && ReceivedHitScanHitChar && GetWorld()->GetGameState<AUTGameState>() && GetWorld()->GetGameState<AUTGameState>()->bDebugHitScanReplication)
+					else if ((GetLocalRole() == ROLE_Authority) && !HitScanHitChar && ReceivedHitScanHitChar && GetWorld()->GetGameState<AUTGameState>() && GetWorld()->GetGameState<AUTGameState>()->bDebugHitScanReplication)
 					{
 						HitScanIndex = FireEventIndex;
 						HitScanTime = (GetUTOwner() && GetUTOwner()->UTCharacterMovement) ? GetUTOwner()->UTCharacterMovement->GetCurrentMovementTime() : 0.f;
@@ -1447,7 +1447,7 @@ void AUTWeapon::ClientMissedHitScan_Implementation(FVector_NetQuantize MissedHit
 bool AUTWeapon::IsFiring() const
 {
 	// first person spectating needs to use the replicated info from the owner
-	if (Role < ROLE_Authority && UTOwner != nullptr && UTOwner->Role < ROLE_AutonomousProxy && UTOwner->Controller == nullptr && CurrentState == InactiveState)
+	if (GetLocalRole() < ROLE_Authority && UTOwner != nullptr && UTOwner->Role < ROLE_AutonomousProxy && UTOwner->Controller == nullptr && CurrentState == InactiveState)
 	{
 		return UTOwner->FlashCount > 0 || !UTOwner->FlashLocation.Position.IsZero();
 	}
@@ -1459,7 +1459,7 @@ bool AUTWeapon::IsFiring() const
 
 void AUTWeapon::AddAmmo(int32 Amount)
 {
-	if (Role == ROLE_Authority)
+	if (GetLocalRole() == ROLE_Authority)
 	{
 		Ammo = FMath::Clamp<int32>(Ammo + Amount, 0, MaxAmmo);
 
@@ -1514,7 +1514,7 @@ void AUTWeapon::OnRep_AttachmentType()
 
 void AUTWeapon::ConsumeAmmo(uint8 FireModeNum)
 {
-	if (Role == ROLE_Authority )
+	if (GetLocalRole() == ROLE_Authority )
 	{
 		AUTGameMode* GameMode = GetWorld()->GetAuthGameMode<AUTGameMode>();
 		if (AmmoCost.IsValidIndex(FireModeNum) && (!GameMode || GameMode->bAmmoIsLimited || (Ammo > 9)))
@@ -1692,7 +1692,7 @@ AUTPlayerController* AUTWeapon::GetCurrentTargetPC()
 
 void AUTWeapon::GuessPlayerTarget(const FVector& StartFireLoc, const FVector& FireDir)
 {
-	if (Role == ROLE_Authority && UTOwner != NULL)
+	if (GetLocalRole() == ROLE_Authority && UTOwner != NULL)
 	{
 		TargetedCharacter = nullptr;
 		AUTPlayerState* PS = nullptr;
@@ -1824,7 +1824,7 @@ void AUTWeapon::HitScanTrace(const FVector& StartLocation, const FVector& EndTra
 			{
 				float ExtraHitPadding = (Target == ClientSideHitActor) ? 40.f : 0.f;
 				// find appropriate rewind position, and test against trace from StartLocation to Hit.Location
-				FVector TargetLocation = ((PredictionTime > 0.f) && (Role == ROLE_Authority)) ? Target->GetRewindLocation(PredictionTime) : Target->GetActorLocation();
+				FVector TargetLocation = ((PredictionTime > 0.f) && (GetLocalRole() == ROLE_Authority)) ? Target->GetRewindLocation(PredictionTime) : Target->GetActorLocation();
 
 				// now see if trace would hit the capsule
 				float CollisionHeight = Target->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
@@ -1923,7 +1923,7 @@ void AUTWeapon::FireInstantHit(bool bDealDamage, FHitResult* OutHit)
 		}
 	}
 
-	if (Role == ROLE_Authority)
+	if (GetLocalRole() == ROLE_Authority)
 	{
 		if (PS && (ShotsStatsName != NAME_None))
 		{
@@ -1975,7 +1975,7 @@ void AUTWeapon::FireInstantHit(bool bDealDamage, FHitResult* OutHit)
 	}
 	if (Hit.Actor != NULL && Hit.Actor->bCanBeDamaged && bDealDamage)
 	{
-		if ((Role == ROLE_Authority) && PS && (HitsStatsName != NAME_None))
+		if ((GetLocalRole() == ROLE_Authority) && PS && (HitsStatsName != NAME_None))
 		{
 			PS->ModifyStatsValue(HitsStatsName, 1);
 		}
@@ -2076,7 +2076,7 @@ AUTProjectile* AUTWeapon::FireProjectile()
 	}
 
 	checkSlow(ProjClass.IsValidIndex(CurrentFireMode) && ProjClass[CurrentFireMode] != NULL);
-	if (Role == ROLE_Authority)
+	if (GetLocalRole() == ROLE_Authority)
 	{
 		UTOwner->IncrementFlashCount(CurrentFireMode);
 		AUTPlayerState* PS = UTOwner->Controller ? Cast<AUTPlayerState>(UTOwner->Controller->PlayerState) : NULL;
@@ -2113,7 +2113,7 @@ AUTProjectile* AUTWeapon::SpawnNetPredictedProjectile(TSubclassOf<AUTProjectile>
 		}
 	}
 */
-	if ((CatchupTickDelta > 0.f) && (Role != ROLE_Authority))
+	if ((CatchupTickDelta > 0.f) && (GetLocalRole() != ROLE_Authority))
 	{
 		float SleepTime = OwningPlayer->GetProjectileSleepTime();
 		if (SleepTime > 0.f)
@@ -2134,7 +2134,7 @@ AUTProjectile* AUTWeapon::SpawnNetPredictedProjectile(TSubclassOf<AUTProjectile>
 	Params.Owner = UTOwner;
 	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 	AUTProjectile* NewProjectile = 
-		((Role == ROLE_Authority) || (CatchupTickDelta > 0.f))
+		((GetLocalRole() == ROLE_Authority) || (CatchupTickDelta > 0.f))
 		? GetWorld()->SpawnActor<AUTProjectile>(ProjectileClass, SpawnLocation, SpawnRotation, Params)
 		: NULL;
 	if (NewProjectile)
@@ -2161,7 +2161,7 @@ AUTProjectile* AUTWeapon::SpawnNetPredictedProjectile(TSubclassOf<AUTProjectile>
 			NewProjectile->ShooterLocation = UTOwner->GetActorLocation();
 			NewProjectile->ShooterRotation = UTOwner->GetActorRotation();
 		}
-		if (Role == ROLE_Authority)
+		if (GetLocalRole() == ROLE_Authority)
 		{
 			NewProjectile->HitsStatsName = HitsStatsName;
 			if ((CatchupTickDelta > 0.f) && NewProjectile->ProjectileMovement)
@@ -2299,7 +2299,7 @@ void AUTWeapon::FireCone()
 		if (Target && (Target != UTOwner) && (bTeammatesBlockHitscan || !GS || !GS->OnSameTeam(UTOwner, Target)))
 		{
 			// find appropriate rewind position, and test against trace from StartLocation to Hit.Location
-			FVector TargetLocation = ((PredictionTime > 0.f) && (Role == ROLE_Authority)) ? Target->GetRewindLocation(PredictionTime) : Target->GetActorLocation();
+			FVector TargetLocation = ((PredictionTime > 0.f) && (GetLocalRole() == ROLE_Authority)) ? Target->GetRewindLocation(PredictionTime) : Target->GetActorLocation();
 			const FVector Diff = TargetLocation - SpawnLocation;
 			if (Diff.Size() <= InstantHitInfo[CurrentFireMode].TraceRange && (Diff.GetSafeNormal() | FireDir) >= InstantHitInfo[CurrentFireMode].ConeDotAngle)
 			{
@@ -2369,7 +2369,7 @@ void AUTWeapon::FireCone()
 	}
 	RealHits.Sort([](const FHitResult& A, const FHitResult& B) { return A.Time < B.Time; });
 
-	if (Role == ROLE_Authority)
+	if (GetLocalRole() == ROLE_Authority)
 	{
 		if (PS && (ShotsStatsName != NAME_None))
 		{
@@ -2418,7 +2418,7 @@ void AUTWeapon::FireCone()
 	{
 		if (UTOwner && Hit.Actor != NULL && Hit.Actor->bCanBeDamaged)
 		{
-			if ((Role == ROLE_Authority) && PS && (HitsStatsName != NAME_None))
+			if ((GetLocalRole() == ROLE_Authority) && PS && (HitsStatsName != NAME_None))
 			{
 				PS->ModifyStatsValue(HitsStatsName, 1);
 			}
@@ -3418,7 +3418,7 @@ void AUTWeapon::SetZoomMode(uint8 NewZoomMode)
 	//Only Locally controlled players set the zoom mode so the server stays in sync
 	if (GetUTOwner() && GetUTOwner()->IsLocallyControlled() && CurrentZoomMode != NewZoomMode)
 	{
-		if (Role < ROLE_Authority)
+		if (GetLocalRole() < ROLE_Authority)
 		{
 			ServerSetZoomMode(NewZoomMode);
 		}
@@ -3460,7 +3460,7 @@ void AUTWeapon::SetZoomState(TEnumAsByte<EZoomState::Type> NewZoomState)
 	//Only Locally controlled players set the zoom state so the server stays in sync
 	if (GetUTOwner() && GetUTOwner()->IsLocallyControlled() && NewZoomState != ZoomState)
 	{
-		if (Role < ROLE_Authority)
+		if (GetLocalRole() < ROLE_Authority)
 		{
 			ServerSetZoomState(NewZoomState);
 		}

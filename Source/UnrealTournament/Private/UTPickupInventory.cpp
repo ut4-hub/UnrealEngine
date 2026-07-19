@@ -46,7 +46,7 @@ void AUTPickupInventory::BeginPlay()
 		BaseEffect->SetTemplate(BaseTemplateAvailable);
 	}
 
-	if (Role == ROLE_Authority)
+	if (GetLocalRole() == ROLE_Authority)
 	{
 		SetInventoryType(InventoryType);
 	}
@@ -146,7 +146,7 @@ void AUTPickupInventory::SetInventoryType(TSubclassOf<AUTInventory> NewType)
 		bFixedRespawnInterval = false;
 	}
 	InventoryTypeUpdated();
-	if (Role == ROLE_Authority && GetWorld()->GetAuthGameMode<AUTGameMode>() != NULL && GetWorld()->GetAuthGameMode<AUTGameMode>()->HasMatchStarted())
+	if (GetLocalRole() == ROLE_Authority && GetWorld()->GetAuthGameMode<AUTGameMode>() != NULL && GetWorld()->GetAuthGameMode<AUTGameMode>()->HasMatchStarted())
 	{
 		if (InventoryType == NULL || bDelayedSpawn)
 		{
@@ -426,7 +426,7 @@ void AUTPickupInventory::Reset_Implementation()
 void AUTPickupInventory::PlayRespawnEffects()
 {
 	Super::PlayRespawnEffects();
-	if (InventoryType && (InventoryType.GetDefaultObject()->PickupSpawnAnnouncement || (InventoryType.GetDefaultObject()->PickupAnnouncementName != NAME_None)) && (Role==ROLE_Authority))
+	if (InventoryType && (InventoryType.GetDefaultObject()->PickupSpawnAnnouncement || (InventoryType.GetDefaultObject()->PickupAnnouncementName != NAME_None)) && (GetLocalRole()==ROLE_Authority))
 	{
 		AUTGameMode* GM = GetWorld()->GetAuthGameMode<AUTGameMode>();
 		if (GM && GM->bAllowPickupAnnouncements && GM->IsMatchInProgress())

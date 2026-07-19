@@ -710,7 +710,7 @@ void AUTPlayerState::IncrementDeaths(TSubclassOf<UDamageType> DamageType, AUTPla
 
 	ForceNetUpdate();
 
-	if (Role == ROLE_Authority)
+	if (GetLocalRole() == ROLE_Authority)
 	{
 		// Trigger it locally
 		OnDeathsReceived();
@@ -824,7 +824,7 @@ void AUTPlayerState::FinishRally()
 
 void AUTPlayerState::SetRemainingBoosts(uint8 NewRemainingBoosts)
 {
-	if (Role == ROLE_Authority)
+	if (GetLocalRole() == ROLE_Authority)
 	{
 		RemainingBoosts = NewRemainingBoosts;
 		AUTGameState* GS = GetWorld()->GetGameState<AUTGameState>();
@@ -843,7 +843,7 @@ void AUTPlayerState::Tick(float DeltaTime)
 	{
 		ValidatePlayerName();
 	}
-	if (Role == ROLE_Authority)
+	if (GetLocalRole() == ROLE_Authority)
 	{
 		AUTCharacter* UTChar = GetUTCharacter();
 		bool bOldCanRally = bCanRally;
@@ -1392,7 +1392,7 @@ void AUTPlayerState::OnCarriedObjectChanged()
 
 void AUTPlayerState::SetCarriedObject(AUTCarriedObject* NewCarriedObject)
 {
-	if (Role == ROLE_Authority)
+	if (GetLocalRole() == ROLE_Authority)
 	{
 		CarriedObject = NewCarriedObject;
 		ForceNetUpdate();
@@ -1406,7 +1406,7 @@ void AUTPlayerState::SetCarriedObject(AUTCarriedObject* NewCarriedObject)
 
 void AUTPlayerState::ClearCarriedObject(AUTCarriedObject* OldCarriedObject)
 {
-	if (Role == ROLE_Authority)
+	if (GetLocalRole() == ROLE_Authority)
 	{
 		if (CarriedObject == OldCarriedObject)
 		{
@@ -1449,7 +1449,7 @@ void AUTPlayerState::BeginPlay()
 
 	Super::BeginPlay();
 
-	if (Role == ROLE_Authority && StatManager == nullptr)
+	if (GetLocalRole() == ROLE_Authority && StatManager == nullptr)
 	{
 		//Make me a statmanager
 		StatManager = NewObject<UStatManager>(this, UStatManager::StaticClass());
@@ -1462,7 +1462,7 @@ void AUTPlayerState::BeginPlay()
 		OnlineIdentityInterface = OnlineSubsystem->GetIdentityInterface();
 		OnlineUserCloudInterface = OnlineSubsystem->GetUserCloudInterface();
 
-		if (Role == ROLE_Authority && OnlineUserCloudInterface.IsValid())
+		if (GetLocalRole() == ROLE_Authority && OnlineUserCloudInterface.IsValid())
 		{
 			OnReadUserFileCompleteDelegate = FOnReadUserFileCompleteDelegate::CreateUObject(this, &AUTPlayerState::OnReadUserFileComplete);
 			OnlineUserCloudInterface->AddOnReadUserFileCompleteDelegate_Handle(OnReadUserFileCompleteDelegate);
@@ -1475,7 +1475,7 @@ void AUTPlayerState::BeginPlay()
 
 void AUTPlayerState::SetCharacterVoice(const FString& CharacterVoicePath)
 {
-	if (Role == ROLE_Authority)
+	if (GetLocalRole() == ROLE_Authority)
 	{
 		CharacterVoice = (CharacterVoicePath.Len() > 0) ? LoadClass<UUTCharacterVoice>(NULL, *CharacterVoicePath, NULL, GetCosmeticLoadFlags(), NULL) : NULL;
 		// redirect from blueprint, for easier testing in the editor via C/P
@@ -1507,7 +1507,7 @@ void AUTPlayerState::SetPlayerCard(const FString& CardName)
 		{
 			SetCharacter(PlayerCard->Character.ToString());
 		}
-		if (Role == ROLE_Authority)
+		if (GetLocalRole() == ROLE_Authority)
 		{
 			OnPlayerCardUpdated();
 		}
@@ -1525,7 +1525,7 @@ void AUTPlayerState::OnPlayerCardUpdated()
 
 void AUTPlayerState::SetCharacter(const FString& CharacterPath)
 {
-	if (Role == ROLE_Authority || IsOwnedByReplayController())
+	if (GetLocalRole() == ROLE_Authority || IsOwnedByReplayController())
 	{
 		TSubclassOf<AUTCharacterContent> NewCharacter = (CharacterPath.Len() > 0) ? TSubclassOf<AUTCharacterContent>(FindObject<UClass>(NULL, *CharacterPath, false)) : GetDefault<AUTCharacter>()->CharacterData;
 // redirect from blueprint, for easier testing in the editor via C/P
@@ -1642,7 +1642,7 @@ void AUTPlayerState::ServerNextChatDestination_Implementation()
 
 void AUTPlayerState::ProfileNotification(const FOnlineNotification& Notification)
 {
-	if (Role == ROLE_Authority)
+	if (GetLocalRole() == ROLE_Authority)
 	{
 		// route to client
 		AUTPlayerController* PC = Cast<AUTPlayerController>(GetOwner());
@@ -1664,7 +1664,7 @@ void AUTPlayerState::ProfileItemsChanged(const TSet<FString>& ChangedTypes, int6
 void AUTPlayerState::GiveXP(const FXPBreakdown& AddXP)
 {
 	AUTGameMode* Game = GetWorld()->GetAuthGameMode<AUTGameMode>();
-	if (Role == ROLE_Authority && Game != NULL)
+	if (GetLocalRole() == ROLE_Authority && Game != NULL)
 	{
 		XP += (AddXP * Game->XPMultiplier);
 	}
@@ -3697,7 +3697,7 @@ void AUTPlayerState::OnRepTaunt()
 void AUTPlayerState::PlayTauntByIndex(int32 TauntIndex)
 {
 	// SetEmoteSpeed here to make sure that it gets unfrozen if freezing isn't allowed
-	if (Role == ROLE_Authority)
+	if (GetLocalRole() == ROLE_Authority)
 	{
 		ServerSetEmoteSpeed(EmoteSpeed);
 	}
@@ -3768,7 +3768,7 @@ void AUTPlayerState::PlayGroupTaunt()
 		ActiveGroupTaunt == NULL) //If this is set, we have already played a group taunt
 	{
 		// SetEmoteSpeed here to make sure that it gets unfrozen if freezing isn't allowed
-		if (Role == ROLE_Authority)
+		if (GetLocalRole() == ROLE_Authority)
 		{
 			ServerSetEmoteSpeed(EmoteSpeed);
 		}
@@ -3782,7 +3782,7 @@ void AUTPlayerState::PlayTauntByClass(TSubclassOf<AUTTaunt> TauntToPlay)
 {
 	if (TauntToPlay != nullptr && TauntToPlay->GetDefaultObject<AUTTaunt>()->TauntMontage)
 	{
-		if (Role == ROLE_Authority)
+		if (GetLocalRole() == ROLE_Authority)
 		{
 			if (EmoteReplicationInfo.EmoteCount == 0)
 			{

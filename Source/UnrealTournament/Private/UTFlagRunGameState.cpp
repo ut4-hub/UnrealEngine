@@ -506,7 +506,7 @@ AUTBlitzFlag* AUTFlagRunGameState::GetOffenseFlag()
 void AUTFlagRunGameState::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
-	if (Role == ROLE_Authority)
+	if (GetLocalRole() == ROLE_Authority)
 	{
 		if (FlagSpawner)
 		{
@@ -1199,7 +1199,7 @@ AUTGameObjective* AUTFlagRunGameState::GetLeadTeamFlagBase()
 
 void AUTFlagRunGameState::AddScoringPlay(const FCTFScoringPlay& NewScoringPlay)
 {
-	if (Role == ROLE_Authority)
+	if (GetLocalRole() == ROLE_Authority)
 	{
 		ScoringPlays.AddUnique(NewScoringPlay);
 	}

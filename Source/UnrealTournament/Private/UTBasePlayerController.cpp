@@ -205,12 +205,12 @@ bool AUTBasePlayerController::AllowTextMessage(FString& Msg, bool bIsTeamMessage
 	const float TIME_PER_MSG = 1.0f;
 	const float MAX_OVERFLOW = 4.0f;
 
-	if (GetNetMode() == NM_Standalone || (GetNetMode() == NM_ListenServer && Role == ROLE_Authority))
+	if (GetNetMode() == NM_Standalone || (GetNetMode() == NM_ListenServer && GetLocalRole() == ROLE_Authority))
 	{
 		return true;
 	}
 
-	if (Role == ROLE_Authority)
+	if (GetLocalRole() == ROLE_Authority)
 	{
 		// Give the game mode a chance to adjust/deny the message.
 

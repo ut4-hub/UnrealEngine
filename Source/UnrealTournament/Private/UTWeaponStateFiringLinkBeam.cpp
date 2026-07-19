@@ -142,11 +142,11 @@ void UUTWeaponStateFiringLinkBeam::Tick(float DeltaTime)
 		LinkGun->bLinkBeamImpacting = (Hit.Time < 1.f);
 		AActor* OldLinkedTarget = LinkGun->CurrentLinkedTarget;
 		LinkGun->CurrentLinkedTarget = nullptr;
-		if (Hit.GetActor().IsValid() && Hit.GetActor().Get()->bCanBeDamaged)
+		if (IsValid(Hit.GetActor()) && Hit.GetActor()->bCanBeDamaged)
         {   
-			if (LinkGun->IsValidLinkTarget(Hit.GetActor().Get()))
+			if (LinkGun->IsValidLinkTarget(Hit.GetActor()))
 			{
-				LinkGun->CurrentLinkedTarget = Hit.GetActor().Get();
+				LinkGun->CurrentLinkedTarget = Hit.GetActor();
 			}
 			if (LinkGun->Role == ROLE_Authority)
 			{
@@ -167,7 +167,7 @@ void UUTWeaponStateFiringLinkBeam::Tick(float DeltaTime)
                 Accumulator -= AppliedDamage;
                 FVector FireDir = (Hit.Location - Hit.TraceStart).GetSafeNormal();
 				AController* LinkDamageInstigator = LinkGun->GetUTOwner() ? LinkGun->GetUTOwner()->Controller : nullptr;
-				Hit.GetActor()->TakeDamage(AppliedDamage, FUTPointDamageEvent(AppliedDamage, Hit, FireDir, DamageInfo.DamageType, FireDir * (LinkGun->GetImpartedMomentumMag(Hit.GetActor().Get()) * float(AppliedDamage) / float(DamageInfo.Damage))), LinkDamageInstigator, LinkGun);
+				Hit.GetActor()->TakeDamage(AppliedDamage, FUTPointDamageEvent(AppliedDamage, Hit, FireDir, DamageInfo.DamageType, FireDir * (LinkGun->GetImpartedMomentumMag(Hit.GetActor()) * float(AppliedDamage) / float(DamageInfo.Damage))), LinkDamageInstigator, LinkGun);
 				if (PS && (LinkGun->HitsStatsName != NAME_None))
 				{
 					PS->ModifyStatsValue(LinkGun->HitsStatsName, AppliedDamage/FMath::Max(LinkedDamage, 1.f));

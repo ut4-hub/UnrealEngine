@@ -228,7 +228,7 @@ void AUTWeap_LinkGun::Tick(float DeltaTime)
 
 	if (UTOwner && IsFiring())
 	{
-		if ((Role == ROLE_Authority) && FireLoopingSound.IsValidIndex(CurrentFireMode) && FireLoopingSound[CurrentFireMode] != NULL && !IsLinkPulsing())
+		if ((GetLocalRole() == ROLE_Authority) && FireLoopingSound.IsValidIndex(CurrentFireMode) && FireLoopingSound[CurrentFireMode] != NULL && !IsLinkPulsing())
 		{
 			if (!bLinkBeamImpacting)
 			{
@@ -338,7 +338,7 @@ void AUTWeap_LinkGun::ServerSetPulseTarget_Implementation(AActor* InTarget)
 	Super::FireInstantHit(false, &Hit);
 	FVector PulseStart = UTOwner->GetActorLocation();
 
-	PulseTarget = IsValidLinkTarget(Hit.GetActor().Get()) ? Hit.GetActor().Get() : nullptr;
+	PulseTarget = IsValidLinkTarget(Hit.GetActor()) ? Hit.GetActor() : nullptr;
 	// try CSHD result if it's reasonable
 	if (PulseTarget == NULL && ClientPulseTarget != NULL)
 	{
@@ -361,7 +361,7 @@ void AUTWeap_LinkGun::ServerSetPulseTarget_Implementation(AActor* InTarget)
 		UUTGameplayStatics::UTPlaySound(GetWorld(), PullSucceeded, UTOwner, SRT_All, false, FVector::ZeroVector, Cast<AUTPlayerController>(PulseTarget->GetInstigatorController()), UTOwner, true, SAT_WeaponFire);
 
 		UTOwner->SetFlashExtra(UTOwner->FlashExtra + 1, CurrentFireMode);
-		if (Role == ROLE_Authority)
+		if (GetLocalRole() == ROLE_Authority)
 		{
 			AUTCharacter* PulledChar = Cast<AUTCharacter>(PulseTarget);
 			if (PulledChar && !PulledChar->IsDead() && BeamPulseDamageType && Cast<AUTPlayerController>(UTOwner->GetController()))
@@ -442,7 +442,7 @@ void AUTWeap_LinkGun::CheckBotPulseFire()
 					const FVector EndTrace = SpawnLocation + GetAdjustedAim(SpawnLocation).Vector() * InstantHitInfo[1].TraceRange;
 					FHitResult Hit;
 					HitScanTrace(SpawnLocation, EndTrace, InstantHitInfo[1].TraceHalfSize, Hit, 0.0f);
-					bTryPulse = Hit.GetActor().Get() == B->GetEnemy();
+					bTryPulse = Hit.GetActor() == B->GetEnemy();
 				}
 				if (bTryPulse)
 				{

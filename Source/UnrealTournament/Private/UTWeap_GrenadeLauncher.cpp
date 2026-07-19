@@ -30,7 +30,7 @@ bool AUTWeap_GrenadeLauncher::BeginFiringSequence(uint8 FireModeNum, bool bClien
 	}
 	else if (bHasStickyGrenades && FireModeNum == 1)
 	{
-		if (Role == ROLE_Authority)
+		if (GetLocalRole() == ROLE_Authority)
 		{
 			DetonateStickyGrenades();
 		}

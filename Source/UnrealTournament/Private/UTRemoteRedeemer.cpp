@@ -187,7 +187,7 @@ bool AUTRemoteRedeemer::DriverLeave(bool bForceLeave)
 
 void AUTRemoteRedeemer::OnStop(const FHitResult& Hit)
 {
-	if ((Role == ROLE_Authority) && !bShotDown)
+	if ((GetLocalRole() == ROLE_Authority) && !bShotDown)
 	{
 		BlowUp(Hit.ImpactNormal);
 	}
@@ -195,7 +195,7 @@ void AUTRemoteRedeemer::OnStop(const FHitResult& Hit)
 
 void AUTRemoteRedeemer::OnOverlapBegin(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
 {
-	if (Role == ROLE_Authority && Driver != OtherActor && !Cast<APhysicsVolume>(OtherActor))
+	if (GetLocalRole() == ROLE_Authority && Driver != OtherActor && !Cast<APhysicsVolume>(OtherActor))
 	{
 		AUTGameState* GS = GetWorld()->GetGameState<AUTGameState>();
 		if (GS == NULL || !GS->OnSameTeam(this, OtherActor))
@@ -315,7 +315,7 @@ void AUTRemoteRedeemer::BlowUp(FVector HitNormal)
 
 void AUTRemoteRedeemer::ExplodeTimed()
 {
-	if (!bExploded && Role == ROLE_Authority)
+	if (!bExploded && GetLocalRole() == ROLE_Authority)
 	{
 		BlowUp(FVector(0.f, 0.f, 1.f));
 	}
@@ -347,7 +347,7 @@ void AUTRemoteRedeemer::OnShotDown()
 		}
 		bShotDown = true;
 
-		if (Role == ROLE_Authority)
+		if (GetLocalRole() == ROLE_Authority)
 		{
 			TearOff();
 			DriverLeave(true);
@@ -561,7 +561,7 @@ void AUTRemoteRedeemer::ExplodeStage(float RangeMultiplier)
 		TArray<AActor*> IgnoreActors;
 		StatsHitCredit = 0.f;
 		AUTGameState* GS = GetWorld()->GetGameState<AUTGameState>();
-		AUTPlayerState* StatusPS = ((Role == ROLE_Authority) && DamageInstigator && GS && GS->bPlayStatusAnnouncements) ? Cast<AUTPlayerState>(DamageInstigator->PlayerState) : nullptr;
+		AUTPlayerState* StatusPS = ((GetLocalRole() == ROLE_Authority) && DamageInstigator && GS && GS->bPlayStatusAnnouncements) ? Cast<AUTPlayerState>(DamageInstigator->PlayerState) : nullptr;
 		if (StatusPS)
 		{
 			int32 LiveEnemyCount = 0;
@@ -595,7 +595,7 @@ void AUTRemoteRedeemer::ExplodeStage(float RangeMultiplier)
 			}
 			KillCount -= LiveEnemyCount;
 		}
-		if ((Role == ROLE_Authority) && (HitsStatsName != NAME_None))
+		if ((GetLocalRole() == ROLE_Authority) && (HitsStatsName != NAME_None))
 		{
 			AUTPlayerState* PS = DamageInstigator ? Cast<AUTPlayerState>(DamageInstigator->PlayerState) : NULL;
 			if (PS)
@@ -622,8 +622,8 @@ void AUTRemoteRedeemer::ExplodeStage2()
 
 void AUTRemoteRedeemer::ExplodeStage3()
 {
-	AUTPlayerState* StatusPS = ((Role == ROLE_Authority) && DamageInstigator) ? Cast<AUTPlayerState>(DamageInstigator->PlayerState) : nullptr;
-	if (Role == ROLE_Authority)
+	AUTPlayerState* StatusPS = ((GetLocalRole() == ROLE_Authority) && DamageInstigator) ? Cast<AUTPlayerState>(DamageInstigator->PlayerState) : nullptr;
+	if (GetLocalRole() == ROLE_Authority)
 	{
 		DriverLeave(true);
 	}
@@ -686,7 +686,7 @@ void AUTRemoteRedeemer::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 	CurrentFuelTime -= DeltaSeconds;
-	if ((Role == ROLE_Authority) && (CurrentFuelTime < 0.f) && !bShotDown)
+	if ((GetLocalRole() == ROLE_Authority) && (CurrentFuelTime < 0.f) && !bShotDown)
 	{
 		BlowUp();
 		return;
@@ -695,7 +695,7 @@ void AUTRemoteRedeemer::Tick(float DeltaSeconds)
 	{
 		Cast<AUTPlayerController>(GetController())->UTClientPlaySound(FuelWarningSound);
 	}
-	if ((Role != ROLE_SimulatedProxy) && !bExploded && !bShotDown)
+	if ((GetLocalRole() != ROLE_SimulatedProxy) && !bExploded && !bShotDown)
 	{
 		AUTGameState* GS = GetWorld()->GetGameState<AUTGameState>();
 		if (GS && (GS->IsMatchIntermission() || GS->HasMatchEnded()))

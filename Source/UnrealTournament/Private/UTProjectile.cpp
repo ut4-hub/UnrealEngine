@@ -234,7 +234,7 @@ void AUTProjectile::BeginPlay()
 	Super::BeginPlay();
 
 	bHasSpawnedFully = true;
-	if (Role == ROLE_Authority)
+	if (GetLocalRole() == ROLE_Authority)
 	{
 		ProjectileMovement->Velocity.Z += TossZ;
 
@@ -536,7 +536,7 @@ void AUTProjectile::GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>& 
 
 void AUTProjectile::PreReplication(IRepChangedPropertyTracker & ChangedPropertyTracker)
 {
-	if ((bForceNextRepMovement || bReplicateUTMovement) && (Role == ROLE_Authority))
+	if ((bForceNextRepMovement || bReplicateUTMovement) && (GetLocalRole() == ROLE_Authority))
 	{
 		GatherCurrentMovement();
 		bForceNextRepMovement = false;
@@ -574,7 +574,7 @@ void AUTProjectile::GatherCurrentMovement()
 
 void AUTProjectile::OnRep_UTProjReplicatedMovement()
 {
-	if (Role == ROLE_SimulatedProxy)
+	if (GetLocalRole() == ROLE_SimulatedProxy)
 	{
 		//ReplicatedAccel = UTReplicatedMovement.Acceleration;
 		ReplicatedMovement.Location = UTProjReplicatedMovement.Location;
@@ -622,7 +622,7 @@ void AUTProjectile::PostNetReceiveLocationAndRotation()
 		MyFakeProjectile->ReplicatedMovement.Rotation = GetActorRotation();
 		MyFakeProjectile->PostNetReceiveLocationAndRotation();
 	}
-	else if (Role != ROLE_Authority)
+	else if (GetLocalRole() != ROLE_Authority)
 	{
 		// tick particle systems for e.g. SpawnPerUnit trails
 		if (!GetTearOff() && !bExploded) // if torn off ShutDown() will do this
@@ -797,7 +797,7 @@ bool AUTProjectile::ShouldIgnoreHit_Implementation(AActor* OtherActor, UPrimitiv
 		|| (Cast<AUTProjectile>(OtherActor) != NULL && !InteractsWithProj(Cast<AUTProjectile>(OtherActor)))
 		|| Cast<AUTProj_WeaponScreen>(OtherActor) != NULL
 		|| Cast<AUTGib>(OtherActor) != NULL
-		|| ((Role != ROLE_Authority) && OtherActor && OtherActor->GetTearOff()));
+		|| ((GetLocalRole() != ROLE_Authority) && OtherActor && OtherActor->GetTearOff()));
 }
 
 void AUTProjectile::ProcessHit_Implementation(AActor* OtherActor, UPrimitiveComponent* OtherComp, const FVector& HitLocation, const FVector& HitNormal)
@@ -805,11 +805,11 @@ void AUTProjectile::ProcessHit_Implementation(AActor* OtherActor, UPrimitiveComp
 	UE_LOG(UT, Verbose, TEXT("%s::ProcessHit fake %d has master %d has fake %d OtherActor:%s"), *GetName(), bFakeClientProjectile, (MasterProjectile != NULL), (MyFakeProjectile != NULL), OtherActor ? *OtherActor->GetName() : TEXT("NULL"));
 
 	// note: on clients we assume spawn time impact is invalid since in such a case the projectile would generally have not survived to be replicated at all
-	if (OtherActor != this && (OtherActor != Instigator || Instigator == NULL || bCanHitInstigator) && OtherComp != NULL && !bExploded && (Role == ROLE_Authority || bHasSpawnedFully))
+	if (OtherActor != this && (OtherActor != Instigator || Instigator == NULL || bCanHitInstigator) && OtherComp != NULL && !bExploded && (GetLocalRole() == ROLE_Authority || bHasSpawnedFully))
 	{
 		if (ShouldIgnoreHit(OtherActor, OtherComp))
 		{
-			if ((Role != ROLE_Authority) && OtherActor && OtherActor->GetTearOff())
+			if ((GetLocalRole() != ROLE_Authority) && OtherActor && OtherActor->GetTearOff())
 			{ 
 				DamageImpactedActor(OtherActor, OtherComp, HitLocation, HitNormal);
 			}
@@ -885,7 +885,7 @@ void AUTProjectile::DamageImpactedActor_Implementation(AActor* OtherActor, UPrim
 			}
 		}
 	}
-	if ((Role == ROLE_Authority) && (HitsStatsName != NAME_None) && !bSameTeamDamage)
+	if ((GetLocalRole() == ROLE_Authority) && (HitsStatsName != NAME_None) && !bSameTeamDamage)
 	{
 		AUTPlayerState* PS = InstigatorController ? Cast<AUTPlayerState>(InstigatorController->PlayerState) : NULL;
 		if (PS)
@@ -964,7 +964,7 @@ void AUTProjectile::Explode_Implementation(const FVector& HitLocation, const FVe
 				StatsHitCredit = 0.f;
 				UUTGameplayStatics::UTHurtRadius(this, AdjustedDamageParams.BaseDamage, AdjustedDamageParams.MinimumDamage, AdjustedMomentum, HitLocation + HitNormal, AdjustedDamageParams.InnerRadius, AdjustedDamageParams.OuterRadius, AdjustedDamageParams.DamageFalloff,
 					MyDamageType, IgnoreActors, this, InstigatorController, FFInstigatorController, FFDamageType, 0.0f, &AltOrigins);
-				if ((Role == ROLE_Authority) && (HitsStatsName != NAME_None))
+				if ((GetLocalRole() == ROLE_Authority) && (HitsStatsName != NAME_None))
 				{
 					AUTPlayerState* PS = InstigatorController ? Cast<AUTPlayerState>(InstigatorController->PlayerState) : NULL;
 					if (PS)
@@ -973,7 +973,7 @@ void AUTProjectile::Explode_Implementation(const FVector& HitLocation, const FVe
 					}
 				}
 			}
-			if (Role == ROLE_Authority)
+			if (GetLocalRole() == ROLE_Authority)
 			{
 				TearOff();
 				bReplicateUTMovement = true; // so position of explosion is accurate even if flight path was a little off

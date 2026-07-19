@@ -83,7 +83,7 @@ void AUTTimedPowerup::PlayFadingSound()
 
 void AUTTimedPowerup::TimeExpired_Implementation()
 {
-	if (Role == ROLE_Authority)
+	if (GetLocalRole() == ROLE_Authority)
 	{
 		AUTGameState* GS = GetWorld()->GetGameState<AUTGameState>();
 		if (GetUTOwner() && GS && (GS->IsMatchInProgress() || (GS->GetMatchState() == MatchState::WaitingToStart)) && !GS->IsMatchIntermission())

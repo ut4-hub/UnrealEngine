@@ -54,7 +54,7 @@ AUTProjectile* AUTWeap_Redeemer::FireProjectile()
 		UE_LOG(UT, Warning, TEXT("%s::FireProjectile(): Weapon is not owned (owner died during firing sequence)"));
 		return NULL;
 	}
-	else if (Role == ROLE_Authority)
+	else if (GetLocalRole() == ROLE_Authority)
 	{
 		UTOwner->bCanRally = true;
 		AUTPlayerState* PS = UTOwner->Controller ? Cast<AUTPlayerState>(UTOwner->Controller->PlayerState) : NULL;

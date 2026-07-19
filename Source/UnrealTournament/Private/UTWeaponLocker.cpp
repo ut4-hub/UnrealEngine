@@ -57,7 +57,7 @@ void AUTWeaponLocker::BeginPlay()
 	{
 		TimerEffect->SetVisibility(true); // note: HiddenInGame used to hide when weapon is available, weapon stay, etc
 	}
-	if (Role == ROLE_Authority)
+	if (GetLocalRole() == ROLE_Authority)
 	{
 		SetWeaponList(WeaponList);
 	}
@@ -182,7 +182,7 @@ void AUTWeaponLocker::ProcessTouch_Implementation(APawn* TouchedBy)
 		// in part due to client synchronization issues
 		if (!IsTaken(TouchedBy) && Cast<AUTCharacter>(TouchedBy) != NULL && !((AUTCharacter*)TouchedBy)->IsRagdoll() && ((AUTCharacter*)TouchedBy)->bCanPickupItems)
 		{
-			if (Role == ROLE_Authority)
+			if (GetLocalRole() == ROLE_Authority)
 			{
 				GiveTo(TouchedBy);
 			}

@@ -169,7 +169,7 @@ void AUTGameObjective::ObjectReturnedHome(AUTCharacter* Returner)
 
 void AUTGameObjective::ObjectStateWasChanged(FName NewObjectState)
 {
-	if (Role==ROLE_Authority)
+	if (GetLocalRole()==ROLE_Authority)
 	{
 		CarriedObjectState = NewObjectState;
 		OnObjectStateChanged();

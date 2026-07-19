@@ -27,7 +27,7 @@ public:
 	{
 		Super::OnRep_MatchState();
 
-		if (Role == ROLE_Authority && (HasMatchEnded() || IsMatchIntermission()))
+		if (GetLocalRole() == ROLE_Authority && (HasMatchEnded() || IsMatchIntermission()))
 		{
 			EndingElapsedTime = ElapsedTime;
 		}

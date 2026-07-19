@@ -130,7 +130,7 @@ void AUTWeap_Translocator::ClearDisk()
 
 void AUTWeap_Translocator::RecallDisk()
 {
-	if (Role == ROLE_Authority)
+	if (GetLocalRole() == ROLE_Authority)
 	{
 		//remove disk server-side
 		ClearDisk();
@@ -265,7 +265,7 @@ void AUTWeap_Translocator::FireShot()
 			{
 				UTOwner->IncrementFlashCount(CurrentFireMode);
 
-				if ((Role == ROLE_Authority) || (UTOwner && Cast<AUTPlayerController>(UTOwner->GetController()) && (Cast<AUTPlayerController>(UTOwner->GetController())->GetPredictionTime() > 0.f)))
+				if ((GetLocalRole() == ROLE_Authority) || (UTOwner && Cast<AUTPlayerController>(UTOwner->GetController()) && (Cast<AUTPlayerController>(UTOwner->GetController())->GetPredictionTime() > 0.f)))
 				{
 					UPrimitiveComponent* SavedPlayerBase = UTOwner->GetMovementBase();
 					FTransform SavedPlayerTransform = UTOwner->GetTransform();
@@ -298,7 +298,7 @@ void AUTWeap_Translocator::FireShot()
 					if (GetWorld()->FindTeleportSpot(UTOwner, WarpLocation, WarpRotation) && !GetWorld()->LineTraceTestByChannel(IdealWarpLocation, WarpLocation, COLLISION_TELEPORTING_OBJECT, FCollisionQueryParams(FName(TEXT("Translocator")), false), WorldResponseParams))
 					{
 						UTOwner->GetCapsuleComponent()->SetCollisionObjectType(SavedObjectType);
-						if (Role == ROLE_Authority)
+						if (GetLocalRole() == ROLE_Authority)
 						{
 							AUTCarriedObject* Flag = UTOwner->GetCarriedObject();
 							UTOwner->DropFlag();

@@ -174,7 +174,7 @@ void AUTPlayerController::BeginPlay()
 {
 	bSpectatorMouseChangesView = false;
 	Super::BeginPlay();
-	if (Role < ROLE_Authority)
+	if (GetLocalRole() < ROLE_Authority)
 	{
 		ServerNegotiatePredictionPing(DesiredPredictionPing);
 	}
@@ -287,7 +287,7 @@ void AUTPlayerController::Predict(float NewPredictionPing)
 float AUTPlayerController::GetPredictionTime()
 {
 	// exact ping is in msec, divide by 1000 to get time in seconds
-	//if (Role == ROLE_Authority) { UE_LOG(UT, Warning, TEXT("Server ExactPing %f"), PlayerState->ExactPing); }
+	//if (GetLocalRole() == ROLE_Authority) { UE_LOG(UT, Warning, TEXT("Server ExactPing %f"), PlayerState->ExactPing); }
 	return (PlayerState && (GetNetMode() != NM_Standalone)) ? (0.0005f*FMath::Clamp(PlayerState->ExactPing - PredictionFudgeFactor, 0.f, MaxPredictionPing)) : 0.f;
 }
 
@@ -677,7 +677,7 @@ void AUTPlayerController::ClientRestart_Implementation(APawn* NewPawn)
 	// This function will be called, setting the pawn back to the Character, leaving Characters PlayerState still NULL
 
 	// Probably not the best solution. Make sure the PlayerState is set
-	if (Role < ROLE_Authority && GetPawn() != nullptr && GetPawn()->PlayerState == nullptr)
+	if (GetLocalRole() < ROLE_Authority && GetPawn() != nullptr && GetPawn()->PlayerState == nullptr)
 	{
 		GetPawn()->PlayerState = PlayerState;
 	}
@@ -4216,7 +4216,7 @@ void AUTPlayerController::OnRep_CastingViewIndex()
 
 void AUTPlayerController::StartCastingGuide()
 {
-	if (!bCastingGuide && Role < ROLE_Authority && PlayerState != NULL && PlayerState->IsOnlyASpectator())
+	if (!bCastingGuide && GetLocalRole() < ROLE_Authority && PlayerState != NULL && PlayerState->IsOnlyASpectator())
 	{
 		ServerStartCastingGuide();
 	}
@@ -4227,7 +4227,7 @@ bool AUTPlayerController::ServerStartCastingGuide_Validate()
 }
 void AUTPlayerController::ServerStartCastingGuide_Implementation()
 {
-	if (!bCastingGuide && Role == ROLE_Authority && Cast<UNetConnection>(Player) != NULL && Cast<UChildConnection>(Player) == NULL && PlayerState != NULL && PlayerState->IsOnlyASpectator())
+	if (!bCastingGuide && GetLocalRole() == ROLE_Authority && Cast<UNetConnection>(Player) != NULL && Cast<UChildConnection>(Player) == NULL && PlayerState != NULL && PlayerState->IsOnlyASpectator())
 	{
 		AUTGameMode* Game = GetWorld()->GetAuthGameMode<AUTGameMode>();
 		if (Game != NULL)
@@ -4667,7 +4667,7 @@ AUTCharacter* AUTPlayerController::GhostTrace()
 
 void AUTPlayerController::GhostStart()
 {
-	if (GetWorld()->WorldType == EWorldType::PIE && Role == ROLE_Authority)
+	if (GetWorld()->WorldType == EWorldType::PIE && GetLocalRole() == ROLE_Authority)
 	{
 		AUTCharacter* HitChar = GhostTrace();
 		if (HitChar != nullptr && (HitChar->GetController() == nullptr || Cast<AAIController>(HitChar->GetController()) != nullptr))
@@ -4688,7 +4688,7 @@ void AUTPlayerController::GhostStart()
 
 void AUTPlayerController::GhostStop()
 {
-	if (GetWorld()->WorldType == EWorldType::PIE && Role == ROLE_Authority)
+	if (GetWorld()->WorldType == EWorldType::PIE && GetLocalRole() == ROLE_Authority)
 	{
 		AUTCharacter* UTC = GetUTCharacter();
 		if (UTC != nullptr && UTC->GhostComponent->bGhostRecording)

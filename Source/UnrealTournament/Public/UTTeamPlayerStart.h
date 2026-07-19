@@ -21,7 +21,7 @@ public:
 
 	virtual void SetTeamForSideSwap_Implementation(uint8 NewTeamNum)
 	{
-		if (Role == ROLE_Authority)
+		if (GetLocalRole() == ROLE_Authority)
 		{
 			TeamNum = NewTeamNum;
 		}

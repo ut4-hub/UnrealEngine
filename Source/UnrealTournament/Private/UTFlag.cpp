@@ -132,7 +132,7 @@ void AUTFlag::OnObjectStateChanged()
 {
 	Super::OnObjectStateChanged();
 
-	if (Role == ROLE_Authority)
+	if (GetLocalRole() == ROLE_Authority)
 	{
 		if (ObjectState == CarriedObjectState::Dropped)
 		{
@@ -150,7 +150,7 @@ void AUTFlag::OnObjectStateChanged()
 bool AUTFlag::IsNearTeammate(AUTCharacter* TeamChar)
 {
 	// slightly smaller radius on client 
-	float Approx = (Role == ROLE_Authority) ? 1.f : 0.92f;
+	float Approx = (GetLocalRole() == ROLE_Authority) ? 1.f : 0.92f;
 	return TeamChar && TeamChar->GetController() && ((GetActorLocation() - TeamChar->GetActorLocation()).SizeSquared() < Approx*NearTeammateDist*NearTeammateDist) && (((GetActorLocation() - TeamChar->GetActorLocation()).SizeSquared() < Approx*160000.f) || TeamChar->GetController()->LineOfSightTo(this));
 }
 
@@ -248,7 +248,7 @@ void AUTFlag::Tick(float DeltaTime)
 			MeshMID->SetScalarParameterValue(NAME_Wipe, 1.0f - Value);
 		}
 	}
-	if (Role == ROLE_Authority)
+	if (GetLocalRole() == ROLE_Authority)
 	{
 		bool bWasPinged = bCurrentlyPinged;
 		bCurrentlyPinged = false;

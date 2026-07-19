@@ -97,7 +97,7 @@ void AUTWeap_Sniper::FireInstantHit(bool bDealDamage, FHitResult* OutHit)
 	float PredictionTime = UTPC ? UTPC->GetPredictionTime() : 0.f;
 	HitScanTrace(SpawnLocation, EndTrace, InstantHitInfo[CurrentFireMode].TraceHalfSize, Hit, PredictionTime);
 
-	if (UTOwner && Cast<AUTCharacter>(Hit.GetActor().Get()) == NULL)
+	if (UTOwner && Cast<AUTCharacter>(Hit.GetActor()) == NULL)
 	{
 		// in some cases the head sphere is partially outside the capsule
 		// so do a second search just for that
@@ -108,7 +108,7 @@ void AUTWeap_Sniper::FireInstantHit(bool bDealDamage, FHitResult* OutHit)
 		}
 	}
 
-	if (Role == ROLE_Authority)
+	if (GetLocalRole() == ROLE_Authority)
 	{
 		if (PS && (ShotsStatsName != NAME_None))
 		{
@@ -118,7 +118,7 @@ void AUTWeap_Sniper::FireInstantHit(bool bDealDamage, FHitResult* OutHit)
 		// warn bot target, if any
 		if (UTPC != NULL)
 		{
-			APawn* PawnTarget = Cast<APawn>(Hit.GetActor().Get());
+			APawn* PawnTarget = Cast<APawn>(Hit.GetActor());
 			if (PawnTarget != NULL)
 			{
 				UTPC->LastShotTargetGuess = PawnTarget;
@@ -138,7 +138,7 @@ void AUTWeap_Sniper::FireInstantHit(bool bDealDamage, FHitResult* OutHit)
 			AUTBot* B = UTOwner ? Cast<AUTBot>(UTOwner->Controller) : nullptr;
 			if (B != NULL)
 			{
-				APawn* PawnTarget = Cast<APawn>(Hit.GetActor().Get());
+				APawn* PawnTarget = Cast<APawn>(Hit.GetActor());
 				if (PawnTarget == NULL)
 				{
 					PawnTarget = Cast<APawn>(B->GetTarget());
@@ -165,7 +165,7 @@ void AUTWeap_Sniper::FireInstantHit(bool bDealDamage, FHitResult* OutHit)
 
 		bool bIsHeadShot = false;
 		bool bBlockedHeadshot = false;
-		AUTCharacter* C = Cast<AUTCharacter>(Hit.GetActor().Get());
+		AUTCharacter* C = Cast<AUTCharacter>(Hit.GetActor());
 		if (C != NULL && CanHeadShot() && C->IsHeadShot(Hit.Location, FireDir, GetHeadshotScale(C), UTOwner, PredictionTime))
 		{
 			bIsHeadShot = true;
@@ -190,18 +190,18 @@ void AUTWeap_Sniper::FireInstantHit(bool bDealDamage, FHitResult* OutHit)
 		OnHitScanDamage(Hit, FireDir);
 		Hit.GetActor()->TakeDamage(Damage, FUTPointDamageEvent(Damage, Hit, FireDir, DamageType, FireDir * InstantHitInfo[CurrentFireMode].Momentum), (UTOwner ? UTOwner->Controller : nullptr), this);
 
-		if ((Role == ROLE_Authority) && bIsHeadShot && C && (C->Health > 0) && (bBlockedHeadshot || (Damage >= 100)))
+		if ((GetLocalRole() == ROLE_Authority) && bIsHeadShot && C && (C->Health > 0) && (bBlockedHeadshot || (Damage >= 100)))
 		{
 			C->NotifyBlockedHeadShot(UTOwner);
 		}
-		if ((Role == ROLE_Authority) && PS && (HitsStatsName != NAME_None))
+		if ((GetLocalRole() == ROLE_Authority) && PS && (HitsStatsName != NAME_None))
 		{
 			PS->ModifyStatsValue(HitsStatsName, 1);
 		}
 	}
-	if (UTOwner && (Role == ROLE_Authority))
+	if (UTOwner && (GetLocalRole() == ROLE_Authority))
 	{
-		SetFlashExtra(Hit.GetActor().Get());
+		SetFlashExtra(Hit.GetActor());
 		UTOwner->SetFlashLocation(Hit.Location, CurrentFireMode);
 	}
 	if (OutHit != NULL)

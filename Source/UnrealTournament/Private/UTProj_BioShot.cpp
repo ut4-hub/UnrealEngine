@@ -172,7 +172,7 @@ bool AUTProj_BioShot::ComponentCanBeDamaged(const FHitResult& Hit, float DamageR
 
 float AUTProj_BioShot::TakeDamage(float DamageAmount, struct FDamageEvent const& DamageEvent, class AController* EventInstigator, class AActor* DamageCauser)
 {
-	if (Role == ROLE_Authority)
+	if (GetLocalRole() == ROLE_Authority)
 	{
 		if ((bLanded || TrackedPawn) && !bExploded && ((DamageAmount > 25.f) || DamageEvent.IsOfType(FPointDamageEvent::ClassID)))
 		{
@@ -184,7 +184,7 @@ float AUTProj_BioShot::TakeDamage(float DamageAmount, struct FDamageEvent const&
 
 void AUTProj_BioShot::BioStabilityTimer()
 {
-	if (!bExploded && (!bFakeClientProjectile || !MasterProjectile) && (Role== ROLE_Authority))
+	if (!bExploded && (!bFakeClientProjectile || !MasterProjectile) && (GetLocalRole()== ROLE_Authority))
 	{
 		Explode(GetActorLocation(), SurfaceNormal);
 	}
@@ -239,7 +239,7 @@ void AUTProj_BioShot::Landed(UPrimitiveComponent* HitComp, const FVector& HitLoc
 			ProjectileMovement->ProjectileGravityScale = 0.0f;
 			ProjectileMovement->Velocity = FVector::ZeroVector;
 
-			if (Role == ROLE_Authority)
+			if (GetLocalRole() == ROLE_Authority)
 			{
 				bReplicateUTMovement = true;
 				RemainingLife = RestTime + (GlobStrength - 1.f) * ExtraRestTimePerStrength;
@@ -270,7 +270,7 @@ void AUTProj_BioShot::OnLanded_Implementation()
 
 bool AUTProj_BioShot::CanInteractWithBio()
 {
-	return (!bExploded && !bHasMerged && !bSpawningGloblings && !bFakeClientProjectile && (Role == ROLE_Authority));
+	return (!bExploded && !bHasMerged && !bSpawningGloblings && !bFakeClientProjectile && (GetLocalRole() == ROLE_Authority));
 }
 
 void AUTProj_BioShot::MergeWithGlob(AUTProj_BioShot* OtherBio)
@@ -370,7 +370,7 @@ void AUTProj_BioShot::TickActor(float DeltaTime, ELevelTick TickType, FActorTick
 		return;
 	}
 
-	if (Role == ROLE_Authority)
+	if (GetLocalRole() == ROLE_Authority)
 	{
 		RemainingLife -= DeltaTime;
 		if (RemainingLife <= 0.f)
@@ -441,7 +441,7 @@ void AUTProj_BioShot::ProcessHit_Implementation(AActor* OtherActor, UPrimitiveCo
 		AUTCharacter* TargetCharacter = Cast<AUTCharacter>(OtherActor);
 		if (TargetCharacter && ((TargetCharacter != GetInstigator()) || bCanHitInstigator))
 		{
-			if (!bFakeClientProjectile && (Role == ROLE_Authority) && (TargetCharacter != GetInstigator()))
+			if (!bFakeClientProjectile && (GetLocalRole() == ROLE_Authority) && (TargetCharacter != GetInstigator()))
 			{
 				// tell nearby bio that is on ground @TODO FIXMESTEVE OPTIMIZE
 				for (TActorIterator<AUTProj_BioShot> It(GetWorld()); It; ++It)
@@ -491,7 +491,7 @@ void AUTProj_BioShot::ProcessHit_Implementation(AActor* OtherActor, UPrimitiveCo
 void AUTProj_BioShot::DamageImpactedActor_Implementation(AActor* OtherActor, UPrimitiveComponent* OtherComp, const FVector& HitLocation, const FVector& HitNormal)
 {
 	AUTCharacter* HitCharacter = Cast<AUTCharacter>(OtherActor);
-	bPendingSpecialReward = !bLanded && !bCanTrack && HitCharacter && AirSnotRewardClass && (HitCharacter->Health > 0) && (GlobStrength >= FMath::Max(3,int32(MaxRestingGlobStrength))) && (Role == ROLE_Authority)
+	bPendingSpecialReward = !bLanded && !bCanTrack && HitCharacter && AirSnotRewardClass && (HitCharacter->Health > 0) && (GlobStrength >= FMath::Max(3,int32(MaxRestingGlobStrength))) && (GetLocalRole() == ROLE_Authority)
 								&& HitCharacter->GetCharacterMovement() != NULL && (HitCharacter->GetCharacterMovement()->MovementMode == MOVE_Falling) && (GetWorld()->GetTimeSeconds() - HitCharacter->FallingStartTime > 0.3f);
 	int32 PreHitStack = HitCharacter ? HitCharacter->Health + HitCharacter->GetArmorAmount() : 0.f;
 	Super::DamageImpactedActor_Implementation(OtherActor, OtherComp, HitLocation, HitNormal);
@@ -564,7 +564,7 @@ void AUTProj_BioShot::SetGlobStrength(float NewStrength)
 	// don't reduce remaining time for strength lost (i.e. SplashGloblings())
 	else if (GlobStrength > OldStrength)
 	{
-		if (Role == ROLE_Authority)
+		if (GetLocalRole() == ROLE_Authority)
 		{
 			RemainingLife = RemainingLife + (GlobStrength - OldStrength) * ExtraRestTimePerStrength;
 		}
@@ -592,7 +592,7 @@ void AUTProj_BioShot::SetGlobStrength(float NewStrength)
 
 	if (bLanded && (GlobStrength > MaxRestingGlobStrength))
 	{
-		if (Role == ROLE_Authority)
+		if (GetLocalRole() == ROLE_Authority)
 		{
 			FActorSpawnParameters Params;
 			Params.Instigator = GetInstigator();

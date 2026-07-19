@@ -54,13 +54,13 @@ void AUTLobbyGameState::PostInitializeComponents()
 	
 	AUTLobbyGameMode* LobbyGameMode = GetWorld()->GetAuthGameMode<AUTLobbyGameMode>();
 
-	if (Role == ROLE_Authority)
+	if (GetLocalRole() == ROLE_Authority)
 	{
 		bCustomContentAvailable = LobbyGameMode ? LobbyGameMode->RedirectReferences.Num() > 0 : 0;
 		FTimerHandle TempHandle;
 		GetWorldTimerManager().SetTimer(TempHandle, this, &AUTLobbyGameState::CheckInstanceHealth, 60.0f, true);	
 	
-		if (Role == ROLE_Authority)
+		if (GetLocalRole() == ROLE_Authority)
 		{
 			GetWorldTimerManager().SetTimer(RuleWaitHandle, this, &AUTLobbyGameState::RulesetsAreLoaded, 1.5f, true);	
 		}
@@ -73,7 +73,7 @@ void AUTLobbyGameState::RulesetsAreLoaded()
 	UUTGameInstance* UTGameInstance = Cast<UUTGameInstance>(GetWorld()->GetGameInstance());
 
 	// If we aren't authority, or if the GameEngine hasn't received it's title files yet, just exit out.
-	if (UTGameInstance == nullptr || Role != ROLE_Authority || !UTGameInstance->bReceivedTitleFiles) return;
+	if (UTGameInstance == nullptr || GetLocalRole() != ROLE_Authority || !UTGameInstance->bReceivedTitleFiles) return;
 
 	// Clear the timer that got us here
 	GetWorldTimerManager().ClearTimer(RuleWaitHandle);
@@ -865,7 +865,7 @@ AUTReplicatedMapInfo* AUTLobbyGameState::GetMapInfo(FString MapPackageName)
  **/
 void AUTLobbyGameState::FindAllPlayableMaps(TArray<FAssetData>& MapAssets)
 {
-	if (Role == ROLE_Authority)
+	if (GetLocalRole() == ROLE_Authority)
 	{
 		ScanAssetRegistry(MapAssets);
 		for (const FAssetData& Asset : MapAssets)

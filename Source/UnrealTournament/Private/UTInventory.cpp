@@ -218,7 +218,7 @@ void AUTInventory::ClientRemoved_Implementation()
 	Instigator = NULL;
 
 	// This will come through replication
-	if (Role == ROLE_Authority)
+	if (GetLocalRole() == ROLE_Authority)
 	{
 		NextInventory = NULL;
 	}
@@ -233,7 +233,7 @@ void AUTInventory::GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>& O
 
 void AUTInventory::DropFrom(const FVector& StartLocation, const FVector& TossVelocity)
 {
-	if (Role == ROLE_Authority)
+	if (GetLocalRole() == ROLE_Authority)
 	{
 		AUTCharacter* FormerInstigator = Cast<AUTCharacter>(GetInstigator());
 

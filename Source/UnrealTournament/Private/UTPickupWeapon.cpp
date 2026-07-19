@@ -22,7 +22,7 @@ void AUTPickupWeapon::BeginPlay()
 	{
 		TimerEffect->SetVisibility(true); // note: HiddenInGame used to hide when weapon is available, weapon stay, etc
 	}
-	if (Role == ROLE_Authority)
+	if (GetLocalRole() == ROLE_Authority)
 	{
 		SetInventoryType(TSubclassOf<AUTInventory>(WeaponType));
 	}
@@ -144,9 +144,9 @@ void AUTPickupWeapon::ProcessTouch_Implementation(APawn* TouchedBy)
 		// note that we don't currently call AllowPickupBy() and associated GameMode/Mutator overrides in the weapon stay case
 		// in part due to client synchronization issues
 		else if (!IsTaken(TouchedBy) && Cast<AUTCharacter>(TouchedBy) != NULL && !((AUTCharacter*)TouchedBy)->IsRagdoll() && ((AUTCharacter*)TouchedBy)->bCanPickupItems &&
-				(Role == ROLE_Authority || !TouchedBy->IsLocallyControlled() || Cast<AUTPlayerController>(TouchedBy->Controller) == nullptr))
+				(GetLocalRole() == ROLE_Authority || !TouchedBy->IsLocallyControlled() || Cast<AUTPlayerController>(TouchedBy->Controller) == nullptr))
 		{
-			if (Role == ROLE_Authority)
+			if (GetLocalRole() == ROLE_Authority)
 			{
 				GiveTo(TouchedBy);
 
@@ -178,7 +178,7 @@ void AUTPickupWeapon::ProcessTouch_Implementation(APawn* TouchedBy)
 				GetWorldTimerManager().SetTimer(CheckTouchingHandle, this, &AUTPickupWeapon::CheckTouching, RespawnTime, false);
 			}
 			LocalPickupHandling(TouchedBy);
-			if (Role == ROLE_Authority && !TouchedBy->IsLocallyControlled())
+			if (GetLocalRole() == ROLE_Authority && !TouchedBy->IsLocallyControlled())
 			{
 				// send RPC to remote player to guarantee matched pickup state
 				AUTPlayerController* PC = Cast<AUTPlayerController>(TouchedBy->Controller);

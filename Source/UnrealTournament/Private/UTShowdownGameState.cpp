@@ -131,7 +131,7 @@ void AUTShowdownGameState::OnRep_MatchState()
 void AUTShowdownGameState::CheckTimerMessage()
 {
 	// in Showdown do this server side so we can include the currently winning team
-	if (Role == ROLE_Authority && IsMatchInProgress())
+	if (GetLocalRole() == ROLE_Authority && IsMatchInProgress())
 	{
 		int32 TimerMessageIndex = -1;
 		switch (RemainingTime)

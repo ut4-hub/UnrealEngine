@@ -71,9 +71,9 @@ class UNREALTOURNAMENT_API UUTFlagInfo : public UObject
 		return TEXT("Flags/") + Filename;
 	}
 
-	bool IsEntitled(EUnrealRoles::Type Role)
+	bool IsEntitled(EUnrealRoles::Type GetLocalRole())
 	{
-		return EntitledRoles.Contains(Role);
+		return EntitledRoles.Contains(GetLocalRole());
 	}
 
 	UTexture2D* GetTexture()

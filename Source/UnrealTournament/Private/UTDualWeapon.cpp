@@ -63,7 +63,7 @@ bool AUTDualWeapon::StackPickup_Implementation(AUTInventory* ContainedInv)
 
 void AUTDualWeapon::BecomeDual()
 {
-	if (Role == ROLE_Authority)
+	if (GetLocalRole() == ROLE_Authority)
 	{
 		if (bBecomeDual)
 		{
@@ -135,7 +135,7 @@ void AUTDualWeapon::DualEquipFinished()
 			}
 		}
 
-		if (Role == ROLE_Authority)
+		if (GetLocalRole() == ROLE_Authority)
 		{
 			OnRep_AttachmentType();
 		}
@@ -390,7 +390,7 @@ void AUTDualWeapon::PlayFiringEffects()
 			if (UTOwner != nullptr)
 			{
 				//UE_LOG(UT, Warning, TEXT("PlayFiringEffects at %f"), GetWorld()->GetTimeSeconds());
-				uint8 EffectFiringMode = (Role == ROLE_Authority || UTOwner->Controller != NULL) ? CurrentFireMode : UTOwner->FireMode;
+				uint8 EffectFiringMode = (GetLocalRole() == ROLE_Authority || UTOwner->Controller != NULL) ? CurrentFireMode : UTOwner->FireMode;
 				PlayFiringSound(EffectFiringMode);
 
 				// reload sound on local shooter

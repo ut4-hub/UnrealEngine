@@ -160,7 +160,7 @@ void AUTProj_ShockBall::NotifyClientSideHit(AUTPlayerController* InstigatedBy, F
 void AUTProj_ShockBall::PerformCombo(class AController* InstigatedBy, class AActor* DamageCauser)
 {
 	//Consume extra ammo for the combo
-	if (Role == ROLE_Authority)
+	if (GetLocalRole() == ROLE_Authority)
 	{
 		AUTGameMode* GameMode = GetWorld()->GetAuthGameMode<AUTGameMode>();
 		AUTWeapon* Weapon = Cast<AUTWeapon>(DamageCauser);

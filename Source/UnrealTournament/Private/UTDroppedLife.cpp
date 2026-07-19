@@ -66,7 +66,7 @@ void AUTDroppedLife::Init(AUTPlayerState* inOwnerPlayerState, AUTPlayerState* in
 
 void AUTDroppedLife::OnOverlapBegin(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
 {
-	if (Role == ROLE_Authority && OwnerPlayerState)
+	if (GetLocalRole() == ROLE_Authority && OwnerPlayerState)
 	{
 		// Someone touched me.. give them points.
 

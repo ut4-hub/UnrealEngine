@@ -61,7 +61,7 @@ float AUTProj_TransDisk::TakeDamage(float DamageAmount, struct FDamageEvent cons
 {
 	ModifyTakeDamage(DamageAmount, DamageEvent, EventInstigator, DamageCauser);
 
-	if (Role == ROLE_Authority && EventInstigator != NULL && TransState != TLS_Disrupted && (DamageAmount > 0))
+	if (GetLocalRole() == ROLE_Authority && EventInstigator != NULL && TransState != TLS_Disrupted && (DamageAmount > 0))
 	{
 		AUTGameState* GS = GetWorld()->GetGameState<AUTGameState>();
 		if (GS == NULL || !GS->OnSameTeam(EventInstigator, GetInstigator()))
@@ -71,7 +71,7 @@ float AUTProj_TransDisk::TakeDamage(float DamageAmount, struct FDamageEvent cons
 			{
 				TransState = TLS_Disrupted;
 				DisruptedController = EventInstigator;
-				if (Role == ROLE_Authority)
+				if (GetLocalRole() == ROLE_Authority)
 				{
 					FTimerHandle TempHandle;
 					GetWorldTimerManager().SetTimer(TempHandle, this, &AUTProj_TransDisk::ShutDown, DisruptDestroyTime, false);
@@ -261,7 +261,7 @@ void AUTProj_TransDisk::AddBasedCharacter_Implementation(class AUTCharacter* Bas
 
 void AUTProj_TransDisk::AddBasedCharacterNative(AUTCharacter* BasedCharacter)
 {
-	if ((Role == ROLE_Authority) && (Instigator == BasedCharacter) && (TransState == TLS_OnGround))
+	if ((GetLocalRole() == ROLE_Authority) && (Instigator == BasedCharacter) && (TransState == TLS_OnGround))
 	{
 		Recall();
 	}
@@ -357,7 +357,7 @@ void AUTProj_TransDisk::OnStop(const FHitResult& Hit)
 		DiskRot.Pitch += 90.f;
 		DiskMesh->SetRelativeRotation(DiskRot - NewRot);
 	}
-	AUTLift* Lift = Cast<AUTLift>(Hit.GetActor().Get());
+	AUTLift* Lift = Cast<AUTLift>(Hit.GetActor());
 	if (Lift && Lift->GetEncroachComponent())
 	{
 		AttachToComponent(Lift->GetEncroachComponent(), FAttachmentTransformRules::KeepWorldTransform);
@@ -417,7 +417,7 @@ void AUTProj_TransDisk::Tick(float DeltaTime)
 
 	// AI interface
 	AUTCharacter* UTC = Cast<AUTCharacter>(GetInstigator());
-	if (Role == ROLE_Authority && MyTranslocator != NULL && UTC != NULL && UTC->GetWeapon() == MyTranslocator && MyTranslocator->TransDisk == this && !MyTranslocator->IsFiring())
+	if (GetLocalRole() == ROLE_Authority && MyTranslocator != NULL && UTC != NULL && UTC->GetWeapon() == MyTranslocator && MyTranslocator->TransDisk == this && !MyTranslocator->IsFiring())
 	{
 		AUTBot* B = Cast<AUTBot>(InstigatorController);
 		if (B != NULL && B->GetPawn() == UTC) // possible that Pawn got detached, e.g. now in vehicle or at end of round

@@ -160,7 +160,7 @@ void AUTRallyPoint::Reset_Implementation()
 
 void AUTRallyPoint::OnOverlapBegin(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
 {
-	if ((Role == ROLE_Authority) && bIsEnabled)
+	if ((GetLocalRole() == ROLE_Authority) && bIsEnabled)
 	{
 		AUTCharacter* TouchingCharacter = Cast<AUTCharacter>(OtherActor);
 		AUTBlitzFlag* CharFlag = TouchingCharacter ? Cast<AUTBlitzFlag>(TouchingCharacter->GetCarriedObject()) : nullptr;
@@ -190,7 +190,7 @@ void AUTRallyPoint::WarnNoFlag(AUTCharacter* TouchingCharacter)
 
 void AUTRallyPoint::OnOverlapEnd(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex)
 {
-	if ((Role == ROLE_Authority) && bIsEnabled)
+	if ((GetLocalRole() == ROLE_Authority) && bIsEnabled)
 	{
 		AUTCharacter* TouchingCharacter = Cast<AUTCharacter>(OtherActor);
 		if (TouchingCharacter != nullptr)
@@ -209,7 +209,7 @@ void AUTRallyPoint::OnOverlapEnd(UPrimitiveComponent* OverlappedComponent, AActo
 void AUTRallyPoint::SetRallyPointState(FName NewState)
 {
 	RallyPointState = NewState;
-	if (Role == ROLE_Authority)
+	if (GetLocalRole() == ROLE_Authority)
 	{
 		AUTFlagRunGameState* GameState = GetWorld()->GetGameState<AUTFlagRunGameState>();
 		if (GameState)
@@ -290,7 +290,7 @@ void AUTRallyPoint::StartRallyCharging()
 	UpdateRallyReadyCountdown(FMath::Max(RallyReadyCountdown, MinPersistentRemaining));
 	SetRallyPointState(RallyPointStates::Charging);
 	OnRallyChargingChanged();
-	if ((Role == ROLE_Authority) && TouchingFC && TouchingFC->GetCarriedObject() && TouchingFC->GetCarriedObject()->bCurrentlyPinged && !GetWorldTimerManager().IsTimerActive(EnemyRallyWarningHandle) && (GetWorld()->GetTimeSeconds() - LastEnemyRallyWarning > 9.f))
+	if ((GetLocalRole() == ROLE_Authority) && TouchingFC && TouchingFC->GetCarriedObject() && TouchingFC->GetCarriedObject()->bCurrentlyPinged && !GetWorldTimerManager().IsTimerActive(EnemyRallyWarningHandle) && (GetWorld()->GetTimeSeconds() - LastEnemyRallyWarning > 9.f))
 	{
 		GetWorldTimerManager().SetTimer(EnemyRallyWarningHandle, this, &AUTRallyPoint::WarnEnemyRally, 0.2f, false);
 	}
@@ -344,7 +344,7 @@ void AUTRallyPoint::RallyPoweredComplete()
 	SetRallyPointState(NextState);
 	OnRallyChargingChanged();
 
-	if (Role == ROLE_Authority)
+	if (GetLocalRole() == ROLE_Authority)
 	{
 		int32 MessageIndex = (NextState == RallyPointStates::Off) ? 25 : 26;
 		AUTFlagRunGameState* UTGS = GetWorld()->GetGameState<AUTFlagRunGameState>();
@@ -377,7 +377,7 @@ void AUTRallyPoint::FlagNearbyChanged(bool bIsNearby)
 {
 	bShowAvailableEffect = bIsNearby;
 
-	if (Role == ROLE_Authority)
+	if (GetLocalRole() == ROLE_Authority)
 	{
 		if (!bIsNearby)
 		{
@@ -431,7 +431,7 @@ void AUTRallyPoint::OnRallyChargingChanged()
 
 		AUTFlagRunGame* FlagRunGame = GetWorld()->GetAuthGameMode<AUTFlagRunGame>();
 		AUTCharacter* NearbyFC = FlagRunGame && FlagRunGame->ActiveFlag ? FlagRunGame->ActiveFlag->HoldingPawn : nullptr;
-		if ((Role == ROLE_Authority) && FlagRunGame && NearbyFC && (FUTAnalytics::IsAvailable()))
+		if ((GetLocalRole() == ROLE_Authority) && FlagRunGame && NearbyFC && (FUTAnalytics::IsAvailable()))
 		{
 			FUTAnalytics::FireEvent_RallyPointCompleteActivate(FlagRunGame, Cast<AUTPlayerState>(NearbyFC->GetPlayerState<APlayerState>()));
 		}
@@ -458,7 +458,7 @@ void AUTRallyPoint::OnRallyChargingChanged()
 				RallyChargingEffectPSC = UGameplayStatics::SpawnEmitterAtLocation(this, bRedColor ? RallyChargingEffectRed : RallyChargingEffectBlue, GetActorLocation(), GetActorRotation());
 			}
 			bHaveGameState = (UTGS != nullptr);
-			if ((Role == ROLE_Authority) && (UTGS != nullptr))
+			if ((GetLocalRole() == ROLE_Authority) && (UTGS != nullptr))
 			{
 				AUTFlagRunGame* FlagRunGame = GetWorld()->GetAuthGameMode<AUTFlagRunGame>();
 				AUTCharacter* NearbyFC = FlagRunGame && FlagRunGame->ActiveFlag ? FlagRunGame->ActiveFlag->HoldingPawn : nullptr;
@@ -495,7 +495,7 @@ void AUTRallyPoint::OnRallyChargingChanged()
 				}
 				SetAmbientSound(nullptr, false);
 			}
-			if ((Role == ROLE_Authority) && ((RallyReadyCountdown  < 2.f) || !TouchingFC || TouchingFC->IsDead()))
+			if ((GetLocalRole() == ROLE_Authority) && ((RallyReadyCountdown  < 2.f) || !TouchingFC || TouchingFC->IsDead()))
 			{
 				if ((UTGS->CurrentRallyPoint == nullptr) || (UTGS->CurrentRallyPoint == this))
 				{
@@ -559,7 +559,7 @@ void AUTRallyPoint::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 	ClientCountdown -= DeltaTime;
-	if (bIsEnabled && (Role == ROLE_Authority))
+	if (bIsEnabled && (GetLocalRole() == ROLE_Authority))
 	{
 		AUTFlagRunGame* FlagRunGame = GetWorld()->GetAuthGameMode<AUTFlagRunGame>();
 		if (FlagRunGame && FlagRunGame->ActiveFlag && (RallyPointState != RallyPointStates::Powered))
@@ -575,7 +575,7 @@ void AUTRallyPoint::Tick(float DeltaTime)
 	}
 	if (bShowAvailableEffect)
 	{
-		if (Role == ROLE_Authority)
+		if (GetLocalRole() == ROLE_Authority)
 		{
 			if (RallyPointState == RallyPointStates::Charging)
 			{

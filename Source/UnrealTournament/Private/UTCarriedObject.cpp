@@ -82,7 +82,7 @@ void AUTCarriedObject::OnConstruction(const FTransform& Transform)
 
 	// backwards compatibility; force values on existing instances
 	Collision->SetAbsolute(false, false, true);
-	if (Role == ROLE_Authority)
+	if (GetLocalRole() == ROLE_Authority)
 	{
 		Collision->SetWorldRotation(FRotator(0.0f, 0.f, 0.f));
 		GetWorldTimerManager().SetTimer(CheckTouchingHandle, this, &AUTCarriedObject::CheckTouching, 0.05f, false);
@@ -112,7 +112,7 @@ void AUTCarriedObject::Init(AUTGameObjective* NewBase)
 
 void AUTCarriedObject::OnStop(const FHitResult& Hit)
 {
-	if (Hit.GetActor().IsValid() && Hit.Component.IsValid() && Cast<AUTLift>(Hit.GetActor().Get()))
+	if (IsValid(Hit.GetActor()) && Hit.Component.IsValid() && Cast<AUTLift>(Hit.GetActor()))
 	{
 		AttachToComponent(Hit.Component.Get(), FAttachmentTransformRules::KeepWorldTransform);
 	}
@@ -210,7 +210,7 @@ void AUTCarriedObject::ClientUpdateAttachment(bool bNowAttached)
 
 void AUTCarriedObject::OnOverlapBegin(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
 {
-	if (bInitialized && !bIsDropping && Role == ROLE_Authority)
+	if (bInitialized && !bIsDropping && GetLocalRole() == ROLE_Authority)
 	{
 		AUTCharacter* Character = Cast<AUTCharacter>(OtherActor);
 		if (Character != NULL)
@@ -230,7 +230,7 @@ void AUTCarriedObject::OnOverlapBegin(UPrimitiveComponent* OverlappedComponent, 
 
 void AUTCarriedObject::TryPickup_Implementation(AUTCharacter* Character)
 {
-	if (Role == ROLE_Authority && Character->Controller != NULL && ObjectState != CarriedObjectState::Held)
+	if (GetLocalRole() == ROLE_Authority && Character->Controller != NULL && ObjectState != CarriedObjectState::Held)
 	{
 		// A valid character wants to pick this up.  First ask if they can.  
 
@@ -243,7 +243,7 @@ void AUTCarriedObject::TryPickup_Implementation(AUTCharacter* Character)
 
 void AUTCarriedObject::OnObjectStateChanged()
 {
-	if (Role == ROLE_Authority)
+	if (GetLocalRole() == ROLE_Authority)
 	{
 		// update movement component based on state; note that clients do this via OnRep_Moving() so as not to get physics out of sync if there is an inaccuracy in the location of blocking objects
 		if (ObjectState == CarriedObjectState::Held)
@@ -318,7 +318,7 @@ uint8 AUTCarriedObject::GetTeamNum() const
 
 void AUTCarriedObject::ChangeState(FName NewCarriedObjectState)
 {
-	if (Role == ROLE_Authority)
+	if (GetLocalRole() == ROLE_Authority)
 	{
 		ObjectState = NewCarriedObjectState;
 		OnObjectStateChanged();
@@ -440,7 +440,7 @@ void AUTCarriedObject::SetHolder(AUTCharacter* NewHolder)
 	PickedUpTime = GetWorld()->GetTimeSeconds();
 
 	// If we have authority, immediately notify of the holder change, otherwise replication will handle it
-	if (Role == ROLE_Authority)
+	if (GetLocalRole() == ROLE_Authority)
 	{
 		OnHolderChanged();
 		if (Holder && bWasHome)
@@ -495,7 +495,7 @@ void AUTCarriedObject::SetHolder(AUTCharacter* NewHolder)
 
 	SendGameMessage(4, Holder, NULL);
 
-	if (Role == ROLE_Authority)
+	if (GetLocalRole() == ROLE_Authority)
 	{
 		// go to either off or start charging again depending on if FC is touching
 		TSet<AActor*> Touching;
@@ -547,7 +547,7 @@ void AUTCarriedObject::NoLongerHeld(AController* InstigatedBy)
 	// Have the holding pawn drop the object
 	if (HoldingPawn != NULL)
 	{
-		if (Role == ROLE_Authority)
+		if (GetLocalRole() == ROLE_Authority)
 		{
 			TSet<AActor*> Touching;
 			HoldingPawn->GetCapsuleComponent()->GetOverlappingActors(Touching);
@@ -591,7 +591,7 @@ void AUTCarriedObject::NoLongerHeld(AController* InstigatedBy)
 	Holder = NULL;
 
 	// If we have authority, immediately notify of the holder change, otherwise replication will handle it
-	if (Role == ROLE_Authority)
+	if (GetLocalRole() == ROLE_Authority)
 	{
 		OnHolderChanged();
 
@@ -834,7 +834,7 @@ void AUTCarriedObject::SendHome()
 	if (ObjectState == CarriedObjectState::Home) return;	// Don't both if we are already home
 
 	NoLongerHeld();
-	if (bGradualAutoReturn && (PastPositions.Num() > 0) && (Role == ROLE_Authority))
+	if (bGradualAutoReturn && (PastPositions.Num() > 0) && (GetLocalRole() == ROLE_Authority))
 	{
 		AUTGameState* GameState = GetWorld()->GetGameState<AUTGameState>();
 		if (!GameState->IsMatchInProgress() || GameState->IsMatchIntermission())
@@ -968,7 +968,7 @@ void AUTCarriedObject::MoveToHome()
 
 void AUTCarriedObject::Score_Implementation(FName Reason, AUTCharacter* ScoringPawn, AUTPlayerState* ScoringPS)
 {
-	if (Role == ROLE_Authority)
+	if (GetLocalRole() == ROLE_Authority)
 	{
 		LastGameMessageTime = GetWorld()->GetTimeSeconds();
 		AUTGameMode* Game = GetWorld()->GetAuthGameMode<AUTGameMode>();
@@ -991,7 +991,7 @@ void AUTCarriedObject::SetTeam(AUTTeamInfo* NewTeam)
 
 void AUTCarriedObject::FellOutOfWorld(const UDamageType& dmgType)
 {
-	if (Role == ROLE_Authority)
+	if (GetLocalRole() == ROLE_Authority)
 	{
 		bool bRealWaitForNearby = bWaitForNearbyPlayer;
 		bWaitForNearbyPlayer = false;
@@ -1011,7 +1011,7 @@ void AUTCarriedObject::EnteredPainVolume(AUTPainVolume* PainVolume)
 	{
 		return;
 	}
-	if (Role == ROLE_Authority)
+	if (GetLocalRole() == ROLE_Authority)
 	{
 		SendHomeWithNotify();
 	}

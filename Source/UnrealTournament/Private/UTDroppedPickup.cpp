@@ -149,7 +149,7 @@ bool AUTDroppedPickup::AllowPickupBy_Implementation(APawn* Other, bool bDefaultA
 
 void AUTDroppedPickup::ProcessTouch_Implementation(APawn* TouchedBy)
 {
-	if (Role == ROLE_Authority && TouchedBy->Controller != NULL && AllowPickupBy(TouchedBy, true))
+	if (GetLocalRole() == ROLE_Authority && TouchedBy->Controller != NULL && AllowPickupBy(TouchedBy, true))
 	{
 		PlayTakenEffects(TouchedBy); // first allows PlayTakenEffects() to work off Inventory instead of InventoryType if it wants
 		GiveTo(TouchedBy);
