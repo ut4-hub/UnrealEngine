@@ -1376,9 +1376,9 @@ void AUTGameMode::DefaultTimer()
 	if ( UTIsHandlingReplays() )
 	{
 		UDemoNetDriver* DemoNetDriver = GetWorld()->GetDemoNetDriver();
-		if (DemoNetDriver != nullptr && DemoNetDriver->ReplayStreamer.IsValid())
+		if (DemoNetDriver != nullptr && DemoNetDriver->GetReplayStreamer().IsValid())
 		{
-			UTGameState->ReplayID = DemoNetDriver->ReplayStreamer->GetReplayID();
+			UTGameState->ReplayID = DemoNetDriver->GetReplayStreamer()->GetReplayID();
 		}
 	}
 }
@@ -2075,7 +2075,7 @@ void AUTGameMode::RemoveAllPawns()
 	for (int32 i = 0; i<PawnsToDestroy.Num(); i++)
 	{
 		APawn* Pawn = PawnsToDestroy[i];
-		if (Pawn != NULL && !Pawn->IsPendingKill())
+		if (IsValid(Pawn))
 		{
 			Pawn->Destroy();
 		}
@@ -2085,7 +2085,7 @@ void AUTGameMode::RemoveAllPawns()
 	for (FActorIterator It(GetWorld()); It; ++It)
 	{
 		AActor* TestActor = *It;
-		if (TestActor && !TestActor->IsPendingKill() && TestActor->IsA<AUTProjectile>())
+		if (IsValid(TestActor) && TestActor->IsA<AUTProjectile>())
 		{
 			TestActor->Destroy();
 		}
@@ -3942,7 +3942,7 @@ void AUTGameMode::SendLogoutAnalytics(AUTPlayerState* PS)
 		ParamArray.Add(FAnalyticsEventAttribute(TEXT("TimeOnline"), TotalTimeOnline));
 		ParamArray.Add(FAnalyticsEventAttribute(TEXT("Kills"), PS->Kills));
 		ParamArray.Add(FAnalyticsEventAttribute(TEXT("Deaths"), PS->Deaths));
-		ParamArray.Add(FAnalyticsEventAttribute(TEXT("Score"), PS->Score));
+		ParamArray.Add(FAnalyticsEventAttribute(TEXT("Score"), PS->GetScore()));
 		ParamArray.Add(FAnalyticsEventAttribute(TEXT("GameName"), GetNameSafe(GetClass())));
 		ParamArray.Add(FAnalyticsEventAttribute(TEXT("PlayerXP"), PS->GetXP().Total()));
 		ParamArray.Add(FAnalyticsEventAttribute(TEXT("PlayerXP"), PS->GetXP().Total()));
@@ -5211,7 +5211,7 @@ void AUTGameMode::AddInactivePlayer(APlayerState* PlayerState, APlayerController
 			for (int32 i = 0; i<InactivePlayerArray.Num(); i++)
 			{
 				APlayerState* CurrentPlayerState = InactivePlayerArray[i];
-				if ((CurrentPlayerState == NULL) || CurrentPlayerState->IsPendingKill() ||
+				if (!IsValid(CurrentPlayerState) ||
 					(!bIsConsole && (CurrentPlayerState->SavedNetworkAddress == NewPlayerState->SavedNetworkAddress)))
 				{
 					InactivePlayerArray.RemoveAt(i, 1);
@@ -5253,12 +5253,12 @@ bool AUTGameMode::FindInactivePlayer(APlayerController* PC)
 	for (int32 i = 0; i<InactivePlayerArray.Num(); i++)
 	{
 		APlayerState* CurrentPlayerState = InactivePlayerArray[i];
-		if ((CurrentPlayerState == NULL) || CurrentPlayerState->IsPendingKill())
+		if (!IsValid(CurrentPlayerState))
 		{
 			InactivePlayerArray.RemoveAt(i, 1);
 			i--;
 		}
-		else if ((bIsConsole && (CurrentPlayerState->UniqueId == PC->PlayerState->GetUniqueId())) ||
+		else if ((bIsConsole && (CurrentPlayerState->GetUniqueId() == PC->PlayerState->GetUniqueId())) ||
 			(!bIsConsole && (FCString::Stricmp(*CurrentPlayerState->SavedNetworkAddress, *NewNetworkAddress) == 0) && (FCString::Stricmp(*CurrentPlayerState->GetPlayerName(), *NewName) == 0)))
 		{
 			// found it!
@@ -5321,7 +5321,7 @@ void AUTGameMode::GetGood()
 			AUTPlayerState *PS = Cast<AUTPlayerState>(UTGameState->PlayerArray[i]);
 			if (PS)
 			{
-				PS->Score = Cast<APlayerController>(PS->GetOwner()) ? 100 : 1;
+				PS->SetScore(Cast<APlayerController>(PS->GetOwner()) ? 100 : 1);
 			}
 		}
 	}
@@ -5626,7 +5626,7 @@ void AUTGameMode::PreLogin(const FString& Options, const FString& Address, const
 	{
 		for (int32 i=0; i < UTGameState->PlayerArray.Num(); i++)
 		{
-			if (UTGameState->PlayerArray[i]->UniqueId == UniqueId)
+			if (UTGameState->PlayerArray[i]->GetUniqueId() == UniqueId)
 			{
 				UE_LOG(UT,Warning,TEXT("Rejecting Preloging for a client already in game."));
 				return;

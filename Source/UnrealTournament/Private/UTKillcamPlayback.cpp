@@ -178,7 +178,7 @@ void UUTKillcamPlayback::KillcamStart(const float RewindDemoSeconds, const FNetw
 	UWorld* CachedSourceWorld = SourceWorld.Get();
 	if (CachedSourceWorld)
 	{
-		const float AbsoluteTimeSeconds = CachedSourceWorld->GetDemoNetDriver()->DemoCurrentTime - RewindDemoSeconds;
+		const float AbsoluteTimeSeconds = CachedSourceWorld->GetDemoNetDriver()->GetDemoCurrentTime() - RewindDemoSeconds;
 
 		KillcamGoToTime(
 			AbsoluteTimeSeconds,
@@ -194,7 +194,7 @@ void UUTKillcamPlayback::CoolMomentCamStart(const float RewindDemoSeconds, const
 	UWorld* CachedSourceWorld = SourceWorld.Get();
 	if (CachedSourceWorld)
 	{
-		const float AbsoluteTimeSeconds = CachedSourceWorld->GetDemoNetDriver()->DemoCurrentTime - RewindDemoSeconds;
+		const float AbsoluteTimeSeconds = CachedSourceWorld->GetDemoNetDriver()->GetDemoCurrentTime() - RewindDemoSeconds;
 
 		KillcamGoToTime(
 			AbsoluteTimeSeconds,
@@ -446,7 +446,7 @@ void UUTKillcamPlayback::OnCoolMomentCamReady(bool bWasSuccessful, FUniqueNetIdR
 		return;
 	}
 
-	if (KillcamWorld == nullptr || KillcamWorld->DemoNetDriver == nullptr || KillcamWorld->GetGameState() == nullptr)
+	if (KillcamWorld == nullptr || KillcamWorld->GetDemoNetDriver() == nullptr || KillcamWorld->GetGameState() == nullptr)
 	{
 		// Cancel killcam
 		KillcamStop();
@@ -662,7 +662,7 @@ static void HandleInstantReplayCommand(const TArray<FString>& Args, UWorld* InWo
 			UUTGameViewportClient* UTVC = Cast<UUTGameViewportClient>(InWorld->GetGameViewport());
 			if (LocalKillcamPlayback != nullptr && UTVC != nullptr)
 			{
-				FNetworkGUID FocusPawnGuid = InWorld->DemoNetDriver->GetGUIDForActor(UTPC->GetPawn());
+				FNetworkGUID FocusPawnGuid = InWorld->GetDemoNetDriver()->GetGUIDForActor(UTPC->GetPawn());
 				FTimerHandle Timer1;
 				FTimerHandle Timer2;
 				InWorld->GetTimerManager().SetTimer(

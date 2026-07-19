@@ -1390,7 +1390,7 @@ void UUTLocalPlayer::AttemptLogin()
 
 			// If we are in an active session, warn that this will cause you to go back to the main menu.
 			TSharedPtr<const FUniqueNetId> UserId = OnlineIdentityInterface->GetUniquePlayerId(0);
-			if (UserId.IsValid() && OnlineSessionInterface->IsPlayerInSession(GameSessionName, *UserId))
+			if (UserId.IsValid() && OnlineSessionInterface->IsPlayerInSession(NAME_GameSession, *UserId))
 			{
 				ShowMessage(NSLOCTEXT("UTLocalPlayer", "SwitchLoginsTitle", "Change Users..."), NSLOCTEXT("UTLocalPlayer", "SwitchLoginsMsg", "Switching users will cause you to return to the main menu and leave any game you are currently in.  Are you sure you wish to do this?"), UTDIALOG_BUTTON_YES + UTDIALOG_BUTTON_NO, FDialogResultDelegate::CreateUObject(this, &UUTLocalPlayer::OnSwitchUserResult),FVector2D(0.25,0.25));					
 			}
@@ -1417,7 +1417,7 @@ void UUTLocalPlayer::OnSwitchUserResult(TSharedPtr<SCompoundWidget> Widget, uint
 		// If we are in an active session, then we have to force a return to the main menu.  If we are not in an active session (ie: setting at the main menu)
 		// we can just logout/login..
 		TSharedPtr<const FUniqueNetId> UserId = OnlineIdentityInterface->GetUniquePlayerId(0);
-		if (UserId.IsValid() && OnlineSessionInterface->IsPlayerInSession(GameSessionName, *UserId))
+		if (UserId.IsValid() && OnlineSessionInterface->IsPlayerInSession(NAME_GameSession, *UserId))
 		{
 			// kill the current menu....
 			HideMenu();
@@ -3705,7 +3705,7 @@ void UUTLocalPlayer::ConnectingDialogCancel(TSharedPtr<SCompoundWidget> Dialog, 
 bool UUTLocalPlayer::IsInSession()
 { 
 	TSharedPtr<const FUniqueNetId> UserId = OnlineIdentityInterface->GetUniquePlayerId(0);
-	return (UserId.IsValid() && OnlineSessionInterface.IsValid() && OnlineSessionInterface->IsPlayerInSession(GameSessionName,*UserId));
+	return (UserId.IsValid() && OnlineSessionInterface.IsValid() && OnlineSessionInterface->IsPlayerInSession(NAME_GameSession,*UserId));
 }
 
 void UUTLocalPlayer::ShowPlayerInfo(const FString& TargetId, const FString PlayerName)
@@ -4527,7 +4527,7 @@ void UUTLocalPlayer::OnFindSessionByIdComplete(int32 LocalUserNum, bool bWasSuce
 	{
 		bAttemptingForceJoin = true;
 		bCancelJoinSession = false;
-		OnlineSessionInterface->JoinSession(0, GameSessionName, SearchResult);
+		OnlineSessionInterface->JoinSession(0, NAME_GameSession, SearchResult);
 	}
 }
 

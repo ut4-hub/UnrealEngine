@@ -4972,9 +4972,9 @@ void AUTPlayerController::ClientPlayInstantReplay_Implementation(APawn* PawnToFo
 {
 	UE_LOG(UT, Log, TEXT("ClientPlayInstantReplay %f"), TimeToRewind);
 
-	if (GetWorld()->DemoNetDriver && IsLocalController())
+	if (GetWorld()->GetDemoNetDriver() && IsLocalController())
 	{
-		FNetworkGUID FocusPawnGuid = GetWorld()->DemoNetDriver->GetGUIDForActor(PawnToFocus);
+		FNetworkGUID FocusPawnGuid = GetWorld()->GetDemoNetDriver()->GetGUIDForActor(PawnToFocus);
 		GetWorld()->GetTimerManager().SetTimer(
 			KillcamStartHandle,
 			FTimerDelegate::CreateUObject(this, &AUTPlayerController::OnKillcamStart, FocusPawnGuid, TimeToRewind),

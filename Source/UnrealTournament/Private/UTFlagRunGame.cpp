@@ -207,12 +207,12 @@ void AUTFlagRunGame::BeginGame()
 	for (FActorIterator It(GetWorld()); It; ++It)
 	{
 		AActor* TestActor = *It;
-		if (TestActor && !TestActor->IsPendingKill() && TestActor->IsA<AUTPlayerState>())
+		if (IsValid(TestActor) && TestActor->IsA<AUTPlayerState>())
 		{
-			Cast<AUTPlayerState>(TestActor)->StartTime = 0;
+			Cast<AUTPlayerState>(TestActor)->SetStartTime(0);
 			Cast<AUTPlayerState>(TestActor)->bSentLogoutAnalytics = false;
 		}
-		else if (TestActor && !TestActor->IsPendingKill() && TestActor->IsA<AUTProjectile>())
+		else if (IsValid(TestActor) && TestActor->IsA<AUTProjectile>())
 		{
 			TestActor->Destroy();
 		}
@@ -768,9 +768,9 @@ void AUTFlagRunGame::DefaultTimer()
 	if (Super::UTIsHandlingReplays())
 	{
 		UDemoNetDriver* DemoNetDriver = GetWorld()->GetDemoNetDriver();
-		if (DemoNetDriver != nullptr && DemoNetDriver->ReplayStreamer.IsValid())
+		if (DemoNetDriver != nullptr && DemoNetDriver->GetReplayStreamer().IsValid())
 		{
-			UTGameState->ReplayID = DemoNetDriver->ReplayStreamer->GetReplayID();
+			UTGameState->ReplayID = DemoNetDriver->GetReplayStreamer()->GetReplayID();
 		}
 	}
 

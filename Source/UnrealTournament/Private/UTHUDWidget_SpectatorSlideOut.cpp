@@ -238,7 +238,7 @@ void UUTHUDWidget_SpectatorSlideOut::Draw_Implementation(float DeltaTime)
 			for (int32 i = 0; i < CTFGameState->FlagBases.Num(); i++)
 			{
 				AUTCarriedObject* Flag = CTFGameState->FlagBases[i] ? CTFGameState->FlagBases[i]->MyFlag : nullptr;
-				if (Flag && !Flag->IsPendingKillPending() && !Flag->IsPendingKill() && Flag->Team && (IsOnlyASpectator() || UTGameState->OnSameTeam(UTHUDOwner->UTPlayerOwner, Flag)))
+				if (IsValid(Flag) && !Flag->IsPendingKillPending() && Flag->Team && (bOnlySpectator || UTGameState->OnSameTeam(UTHUDOwner->UTPlayerOwner, Flag))) // bOnlySpectator is the local (4.15); sweep had mangled it
 				{
 					DrawFlag("ViewFlag "+FString::FromInt(i), Flag->Team->TeamName.ToString(), Flag, DeltaTime, FlagBindXOffset, DrawOffset);
 					FlagBindXOffset += 0.37f * Size.X;
@@ -246,7 +246,7 @@ void UUTHUDWidget_SpectatorSlideOut::Draw_Implementation(float DeltaTime)
 			}
 			DrawOffset += 1.2f*CellHeight;
 		}
-		if (!IsOnlyASpectator())
+		if (!bOnlySpectator)
 		{
 			// limit what non-spectators can view
 			return;

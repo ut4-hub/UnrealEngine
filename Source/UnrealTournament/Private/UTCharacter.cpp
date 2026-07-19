@@ -5566,8 +5566,8 @@ void AUTCharacter::UpdateArmorOverlay()
 						MID->SetVectorParameterValue(NAME_TeamColor, PS->Team->TeamColor);
 					}
 					FLinearColor BaseColor = (PS->Team && (PS->Team->TeamIndex == 1)) ? FLinearColor(1.f, 1.f, 0.f, 1.f) : FLinearColor(0.75f, 0.75f, 0.1f, 1.f);
-					static FName NAME_Color(TEXT("Color"));
-					MID->SetVectorParameterValue(NAME_Color, BaseColor);
+					static FName NAME_OverlayColor(TEXT("Color")); // renamed: shadows global NAME_Color (-Wshadow)
+					MID->SetVectorParameterValue(NAME_OverlayColor, BaseColor);
 				}
 			}
 		}
@@ -5590,8 +5590,8 @@ void AUTCharacter::UpdateArmorOverlay()
 						MID->SetVectorParameterValue(NAME_TeamColor, PS->Team->TeamColor);
 					}
 					FLinearColor BaseColor = (PS->Team && (PS->Team->TeamIndex == 1)) ? FLinearColor(1.f, 1.f, 0.f, 1.f) : FLinearColor(0.75f, 0.75f, 0.1f, 1.f);
-					static FName NAME_Color(TEXT("Color"));
-					MID->SetVectorParameterValue(NAME_Color, BaseColor);
+					static FName NAME_OverlayColor(TEXT("Color")); // renamed: shadows global NAME_Color (-Wshadow)
+					MID->SetVectorParameterValue(NAME_OverlayColor, BaseColor);
 				}
 			}
 		}
@@ -6608,7 +6608,7 @@ void AUTCharacter::PostNetReceiveLocationAndRotation()
 		{
 			const FVector OldLocation = GetActorLocation();
 			const FQuat OldRotation = GetActorQuat();
-			UTUpdateSimulatedPosition( ReplicatedMovement.Location, ReplicatedMovement.Rotation, ReplicatedMovement.LinearVelocity );
+			UTUpdateSimulatedPosition( GetReplicatedMovement().Location, GetReplicatedMovement().Rotation, GetReplicatedMovement().LinearVelocity );
 
 			INetworkPredictionInterface* PredictionInterface = Cast<INetworkPredictionInterface>(GetMovementComponent());
 			if (PredictionInterface)
@@ -6619,7 +6619,7 @@ void AUTCharacter::PostNetReceiveLocationAndRotation()
 		}
 		else if (UTCharacterMovement)
 		{
-			UTCharacterMovement->SimulatedVelocity = ReplicatedMovement.LinearVelocity;
+			UTCharacterMovement->SimulatedVelocity = GetReplicatedMovement().LinearVelocity;
 		}
 	}
 }
@@ -6720,7 +6720,7 @@ bool AUTCharacter::GatherUTMovement()
 		{
 			FRigidBodyState RBState;
 			RootPrimComp->GetRigidBodyState(RBState);
-			ReplicatedMovement.FillFrom(RBState);
+			GetReplicatedMovement_Mutable().FillFrom(RBState);
 		}
 	}
 	else if (RootComponent != NULL)
@@ -6789,14 +6789,15 @@ void AUTCharacter::OnRep_UTReplicatedMovement()
 {
 	if (GetLocalRole() == ROLE_SimulatedProxy)
 	{
-		ReplicatedMovement.Location = UTReplicatedMovement.Location;
-		ReplicatedMovement.Rotation = UTReplicatedMovement.Rotation;
-		RemoteViewPitch = (uint8)(ReplicatedMovement.Rotation.Pitch * 255.f / 360.f);
-		ReplicatedMovement.Rotation.Pitch = 0.f;
-		ReplicatedMovement.LinearVelocity = UTReplicatedMovement.LinearVelocity;
-		ReplicatedMovement.AngularVelocity = FVector(0.f);
-		ReplicatedMovement.bSimulatedPhysicSleep = false;
-		ReplicatedMovement.bRepPhysics = false;
+		FRepMovement& MutableRepMovement = GetReplicatedMovement_Mutable();
+		MutableRepMovement.Location = UTReplicatedMovement.Location;
+		MutableRepMovement.Rotation = UTReplicatedMovement.Rotation;
+		RemoteViewPitch = (uint8)(MutableRepMovement.Rotation.Pitch * 255.f / 360.f);
+		MutableRepMovement.Rotation.Pitch = 0.f;
+		MutableRepMovement.LinearVelocity = UTReplicatedMovement.LinearVelocity;
+		MutableRepMovement.AngularVelocity = FVector(0.f);
+		MutableRepMovement.bSimulatedPhysicSleep = false;
+		MutableRepMovement.bRepPhysics = false; // UE5-PORT-DEFERRED(repphysics): client-side, benign (see PORT-DEBT.md)
 
 		OnRep_ReplicatedMovement();
 

@@ -2,6 +2,7 @@
 
 #include "UTProjectile.h"
 #include "UnrealTournament.h"
+#include "UObject/WeakFieldPtr.h" // TWeakFieldPtr used by DOREPLIFETIME_DIFFNAMES
 #include "UTProjectileMovementComponent.h"
 #include "Net/UnrealNetwork.h"
 #include "Engine/ActorChannel.h"
@@ -757,9 +758,9 @@ void AUTProjectile::OnBounce(const struct FHitResult& ImpactResult, const FVecto
 	if (!bCanHitInstigator)
 	{
 		bCanHitInstigator = true;
-		if (Instigator != NULL && IsOverlappingActor(Instigator))
+		if (GetInstigator() != NULL && IsOverlappingActor(GetInstigator()))
 		{
-			ProcessHit(Instigator, Cast<UPrimitiveComponent>(Instigator->GetRootComponent()), GetActorLocation(), ImpactVelocity.GetSafeNormal());
+			ProcessHit(GetInstigator(), Cast<UPrimitiveComponent>(GetInstigator()->GetRootComponent()), GetActorLocation(), ImpactVelocity.GetSafeNormal());
 		}
 	}
 }
@@ -811,7 +812,7 @@ void AUTProjectile::ProcessHit_Implementation(AActor* OtherActor, UPrimitiveComp
 	UE_LOG(UT, Verbose, TEXT("%s::ProcessHit fake %d has master %d has fake %d OtherActor:%s"), *GetName(), bFakeClientProjectile, (MasterProjectile != NULL), (MyFakeProjectile != NULL), OtherActor ? *OtherActor->GetName() : TEXT("NULL"));
 
 	// note: on clients we assume spawn time impact is invalid since in such a case the projectile would generally have not survived to be replicated at all
-	if (OtherActor != this && (OtherActor != Instigator || Instigator == NULL || bCanHitInstigator) && OtherComp != NULL && !bExploded && (GetLocalRole() == ROLE_Authority || bHasSpawnedFully))
+	if (OtherActor != this && (OtherActor != GetInstigator() || GetInstigator() == NULL || bCanHitInstigator) && OtherComp != NULL && !bExploded && (GetLocalRole() == ROLE_Authority || bHasSpawnedFully))
 	{
 		if (ShouldIgnoreHit(OtherActor, OtherComp))
 		{
@@ -823,7 +824,7 @@ void AUTProjectile::ProcessHit_Implementation(AActor* OtherActor, UPrimitiveComp
 		else
 		{
 			AUTGameState* GS = GetWorld()->GetGameState<AUTGameState>();
-			if (!bCanHitTeammates && GS != nullptr && !GS->bTeamProjHits && Cast<AUTCharacter>(OtherActor) != nullptr && Instigator != OtherActor && GS->OnSameTeam(OtherActor, this))
+			if (!bCanHitTeammates && GS != nullptr && !GS->bTeamProjHits && Cast<AUTCharacter>(OtherActor) != nullptr && GetInstigator() != OtherActor && GS->OnSameTeam(OtherActor, this))
 			{
 				// ignore team hits
 				return;

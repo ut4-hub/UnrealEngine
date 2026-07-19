@@ -101,7 +101,7 @@ void AUTGameSession::ValidatePlayer(const FString& Address, const FUniqueNetIdRe
 		{
 			for (int32 i=0; i < UTGameMode->InactivePlayerArray.Num(); i++)
 			{
-				if (UTGameMode->InactivePlayerArray[i] != nullptr && UTGameMode->InactivePlayerArray[i]->GetUniqueId() == GetUniqueId())
+				if (UTGameMode->InactivePlayerArray[i] != nullptr && UniqueId.IsValid() && UTGameMode->InactivePlayerArray[i]->GetUniqueId() == *UniqueId)
 				{
 					bPlayerWasInMatchAlready = true;
 					break;

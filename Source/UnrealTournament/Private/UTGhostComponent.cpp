@@ -118,7 +118,7 @@ void UUTGhostComponent::GhostStartPlaying()
 
 		//Simulate this char
 		OldRole = UTOwner->GetLocalRole();
-		UTOwner->Role = ROLE_SimulatedProxy;
+		UTOwner->SetRole(ROLE_SimulatedProxy); // AActor::SetRole, Actor.h:4596
 
 		PrimaryComponentTick.SetTickFunctionEnable(true);
 	}
@@ -129,7 +129,7 @@ void UUTGhostComponent::GhostStopPlaying()
 	if (bGhostPlaying)
 	{
 		bGhostPlaying = false;
-		UTOwner->Role = OldRole;
+		UTOwner->SetRole(OldRole);
 
 		OnGhostPlayFinished.Broadcast();
 		PrimaryComponentTick.SetTickFunctionEnable(false);

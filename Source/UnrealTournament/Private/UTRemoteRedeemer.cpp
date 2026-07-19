@@ -244,7 +244,7 @@ void AUTRemoteRedeemer::BlowUp(FVector HitNormal)
 		UDemoNetDriver* DemoDriver = GetWorld()->GetDemoNetDriver();
 		if (DemoDriver)
 		{
-			AUTDemoRecSpectator* DemoRecSpec = Cast<AUTDemoRecSpectator>(DemoDriver->SpectatorController);
+			AUTDemoRecSpectator* DemoRecSpec = Cast<AUTDemoRecSpectator>(DemoDriver->GetSpectatorController());
 			if (DemoRecSpec && (GetWorld()->GetTimeSeconds() - DemoRecSpec->LastKillcamSeekTime) < 2.0f)
 			{
 				bExploded = true;
@@ -330,7 +330,7 @@ void AUTRemoteRedeemer::OnShotDown()
 		UDemoNetDriver* DemoDriver = GetWorld()->GetDemoNetDriver();
 		if (DemoDriver)
 		{
-			AUTDemoRecSpectator* DemoRecSpec = Cast<AUTDemoRecSpectator>(DemoDriver->SpectatorController);
+			AUTDemoRecSpectator* DemoRecSpec = Cast<AUTDemoRecSpectator>(DemoDriver->GetSpectatorController());
 			if (DemoRecSpec && (GetWorld()->GetTimeSeconds() - DemoRecSpec->LastKillcamSeekTime) < 2.0f)
 			{
 				bExploded = true;

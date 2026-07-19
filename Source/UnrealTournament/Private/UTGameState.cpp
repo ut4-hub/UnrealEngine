@@ -1498,7 +1498,7 @@ void AUTGameState::CompactSpectatingIDs()
 		{
 			if (PlayerArrayCopy[i]->SpectatingID != uint8(i + 1))
 			{
-				AUTPlayerState* MovedPS = PlayerArrayCopy.Pop(false);
+				AUTPlayerState* MovedPS = PlayerArrayCopy.Pop(EAllowShrinking::No);
 				MovedPS->SpectatingID = uint8(i + 1);
 				PlayerArrayCopy.Insert(MovedPS, i);
 			}
@@ -1529,7 +1529,7 @@ void AUTGameState::CompactSpectatingIDs()
 			{
 				if (PlayerArrayCopy[i]->SpectatingIDTeam != uint8(i + 1))
 				{
-					AUTPlayerState* MovedPS = PlayerArrayCopy.Pop(false);
+					AUTPlayerState* MovedPS = PlayerArrayCopy.Pop(EAllowShrinking::No);
 					MovedPS->SpectatingIDTeam = uint8(i + 1);
 					PlayerArrayCopy.Insert(MovedPS, i);
 				}

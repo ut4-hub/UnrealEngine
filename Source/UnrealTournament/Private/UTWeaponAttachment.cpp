@@ -92,7 +92,7 @@ void AUTWeaponAttachment::AttachToOwnerNative()
 	Mesh->AttachToComponent(UTOwner->GetMesh(), FAttachmentTransformRules::KeepRelativeTransform, AttachSocket);
 	Mesh->SetRelativeLocation(AttachOffset);
 	Mesh->bRecentlyRendered = UTOwner->GetMesh()->bRecentlyRendered;
-	Mesh->LastRenderTime = UTOwner->GetMesh()->GetLastRenderTime();
+	Mesh->SetLastRenderTime(UTOwner->GetMesh()->GetLastRenderTime());
 	UpdateOverlays();
 	SetSkin(UTOwner->GetSkin());
 }
@@ -108,7 +108,7 @@ void AUTWeaponAttachment::HolsterToOwnerNative()
 	Mesh->SetRelativeLocation(HolsterOffset);
 	Mesh->SetRelativeRotation(HolsterRotation);
 	Mesh->bRecentlyRendered = UTOwner->GetMesh()->bRecentlyRendered;
-	Mesh->LastRenderTime = UTOwner->GetMesh()->GetLastRenderTime();
+	Mesh->SetLastRenderTime(UTOwner->GetMesh()->GetLastRenderTime());
 	SetSkin(UTOwner->GetSkin());
 }
 
