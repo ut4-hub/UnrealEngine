@@ -300,6 +300,10 @@ namespace DPPrivate
 	protected:
 		using TDataProviderInternal<T>::Data;
 
+		virtual FString GetReferencerName() const override
+		{
+			return TEXT("TDataProviderUObject");
+		}
 		void AddReferencedObjects( FReferenceCollector& Collector ) override 
 		{ 
 			if ( Data.Num() > 0 )

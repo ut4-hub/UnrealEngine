@@ -1224,7 +1224,7 @@ void AUTWeapon::PlayFiringEffects()
 			if (MuzzleFlash.IsValidIndex(EffectFiringMode) && MuzzleFlash[EffectFiringMode] != NULL && MuzzleFlash[EffectFiringMode]->Template != NULL)
 			{
 				// if we detect a looping particle system, then don't reactivate it
-				if (!MuzzleFlash[EffectFiringMode]->bIsActive || MuzzleFlash[EffectFiringMode]->bSuppressSpawning || !IsLoopingParticleSystem(MuzzleFlash[EffectFiringMode]->Template))
+				if (!MuzzleFlash[EffectFiringMode]->IsActive() || MuzzleFlash[EffectFiringMode]->bSuppressSpawning || !IsLoopingParticleSystem(MuzzleFlash[EffectFiringMode]->Template))
 				{
 					MuzzleFlash[EffectFiringMode]->ActivateSystem();
 				}
@@ -2360,7 +2360,7 @@ void AUTWeapon::FireCone()
 					NewHit->Location = HitLocation;
 					NewHit->Normal = (EndTrace - ClosestCapsulePoint).GetSafeNormal();
 					NewHit->ImpactNormal = NewHit->Normal;
-					NewHit->Actor = Target;
+					NewHit->HitObjectHandle = FActorInstanceHandle(Target);
 					NewHit->bBlockingHit = true;
 					NewHit->Component = Target->GetCapsuleComponent();
 					NewHit->ImpactPoint = ClosestPoint; //FIXME
@@ -3188,7 +3188,7 @@ bool AUTWeapon::CanAttack_Implementation(AActor* Target, const FVector& TargetLo
 	else
 	{
 		const FVector StartLoc = GetFireStartLoc();
-		FCollisionQueryParams Params(FName(TEXT("CanAttack")), false, Instigator);
+		FCollisionQueryParams Params(FName(TEXT("CanAttack")), false, GetInstigator());
 		Params.AddIgnoredActor(Target);
 		bVisible = !GetWorld()->LineTraceTestByChannel(StartLoc, TargetLoc, COLLISION_TRACE_WEAPON, Params);
 	}

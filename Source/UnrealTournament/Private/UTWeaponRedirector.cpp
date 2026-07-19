@@ -9,7 +9,7 @@
 
 void AUTWeaponRedirector::InitFor_Implementation(APawn* InInstigator, const FRepCollisionShape& InCollision, UPrimitiveComponent* InBase, const FTransform& InDest)
 {
-	Instigator = InInstigator;
+	SetInstigator(InInstigator);
 	PortalDest = InDest;
 	PortalDest.RemoveScaling();
 	CollisionInfo = InCollision;

@@ -5,6 +5,7 @@
 #include "UTGib.h"
 #include "UTDroppedPickupImportant.h"
 #include "NavigationOctree.h"
+#include "AI/Navigation/NavigationElement.h"
 #include "UTLiftExit.h"
 #include "UTDmgType_Crushed.h"
 #include "UTReachSpec_Lift.h"
@@ -22,7 +23,7 @@ AUTLift::AUTLift(const FObjectInitializer& ObjectInitializer)
 	NavmeshScale = 0.75f;
 	NetPriority = 2.7f;
 	bReplicates = true;
-	bCanBeDamaged = false;
+	SetCanBeDamaged(false);
 }
 
 void AUTLift::SetEncroachComponent(class UPrimitiveComponent* NewEncroachComponent)
@@ -264,7 +265,7 @@ bool AUTLift::HasBasedCharacters()
 void AUTLift::GetNavigationData(struct FNavigationRelevantData& Data) const
 {
 	UNavigationSystemV1* NavSys = FNavigationSystem::GetCurrent<UNavigationSystemV1>(GetWorld());
-	if (NavSys != NULL && NavSys->GetNavOctree() != NULL && NavSys->GetNavOctree()->ComponentExportDelegate.IsBound())
+	if (NavSys != NULL && NavSys->GetNavOctree() != NULL && NavSys->GetNavOctree()->GeometryExportDelegate.IsBound())
 	{
 		// FIXME: navmesh only supports one set of data per object, so we can only do one stop!
 		//		this is a workaround for navmesh not supporting movers anyway, so hopefully we will be able to eventually just delete this instead of fixing
@@ -284,7 +285,7 @@ void AUTLift::GetNavigationData(struct FNavigationRelevantData& Data) const
 				FVector SavedScale = EncroachComponent->GetComponentScale();
 				EncroachComponent->SetWorldScale3D(SavedScale * FVector(NavmeshScale, NavmeshScale, 0.1f));
 				EncroachComponent->SetWorldLocation(NextStop, false);
-				NavSys->GetNavOctree()->ComponentExportDelegate.Execute(EncroachComponent, Data);
+				NavSys->GetNavOctree()->GeometryExportDelegate.Execute(*FNavigationElement::CreateFromNavRelevantInterface(*EncroachComponent), Data); // 5.8 delegate shape (NavigationOctree.h:144)
 				EncroachComponent->SetWorldScale3D(SavedScale);
 				TempMove.RevertMove();
 				break; // see above

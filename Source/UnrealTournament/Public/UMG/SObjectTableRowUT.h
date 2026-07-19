@@ -34,7 +34,7 @@ public:
 
 		TSharedRef<ITypedTableView<ItemType>> OwnerWidget = OwnerTablePtr.Pin().ToSharedRef();
 		const bool bIsActive = OwnerWidget->AsWidget()->HasKeyboardFocus();
-		const ItemType* MyItem = OwnerWidget->Private_ItemFromWidget( this );
+		const auto* MyItem = OwnerWidget->Private_ItemFromWidget( this ); // 5.8 returns const TObjectPtrWrapTypeOf<ItemType>*
 
 		// True if this is the item having it's selection modified actively
 		bool bActive = ( bIsActive && OwnerWidget->Private_UsesSelectorFocus() && OwnerWidget->Private_HasSelectorFocus( *MyItem ) );
@@ -55,8 +55,20 @@ public:
 	 */
 	void SetIndexInList( int32 InIndexInList ) override
 	{
+		IndexInList = InIndexInList;
 		IUTListItem::Execute_SetIndexInList( WidgetObject, InIndexInList );
 	}
+
+	// 5.8: ITableRow::GetIndexInList is pure virtual (ITableRow.h:36)
+	virtual int32 GetIndexInList() override
+	{
+		return IndexInList;
+	}
+
+protected:
+	/** mirrors STableRow::IndexInList for the pure-virtual GetIndexInList */
+	int32 IndexInList = INDEX_NONE;
+public:
 
 	/** @return true if the corresponding item is expanded; false otherwise*/
 	bool IsItemExpanded() const override
@@ -109,7 +121,7 @@ public:
 		TSharedPtr<ITypedTableView<ItemType>> OwnerWidget = OwnerTablePtr.Pin();
 		if (OwnerWidget.IsValid())
 		{
-			const ItemType* MyItem = OwnerWidget->Private_ItemFromWidget( this );
+			const auto* MyItem = OwnerWidget->Private_ItemFromWidget( this ); // 5.8 returns const TObjectPtrWrapTypeOf<ItemType>*
 			return MyItem && OwnerWidget->Private_IsItemSelected( *MyItem );
 		}
 		return false;
@@ -133,7 +145,7 @@ public:
 			TSharedRef<ITypedTableView<ItemType>> OwnerWidget = OwnerTablePtr.Pin().ToSharedRef();
 
 			// Only one item can be double-clicked
-			const ItemType* MyItem = OwnerWidget->Private_ItemFromWidget( this );
+			const auto* MyItem = OwnerWidget->Private_ItemFromWidget( this ); // 5.8 returns const TObjectPtrWrapTypeOf<ItemType>*
 
 			// If we're configured to route double-click messages to the owner of the table, then
 			// do that here.  Otherwise, we'll toggle expansion.
@@ -162,7 +174,7 @@ public:
 			{
 				case ESelectionMode::Single:
 				{
-					const ItemType* MyItem = OwnerWidget->Private_ItemFromWidget( this );
+					const auto* MyItem = OwnerWidget->Private_ItemFromWidget( this ); // 5.8 returns const TObjectPtrWrapTypeOf<ItemType>*
 					const bool bIsSelected = OwnerWidget->Private_IsItemSelected( *MyItem );
 
 					// Select the item under the cursor
@@ -183,7 +195,7 @@ public:
 
 				case ESelectionMode::SingleToggle:
 				{
-					const ItemType* MyItem = OwnerWidget->Private_ItemFromWidget( this );
+					const auto* MyItem = OwnerWidget->Private_ItemFromWidget( this ); // 5.8 returns const TObjectPtrWrapTypeOf<ItemType>*
 					const bool bIsSelected = OwnerWidget->Private_IsItemSelected( *MyItem );
 
 					if ( !bIsSelected )
@@ -202,7 +214,7 @@ public:
 
 				case ESelectionMode::Multi:
 				{
-					const ItemType* MyItem = OwnerWidget->Private_ItemFromWidget( this );
+					const auto* MyItem = OwnerWidget->Private_ItemFromWidget( this ); // 5.8 returns const TObjectPtrWrapTypeOf<ItemType>*
 					const bool bIsSelected = OwnerWidget->Private_IsItemSelected( *MyItem );
 
 					check( MyItem != nullptr );
@@ -269,7 +281,7 @@ public:
 						{
 							if ( !ChangedSelectionOnMouseDown )
 							{
-								const ItemType* MyItem = OwnerWidget->Private_ItemFromWidget( this );
+								const auto* MyItem = OwnerWidget->Private_ItemFromWidget( this ); // 5.8 returns const TObjectPtrWrapTypeOf<ItemType>*
 
 								OwnerWidget->Private_ClearSelection();
 								OwnerWidget->Private_SignalSelectionChanged( ESelectInfo::OnMouseClick );
@@ -283,7 +295,7 @@ public:
 						{
 							if ( !ChangedSelectionOnMouseDown && !MouseEvent.IsControlDown() && !MouseEvent.IsShiftDown() )
 							{
-								const ItemType* MyItem = OwnerWidget->Private_ItemFromWidget( this );
+								const auto* MyItem = OwnerWidget->Private_ItemFromWidget( this ); // 5.8 returns const TObjectPtrWrapTypeOf<ItemType>*
 								check( MyItem != nullptr );
 
 								const bool bIsSelected = OwnerWidget->Private_IsItemSelected( *MyItem );
@@ -310,7 +322,7 @@ public:
 					}
 				}
 
-				const ItemType* MyItem = OwnerWidget->Private_ItemFromWidget( this );
+				const auto* MyItem = OwnerWidget->Private_ItemFromWidget( this ); // 5.8 returns const TObjectPtrWrapTypeOf<ItemType>*
 				if ( MyItem && OwnerWidget->Private_OnItemClicked( *MyItem ) )
 				{
 					Reply = FReply::Handled().ReleaseMouseCapture();
@@ -336,7 +348,7 @@ public:
 				case ESelectionMode::Multi:
 				{
 					// Only one item can be selected at a time
-					const ItemType* MyItem = OwnerWidget->Private_ItemFromWidget( this );
+					const auto* MyItem = OwnerWidget->Private_ItemFromWidget( this ); // 5.8 returns const TObjectPtrWrapTypeOf<ItemType>*
 					const bool bIsSelected = OwnerWidget->Private_IsItemSelected( *MyItem );
 
 					// Select the item under the cursor

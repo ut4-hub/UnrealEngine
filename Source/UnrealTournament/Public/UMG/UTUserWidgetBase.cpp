@@ -19,7 +19,7 @@ UUTUserWidgetBase::UUTUserWidgetBase(const FObjectInitializer& ObjectInitializer
 	, BasicTooltipWidget(nullptr)
 {
 	// The vast majority of UT widgets should not be focusable and this solves a bunch of issues
-	bSupportsKeyboardFocus_DEPRECATED = false;
+	SetIsFocusable(false); // bSupportsKeyboardFocus_DEPRECATED removed (UserWidget.h:1104)
 	bIsFocusable = false;
 
 	Visibility = ESlateVisibility::SelfHitTestInvisible;

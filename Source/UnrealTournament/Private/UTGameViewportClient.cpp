@@ -128,9 +128,9 @@ void UUTGameViewportClient::PeekTravelFailureMessages(UWorld* InWorld, enum ETra
 					FString Path = FPaths::Combine(*FPaths::ProjectSavedDir(), TEXT("Paks"), TEXT("DownloadedPaks"), *BaseFilename) + TEXT(".pak");
 					if (UTEngine->DownloadedContentChecksums[BaseFilename] == Checksum)
 					{
-						if (FCoreDelegates::OnMountPak.IsBound())
+						if (FCoreDelegates::MountPak.IsBound()) // renamed + resigned in 5.x (CoreDelegates.h:121)
 						{
-							FCoreDelegates::OnMountPak.Execute(Path, 0, nullptr);
+							FCoreDelegates::MountPak.Execute(Path, 0);
 							UTEngine->MountedDownloadedContentChecksums.Add(BaseFilename, Checksum);
 							bAlreadyDownloaded = true;
 						}
@@ -199,9 +199,9 @@ void UUTGameViewportClient::PeekTravelFailureMessages(UWorld* InWorld, enum ETra
 					{
 						FString Path = FPaths::Combine(*FPaths::ProjectSavedDir(), TEXT("Paks"), TEXT("DownloadedPaks"), *It.Key()) + TEXT(".pak");
 
-						if (FCoreDelegates::OnMountPak.IsBound())
+						if (FCoreDelegates::MountPak.IsBound()) // renamed + resigned in 5.x (CoreDelegates.h:121)
 						{
-							FCoreDelegates::OnMountPak.Execute(Path, 0, nullptr);
+							FCoreDelegates::MountPak.Execute(Path, 0);
 							UTEngine->MountedDownloadedContentChecksums.Add(It.Key(), It.Value());
 							bNeedsToDownload = false;
 							bMountedPreviousDownload = true;
@@ -265,7 +265,7 @@ void UUTGameViewportClient::PeekTravelFailureMessages(UWorld* InWorld, enum ETra
 
 void UUTGameViewportClient::PeekNetworkFailureMessages(UWorld *InWorld, UNetDriver *NetDriver, ENetworkFailure::Type FailureType, const FString& ErrorString)
 {
-	static FName NAME_PendingNetDriver(TEXT("PendingNetDriver"));
+	static FName NAME_UTPendingNetDriver(TEXT("PendingNetDriver")); // renamed: shadows engine global (-Wshadow)
 
 	// ignore connection loss on game net driver if we have a pending one; this happens during standard blocking server travel
 	if ( NetDriver->NetDriverName == NAME_GameNetDriver && GEngine->GetWorldContextFromWorld(InWorld)->PendingNetGame != NULL &&
@@ -278,7 +278,7 @@ void UUTGameViewportClient::PeekNetworkFailureMessages(UWorld *InWorld, UNetDriv
 #if !UE_SERVER
 
 	// Don't care about net drivers that aren't the game net driver, they are probably just beacon net drivers
-	if (NetDriver->NetDriverName != NAME_PendingNetDriver && NetDriver->NetDriverName != NAME_GameNetDriver)
+	if (NetDriver->NetDriverName != NAME_UTPendingNetDriver && NetDriver->NetDriverName != NAME_GameNetDriver)
 	{
 		return;
 	}
@@ -290,7 +290,7 @@ void UUTGameViewportClient::PeekNetworkFailureMessages(UWorld *InWorld, UNetDriv
 	{
 		FirstPlayer->HandleNetworkFailureMessage(FailureType, ErrorString);
 
-		if (NetDriver->NetDriverName == NAME_PendingNetDriver)
+		if (NetDriver->NetDriverName == NAME_UTPendingNetDriver)
 		{
 			FirstPlayer->CloseConnectingDialog();
 		}
@@ -510,7 +510,7 @@ void UUTGameViewportClient::Draw(FViewport* InViewport, FCanvas* SceneCanvas)
 					for (USceneComponent* Attachment : Children)
 					{
 						// any additional weapon meshes are assumed to be projected in the shader if desired
-						if (!Attachment->IsPendingKill() && !WeaponMeshes.Contains(Attachment) && !SavedTransforms.ContainsByPredicate([Attachment](const FSavedTransform& TestItem) { return TestItem.Component == Attachment; }))
+						if (IsValid(Attachment) && !WeaponMeshes.Contains(Attachment) && !SavedTransforms.ContainsByPredicate([Attachment](const FSavedTransform& TestItem) { return TestItem.Component == Attachment; }))
 						{
 							FVector AdjustedLoc = PaniniProjectLocation(SceneView, Attachment->GetComponentLocation(), UTC->GetWeapon()->GetMesh()->GetMaterial(0));
 
@@ -521,7 +521,7 @@ void UUTGameViewportClient::Draw(FViewport* InViewport, FCanvas* SceneCanvas)
 							{
 								Attachment->GetOwner()->Tick(0.0f);
 							}
-							if (!Attachment->IsPendingKill())
+							if (IsValid(Attachment))
 							{
 								Attachment->DoDeferredRenderUpdates_Concurrent();
 							}
@@ -811,7 +811,7 @@ void UUTGameViewportClient::UpdateRedirects(float DeltaTime)
 				PendingDownloads[0].Status = ERedirectStatus::InProgress;
 				PendingDownloads[0].HttpRequest->SetURL(PendingDownloads[0].FileURL);
 				PendingDownloads[0].HttpRequest->OnProcessRequestComplete().BindUObject(this, &UUTGameViewportClient::HttpRequestComplete);
-				PendingDownloads[0].HttpRequest->OnRequestProgress().BindUObject(this, &UUTGameViewportClient::HttpRequestProgress);
+				PendingDownloads[0].HttpRequest->OnRequestProgress64().BindUObject(this, &UUTGameViewportClient::HttpRequestProgress); // IHttpRequest.h:366
 
 				if ( PendingDownloads[0].FileURL.Contains(TEXT("epicgames")) ) 				
 				{
@@ -917,9 +917,9 @@ bool UUTGameViewportClient::CheckIfRedirectExists(const FPackageRedirectReferenc
 			if (UTEngine->DownloadedContentChecksums[Redirect.PackageName] == Redirect.PackageChecksum)
 			{
 				// Mount the pak
-				if (FCoreDelegates::OnMountPak.IsBound())
+				if (FCoreDelegates::MountPak.IsBound()) // renamed + resigned in 5.x (CoreDelegates.h:121)
 				{
-					FCoreDelegates::OnMountPak.Execute(Path, 0, nullptr);
+					FCoreDelegates::MountPak.Execute(Path, 0);
 					UTEngine->MountedDownloadedContentChecksums.Add(Redirect.PackageName, Redirect.PackageChecksum);
 				}
 
@@ -1018,7 +1018,7 @@ void UUTGameViewportClient::CancelAllRedirectDownloads()
 	PendingDownloads.Empty();
 }
 
-void UUTGameViewportClient::HttpRequestProgress(FHttpRequestPtr HttpRequest, int32 NumBytesSent, int32 NumBytesRecv)
+void UUTGameViewportClient::HttpRequestProgress(FHttpRequestPtr HttpRequest, uint64 NumBytesSent, uint64 NumBytesRecv)
 {
 	UUTLocalPlayer* FirstPlayer = Cast<UUTLocalPlayer>(GEngine->GetLocalPlayerFromControllerId(this, 0));	
 	if (FirstPlayer && PendingDownloads.Num() > 0)
@@ -1067,9 +1067,9 @@ void UUTGameViewportClient::HttpRequestComplete(FHttpRequestPtr HttpRequest, FHt
 						FString BaseFilename = FPaths::GetBaseFilename(FileURL);
 						UTEngine->DownloadedContentChecksums.Add(BaseFilename, ActualMD5);
 
-						if (FCoreDelegates::OnMountPak.IsBound())
+						if (FCoreDelegates::MountPak.IsBound()) // renamed + resigned in 5.x (CoreDelegates.h:121)
 						{
-							FCoreDelegates::OnMountPak.Execute(FullFilePath, 0, nullptr);
+							FCoreDelegates::MountPak.Execute(FullFilePath, 0);
 							UTEngine->MountedDownloadedContentChecksums.Add(BaseFilename, ActualMD5);
 							UTEngine->AddAssetRegistry(BaseFilename);
 						}

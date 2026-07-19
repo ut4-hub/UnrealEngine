@@ -120,6 +120,8 @@ class UNREALTOURNAMENT_API UUTButtonInternal : public UButton
 
 public:
 	void SetInteractionEnabled(bool bInIsInteractionEnabled);
+	// public wrapper: UButton::InitIsFocusable is protected (Button.h:206)
+	void InitFocusable(bool bInFocusable) { InitIsFocusable(bInFocusable); }
 	bool IsHovered() const;
 	bool IsPressed() const;
 

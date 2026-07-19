@@ -5,6 +5,7 @@
 #include "UTOnlineGameSettingsBase.h"
 #include "Online/UTPartyBeaconState.h"
 #include "QosInterface.h"
+#include "Online/OnlineSessionNames.h" // SETTING_* macros moved here in 5.x
 
 FUTOnlineSessionSettings::FUTOnlineSessionSettings(bool bIsLAN, bool bIsPresence, int32 MaxNumPlayers)
 {

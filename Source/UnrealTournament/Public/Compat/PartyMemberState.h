@@ -30,6 +30,7 @@ public:
 
 	// Member unique id
 	FUniqueNetIdRepl UniqueId;
+	const FUniqueNetIdRepl& GetUniqueId() const { return UniqueId; }
 
 	virtual void ComparePartyMemberData(const FPartyMemberRepState& OldPartyMemberState) {}
 	virtual void Reset() {}

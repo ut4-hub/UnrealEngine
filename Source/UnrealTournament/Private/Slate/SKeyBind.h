@@ -133,7 +133,7 @@ protected:
 	FReply ClearClicked()
 	{
 		Key = FKey();
-		KeyText->SetText(FString());
+		KeyText->SetText(FText::GetEmpty());
 		bWaitingForKey = false;
 		FSlateApplication::Get().GetPlatformApplication().Get()->Cursor->Lock(nullptr);
 		FSlateApplication::Get().ClearKeyboardFocus(EFocusCause::SetDirectly);

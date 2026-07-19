@@ -9,6 +9,7 @@
 #include "UTGameInstance.h"
 #include "Online/UTPlaylistManager.h"
 #include "UTGameEngine.h"
+#include "Online/OnlineSessionNames.h" // SETTING_* macros moved here in 5.x
 
 static const float IdleServerTimeout = 30.0f * 60.0f;
 

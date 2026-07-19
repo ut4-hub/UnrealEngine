@@ -319,7 +319,7 @@ void UUTBaseButton::InitializeUTWidget()
 {
 	UUTButtonInternal* RootButtonRaw = WidgetTree->ConstructWidget<UUTButtonInternal>(UUTButtonInternal::StaticClass(), FName(TEXT("InternalRootButton")));
 	RootButtonRaw->ClickMethod = ClickMethod;
-	RootButtonRaw->InitIsFocusable(IsFocusable()); // bSupportsKeyboardFocus_DEPRECATED removed; UUserWidget::IsFocusable (UserWidget.h:1102), UButton::InitIsFocusable (Button.h:206)
+	RootButtonRaw->InitFocusable(IsFocusable()); // bSupportsKeyboardFocus_DEPRECATED removed; UUserWidget::IsFocusable (UserWidget.h:1102), UButton::InitIsFocusable (Button.h:206)
 	RootButtonRaw->SetInteractionEnabled(bInteractionEnabled);
 	RootButton = RootButtonRaw;
 
