@@ -317,7 +317,7 @@ void AUTProj_BioShot::MergeWithGlob(AUTProj_BioShot* OtherBio)
 
 void AUTProj_BioShot::Track(AUTCharacter* NewTrackedPawn)
 {
-	if (IsPendingKillPending() || !bCanTrack || !NewTrackedPawn || NewTrackedPawn->IsPendingKillPending() || ((NewTrackedPawn->GetActorLocation() - GetActorLocation()).SizeSquared() > FMath::Square(TrackingRange)) || (NewTrackedPawn == Instigator) || !ProjectileMovement)
+	if (IsPendingKillPending() || !bCanTrack || !NewTrackedPawn || NewTrackedPawn->IsPendingKillPending() || ((NewTrackedPawn->GetActorLocation() - GetActorLocation()).SizeSquared() > FMath::Square(TrackingRange)) || (NewTrackedPawn == GetInstigator()) || !ProjectileMovement)
 	{
 		return;
 	}
@@ -439,9 +439,9 @@ void AUTProj_BioShot::ProcessHit_Implementation(AActor* OtherActor, UPrimitiveCo
 	else if (Cast<APawn>(OtherActor) != NULL || Cast<AUTProjectile>(OtherActor) != NULL || (OtherActor && OtherActor->bCanBeDamaged))
 	{
 		AUTCharacter* TargetCharacter = Cast<AUTCharacter>(OtherActor);
-		if (TargetCharacter && ((TargetCharacter != Instigator) || bCanHitInstigator))
+		if (TargetCharacter && ((TargetCharacter != GetInstigator()) || bCanHitInstigator))
 		{
-			if (!bFakeClientProjectile && (Role == ROLE_Authority) && (TargetCharacter != Instigator))
+			if (!bFakeClientProjectile && (Role == ROLE_Authority) && (TargetCharacter != GetInstigator()))
 			{
 				// tell nearby bio that is on ground @TODO FIXMESTEVE OPTIMIZE
 				for (TActorIterator<AUTProj_BioShot> It(GetWorld()); It; ++It)
@@ -527,7 +527,7 @@ void AUTProj_BioShot::DamageImpactedActor_Implementation(AActor* OtherActor, UPr
 			{
 				SnotRanking = (SnotSkill > 6.f) ? 5 : 1;
 			}
-			PC->SendPersonalMessage(AirSnotRewardClass, SnotRanking, PS, HitCharacter->PlayerState);
+			PC->SendPersonalMessage(AirSnotRewardClass, SnotRanking, PS, HitCharacter->GetPlayerState<APlayerState>());
 		}
 	}
 }
@@ -595,8 +595,8 @@ void AUTProj_BioShot::SetGlobStrength(float NewStrength)
 		if (Role == ROLE_Authority)
 		{
 			FActorSpawnParameters Params;
-			Params.Instigator = Instigator;
-			Params.Owner = Instigator;
+			Params.Instigator = GetInstigator();
+			Params.Owner = GetInstigator();
 
 			//Adjust a bit so globlings don't spawn in the floor
 			FVector FloorOffset = GetActorLocation() + (SurfaceNormal * 10.0f);

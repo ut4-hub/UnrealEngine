@@ -598,9 +598,9 @@ void UUTCheatManager::ViewBot()
 		{
 			int32 CurrentIndex = -1;
 			APawn* PTarget = Cast<APawn>(GetOuterAUTPlayerController()->GetViewTarget());
-			if (PTarget != nullptr && PTarget->PlayerState != nullptr)
+			if (PTarget != nullptr && PTarget->GetPlayerState<APlayerState>() != nullptr)
 			{
-				CurrentIndex = GS->PlayerArray.Find(PTarget->PlayerState);
+				CurrentIndex = GS->PlayerArray.Find(PTarget->GetPlayerState<APlayerState>());
 			}
 			int32 Start = CurrentIndex;
 			bool bFoundBot = false;

@@ -135,7 +135,7 @@ void AUTInventory::GivenTo(AUTCharacter* NewOwner, bool bAutoActivate)
 	UTOwner = NewOwner;
 	PrimaryActorTick.AddPrerequisite(UTOwner, UTOwner->PrimaryActorTick);
 	eventGivenTo(NewOwner, bAutoActivate);
-	ClientGivenTo(Instigator, bAutoActivate);
+	ClientGivenTo(GetInstigator(), bAutoActivate);
 }
 
 void AUTInventory::Removed()
@@ -157,7 +157,7 @@ void AUTInventory::Removed()
 
 void AUTInventory::CheckPendingClientGivenTo()
 {
-	if (bPendingClientGivenTo && Instigator != NULL)
+	if (bPendingClientGivenTo && GetInstigator() != NULL)
 	{
 		bPendingClientGivenTo = false;
 		ClientGivenTo_Implementation(nullptr, bPendingAutoActivate);
@@ -167,9 +167,9 @@ void AUTInventory::OnRep_Instigator()
 {
 	Super::OnRep_Instigator();
 	// this is for inventory replicated to non-owner
-	if (!bPendingClientGivenTo && (GetUTOwner() == NULL || Instigator != NULL))
+	if (!bPendingClientGivenTo && (GetUTOwner() == NULL || GetInstigator() != NULL))
 	{
-		UTOwner = Cast<AUTCharacter>(Instigator);
+		UTOwner = Cast<AUTCharacter>(GetInstigator());
 	}
 	CheckPendingClientGivenTo();
 }
@@ -182,7 +182,7 @@ void AUTInventory::ClientGivenTo_Implementation(APawn* NewInstigator, bool bAuto
 	}
 	FlashTimer = InitialFlashTime;
 
-	if (Instigator == NULL || !Cast<AUTCharacter>(Instigator)->IsInInventory(this))
+	if (Instigator == NULL || !Cast<AUTCharacter>(GetInstigator())->IsInInventory(this))
 	{
 		bPendingClientGivenTo = true;
 		bPendingAutoActivate = bAutoActivate;
@@ -199,9 +199,9 @@ void AUTInventory::ClientGivenTo_Implementation(APawn* NewInstigator, bool bAuto
 
 void AUTInventory::ClientGivenTo_Internal(bool bAutoActivate)
 {
-	checkSlow(Instigator != NULL);
-	SetOwner(Instigator);
-	UTOwner = Cast<AUTCharacter>(Instigator);
+	checkSlow(GetInstigator() != NULL);
+	SetOwner(GetInstigator());
+	UTOwner = Cast<AUTCharacter>(GetInstigator());
 	checkSlow(UTOwner != NULL);
 	PrimaryActorTick.AddPrerequisite(UTOwner, UTOwner->PrimaryActorTick);
 }
@@ -235,7 +235,7 @@ void AUTInventory::DropFrom(const FVector& StartLocation, const FVector& TossVel
 {
 	if (Role == ROLE_Authority)
 	{
-		AUTCharacter* FormerInstigator = Cast<AUTCharacter>(Instigator);
+		AUTCharacter* FormerInstigator = Cast<AUTCharacter>(GetInstigator());
 
 		if (UTOwner != NULL)
 		{

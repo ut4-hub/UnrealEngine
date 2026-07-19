@@ -163,7 +163,7 @@ void UUTKillcamPlayback::PlayKillcamReplay(const FString& ReplayUniqueName)
 	UWorld* CachedSourceWorld = SourceWorld.Get();
 	if (CachedSourceWorld)
 	{
-		UUTDemoNetDriver* UTDemoNetDriver = Cast<UUTDemoNetDriver>(CachedSourceWorld->DemoNetDriver);
+		UUTDemoNetDriver* UTDemoNetDriver = Cast<UUTDemoNetDriver>(CachedSourceWorld->GetDemoNetDriver());
 		if (UTDemoNetDriver)
 		{
 			UTDemoNetDriver->bIsLocalReplay = true;
@@ -178,7 +178,7 @@ void UUTKillcamPlayback::KillcamStart(const float RewindDemoSeconds, const FNetw
 	UWorld* CachedSourceWorld = SourceWorld.Get();
 	if (CachedSourceWorld)
 	{
-		const float AbsoluteTimeSeconds = CachedSourceWorld->DemoNetDriver->DemoCurrentTime - RewindDemoSeconds;
+		const float AbsoluteTimeSeconds = CachedSourceWorld->GetDemoNetDriver()->DemoCurrentTime - RewindDemoSeconds;
 
 		KillcamGoToTime(
 			AbsoluteTimeSeconds,
@@ -194,7 +194,7 @@ void UUTKillcamPlayback::CoolMomentCamStart(const float RewindDemoSeconds, const
 	UWorld* CachedSourceWorld = SourceWorld.Get();
 	if (CachedSourceWorld)
 	{
-		const float AbsoluteTimeSeconds = CachedSourceWorld->DemoNetDriver->DemoCurrentTime - RewindDemoSeconds;
+		const float AbsoluteTimeSeconds = CachedSourceWorld->GetDemoNetDriver()->DemoCurrentTime - RewindDemoSeconds;
 
 		KillcamGoToTime(
 			AbsoluteTimeSeconds,
@@ -206,7 +206,7 @@ void UUTKillcamPlayback::CoolMomentCamStart(const float RewindDemoSeconds, const
 void UUTKillcamPlayback::KillcamGoToTime(const float TimeInSeconds, const FNetworkGUID FocusActor, const FOnGotoTimeDelegate& InOnGotoTimeDelegate)
 {
 	UE_LOG(LogUTKillcam, Log, TEXT("UUTKillcamPlayback::KillcamGoToTime: %f"), TimeInSeconds);
-	if (KillcamWorld != nullptr && KillcamWorld->DemoNetDriver != nullptr && SourceWorld != nullptr && SourceWorld->DemoNetDriver != nullptr)
+	if (KillcamWorld != nullptr && KillcamWorld->GetDemoNetDriver() != nullptr && SourceWorld != nullptr && SourceWorld->GetDemoNetDriver() != nullptr)
 	{
 		CachedGoToTimeSeconds = TimeInSeconds;
 		CachedFocusActorGUID = FocusActor;
@@ -220,16 +220,16 @@ void UUTKillcamPlayback::KillcamGoToTime(const float TimeInSeconds, const FNetwo
 		// available to the game when the GotoTime delegate executes. We can't rely on the DemoNetDriver
 		// to this in this case because the first time through the SpectatorController in
 		// the killcam world can be null.
-		if(SourceWorld.IsValid() && SourceWorld->DemoNetDriver != nullptr)
+		if(SourceWorld.IsValid() && SourceWorld->GetDemoNetDriver() != nullptr)
 		{
-			const APlayerController* Spectator = SourceWorld->DemoNetDriver->SpectatorController;
-			const FNetworkGUID SpectatorGUID = SourceWorld->DemoNetDriver->GetGUIDForActor(Spectator);
-			KillcamWorld->DemoNetDriver->AddNonQueuedGUIDForScrubbing(SpectatorGUID);
+			const APlayerController* Spectator = SourceWorld->GetDemoNetDriver()->SpectatorController;
+			const FNetworkGUID SpectatorGUID = SourceWorld->GetDemoNetDriver()->GetGUIDForActor(Spectator);
+			KillcamWorld->GetDemoNetDriver()->AddNonQueuedGUIDForScrubbing(SpectatorGUID);
 			
 			if (Spectator != nullptr)
 			{
-				const FNetworkGUID SpectatorPawnGUID = SourceWorld->DemoNetDriver->GetGUIDForActor(Spectator->GetPawn());
-				KillcamWorld->DemoNetDriver->AddNonQueuedGUIDForScrubbing(SpectatorPawnGUID);
+				const FNetworkGUID SpectatorPawnGUID = SourceWorld->GetDemoNetDriver()->GetGUIDForActor(Spectator->GetPawn());
+				KillcamWorld->GetDemoNetDriver()->AddNonQueuedGUIDForScrubbing(SpectatorPawnGUID);
 			}
 
 			// Don't queue bunches for always relevant actors
@@ -237,8 +237,8 @@ void UUTKillcamPlayback::KillcamGoToTime(const float TimeInSeconds, const FNetwo
 			{
 				if ( It->bAlwaysRelevant )
 				{
-					const FNetworkGUID ActorGUID = SourceWorld->DemoNetDriver->GetGUIDForActor(*It);
-					KillcamWorld->DemoNetDriver->AddNonQueuedGUIDForScrubbing(ActorGUID);
+					const FNetworkGUID ActorGUID = SourceWorld->GetDemoNetDriver()->GetGUIDForActor(*It);
+					KillcamWorld->GetDemoNetDriver()->AddNonQueuedGUIDForScrubbing(ActorGUID);
 				}
 			}
 		}

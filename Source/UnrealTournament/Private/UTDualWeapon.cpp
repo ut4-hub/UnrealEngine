@@ -151,7 +151,7 @@ void AUTDualWeapon::BringUp(float OverflowTime)
 		UAnimInstance* HandAnimInstance = UTOwner->FirstPersonMesh->GetAnimInstance();
 		if (HandAnimInstance != NULL)
 		{
-			HandAnimInstance->Montage_Play(Dual_BringUpHand, Dual_BringUpHand->SequenceLength / DualWeaponEquippingState->EquipTime);
+			HandAnimInstance->Montage_Play(Dual_BringUpHand, Dual_BringUpHand->GetPlayLength() / DualWeaponEquippingState->EquipTime);
 		}
 	}
 }
@@ -169,7 +169,7 @@ bool AUTDualWeapon::PutDown()
 				UAnimInstance* HandsAnimInstance = UTOwner->FirstPersonMesh->GetAnimInstance();
 				if (HandsAnimInstance && Dual_PutDownHand)
 				{
-					HandsAnimInstance->Montage_Play(Dual_PutDownHand, Dual_PutDownHand->SequenceLength / DualWeaponEquippingState->EquipTime);
+					HandsAnimInstance->Montage_Play(Dual_PutDownHand, Dual_PutDownHand->GetPlayLength() / DualWeaponEquippingState->EquipTime);
 				}
 			}
 
@@ -178,7 +178,7 @@ bool AUTDualWeapon::PutDown()
 				UAnimInstance* LeftAnimInstance = LeftMesh->GetAnimInstance();
 				if (LeftAnimInstance)
 				{
-					LeftAnimInstance->Montage_Play(Dual_PutDownLeftWeapon, Dual_PutDownLeftWeapon->SequenceLength / DualWeaponEquippingState->EquipTime);
+					LeftAnimInstance->Montage_Play(Dual_PutDownLeftWeapon, Dual_PutDownLeftWeapon->GetPlayLength() / DualWeaponEquippingState->EquipTime);
 				}
 			}
 
@@ -187,7 +187,7 @@ bool AUTDualWeapon::PutDown()
 				UAnimInstance* RightAnimInstance = Mesh->GetAnimInstance();
 				if (RightAnimInstance)
 				{
-					RightAnimInstance->Montage_Play(Dual_PutDownRightWeapon, Dual_PutDownRightWeapon->SequenceLength / DualWeaponEquippingState->EquipTime);
+					RightAnimInstance->Montage_Play(Dual_PutDownRightWeapon, Dual_PutDownRightWeapon->GetPlayLength() / DualWeaponEquippingState->EquipTime);
 				}
 			}
 		}
@@ -260,7 +260,7 @@ void AUTDualWeapon::AttachLeftMesh()
 				UAnimInstance* LeftWeaponAnimInstance = LeftMesh->GetAnimInstance();
 				if (LeftWeaponAnimInstance != NULL)
 				{
-					LeftWeaponAnimInstance->Montage_Play(Dual_BringUpLeftWeaponFirstAttach, Dual_BringUpLeftWeaponFirstAttach->SequenceLength / DualWeaponEquippingState->EquipTime);
+					LeftWeaponAnimInstance->Montage_Play(Dual_BringUpLeftWeaponFirstAttach, Dual_BringUpLeftWeaponFirstAttach->GetPlayLength() / DualWeaponEquippingState->EquipTime);
 				}
 			}
 
@@ -269,7 +269,7 @@ void AUTDualWeapon::AttachLeftMesh()
 				UAnimInstance* HandAnimInstance = UTOwner->FirstPersonMesh->GetAnimInstance();
 				if (HandAnimInstance != NULL)
 				{
-					HandAnimInstance->Montage_Play(Dual_BringUpLeftHandFirstAttach, Dual_BringUpLeftHandFirstAttach->SequenceLength / DualWeaponEquippingState->EquipTime);
+					HandAnimInstance->Montage_Play(Dual_BringUpLeftHandFirstAttach, Dual_BringUpLeftHandFirstAttach->GetPlayLength() / DualWeaponEquippingState->EquipTime);
 				}
 			}
 

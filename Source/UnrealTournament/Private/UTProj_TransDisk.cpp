@@ -64,7 +64,7 @@ float AUTProj_TransDisk::TakeDamage(float DamageAmount, struct FDamageEvent cons
 	if (Role == ROLE_Authority && EventInstigator != NULL && TransState != TLS_Disrupted && (DamageAmount > 0))
 	{
 		AUTGameState* GS = GetWorld()->GetGameState<AUTGameState>();
-		if (GS == NULL || !GS->OnSameTeam(EventInstigator, Instigator))
+		if (GS == NULL || !GS->OnSameTeam(EventInstigator, GetInstigator()))
 		{
 			RemainingHealth -= DamageAmount;
 			if (RemainingHealth <= 0)
@@ -143,7 +143,7 @@ void AUTProj_TransDisk::OnLanded_Implementation()
 		}
 
 		//Spawn the landing effect
-		AUTPlayerState* PS = Instigator ? Cast<AUTPlayerState>(Instigator->PlayerState) : NULL;
+		AUTPlayerState* PS = GetInstigator() ? Cast<AUTPlayerState>(GetInstigator()->GetPlayerState<APlayerState>()) : NULL;
 		int32 TeamIndex = PS && PS->Team ? PS->Team->TeamIndex : 0;
 		if (LandedEffect.Num() > TeamIndex)
 		{
@@ -274,7 +274,7 @@ void AUTProj_TransDisk::Recall()
 		LandedBeaconComponent->KillParticlesForced();
 		LandedBeaconComponent = NULL;
 	}
-	AUTCharacter* UTInstigator = Cast<AUTCharacter>(Instigator);
+	AUTCharacter* UTInstigator = Cast<AUTCharacter>(GetInstigator());
 	if (UTInstigator && MyTranslocator && UTInstigator->GetWeapon() == MyTranslocator)
 	{
 		MyTranslocator->RecallDisk();
@@ -287,7 +287,7 @@ void AUTProj_TransDisk::Recall()
 
 void AUTProj_TransDisk::ProcessHit_Implementation(AActor* OtherActor, UPrimitiveComponent* OtherComp, const FVector& HitLocation, const FVector& HitNormal)
 {
-	if (OtherActor == Instigator)
+	if (OtherActor == GetInstigator())
 	{
 		//Pick up Disk
 		if (TransState == TLS_OnGround)
@@ -357,7 +357,7 @@ void AUTProj_TransDisk::OnStop(const FHitResult& Hit)
 		DiskRot.Pitch += 90.f;
 		DiskMesh->SetRelativeRotation(DiskRot - NewRot);
 	}
-	AUTLift* Lift = Cast<AUTLift>(Hit.Actor.Get());
+	AUTLift* Lift = Cast<AUTLift>(Hit.GetActor().Get());
 	if (Lift && Lift->GetEncroachComponent())
 	{
 		AttachToComponent(Lift->GetEncroachComponent(), FAttachmentTransformRules::KeepWorldTransform);
@@ -376,7 +376,7 @@ void AUTProj_TransDisk::GetLifetimeReplicatedProps(TArray<class FLifetimePropert
 bool AUTProj_TransDisk::IsAcceptableTranslocationTo(const FVector& DesiredDest)
 {
 	FCollisionQueryParams Params(FName(TEXT("TransDiskAI")), false, this);
-	Params.AddIgnoredActor(Instigator);
+	Params.AddIgnoredActor(GetInstigator());
 	if (GetWorld()->LineTraceTestByChannel(GetActorLocation(), DesiredDest, ECC_Pawn, Params) || !GetWorld()->LineTraceTestByChannel(GetActorLocation(), GetActorLocation() - FVector(0.0f, 0.0f, 500.0f), ECC_Pawn, Params))
 	{
 		return false;
@@ -384,7 +384,7 @@ bool AUTProj_TransDisk::IsAcceptableTranslocationTo(const FVector& DesiredDest)
 	else
 	{
 		// if Instigator is moving, its velocity will be maintained, so check for ground in that direction as well
-		FVector InstigatorVel = Instigator->GetVelocity();
+		FVector InstigatorVel = GetInstigator()->GetVelocity();
 		InstigatorVel.Z = 0.0f;
 		return (InstigatorVel.IsNearlyZero() || GetWorld()->LineTraceTestByChannel(GetActorLocation(), GetActorLocation() - FVector(0.0f, 0.0f, 500.0f) + InstigatorVel * 0.25f, ECC_Pawn, Params));
 	}
@@ -392,7 +392,7 @@ bool AUTProj_TransDisk::IsAcceptableTranslocationTo(const FVector& DesiredDest)
 
 void AUTProj_TransDisk::BotTranslocate()
 {
-	AUTCharacter* UTC = Cast<AUTCharacter>(Instigator);
+	AUTCharacter* UTC = Cast<AUTCharacter>(GetInstigator());
 	AUTBot* B = Cast<AUTBot>(InstigatorController);
 	if (UTC != NULL && B != NULL && UTC->GetWeapon() == MyTranslocator && MyTranslocator->TransDisk == this)
 	{
@@ -416,7 +416,7 @@ void AUTProj_TransDisk::Tick(float DeltaTime)
 	Super::Tick(DeltaTime);
 
 	// AI interface
-	AUTCharacter* UTC = Cast<AUTCharacter>(Instigator);
+	AUTCharacter* UTC = Cast<AUTCharacter>(GetInstigator());
 	if (Role == ROLE_Authority && MyTranslocator != NULL && UTC != NULL && UTC->GetWeapon() == MyTranslocator && MyTranslocator->TransDisk == this && !MyTranslocator->IsFiring())
 	{
 		AUTBot* B = Cast<AUTBot>(InstigatorController);

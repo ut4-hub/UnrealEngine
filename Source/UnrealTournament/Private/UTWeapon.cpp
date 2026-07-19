@@ -410,7 +410,7 @@ void AUTWeapon::Removed()
 void AUTWeapon::ClientRemoved_Implementation()
 {
 	GotoState(InactiveState);
-	if (Role < ROLE_Authority) // already happened on authority in Removed()
+	if (GetLocalRole() < ROLE_Authority) // already happened on authority in Removed()
 	{
 		DetachFromOwner();
 		if (bMustBeHolstered)
@@ -462,7 +462,7 @@ void AUTWeapon::StartFire(uint8 FireModeNum)
 		return;
 	}
 	bool bClientFired = BeginFiringSequence(FireModeNum, false);
-	if (Role < ROLE_Authority)
+	if (GetLocalRole() < ROLE_Authority)
 	{
 		UUTWeaponStateFiring* CurrentFiringState = FiringState.IsValidIndex(FireModeNum) ? FiringState[FireModeNum] : nullptr;
 		if (CurrentFiringState)
@@ -727,7 +727,7 @@ bool AUTWeapon::BeginFiringSequence(uint8 FireModeNum, bool bClientFired)
 		// Flag this player as not being idle
 		if (Role == ROLE_Authority)
 		{
-			AUTPlayerState* UTPlayerState = Cast<AUTPlayerState>(UTOwner->PlayerState);
+			AUTPlayerState* UTPlayerState = Cast<AUTPlayerState>(UTOwner->GetPlayerState<APlayerState>());
 			if (UTPlayerState != nullptr)
 			{
 				UTPlayerState->NotIdle();
@@ -752,7 +752,7 @@ bool AUTWeapon::BeginFiringSequence(uint8 FireModeNum, bool bClientFired)
 void AUTWeapon::StopFire(uint8 FireModeNum)
 {
 	EndFiringSequence(FireModeNum);
-	if (Role < ROLE_Authority)
+	if (GetLocalRole() < ROLE_Authority)
 	{
 		UUTWeaponStateFiring* CurrentFiringState = FiringState.IsValidIndex(FireModeNum) ? FiringState[FireModeNum] : nullptr;
 		if (CurrentFiringState)

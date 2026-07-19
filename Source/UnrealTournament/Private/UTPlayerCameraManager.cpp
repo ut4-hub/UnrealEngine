@@ -173,7 +173,7 @@ float AUTPlayerCameraManager::RatePlayerCamera(AUTPlayerState* InPS, AUTCharacte
 
 	if (CurrentCamPS)
 	{
-		Score += (InPS->Score > CurrentCamPS->Score) ? HigherScoreBonus : -1.f * HigherScoreBonus;
+		Score += (InPS->GetScore() > CurrentCamPS->GetScore()) ? HigherScoreBonus : -1.f * HigherScoreBonus;
 	}
 
 	AUTGameState* GameState = GetWorld()->GetGameState<AUTGameState>();

@@ -60,7 +60,7 @@ void AUTWeaponRedirector::UpdateCollisionShape()
 float AUTWeaponRedirector::TakeDamage(float DamageAmount, const FDamageEvent& DamageEvent, AController* EventInstigator, AActor* DamageCauser)
 {
 	// note: we don't have any good way to prevent Instigator from getting hit again from here if it's an AoE that might also hit it directly (e.g. very short teleport)
-	if (Instigator != NULL && bRedirectDamage)
+	if (GetInstigator() != NULL && bRedirectDamage)
 	{
 		// @TODO flash main teleport effect as well client-side
 		if (DamageEffect != NULL)
@@ -76,7 +76,7 @@ float AUTWeaponRedirector::TakeDamage(float DamageAmount, const FDamageEvent& Da
 			AActor* DE = GetWorld()->SpawnActor<AUTReplicatedEmitter>(DamageEffect, SpawnLocation, SpawnRot, Params);
 		}
 			
-		return Instigator->TakeDamage(DamageAmount, DamageEvent, EventInstigator, DamageCauser);
+		return GetInstigator()->TakeDamage(DamageAmount, DamageEvent, EventInstigator, DamageCauser);
 	}
 
 	return 0.f;

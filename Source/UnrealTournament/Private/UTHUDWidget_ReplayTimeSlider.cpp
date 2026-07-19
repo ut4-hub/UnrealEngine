@@ -27,7 +27,7 @@ bool UUTHUDWidget_ReplayTimeSlider::ShouldDraw_Implementation(bool bShowScores)
 {
 	if (UTHUDOwner->UTPlayerOwner && UTHUDOwner->UTPlayerOwner->UTPlayerState && UTGameState && UTHUDOwner->UTPlayerOwner->UTPlayerState->IsOnlyASpectator())
 	{		
-		return UTHUDOwner->UTPlayerOwner->GetWorld()->DemoNetDriver != nullptr;
+		return UTHUDOwner->UTPlayerOwner->GetWorld()->GetDemoNetDriver() != nullptr;
 	}
 
 	return false;
@@ -37,7 +37,7 @@ void UUTHUDWidget_ReplayTimeSlider::Draw_Implementation(float DeltaTime)
 {
 	Super::Draw_Implementation(DeltaTime);
 
-	UDemoNetDriver* DemoDriver = UTHUDOwner->UTPlayerOwner->GetWorld()->DemoNetDriver;
+	UDemoNetDriver* DemoDriver = UTHUDOwner->UTPlayerOwner->GetWorld()->GetDemoNetDriver();
 	if (DemoDriver)
 	{
 		float CurrentTime = DemoDriver->DemoCurrentTime;
@@ -94,7 +94,7 @@ bool UUTHUDWidget_ReplayTimeSlider::SelectionClick(FVector2D InMousePosition)
 	{
 		float TimelinePercentage = (float)(MousePosition.X - CachedSliderOffset) / (float)(CachedSliderLength);
 
-		UDemoNetDriver* DemoDriver = UTHUDOwner->UTPlayerOwner->GetWorld()->DemoNetDriver;
+		UDemoNetDriver* DemoDriver = UTHUDOwner->UTPlayerOwner->GetWorld()->GetDemoNetDriver();
 		if (DemoDriver)
 		{
 			DemoDriver->GotoTimeInSeconds(TimelinePercentage * DemoDriver->DemoTotalTime);

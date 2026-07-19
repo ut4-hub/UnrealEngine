@@ -104,7 +104,7 @@ void AUTGameVolume::ActorEnteredVolume(class AActor* Other)
 	{
 		P->LastGameVolume = this;
 		AUTFlagRunGameState* GS = GetWorld()->GetGameState<AUTFlagRunGameState>();
-		if (GS != nullptr && P->PlayerState != nullptr && !GS->IsMatchIntermission() && (GS->IsMatchInProgress() || (Cast<AUTPlayerState>(P->PlayerState) && ((AUTPlayerState*)(P->PlayerState))->bIsWarmingUp)))
+		if (GS != nullptr && P->GetPlayerState<APlayerState>() != nullptr && !GS->IsMatchIntermission() && (GS->IsMatchInProgress() || (Cast<AUTPlayerState>(P->GetPlayerState<APlayerState>()) && ((AUTPlayerState*)(P->GetPlayerState<APlayerState>()))->bIsWarmingUp)))
 		{
 			if (bIsTeamSafeVolume)
 			{
@@ -116,10 +116,10 @@ void AUTGameVolume::ActorEnteredVolume(class AActor* Other)
 				else
 				{
 					P->EnteredSafeVolumeTime = GetWorld()->GetTimeSeconds();
-					if ((P->Health < 80) && Cast<AUTPlayerState>(P->PlayerState) && (GetWorld()->GetTimeSeconds() - ((AUTPlayerState*)(P->PlayerState))->LastNeedHealthTime > 20.f))
+					if ((P->Health < 80) && Cast<AUTPlayerState>(P->GetPlayerState<APlayerState>()) && (GetWorld()->GetTimeSeconds() - ((AUTPlayerState*)(P->GetPlayerState<APlayerState>()))->LastNeedHealthTime > 20.f))
 					{
-						((AUTPlayerState*)(P->PlayerState))->LastNeedHealthTime = GetWorld()->GetTimeSeconds();
-						((AUTPlayerState*)(P->PlayerState))->AnnounceStatus(StatusMessage::NeedHealth, 0, true);
+						((AUTPlayerState*)(P->GetPlayerState<APlayerState>()))->LastNeedHealthTime = GetWorld()->GetTimeSeconds();
+						((AUTPlayerState*)(P->GetPlayerState<APlayerState>()))->AnnounceStatus(StatusMessage::NeedHealth, 0, true);
 					}
 				}
 			}
@@ -172,12 +172,12 @@ void AUTGameVolume::ActorEnteredVolume(class AActor* Other)
 				// possibly announce flag carrier changed zones
 				if (bIsDefenderBase && !P->GetCarriedObject()->bWasInEnemyBase && (GetWorld()->GetTimeSeconds() - FMath::Min(GS->LastEnemyFCEnteringBaseTime, GS->LastEnteringEnemyBaseTime) > 2.f))
 				{
-					if ((GetWorld()->GetTimeSeconds() - GS->LastEnteringEnemyBaseTime > 2.f) && Cast<AUTPlayerState>(P->PlayerState))
+					if ((GetWorld()->GetTimeSeconds() - GS->LastEnteringEnemyBaseTime > 2.f) && Cast<AUTPlayerState>(P->GetPlayerState<APlayerState>()))
 					{
-						((AUTPlayerState *)(P->PlayerState))->AnnounceStatus(StatusMessage::ImGoingIn);
+						((AUTPlayerState *)(P->GetPlayerState<APlayerState>()))->AnnounceStatus(StatusMessage::ImGoingIn);
 						if (VoiceLinesSet != NAME_None)
 						{
-							GS->UpdateFCFriendlyLocation(((AUTPlayerState *)(P->PlayerState)), this);
+							GS->UpdateFCFriendlyLocation(((AUTPlayerState *)(P->GetPlayerState<APlayerState>())), this);
 						}
 						GS->LastEnteringEnemyBaseTime = GetWorld()->GetTimeSeconds();
 					}
@@ -196,9 +196,9 @@ void AUTGameVolume::ActorEnteredVolume(class AActor* Other)
 				}
 				else if ((GetWorld()->GetTimeSeconds() - FMath::Min(GS->LastFriendlyLocationReportTime, GS->LastEnemyLocationReportTime) > 1.f) || bIsWarningZone || !bHasFCEntry)
 				{
-					if ((VoiceLinesSet != NAME_None) && ((GetWorld()->GetTimeSeconds() - GS->LastFriendlyLocationReportTime > 1.f) || !bHasFCEntry) && Cast<AUTPlayerState>(P->PlayerState) && (GS->LastFriendlyLocationName != VoiceLinesSet))
+					if ((VoiceLinesSet != NAME_None) && ((GetWorld()->GetTimeSeconds() - GS->LastFriendlyLocationReportTime > 1.f) || !bHasFCEntry) && Cast<AUTPlayerState>(P->GetPlayerState<APlayerState>()) && (GS->LastFriendlyLocationName != VoiceLinesSet))
 					{
-						GS->UpdateFCFriendlyLocation(((AUTPlayerState *)(P->PlayerState)), this);
+						GS->UpdateFCFriendlyLocation(((AUTPlayerState *)(P->GetPlayerState<APlayerState>())), this);
 					}
 					if ((VoiceLinesSet != NAME_None) && P->GetCarriedObject()->bCurrentlyPinged && P->GetCarriedObject()->LastPinger && ((GetWorld()->GetTimeSeconds() - GS->LastEnemyLocationReportTime > 1.f) || !bHasFCEntry) && (GS->LastEnemyLocationName != VoiceLinesSet))
 					{
@@ -223,7 +223,7 @@ void AUTGameVolume::ActorEnteredVolume(class AActor* Other)
 				P->GetCarriedObject()->bWasInEnemyBase = bIsDefenderBase;
 				bHasFCEntry = true;
 			}
-			else if (bIsDefenderBase && Cast<AUTPlayerState>(P->PlayerState) && ((AUTPlayerState*)(P->PlayerState))->Team && (GS->bRedToCap == (((AUTPlayerState*)(P->PlayerState))->Team->TeamIndex == 0)))
+			else if (bIsDefenderBase && Cast<AUTPlayerState>(P->GetPlayerState<APlayerState>()) && ((AUTPlayerState*)(P->GetPlayerState<APlayerState>()))->Team && (GS->bRedToCap == (((AUTPlayerState*)(P->GetPlayerState<APlayerState>()))->Team->TeamIndex == 0)))
 			{
 				// warn base is under attack
 				if (GetWorld()->GetTimeSeconds() - GS->LastEnemyEnteringBaseTime > MinEnemyInBaseInterval)
@@ -238,7 +238,7 @@ void AUTGameVolume::ActorEnteredVolume(class AActor* Other)
 			}
 			else if (!bHasBeenEntered && bReportDefenseStatus && (VoiceLinesSet != NAME_None))
 			{
-				AUTPlayerState* PS = Cast<AUTPlayerState>(P->PlayerState);
+				AUTPlayerState* PS = Cast<AUTPlayerState>(P->GetPlayerState<APlayerState>());
 				AUTFlagRunGameState* FRGS = GetWorld()->GetGameState<AUTFlagRunGameState>();
 				if (PS && PS->Team && FRGS && (FRGS->bRedToCap == (PS->Team->TeamIndex == 1)))
 				{
@@ -248,7 +248,7 @@ void AUTGameVolume::ActorEnteredVolume(class AActor* Other)
 		}
 		bHasBeenEntered = true;
 	}
-	else if ((Role != ROLE_Authority) && P && bIsTeamSafeVolume && !P->bHasLeftSafeVolume && P->GetController() && (TeamLockers.Num() > 0) && TeamLockers[0])
+	else if ((GetLocalRole() != ROLE_Authority) && P && bIsTeamSafeVolume && !P->bHasLeftSafeVolume && P->GetController() && (TeamLockers.Num() > 0) && TeamLockers[0])
 	{
 		TeamLockers[0]->GiveAmmo(P);
 	}
@@ -256,7 +256,7 @@ void AUTGameVolume::ActorEnteredVolume(class AActor* Other)
 	if (!VolumeName.IsEmpty() && P)
 	{
 		//P->LastKnownLocation = this;
-		AUTPlayerState* PS = Cast<AUTPlayerState>(P->PlayerState);
+		AUTPlayerState* PS = Cast<AUTPlayerState>(P->GetPlayerState<APlayerState>());
 		if (PS != nullptr)
 		{
 			PS->LastKnownLocation = this;

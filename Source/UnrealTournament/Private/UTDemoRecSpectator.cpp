@@ -75,14 +75,14 @@ void AUTDemoRecSpectator::ViewQueuedGuid()
 		return;
 	}
 
-	AActor* ActorForGuid = GetWorld()->DemoNetDriver->GetActorForGUID(QueuedViewTargetGuid);
+	AActor* ActorForGuid = GetWorld()->GetDemoNetDriver()->GetActorForGUID(QueuedViewTargetGuid);
 	if (ActorForGuid)
 	{
 		APlayerState* PS = Cast<APlayerState>(ActorForGuid);
 		if (PS)
 		{
 			APawn* ViewedPawn = Cast<APawn>(GetViewTarget());
-			if (!ViewedPawn || (ViewedPawn->PlayerState != PS))
+			if (!ViewedPawn || (ViewedPawn->GetPlayerState<APlayerState>() != PS))
 			{
 				ViewPlayerState(PS);
 			}
@@ -137,7 +137,7 @@ void AUTDemoRecSpectator::DemoNotifyCausedHit_Implementation(APawn* InstigatorPa
 	}
 	if (GetViewTarget() == HitPawn)
 	{
-		APlayerState* InstigatedByState = (InstigatorPawn != NULL) ? InstigatorPawn->PlayerState : NULL;
+		APlayerState* InstigatedByState = (InstigatorPawn != NULL) ? InstigatorPawn->GetPlayerState<APlayerState>() : NULL;
 		FVector RelHitLocation(FVector::ZeroVector);
 		FVector ShotDir(FVector::ZeroVector);
 		if (DamageEvent.IsOfType(FPointDamageEvent::ClassID))
@@ -175,7 +175,7 @@ void AUTDemoRecSpectator::ViewPawn(APawn* PawnToView)
 {
 	if (PawnToView)
 	{
-		ViewPlayerState(PawnToView->PlayerState);
+		ViewPlayerState(PawnToView->GetPlayerState<APlayerState>());
 	}
 }
 
@@ -196,7 +196,7 @@ APlayerState* AUTDemoRecSpectator::GetNextViewablePlayer(int32 dir)
 	AGameState* GameState = GetWorld()->GetGameState<AGameState>();
 	if (PlayerCameraManager->ViewTarget.GetTargetPawn() != NULL)
 	{
-		APlayerState* TestPS = PlayerCameraManager->ViewTarget.GetTargetPawn()->PlayerState;
+		APlayerState* TestPS = PlayerCameraManager->ViewTarget.GetTargetPawn()->GetPlayerState<APlayerState>();
 		// Find index of current viewtarget's PlayerState
 		for (int32 i = 0; i < GameState->PlayerArray.Num(); i++)
 		{
@@ -263,7 +263,7 @@ void AUTDemoRecSpectator::ReceivedPlayer()
 bool AUTDemoRecSpectator::CallRemoteFunction(UFunction* Function, void* Parameters, FOutParmRec* OutParms, FFrame* Stack)
 {
 	// if we're the demo server, record into the demo
-	UNetDriver* NetDriver = GetWorld()->DemoNetDriver;
+	UNetDriver* NetDriver = GetWorld()->GetDemoNetDriver();
 	if (NetDriver != NULL && NetDriver->ServerConnection == NULL)
 	{
 		NetDriver->ProcessRemoteFunction(this, Function, Parameters, OutParms, Stack, NULL);
@@ -310,7 +310,7 @@ void AUTDemoRecSpectator::ClientGameEnded_Implementation(AActor* EndGameFocus, b
 void AUTDemoRecSpectator::BeginPlay()
 {
 	Super::BeginPlay();
-	UUTDemoNetDriver* NetDriver = Cast<UUTDemoNetDriver>(GetWorld()->DemoNetDriver);
+	UUTDemoNetDriver* NetDriver = Cast<UUTDemoNetDriver>(GetWorld()->GetDemoNetDriver());
 	if (NetDriver)
 	{
 		if (!NetDriver->bIsLocalReplay)
@@ -408,7 +408,7 @@ void AUTDemoRecSpectator::InitPlayerState()
 {
 	Super::InitPlayerState();
 	
-	UUTDemoNetDriver* NetDriver = Cast<UUTDemoNetDriver>(GetWorld()->DemoNetDriver);
+	UUTDemoNetDriver* NetDriver = Cast<UUTDemoNetDriver>(GetWorld()->GetDemoNetDriver());
 	if (NetDriver)
 	{
 		if (!NetDriver->bIsLocalReplay)

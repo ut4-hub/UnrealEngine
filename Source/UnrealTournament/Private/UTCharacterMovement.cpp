@@ -460,7 +460,7 @@ void UUTCharacterMovement::ApplyImpactVelocity(FVector JumpDir, bool bIsFullImpa
 	SetMovementMode(MOVE_Falling);
 	bNotifyApex = true;
 	NeedsClientAdjustment();
-	AUTPlayerState* PS = CharacterOwner ? Cast<AUTPlayerState>(CharacterOwner->PlayerState) : NULL;
+	AUTPlayerState* PS = CharacterOwner ? Cast<AUTPlayerState>(CharacterOwner->GetPlayerState<APlayerState>()) : NULL;
 	if (PS)
 	{
 		PS->ModifyStatsValue(NAME_NumImpactJumps, 1);
@@ -826,7 +826,7 @@ bool UUTCharacterMovement::CanWallDodge(const FVector &DodgeDir, const FVector &
 	static const FName DodgeTag = FName(TEXT("Dodge"));
 	FCollisionQueryParams QueryParams(DodgeTag, false, CharacterOwner);
 	const bool bBlockingHit = GetWorld()->SweepSingleByChannel(Result, TraceStart, TraceEnd, FQuat::Identity, UpdatedComponent->GetCollisionObjectType(), FCollisionShape::MakeSphere(TraceBoxSize), QueryParams);
-	if (!bBlockingHit || Cast<ACharacter>(Result.Actor.Get()) || (!IsSwimming() && (CurrentWallDodgeCount > 0) && !bIsLowGrav && ((Result.ImpactNormal | LastWallDodgeNormal) > MaxConsecutiveWallDodgeDP)))
+	if (!bBlockingHit || Cast<ACharacter>(Result.GetActor().Get()) || (!IsSwimming() && (CurrentWallDodgeCount > 0) && !bIsLowGrav && ((Result.ImpactNormal | LastWallDodgeNormal) > MaxConsecutiveWallDodgeDP)))
 	{
 		//UE_LOG(UTNet, Warning, TEXT("No wall to dodge"));
 		return false;
@@ -899,7 +899,7 @@ bool UUTCharacterMovement::PerformDodge(FVector &DodgeDir, FVector &DodgeCross)
 	float VelocityZ = Velocity.Z;
 	float MaxHorizontalVelocity = DodgeMaxHorizontalVelocity;
 	// perform the dodge
-	AUTPlayerState* UTPlayerState = UTCharOwner ? Cast<AUTPlayerState>(UTCharOwner->PlayerState) : nullptr;
+	AUTPlayerState* UTPlayerState = UTCharOwner ? Cast<AUTPlayerState>(UTCharOwner->GetPlayerState<APlayerState>()) : nullptr;
 	bool bSlowMovement = (UTPlayerState && UTPlayerState->CarriedObject && UTPlayerState->CarriedObject->bSlowsMovement);
 	if (bSlowMovement)
 	{
@@ -955,7 +955,7 @@ bool UUTCharacterMovement::PerformDodge(FVector &DodgeDir, FVector &DodgeCross)
 	{
 		SetMovementMode(MOVE_Falling);
 	}
-	AUTPlayerState* PS = CharacterOwner ? Cast<AUTPlayerState>(CharacterOwner->PlayerState) : NULL;
+	AUTPlayerState* PS = CharacterOwner ? Cast<AUTPlayerState>(CharacterOwner->GetPlayerState<APlayerState>()) : NULL;
 	if (PS)
 	{
 		PS->ModifyStatsValue(bIsAWallDodge ? NAME_NumWallDodges : NAME_NumDodges, 1);  
@@ -1053,7 +1053,7 @@ void UUTCharacterMovement::PerformFloorSlide(const FVector& DodgeDir, const FVec
 				UTChar->bRepFloorSliding = true;
 			}
 		}
-		AUTPlayerState* PS = CharacterOwner ? Cast<AUTPlayerState>(CharacterOwner->PlayerState) : NULL;
+		AUTPlayerState* PS = CharacterOwner ? Cast<AUTPlayerState>(CharacterOwner->GetPlayerState<APlayerState>()) : NULL;
 		if (PS)
 		{
 			PS->ModifyStatsValue(NAME_NumFloorSlides, 1);
@@ -1086,7 +1086,7 @@ void UUTCharacterMovement::PerformMovement(float DeltaSeconds)
 		else
 		{
 			// Flag this player as not being idle.
-			AUTPlayerState* UTPlayerState = Cast<AUTPlayerState>(CharacterOwner->PlayerState);
+			AUTPlayerState* UTPlayerState = Cast<AUTPlayerState>(CharacterOwner->GetPlayerState<APlayerState>());
 			if (UTPlayerState)
 			{
 				UTPlayerState->NotIdle();
@@ -1142,7 +1142,7 @@ void UUTCharacterMovement::UpdateMovementStats(const FVector& StartLocation)
 {
 	if (CharacterOwner && CharacterOwner->Role == ROLE_Authority)
 	{
-		AUTPlayerState* PS = Cast<AUTPlayerState>(CharacterOwner->PlayerState);
+		AUTPlayerState* PS = Cast<AUTPlayerState>(CharacterOwner->GetPlayerState<APlayerState>());
 		if (PS)
 		{
 			float Dist = (GetActorLocation() - StartLocation).Size();

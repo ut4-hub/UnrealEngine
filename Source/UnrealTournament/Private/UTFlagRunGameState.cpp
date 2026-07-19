@@ -945,11 +945,11 @@ bool AUTFlagRunGameState::InOrder(AUTPlayerState* P1, AUTPlayerState* P2)
 	}
 
 	// sort by Score
-	if (P1->Score < P2->Score)
+	if (P1->GetScore() < P2->GetScore())
 	{
 		return false;
 	}
-	if (P1->Score == P2->Score)
+	if (P1->Score == P2->GetScore())
 	{
 		// if score tied, use roundkills then remaininglives to sort
 		if (P1->RoundKills < P2->RoundKills)

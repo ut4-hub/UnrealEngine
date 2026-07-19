@@ -184,7 +184,7 @@ void AUTRallyPoint::WarnNoFlag(AUTCharacter* TouchingCharacter)
 {
 	if (TouchingCharacter && !TouchingCharacter->IsPendingKillPending() && Cast<AUTPlayerController>(TouchingCharacter->GetController()))
 	{
-		Cast<AUTPlayerController>(TouchingCharacter->GetController())->ClientReceiveLocalizedMessage(UUTFlagRunGameMessage::StaticClass(), 30, TouchingCharacter->PlayerState);
+		Cast<AUTPlayerController>(TouchingCharacter->GetController())->ClientReceiveLocalizedMessage(UUTFlagRunGameMessage::StaticClass(), 30, TouchingCharacter->GetPlayerState<APlayerState>());
 	}
 }
 
@@ -433,7 +433,7 @@ void AUTRallyPoint::OnRallyChargingChanged()
 		AUTCharacter* NearbyFC = FlagRunGame && FlagRunGame->ActiveFlag ? FlagRunGame->ActiveFlag->HoldingPawn : nullptr;
 		if ((Role == ROLE_Authority) && FlagRunGame && NearbyFC && (FUTAnalytics::IsAvailable()))
 		{
-			FUTAnalytics::FireEvent_RallyPointCompleteActivate(FlagRunGame, Cast<AUTPlayerState>(NearbyFC->PlayerState));
+			FUTAnalytics::FireEvent_RallyPointCompleteActivate(FlagRunGame, Cast<AUTPlayerState>(NearbyFC->GetPlayerState<APlayerState>()));
 		}
 	}
 	else
@@ -474,7 +474,7 @@ void AUTRallyPoint::OnRallyChargingChanged()
 				//if this is a fresh attempt, send an analytic
 				if (FUTAnalytics::IsAvailable() && NearbyFC && FlagRunGame && (RallyReadyCountdown == RallyReadyDelay))
 				{
-					FUTAnalytics::FireEvent_RallyPointBeginActivate(FlagRunGame, Cast<AUTPlayerState>(NearbyFC->PlayerState));
+					FUTAnalytics::FireEvent_RallyPointBeginActivate(FlagRunGame, Cast<AUTPlayerState>(NearbyFC->GetPlayerState<APlayerState>()));
 				}
 			}
 		}
@@ -606,14 +606,14 @@ void AUTRallyPoint::Tick(float DeltaTime)
 									{
 										if (!UTGS->OnSameTeam(NearbyFC, PC))
 										{
-											PC->ClientReceiveLocalizedMessage(UUTCTFMajorMessage::StaticClass(), 28, NearbyFC->PlayerState);
+											PC->ClientReceiveLocalizedMessage(UUTCTFMajorMessage::StaticClass(), 28, NearbyFC->GetPlayerState<APlayerState>());
 										}
 										else
 										{
 
 											if (!PC->GetUTCharacter() || PC->GetUTCharacter()->bCanRally || PC->GetUTCharacter()->GetCarriedObject())
 											{
-												PC->ClientReceiveLocalizedMessage(UUTCTFMajorMessage::StaticClass(), PC->UTPlayerState->CarriedObject ? 22 : 30, NearbyFC->PlayerState);
+												PC->ClientReceiveLocalizedMessage(UUTCTFMajorMessage::StaticClass(), PC->UTPlayerState->CarriedObject ? 22 : 30, NearbyFC->GetPlayerState<APlayerState>());
 											}
 										}
 									}

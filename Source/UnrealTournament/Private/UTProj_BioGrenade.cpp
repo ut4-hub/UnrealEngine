@@ -34,13 +34,13 @@ void AUTProj_BioGrenade::BeginPlay()
 void AUTProj_BioGrenade::OnRep_Instigator()
 {
 	Super::OnRep_Instigator();
-	if (Instigator != nullptr)
+	if (GetInstigator() != nullptr)
 	{
 		static FName NAME_TeamColor(TEXT("TeamColor"));
 		TArray<UParticleSystemComponent*> PSCs;
 		GetComponents<UParticleSystemComponent>(PSCs);
 		FVector TeamColor = FVector(0.7f, 0.4f, 0.f);
-		AUTCharacter* UTChar = Cast<AUTCharacter>(Instigator);
+		AUTCharacter* UTChar = Cast<AUTCharacter>(GetInstigator());
 		if (UTChar)
 		{
 			FLinearColor LinearTeamColor = UTChar->GetTeamColor();
@@ -124,7 +124,7 @@ void AUTProj_BioGrenade::PlayFuseBeep()
 			{
 				static FName NAME_TeamColor(TEXT("TeamColor"));
 				FVector TeamColor = FVector(0.7f, 0.4f, 0.f);
-				AUTCharacter* UTChar = Cast<AUTCharacter>(Instigator);
+				AUTCharacter* UTChar = Cast<AUTCharacter>(GetInstigator());
 				if (UTChar)
 				{
 					FLinearColor LinearTeamColor = UTChar->GetTeamColor();
@@ -150,7 +150,7 @@ void AUTProj_BioGrenade::OnStop(const FHitResult& Hit)
 
 void AUTProj_BioGrenade::ProximityOverlapBegin(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
 {
-	if (OtherActor != NULL && OtherActor != Instigator && !bBeginFuseWarning && GetWorld()->TimeSeconds - CreationTime >= ProximityDelay)
+	if (OtherActor != NULL && OtherActor != GetInstigator() && !bBeginFuseWarning && GetWorld()->TimeSeconds - CreationTime >= ProximityDelay)
 	{
 		AUTGameState* GS = GetWorld()->GetGameState<AUTGameState>();
 		if (GS == NULL || !GS->OnSameTeam(OtherActor, InstigatorController))

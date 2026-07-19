@@ -338,7 +338,7 @@ void AUTWeap_LinkGun::ServerSetPulseTarget_Implementation(AActor* InTarget)
 	Super::FireInstantHit(false, &Hit);
 	FVector PulseStart = UTOwner->GetActorLocation();
 
-	PulseTarget = IsValidLinkTarget(Hit.Actor.Get()) ? Hit.Actor.Get() : nullptr;
+	PulseTarget = IsValidLinkTarget(Hit.GetActor().Get()) ? Hit.GetActor().Get() : nullptr;
 	// try CSHD result if it's reasonable
 	if (PulseTarget == NULL && ClientPulseTarget != NULL)
 	{
@@ -442,7 +442,7 @@ void AUTWeap_LinkGun::CheckBotPulseFire()
 					const FVector EndTrace = SpawnLocation + GetAdjustedAim(SpawnLocation).Vector() * InstantHitInfo[1].TraceRange;
 					FHitResult Hit;
 					HitScanTrace(SpawnLocation, EndTrace, InstantHitInfo[1].TraceHalfSize, Hit, 0.0f);
-					bTryPulse = Hit.Actor.Get() == B->GetEnemy();
+					bTryPulse = Hit.GetActor().Get() == B->GetEnemy();
 				}
 				if (bTryPulse)
 				{
@@ -463,7 +463,7 @@ void AUTWeap_LinkGun::FiringExtraUpdated_Implementation(uint8 NewFlashExtra, uin
 		if (MuzzleFlash.IsValidIndex(FiringState.Num()) && MuzzleFlash[FiringState.Num()] != NULL)
 		{
 			AActor* GuessTarget = PulseTarget;
-			if (GuessTarget == NULL && UTOwner != NULL && Role < ROLE_Authority)
+			if (GuessTarget == NULL && UTOwner != NULL && GetLocalRole() < ROLE_Authority)
 			{
 				TArray<FOverlapResult> Hits;
 				GetWorld()->OverlapMultiByChannel(Hits, UTOwner->FlashLocation.Position, FQuat::Identity, COLLISION_TRACE_WEAPON, FCollisionShape::MakeSphere(10.0f), FCollisionQueryParams(NAME_None, true, UTOwner));

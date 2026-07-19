@@ -55,7 +55,7 @@ void AUTPickupWeapon::SetInventoryType(TSubclassOf<AUTInventory> NewType)
 void AUTPickupWeapon::InventoryTypeUpdated_Implementation()
 {
 	// make sure client matches the variables, since only InventoryType is replicated
-	if (Role < ROLE_Authority)
+	if (GetLocalRole() < ROLE_Authority)
 	{
 		if (InventoryType != NULL)
 		{

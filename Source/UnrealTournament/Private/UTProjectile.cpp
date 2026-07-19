@@ -111,9 +111,9 @@ void AUTProjectile::PreInitializeComponents()
 
 	Super::PreInitializeComponents();
 
-	if (Instigator != NULL)
+	if (GetInstigator() != NULL)
 	{
-		InstigatorController = Instigator->Controller;
+		InstigatorController = GetInstigator()->Controller;
 	}
 
 	if (PawnOverlapSphere != NULL)
@@ -177,24 +177,24 @@ bool AUTProjectile::DisableEmitterLights() const
 {
 	UUTGameUserSettings* UserSettings = Cast<UUTGameUserSettings>(GEngine->GetGameUserSettings());
 	Scalability::FQualityLevels QualitySettings = UserSettings->ScalabilityQuality;
-	return (bLowPriorityLight || (QualitySettings.EffectsQuality < 2)) && Instigator && !Cast<APlayerController>(Instigator->GetController());
+	return (bLowPriorityLight || (QualitySettings.EffectsQuality < 2)) && GetInstigator() && !Cast<APlayerController>(GetInstigator()->GetController());
 }
 
 void AUTProjectile::OnRep_Instigator()
 {
-	if (Instigator != NULL)
+	if (GetInstigator() != NULL)
 	{
 		InstigatorTeamNum = GetTeamNum(); // this checks Instigator first
 
-		InstigatorController = Instigator->Controller;
-		if (Cast<AUTCharacter>(Instigator))
+		InstigatorController = GetInstigator()->Controller;
+		if (Cast<AUTCharacter>(GetInstigator()))
 		{
-			((AUTCharacter*)(Instigator))->LastFiredProjectile = this;
+			((AUTCharacter*)(GetInstigator()))->LastFiredProjectile = this;
 		}
 	}
 
 	// turn off other player's projectile flight lights at low/medium effects quality
-	bool bTurnOffLights = Instigator && DisableEmitterLights();
+	bool bTurnOffLights = GetInstigator() && DisableEmitterLights();
 	TArray<ULightComponent*> LightComponents;
 	GetComponents<ULightComponent>(LightComponents);
 	for (int32 i = 0; i < LightComponents.Num(); i++)

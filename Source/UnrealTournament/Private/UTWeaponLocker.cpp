@@ -251,9 +251,9 @@ void AUTWeaponLocker::GiveTo_Implementation(APawn* Target)
 	if (P != NULL)
 	{
 		P->DeactivateSpawnProtection();
-		if (P->PlayerState && (Cast<APlayerController>(P->GetController()) != nullptr))
+		if (P->GetPlayerState<APlayerState>() && (Cast<APlayerController>(P->GetController()) != nullptr))
 		{
-			((APlayerController*)P->GetController())->ClientReceiveLocalizedMessage(UUTPickupMessage::StaticClass(), 0, P->PlayerState, NULL, GetClass());
+			((APlayerController*)P->GetController())->ClientReceiveLocalizedMessage(UUTPickupMessage::StaticClass(), 0, P->GetPlayerState<APlayerState>(), NULL, GetClass());
 		}
 		for (const FWeaponLockerItem& Item : WeaponList)
 		{
@@ -275,7 +275,7 @@ void AUTWeaponLocker::GiveTo_Implementation(APawn* Target)
 			const AUTInventory* Inventory = (Item.WeaponType != nullptr) ? Item.WeaponType.GetDefaultObject() : nullptr;
 			if (Inventory && Inventory->StatsNameCount != NAME_None)
 			{
-				AUTPlayerState* PS = Cast<AUTPlayerState>(P->PlayerState);
+				AUTPlayerState* PS = Cast<AUTPlayerState>(P->GetPlayerState<APlayerState>());
 				if (PS)
 				{
 					PS->ModifyStatsValue(Inventory->StatsNameCount, 1);

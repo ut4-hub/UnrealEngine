@@ -850,9 +850,9 @@ bool AUTTeamGameMode::ModifyDamage_Implementation(int32& Damage, FVector& Moment
 			Momentum *= WallRunMomentumPct;
 		}
 		AUTPlayerController* InstigatorPC = Cast<AUTPlayerController>(InstigatedBy);
-		if (InstigatorPC && Cast<AUTPlayerState>(Injured->PlayerState))
+		if (InstigatorPC && Cast<AUTPlayerState>(Injured->GetPlayerState<APlayerState>()))
 		{
-			((AUTPlayerState *)(Injured->PlayerState))->AnnounceSameTeam(InstigatorPC);
+			((AUTPlayerState *)(Injured->GetPlayerState<APlayerState>()))->AnnounceSameTeam(InstigatorPC);
 		}
 	}
 	Super::ModifyDamage_Implementation(Damage, Momentum, Injured, InstigatedBy, HitInfo, DamageCauser, DamageType);
@@ -1010,7 +1010,7 @@ AUTPlayerState* AUTTeamGameMode::FindBestPlayerOnTeam(int32 TeamNumToTest)
 	for (int32 i = 0; i < UTGameState->PlayerArray.Num(); i++)
 	{
 		AUTPlayerState* PS = Cast<AUTPlayerState>(UTGameState->PlayerArray[i]);
-		if (PS != NULL && PS->GetTeamNum() == TeamNumToTest && (Best == NULL || Best->Score < PS->Score))
+		if (PS != NULL && PS->GetTeamNum() == TeamNumToTest && (Best == NULL || Best->GetScore() < PS->GetScore()))
 		{
 			Best = PS;
 		}
@@ -1159,9 +1159,9 @@ void AUTTeamGameMode::FindAndMarkHighScorer()
 				AUTPlayerState *PS = Cast<AUTPlayerState>(Teams[i]->GetTeamMembers()[PlayerIdx]->PlayerState);
 				if (PS != nullptr)
 				{
-					if (BestScore == 0 || PS->Score > BestScore)
+					if (BestScore == 0 || PS->GetScore() > BestScore)
 					{
-						BestScore = PS->Score;
+						BestScore = PS->GetScore();
 					}
 				}
 			}
@@ -1175,7 +1175,7 @@ void AUTTeamGameMode::FindAndMarkHighScorer()
 				if (PS != nullptr)
 				{
 					bool bOldHighScorer = PS->bHasHighScore;
-					PS->bHasHighScore = (BestScore == PS->Score);
+					PS->bHasHighScore = (BestScore == PS->GetScore());
 					if ((bOldHighScorer != PS->bHasHighScore) && (GetNetMode() != NM_DedicatedServer))
 					{
 						PS->OnRep_HasHighScore();

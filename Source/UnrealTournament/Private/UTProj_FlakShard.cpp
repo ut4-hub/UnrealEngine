@@ -111,9 +111,9 @@ void AUTProj_FlakShard::ProcessHit_Implementation(AActor* OtherActor, UPrimitive
 
 void AUTProj_FlakShard::OnBounce(const struct FHitResult& ImpactResult, const FVector& ImpactVelocity)
 {
-	if (ImpactResult.Actor.IsValid() && ImpactResult.Actor->bCanBeDamaged)
+	if (ImpactResult.GetActor().IsValid() && ImpactResult.GetActor()->bCanBeDamaged)
 	{
-		ProcessHit(ImpactResult.Actor.Get(), ImpactResult.Component.Get(), ImpactResult.ImpactPoint, ImpactResult.ImpactNormal);
+		ProcessHit(ImpactResult.GetActor().Get(), ImpactResult.Component.Get(), ImpactResult.ImpactPoint, ImpactResult.ImpactNormal);
 		return;
 	}
 	InitialVisualOffset = FinalVisualOffset;
@@ -154,7 +154,7 @@ void AUTProj_FlakShard::OnBounce(const struct FHitResult& ImpactResult, const FV
 FRadialDamageParams AUTProj_FlakShard::GetDamageParams_Implementation(AActor* OtherActor, const FVector& HitLocation, float& OutMomentum) const
 {
 	FRadialDamageParams Result = Super::GetDamageParams_Implementation(OtherActor, HitLocation, OutMomentum);
-	if (OtherActor == Instigator)
+	if (OtherActor == GetInstigator())
 	{
 		// attenuate self damage
 		Result.BaseDamage = FMath::Max<float>(1.f, Result.BaseDamage - SelfDamageAttenuation * FMath::Max<float>(0.0f, GetWorld()->GetTimeSeconds() - CreationTime - SelfDamageAttenuationDelay));

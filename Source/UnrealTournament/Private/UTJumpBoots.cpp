@@ -78,7 +78,7 @@ void AUTJumpBoots::GivenTo(AUTCharacter* NewOwner, bool bAutoActivate)
 void AUTJumpBoots::ClientGivenTo_Internal(bool bAutoActivate)
 {
 	Super::ClientGivenTo_Internal(bAutoActivate);
-	if (Role < ROLE_Authority)
+	if (GetLocalRole() < ROLE_Authority)
 	{
 		AdjustOwner(false);
 	}
@@ -90,7 +90,7 @@ void AUTJumpBoots::Removed()
 }
 void AUTJumpBoots::ClientRemoved_Implementation()
 {
-	if (Role < ROLE_Authority && GetUTOwner() != NULL)
+	if (GetLocalRole() < ROLE_Authority && GetUTOwner() != NULL)
 	{
 		AdjustOwner(true);
 	}
@@ -107,7 +107,7 @@ void AUTJumpBoots::OwnerEvent_Implementation(FName EventName)
 		{
 			if (UTOwner && Cast<AUTPlayerController>(UTOwner->GetController()) && UTOwner->IsLocallyControlled() && (NumJumps == 3))
 			{
-				AUTPlayerState* PS = Cast<AUTPlayerState>(GetUTOwner()->PlayerState);
+				AUTPlayerState* PS = Cast<AUTPlayerState>(GetUTOwner()->GetPlayerState<APlayerState>());
 				if (PS && (PS->GetStatsValue(NAME_BootJumps) == 0))
 				{
 					Cast<AUTPlayerController>(UTOwner->GetController())->SendPersonalMessage(UUTJumpbootMessage::StaticClass(), 0, NULL, NULL, NULL);
@@ -126,7 +126,7 @@ void AUTJumpBoots::OwnerEvent_Implementation(FName EventName)
 			}
 			if (GetUTOwner())
 			{
-				AUTPlayerState* PS = Cast<AUTPlayerState>(GetUTOwner()->PlayerState);
+				AUTPlayerState* PS = Cast<AUTPlayerState>(GetUTOwner()->GetPlayerState<APlayerState>());
 				if (PS)
 				{
 					PS->ModifyStatsValue(NAME_BootJumps, 1);

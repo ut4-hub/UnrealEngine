@@ -139,7 +139,7 @@ void AUTWeap_ImpactHammer::FireInstantHit(bool bDealDamage, FHitResult* OutHit)
 			{
 				Hit.Location = EndTrace;
 			}
-			else if (bDealDamage && Hit.Actor != NULL && Hit.Actor->bCanBeDamaged && ((Hit.Location - SpawnLocation).Size() > InstantHitInfo[CurrentFireMode].TraceRange))
+			else if (bDealDamage && Hit.GetActor() != NULL && Hit.GetActor()->bCanBeDamaged && ((Hit.Location - SpawnLocation).Size() > InstantHitInfo[CurrentFireMode].TraceRange))
 			{
 				// only accept targets beyond trace range if they are world geometry
 				bDealDamage = false;
@@ -152,12 +152,12 @@ void AUTWeap_ImpactHammer::FireInstantHit(bool bDealDamage, FHitResult* OutHit)
 		}
 		if (bDealDamage)
 		{
-			if (Hit.Actor != NULL && Hit.Actor->bCanBeDamaged)
+			if (Hit.GetActor() != NULL && Hit.GetActor()->bCanBeDamaged)
 			{
 				// if we're against another hammer impacting, then player who is aiming most towards target center should win
 				if (Role == ROLE_Authority)
 				{
-					AUTCharacter* C = Cast<AUTCharacter>(Hit.Actor.Get());
+					AUTCharacter* C = Cast<AUTCharacter>(Hit.GetActor().Get());
 					if (C != NULL && C != UTOwner && C->GetWeaponClass() == GetClass() && C->GetWeapon()->GetCurrentFireMode() == CurrentFireMode)
 					{
 						UUTWeaponStateFiringCharged* EnemyWeaponState = Cast<UUTWeaponStateFiringCharged>(C->GetWeapon()->GetCurrentState());
@@ -176,11 +176,11 @@ void AUTWeap_ImpactHammer::FireInstantHit(bool bDealDamage, FHitResult* OutHit)
 					}
 					if (UTOwner != NULL && !UTOwner->IsDead())
 					{
-						Hit.Actor->TakeDamage(InstantHitInfo[CurrentFireMode].Damage * DamageMult, FUTPointDamageEvent(InstantHitInfo[CurrentFireMode].Damage * DamageMult, Hit, FireDir, InstantHitInfo[CurrentFireMode].DamageType, FireDir * InstantHitInfo[CurrentFireMode].Momentum * DamageMult), UTOwner->Controller, this);
+						Hit.GetActor()->TakeDamage(InstantHitInfo[CurrentFireMode].Damage * DamageMult, FUTPointDamageEvent(InstantHitInfo[CurrentFireMode].Damage * DamageMult, Hit, FireDir, InstantHitInfo[CurrentFireMode].DamageType, FireDir * InstantHitInfo[CurrentFireMode].Momentum * DamageMult), UTOwner->Controller, this);
 					}
 				}
 			}
-			if ((Hit.Component != NULL) && UTOwner != nullptr && UTOwner->UTCharacterMovement && (!Hit.Actor.IsValid() || !Hit.Actor->bCanBeDamaged || Cast<AUTLift>(Hit.Actor.Get())))
+			if ((Hit.Component != NULL) && UTOwner != nullptr && UTOwner->UTCharacterMovement && (!Hit.GetActor().IsValid() || !Hit.GetActor()->bCanBeDamaged || Cast<AUTLift>(Hit.GetActor().Get())))
 			{
 				// if we hit something undamageable (world geometry, etc) then the damage is caused to ourselves instead
 				// Special case of fixed damage and momentum
@@ -277,16 +277,16 @@ void AUTWeap_ImpactHammer::Tick(float DeltaTime)
 
 				FHitResult Hit;
 				FireInstantHit(false, &Hit);
-				if (!Hit.Actor.IsValid() || !AllowAutoHit(Hit.Actor.Get()))
+				if (!Hit.GetActor().IsValid() || !AllowAutoHit(Hit.GetActor().Get()))
 				{
 					// try again using forward prediction for player position, to improve behavior in netplay
 					bForwardPredictOwner = true;
 					FireInstantHit(false, &Hit);
 					bForwardPredictOwner = false;
 				}
-				if (Hit.Actor.IsValid() && AllowAutoHit(Hit.Actor.Get()))
+				if (Hit.GetActor().IsValid() && AllowAutoHit(Hit.GetActor().Get()))
 				{
-					AutoHitTarget = Hit.Actor.Get();
+					AutoHitTarget = Hit.GetActor().Get();
 					if (!UTOwner->IsLocallyControlled())
 					{
 						ClientAutoHit(AutoHitTarget);

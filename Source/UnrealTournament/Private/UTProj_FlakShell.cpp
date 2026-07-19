@@ -70,8 +70,8 @@ void AUTProj_FlakShell::Explode_Implementation(const FVector& HitLocation, const
 
 				// Setup spawn parameters
 				FActorSpawnParameters Params;
-				Params.Instigator = Instigator;
-				Params.Owner = Instigator;
+				Params.Instigator = GetInstigator();
+				Params.Owner = GetInstigator();
 
 				for (int32 i = 0; i < ShardSpawnCount; ++i)
 				{

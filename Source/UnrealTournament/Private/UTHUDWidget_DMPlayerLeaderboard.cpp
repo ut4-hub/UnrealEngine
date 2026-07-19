@@ -69,7 +69,7 @@ void UUTHUDWidget_DMPlayerLeaderboard::DrawPlayer(float& YPosition, int32 Player
 	int32 MyPlace = 0;
 	for (int32 i=0;i<=PlayerIndex;i++)
 	{
-		if (UTHUDOwner->Leaderboard[i]->Score > PS->Score)
+		if (UTHUDOwner->Leaderboard[i]->GetScore() > PS->GetScore())
 		{
 			MyPlace++;
 		}
@@ -92,7 +92,7 @@ void UUTHUDWidget_DMPlayerLeaderboard::DrawPlayer(float& YPosition, int32 Player
 	RenderObj_TextAt(NameTextTemplate, XPosition + NameTextTemplate.Position.X, YPosition + NameTextTemplate.Position.Y);
 
 	// Draw the Score
-	PlaceTextTemplate.Text = FText::AsNumber(int32(PS->Score));
+	PlaceTextTemplate.Text = FText::AsNumber(int32(PS->GetScore()));
 	RenderObj_TextAt(PlaceTextTemplate, 0 + PlaceTextTemplate.Position.X, YPosition + PlaceTextTemplate.Position.Y);
 
 	if (PlayerIndex == 0)
@@ -104,12 +104,12 @@ void UUTHUDWidget_DMPlayerLeaderboard::DrawPlayer(float& YPosition, int32 Player
 		{
 			if (UTHUDOwner->Leaderboard.Num() > 1)
 			{
-				Spread = OwnerPS->Score - UTHUDOwner->Leaderboard[1]->Score;
+				Spread = OwnerPS->GetScore() - UTHUDOwner->Leaderboard[1]->GetScore();
 			}
 		}
 		else
 		{
-			Spread = OwnerPS->Score - PS->Score;
+			Spread = OwnerPS->GetScore() - PS->GetScore();
 		}
 		
 		XPosition -= Header[0].GetWidth();

@@ -104,11 +104,11 @@ void AUTWeap_RocketLauncher::BeginLoadRocket()
 
 		if (PickedAnimation != nullptr)
 		{
-			GetMesh()->GetAnimInstance()->Montage_Play(PickedAnimation, PickedAnimation->SequenceLength / GetLoadTime(NumLoadedBarrels));
+			GetMesh()->GetAnimInstance()->Montage_Play(PickedAnimation, PickedAnimation->GetPlayLength() / GetLoadTime(NumLoadedBarrels));
 		}
 		if (GetUTOwner() != nullptr && GetUTOwner()->FirstPersonMesh != nullptr && GetUTOwner()->FirstPersonMesh->GetAnimInstance() != nullptr && PickedHandHanim != nullptr)
 		{
-			GetUTOwner()->FirstPersonMesh->GetAnimInstance()->Montage_Play(PickedHandHanim, PickedHandHanim->SequenceLength / GetLoadTime(NumLoadedBarrels));
+			GetUTOwner()->FirstPersonMesh->GetAnimInstance()->Montage_Play(PickedHandHanim, PickedHandHanim->GetPlayLength() / GetLoadTime(NumLoadedBarrels));
 		}
 	}
 }
@@ -216,9 +216,9 @@ void AUTWeap_RocketLauncher::ClientAbortLoad_Implementation()
 		}
 		// set grace timer
 		float AdjustedGraceTime = GracePeriod;
-		if (UTOwner != NULL && UTOwner->PlayerState != NULL)
+		if (UTOwner != NULL && UTOwner->GetPlayerState<APlayerState>() != NULL)
 		{
-			AdjustedGraceTime = FMath::Max<float>(0.01f, AdjustedGraceTime - UTOwner->PlayerState->ExactPing * 0.0005f); // one way trip so half ping
+			AdjustedGraceTime = FMath::Max<float>(0.01f, AdjustedGraceTime - UTOwner->GetPlayerState<APlayerState>()->ExactPing * 0.0005f); // one way trip so half ping
 		}
 		GetWorldTimerManager().SetTimer(LoadState->GraceTimerHandle, LoadState, &UUTWeaponStateFiringChargedRocket::GraceTimer, AdjustedGraceTime, false);
 	}
@@ -656,7 +656,7 @@ void AUTWeap_RocketLauncher::SetLockTarget(AActor* NewTarget)
 
 void AUTWeap_RocketLauncher::UpdateLock()
 {
-	if (Role != ROLE_Authority)
+	if (GetLocalRole() != ROLE_Authority)
 	{
 		return;
 	}
@@ -1065,13 +1065,13 @@ void AUTWeap_RocketLauncher::FiringExtraUpdated_Implementation(uint8 NewFlashExt
 				UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
 				if (AnimInstance != NULL && LoadingAnimation.IsValidIndex(NumLoadedRockets - 1) && LoadingAnimation[NumLoadedRockets - 1] != NULL)
 				{
-					AnimInstance->Montage_Play(LoadingAnimation[NumLoadedRockets - 1], LoadingAnimation[NumLoadedRockets - 1]->SequenceLength / GetLoadTime(NumLoadedRockets - 1));
+					AnimInstance->Montage_Play(LoadingAnimation[NumLoadedRockets - 1], LoadingAnimation[NumLoadedRockets - 1]->GetPlayLength() / GetLoadTime(NumLoadedRockets - 1));
 				}
 
 				UAnimInstance* AnimInstanceHands = (GetUTOwner() && GetUTOwner()->FirstPersonMesh) ? GetUTOwner()->FirstPersonMesh->GetAnimInstance() : nullptr;
 				if (AnimInstanceHands != NULL && LoadingAnimationHands.IsValidIndex(NumLoadedRockets - 1) && LoadingAnimationHands[NumLoadedRockets - 1] != NULL)
 				{
-					AnimInstanceHands->Montage_Play(LoadingAnimationHands[NumLoadedRockets - 1], LoadingAnimationHands[NumLoadedRockets - 1]->SequenceLength / GetLoadTime(NumLoadedRockets - 1));
+					AnimInstanceHands->Montage_Play(LoadingAnimationHands[NumLoadedRockets - 1], LoadingAnimationHands[NumLoadedRockets - 1]->GetPlayLength() / GetLoadTime(NumLoadedRockets - 1));
 				}
 			}
 		}

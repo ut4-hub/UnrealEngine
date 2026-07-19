@@ -37,7 +37,7 @@ void UUTWeaponStateFiringBeam::Tick(float DeltaTime)
 		const FInstantHitDamageInfo& DamageInfo = GetOuterAUTWeapon()->InstantHitInfo[GetOuterAUTWeapon()->GetCurrentFireMode()];
 		FHitResult Hit;
 		GetOuterAUTWeapon()->FireInstantHit(false, &Hit);
-		if (Hit.Actor != NULL && Hit.Actor->bCanBeDamaged)
+		if (Hit.GetActor() != NULL && Hit.GetActor()->bCanBeDamaged)
 		{
 			Accumulator += float(DamageInfo.Damage) / GetOuterAUTWeapon()->GetRefireTime(GetOuterAUTWeapon()->GetCurrentFireMode()) * DeltaTime;
 			if (Accumulator >= MinDamage)
@@ -45,7 +45,7 @@ void UUTWeaponStateFiringBeam::Tick(float DeltaTime)
 				int32 AppliedDamage = FMath::TruncToInt(Accumulator);
 				Accumulator -= AppliedDamage;
 				FVector FireDir = (Hit.Location - Hit.TraceStart).GetSafeNormal();
-				Hit.Actor->TakeDamage(AppliedDamage, FUTPointDamageEvent(AppliedDamage, Hit, FireDir, DamageInfo.DamageType, FireDir * (GetOuterAUTWeapon()->GetImpartedMomentumMag(Hit.Actor.Get()) * float(AppliedDamage) / float(DamageInfo.Damage))), GetOuterAUTWeapon()->GetUTOwner()->Controller, GetOuterAUTWeapon());
+				Hit.GetActor()->TakeDamage(AppliedDamage, FUTPointDamageEvent(AppliedDamage, Hit, FireDir, DamageInfo.DamageType, FireDir * (GetOuterAUTWeapon()->GetImpartedMomentumMag(Hit.GetActor().Get()) * float(AppliedDamage) / float(DamageInfo.Damage))), GetOuterAUTWeapon()->GetUTOwner()->Controller, GetOuterAUTWeapon());
 			}
 		}
 		// beams show a clientside beam target

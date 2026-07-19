@@ -13,7 +13,7 @@ AUTSupplyChest::AUTSupplyChest(const FObjectInitializer& ObjectInitializer)
 
 bool AUTSupplyChest::GiveHealth(AUTCharacter* Char)
 {
-	if (!bIsActive || (Role != ROLE_Authority) || !Char || Char->IsDead() || Char->IsFeigningDeath())
+	if (!bIsActive || (GetLocalRole() != ROLE_Authority) || !Char || Char->IsDead() || Char->IsFeigningDeath())
 	{
 		return false;
 	}
@@ -28,7 +28,7 @@ bool AUTSupplyChest::GiveHealth(AUTCharacter* Char)
 
 bool AUTSupplyChest::GiveAmmo(AUTCharacter* Char)
 {
-	if (!bIsActive || (Role != ROLE_Authority) || (Char == nullptr) || Char->IsDead() || Char->IsFeigningDeath())
+	if (!bIsActive || (GetLocalRole() != ROLE_Authority) || (Char == nullptr) || Char->IsDead() || Char->IsFeigningDeath())
 	{
 		return false;
 	}
@@ -60,7 +60,7 @@ bool AUTSupplyChest::GiveAmmo(AUTCharacter* Char)
 			const AUTInventory* Inventory = (Weapons[i] != nullptr) ? Weapons[i].GetDefaultObject() : nullptr;
 			if (Inventory && Inventory->StatsNameCount != NAME_None)
 			{
-				AUTPlayerState* PS = Cast<AUTPlayerState>(Char->PlayerState);
+				AUTPlayerState* PS = Cast<AUTPlayerState>(Char->GetPlayerState<APlayerState>());
 				if (PS)
 				{
 					PS->ModifyStatsValue(Inventory->StatsNameCount, 1);

@@ -112,7 +112,7 @@ void AUTCarriedObject::Init(AUTGameObjective* NewBase)
 
 void AUTCarriedObject::OnStop(const FHitResult& Hit)
 {
-	if (Hit.Actor.IsValid() && Hit.Component.IsValid() && Cast<AUTLift>(Hit.Actor.Get()))
+	if (Hit.GetActor().IsValid() && Hit.Component.IsValid() && Cast<AUTLift>(Hit.GetActor().Get()))
 	{
 		AttachToComponent(Hit.Component.Get(), FAttachmentTransformRules::KeepWorldTransform);
 	}
@@ -354,8 +354,8 @@ bool AUTCarriedObject::CanBePickedUpBy(AUTCharacter* Character)
 		{
 			if (ObjectState == CarriedObjectState::Dropped)
 			{
-				SendGameMessage(0, Character->PlayerState, NULL);
-				Score(FName("SentHome"), Character, Cast<AUTPlayerState>(Character->PlayerState));
+				SendGameMessage(0, Character->GetPlayerState<APlayerState>(), NULL);
+				Score(FName("SentHome"), Character, Cast<AUTPlayerState>(Character->GetPlayerState<APlayerState>()));
 			}
 			return false;
 		}
@@ -378,8 +378,8 @@ bool AUTCarriedObject::CanBePickedUpBy(AUTCharacter* Character)
 		{
 			if (ObjectState == CarriedObjectState::Dropped)
 			{
-				SendGameMessage(0, Character->PlayerState, NULL);
-				Score(FName("SentHome"), Character, Cast<AUTPlayerState>(Character->PlayerState));
+				SendGameMessage(0, Character->GetPlayerState<APlayerState>(), NULL);
+				Score(FName("SentHome"), Character, Cast<AUTPlayerState>(Character->GetPlayerState<APlayerState>()));
 			}
 			return false;
 		}
@@ -417,7 +417,7 @@ void AUTCarriedObject::SendGameMessage(uint32 Switch, APlayerState* PS1, APlayer
 void AUTCarriedObject::SetHolder(AUTCharacter* NewHolder)
 {
 	// Sanity Checks
-	if (NewHolder == NULL || NewHolder->IsPendingKillPending() || Cast<AUTPlayerState>(NewHolder->PlayerState) == NULL)
+	if (NewHolder == NULL || NewHolder->IsPendingKillPending() || Cast<AUTPlayerState>(NewHolder->GetPlayerState<APlayerState>()) == NULL)
 	{
 		return;
 	}
@@ -436,7 +436,7 @@ void AUTCarriedObject::SetHolder(AUTCharacter* NewHolder)
 	HoldingPawn = NewHolder;
 	HoldingPawn->UTCharacterMovement->bForceTeamCollision = false;
 	AttachTo(HoldingPawn->GetMesh());
-	Holder = Cast<AUTPlayerState>(HoldingPawn->PlayerState);
+	Holder = Cast<AUTPlayerState>(HoldingPawn->GetPlayerState<APlayerState>());
 	PickedUpTime = GetWorld()->GetTimeSeconds();
 
 	// If we have authority, immediately notify of the holder change, otherwise replication will handle it

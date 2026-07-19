@@ -267,9 +267,9 @@ AUTPlayerState* UUTTeamScoreboard::FindTopTeamScoreFor(uint8 TeamNum)
 
 	MemberPS.Sort([](const AUTPlayerState& A, const AUTPlayerState& B) -> bool
 	{
-		return A.Score > B.Score;
+		return A.GetScore() > B.GetScore();
 	});
-	return ((MemberPS.Num() > 0) && (MemberPS[0]->Score > 0.f)) ? MemberPS[0] : NULL;
+	return ((MemberPS.Num() > 0) && (MemberPS[0]->GetScore() > 0.f)) ? MemberPS[0] : NULL;
 }
 
 AUTPlayerState* UUTTeamScoreboard::FindTopTeamSPMFor(uint8 TeamNum)
@@ -296,9 +296,9 @@ AUTPlayerState* UUTTeamScoreboard::FindTopTeamSPMFor(uint8 TeamNum)
 		{
 			return true;
 		}
-		return A.Score / (ElapsedTime - A.StartTime) > B.Score / (ElapsedTime - B.StartTime);
+		return A.GetScore() / (ElapsedTime - A.StartTime) > B.GetScore() / (ElapsedTime - B.StartTime);
 	});
-	return ((MemberPS.Num() > 0) && (MemberPS[0]->Score > 0.f)) ? MemberPS[0] : NULL;
+	return ((MemberPS.Num() > 0) && (MemberPS[0]->GetScore() > 0.f)) ? MemberPS[0] : NULL;
 }
 
 void UUTTeamScoreboard::DrawStatsLeft(float DeltaTime, float& YPos, float XOffset, float ScoreWidth, float PageBottom)

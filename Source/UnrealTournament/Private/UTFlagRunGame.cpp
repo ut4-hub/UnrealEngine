@@ -122,7 +122,7 @@ void AUTFlagRunGame::PreInitializeComponents()
 	Super::PreInitializeComponents();
 
 	FActorSpawnParameters SpawnInfo;
-	SpawnInfo.Instigator = Instigator;
+	SpawnInfo.Instigator = GetInstigator();
 	BlitzScoring = GetWorld()->SpawnActor<AUTBaseScoring>(BlitzScoringClass, SpawnInfo);
 	BlitzScoring->InitFor(this);
 }
@@ -767,7 +767,7 @@ void AUTFlagRunGame::DefaultTimer()
 	//check Super::IsUTHandlingReplays instead to see if we should set ReplayID.
 	if (Super::UTIsHandlingReplays())
 	{
-		UDemoNetDriver* DemoNetDriver = GetWorld()->DemoNetDriver;
+		UDemoNetDriver* DemoNetDriver = GetWorld()->GetDemoNetDriver();
 		if (DemoNetDriver != nullptr && DemoNetDriver->ReplayStreamer.IsValid())
 		{
 			UTGameState->ReplayID = DemoNetDriver->ReplayStreamer->GetReplayID();
@@ -881,7 +881,7 @@ int32 AUTFlagRunGame::GetComSwitch(FName CommandTag, AActor* ContextActor, AUTPl
 
 	AUTPlayerState* UTPlayerState = Cast<AUTPlayerState>(InInstigator->PlayerState);
 	AUTCharacter* ContextCharacter = ContextActor != nullptr ? Cast<AUTCharacter>(ContextActor) : nullptr;
-	AUTPlayerState* ContextPlayerState = ContextCharacter != nullptr ? Cast<AUTPlayerState>(ContextCharacter->PlayerState) : nullptr;
+	AUTPlayerState* ContextPlayerState = ContextCharacter != nullptr ? Cast<AUTPlayerState>(ContextCharacter->GetPlayerState<APlayerState>()) : nullptr;
 	
 	uint8 OffensiveTeamNum = GS->bRedToCap ? 0 : 1;
 
@@ -1592,7 +1592,7 @@ void AUTFlagRunGame::ScoreObject_Implementation(AUTCarriedObject* GameObject, AU
 
 	if (UTGameState)
 	{
-		UTGameState->ScoringPlayerState = Cast<AUTPlayerState>(HolderPawn->PlayerState);
+		UTGameState->ScoringPlayerState = Cast<AUTPlayerState>(HolderPawn->GetPlayerState<APlayerState>());
 	}
 }
 
@@ -1630,9 +1630,9 @@ void AUTFlagRunGame::ScoreAlternateWin(int32 WinningTeamIndex, uint8 Reason /* =
 				if ((PS != nullptr) && (PS->LastKillTime >= LastKill))
 				{
 					PS->Score = PS->RoundKillAssists + PS->RoundKills;
-					if ((UTGameState->ScoringPlayerState == nullptr) || (PS->Score > BestScore))
+					if ((UTGameState->ScoringPlayerState == nullptr) || (PS->GetScore() > BestScore))
 					{
-						BestScore = PS->Score;
+						BestScore = PS->GetScore();
 						LastKill = PS->LastKillTime;
 						UTGameState->ScoringPlayerState = PS;
 					}
@@ -1748,9 +1748,9 @@ void AUTFlagRunGame::FindAndMarkHighScorer()
 				if (PS != nullptr)
 				{
 					PS->Score = PS->RoundKillAssists + PS->RoundKills;
-					if (BestScore == 0 || PS->Score > BestScore)
+					if (BestScore == 0 || PS->GetScore() > BestScore)
 					{
-						BestScore = PS->Score;
+						BestScore = PS->GetScore();
 					}
 				}
 			}
@@ -1764,7 +1764,7 @@ void AUTFlagRunGame::FindAndMarkHighScorer()
 				if (PS != nullptr)
 				{
 					bool bOldHighScorer = PS->bHasHighScore;
-					PS->bHasHighScore = (BestScore == PS->Score) && (BestScore > 0);
+					PS->bHasHighScore = (BestScore == PS->GetScore()) && (BestScore > 0);
 					if ((bOldHighScorer != PS->bHasHighScore) && (GetNetMode() != NM_DedicatedServer))
 					{
 						PS->OnRep_HasHighScore();

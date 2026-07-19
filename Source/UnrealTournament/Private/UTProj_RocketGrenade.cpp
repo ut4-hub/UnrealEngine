@@ -46,14 +46,14 @@ void AUTProj_RocketGrenade::BeginPlay()
 void AUTProj_RocketGrenade::OnRep_Instigator()
 {
 	Super::OnRep_Instigator();
-	if (Instigator != nullptr)
+	if (GetInstigator() != nullptr)
 	{
 		TArray<UParticleSystemComponent*> PSCs;
 		GetComponents<UParticleSystemComponent>(PSCs);
 		if (PSCs[0])
 		{
 			static FName NAME_TeamColor(TEXT("TeamColor"));
-			AUTCharacter* UTChar = Cast<AUTCharacter>(Instigator);
+			AUTCharacter* UTChar = Cast<AUTCharacter>(GetInstigator());
 			PSCs[0]->SetColorParameter(NAME_TeamColor, UTChar ? UTChar->GetTeamColor() : FVector(0.7f, 0.4f, 0.f));
 		}
 	}

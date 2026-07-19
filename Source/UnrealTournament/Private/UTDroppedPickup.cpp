@@ -44,7 +44,7 @@ void AUTDroppedPickup::BeginPlay()
 
 void AUTDroppedPickup::EnableInstigatorTouch()
 {
-	if (Instigator != NULL)
+	if (GetInstigator() != NULL)
 	{
 		CheckTouching();
 	}
@@ -128,7 +128,7 @@ void AUTDroppedPickup::EndPlay(const EEndPlayReason::Type EndPlayReason)
 
 void AUTDroppedPickup::OnOverlapBegin(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
 {
-	if (bFullyInitialized && (OtherActor != Instigator || !GetWorld()->GetTimerManager().IsTimerActive(EnableInstigatorTouchHandle)))
+	if (bFullyInitialized && (OtherActor != GetInstigator() || !GetWorld()->GetTimerManager().IsTimerActive(EnableInstigatorTouchHandle)))
 	{
 		APawn* P = Cast<APawn>(OtherActor);
 		if (P != NULL && !P->GetTearOff() && !GetWorld()->LineTraceTestByChannel(P->GetActorLocation(), GetActorLocation(), ECC_Pawn, FCollisionQueryParams(), WorldResponseParams))
@@ -214,7 +214,7 @@ void AUTDroppedPickup::GiveTo_Implementation(APawn* Target)
 
 							bool bFoundSkin = false;
 							// Set character's skin back to what the UTPlayerState has
-							AUTPlayerState* PS = Cast<AUTPlayerState>(C->PlayerState);
+							AUTPlayerState* PS = Cast<AUTPlayerState>(C->GetPlayerState<APlayerState>());
 							if (PS)
 							{
 								for (int32 i = 0; i < PS->WeaponSkins.Num(); i++)

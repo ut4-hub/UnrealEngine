@@ -387,7 +387,7 @@ void AUTPickupInventory::InventoryTypeUpdated_Implementation()
 			GhostMesh->SetShouldUpdatePhysicsVolume(false);
 		}
 	}
-	if (Mesh != NULL && !State.bActive && Role < ROLE_Authority)
+	if (Mesh != NULL && !State.bActive && GetLocalRole() < ROLE_Authority)
 	{
 		// if State was received first whole actor might have been hidden, reset everything
 		StartSleeping();
@@ -585,7 +585,7 @@ void AUTPickupInventory::GiveTo_Implementation(APawn* Target)
 		const AUTInventory* Inventory = InventoryType.GetDefaultObject();
 		if (Inventory->StatsNameCount != NAME_None)
 		{
-			AUTPlayerState* PS = Cast<AUTPlayerState>(P->PlayerState);
+			AUTPlayerState* PS = Cast<AUTPlayerState>(P->GetPlayerState<APlayerState>());
 			if (PS)
 			{
 				PS->ModifyStatsValue(Inventory->StatsNameCount, 1);
@@ -632,7 +632,7 @@ void AUTPickupInventory::AnnouncePickup(AUTCharacter* P)
 	AUTPlayerController* UTPC = (P != nullptr) ? Cast<AUTPlayerController>(P->GetController()) : nullptr;
 	if (UTPC)
 	{
-		UTPC->ClientReceiveLocalizedMessage(UUTPickupMessage::StaticClass(), 0, P->PlayerState, NULL, InventoryType);
+		UTPC->ClientReceiveLocalizedMessage(UUTPickupMessage::StaticClass(), 0, P->GetPlayerState<APlayerState>(), NULL, InventoryType);
 		if (GM && GM->bPlayInventoryTutorialAnnouncements)
 		{
 			for (int32 Index = 0; Index < TutorialAnnouncements.Num(); Index++)
@@ -647,7 +647,7 @@ void AUTPickupInventory::AnnouncePickup(AUTCharacter* P)
 	}
 	if (GM && GM->bAllowPickupAnnouncements && InventoryType && (InventoryType.GetDefaultObject()->PickupAnnouncementName != NAME_None))
 	{
-		AUTPlayerState* PS = Cast<AUTPlayerState>(P->PlayerState);
+		AUTPlayerState* PS = Cast<AUTPlayerState>(P->GetPlayerState<APlayerState>());
 		if (PS)
 		{
 			PS->AnnounceStatus(InventoryType.GetDefaultObject()->PickupAnnouncementName, 1, true);

@@ -332,7 +332,7 @@ void AUTWeap_LightningRifle::FireShot()
 				FHitResult OutHit;
 				FireInstantHit(true, &OutHit);
 
-				AUTCharacter* PoweredHitCharacter = bFullPowerShot ? Cast<AUTCharacter>(OutHit.Actor.Get()) : nullptr;
+				AUTCharacter* PoweredHitCharacter = bFullPowerShot ? Cast<AUTCharacter>(OutHit.GetActor().Get()) : nullptr;
 				if (PoweredHitCharacter && (!PoweredHitCharacter->GetTearOff() || (PoweredHitCharacter->TimeOfDeath == GetWorld()->GetTimeSeconds())))
 				{
 					ChainLightning(OutHit);
@@ -395,7 +395,7 @@ void AUTWeap_LightningRifle::ChainLightning(FHitResult Hit)
 	{
 		FOverlapResult const& Overlap = Overlaps[Idx];
 		AUTCharacter* const OverlapChar = Cast<AUTCharacter>(Overlap.GetActor());
-		if (OverlapChar && !OverlapChar->IsDead() && (OverlapChar != Hit.Actor.Get()) && !GS->OnSameTeam(UTOwner, OverlapChar) && Overlap.Component.IsValid())
+		if (OverlapChar && !OverlapChar->IsDead() && (OverlapChar != Hit.GetActor().Get()) && !GS->OnSameTeam(UTOwner, OverlapChar) && Overlap.Component.IsValid())
 		{
 			FHitResult ChainHit(OverlapChar, Overlap.Component.Get(), OverlapChar->GetActorLocation(), FVector(0, 0, 1.f));
 			if (UUTGameplayStatics::ComponentIsVisibleFrom(Overlap.Component.Get(), BeamHitLocation, UTOwner, ChainHit, nullptr))

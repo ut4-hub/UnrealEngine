@@ -421,9 +421,9 @@ void AUTFlagRunPvEGame::FindAndMarkHighScorer()
 			if (PS != nullptr)
 			{
 				PS->Score = PS->RoundKillAssists + PS->RoundKills;
-				if (BestScore == 0 || PS->Score > BestScore)
+				if (BestScore == 0 || PS->GetScore() > BestScore)
 				{
-					BestScore = PS->Score;
+					BestScore = PS->GetScore();
 				}
 			}
 		}
@@ -437,7 +437,7 @@ void AUTFlagRunPvEGame::FindAndMarkHighScorer()
 			if (PS != nullptr)
 			{
 				bool bOldHighScorer = PS->bHasHighScore;
-				PS->bHasHighScore = (BestScore == PS->Score) && (BestScore > 0);
+				PS->bHasHighScore = (BestScore == PS->GetScore()) && (BestScore > 0);
 				if ((bOldHighScorer != PS->bHasHighScore) && (GetNetMode() != NM_DedicatedServer))
 				{
 					PS->OnRep_HasHighScore();

@@ -57,7 +57,7 @@ float AUTProj_ShockBall::TakeDamage(float Damage, const FDamageEvent& DamageEven
 	}
 	if (ComboTriggerType != NULL && DamageEvent.DamageTypeClass != NULL && DamageEvent.DamageTypeClass->IsChildOf(ComboTriggerType))
 	{
-		if (Role != ROLE_Authority)
+		if (GetLocalRole() != ROLE_Authority)
 		{
 			AUTPlayerController* UTPC = Cast<AUTPlayerController>(EventInstigator);
 			if (UTPC)
@@ -202,7 +202,7 @@ void AUTProj_ShockBall::OnComboExplode_Implementation()
 	{
 		FActorSpawnParameters Params;
 		Params.Owner = this;
-		Params.Instigator = Instigator;
+		Params.Instigator = GetInstigator();
 		GetWorld()->SpawnActor<AUTPhysicsVortex>(ComboVortexType, GetActorLocation(), GetActorRotation(), Params);
 	}
 }

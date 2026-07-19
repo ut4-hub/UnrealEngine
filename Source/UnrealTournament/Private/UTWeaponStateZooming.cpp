@@ -90,7 +90,7 @@ bool UUTWeaponStateZooming::DrawHUD(UUTHUDWidget* WeaponHudWidget)
 			if (HeadScale > 0.0f)
 			{
 				AUTGameState* GS = GetWorld()->GetGameState<AUTGameState>();
-				APlayerState* OwnerState = GetUTOwner()->PlayerState;
+				APlayerState* OwnerState = GetUTOwner()->GetPlayerState<APlayerState>();
 				float WorldTime = GetWorld()->TimeSeconds;
 				FVector FireStart = GetOuterAUTWeapon()->GetFireStartLoc();
 				for (FConstPawnIterator It = GetWorld()->GetPawnIterator(); It; ++It)

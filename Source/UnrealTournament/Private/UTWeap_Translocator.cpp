@@ -180,7 +180,7 @@ void AUTWeap_Translocator::FireShot()
 					if (ProjClass.IsValidIndex(CurrentFireMode) && ProjClass[CurrentFireMode] != NULL)
 					{
 						TransDisk = Cast<AUTProj_TransDisk>(FireProjectile());
-						if (Role != ROLE_Authority)
+						if (GetLocalRole() != ROLE_Authority)
 						{
 							// wait for disk to be replicated from server
 							AUTPlayerController* OwningPlayer = UTOwner ? Cast<AUTPlayerController>(UTOwner->GetController()) : NULL;

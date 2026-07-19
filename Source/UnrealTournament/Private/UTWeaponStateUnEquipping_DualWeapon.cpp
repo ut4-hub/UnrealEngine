@@ -27,13 +27,13 @@ void UUTWeaponStateUnequipping_DualWeapon::BeginState(const UUTWeaponState* Prev
 			UAnimInstance* AnimInstance = OuterWeapon->Mesh->GetAnimInstance();
 			if (AnimInstance != NULL)
 			{
-				AnimInstance->Montage_Play(OuterWeapon->PutDownAnim, OuterWeapon->PutDownAnim->SequenceLength / UnequipTime);
+				AnimInstance->Montage_Play(OuterWeapon->PutDownAnim, OuterWeapon->PutDownAnim->GetPlayLength() / UnequipTime);
 			}
 
 			AnimInstance = OuterWeapon->LeftMesh->GetAnimInstance();
 			if (AnimInstance != NULL && OuterWeapon->bDualWeaponMode)
 			{
-				AnimInstance->Montage_Play(OuterWeapon->PutDownAnim, OuterWeapon->PutDownAnim->SequenceLength / UnequipTime);
+				AnimInstance->Montage_Play(OuterWeapon->PutDownAnim, OuterWeapon->PutDownAnim->GetPlayLength() / UnequipTime);
 			}
 		}
 	}

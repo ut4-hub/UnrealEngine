@@ -1270,7 +1270,7 @@ void AUTBot::DisplayDebug(UCanvas* Canvas, const FDebugDisplayInfo& DebugDisplay
 	YPos += YL;
 	YPos += YL;
 	Canvas->SetDrawColor(255, 0, 0);
-	Canvas->DrawText(GEngine->GetSmallFont(), FString::Printf(TEXT("ENEMIES (current: %s (visible: %s), last rated %f ago)"), (Enemy != NULL && Enemy->PlayerState != NULL) ? *Enemy->PlayerState->GetPlayerName() : *GetNameSafe(Enemy), (Enemy != NULL && IsEnemyVisible(Enemy)) ? TEXT("True") : TEXT("False"), GetWorld()->TimeSeconds - LastPickEnemyTime), 4.0f, YPos);
+	Canvas->DrawText(GEngine->GetSmallFont(), FString::Printf(TEXT("ENEMIES (current: %s (visible: %s), last rated %f ago)"), (Enemy != NULL && Enemy->GetPlayerState<APlayerState>() != NULL) ? *Enemy->GetPlayerState<APlayerState>()->GetPlayerName() : *GetNameSafe(Enemy), (Enemy != NULL && IsEnemyVisible(Enemy)) ? TEXT("True") : TEXT("False"), GetWorld()->TimeSeconds - LastPickEnemyTime), 4.0f, YPos);
 	YPos += YL;
 	for (const FBotEnemyRating& RatingInfo : LastPickEnemyRatings)
 	{
@@ -1826,11 +1826,11 @@ void AUTBot::ApplyCrouch()
 void AUTBot::NotifyMoveBlocked(const FHitResult& Impact)
 {
 	// ignore impacts involving lift we are standing on - lift will tell us if we need to move to allow it to complete its path
-	if ((Cast<AUTLift>(Impact.Actor.Get()) == NULL || APawn::GetMovementBaseActor(GetPawn()) != Impact.Actor) && (CurrentAction == NULL || !CurrentAction->NotifyMoveBlocked(Impact)) && GetCharacter() != NULL)
+	if ((Cast<AUTLift>(Impact.GetActor().Get()) == NULL || APawn::GetMovementBaseActor(GetPawn()) != Impact.GetActor()) && (CurrentAction == NULL || !CurrentAction->NotifyMoveBlocked(Impact)) && GetCharacter() != NULL)
 	{
 		if (GetCharacter()->GetCharacterMovement()->MovementMode == MOVE_Walking)
 		{
-			APawn* HitPawn = Cast<APawn>(Impact.Actor.Get());
+			APawn* HitPawn = Cast<APawn>(Impact.GetActor().Get());
 			if (HitPawn != NULL && !IsTeammate(HitPawn))
 			{
 				UpdateEnemyInfo(HitPawn, EUT_HeardExact);
@@ -2010,7 +2010,7 @@ void AUTBot::NotifyMoveBlocked(const FHitResult& Impact)
 						( !UTChar->UTCharacterMovement->bIsDodging && Enemy != NULL && (GetWorld()->TimeSeconds - GetEnemyInfo(Enemy, false)->LastSeenTime < 5.0f || HasOtherVisibleEnemy()) &&
 							Skill >= 3.0f && GetWorld()->TimeSeconds - UTChar->LastTakeHitTime > 2.0f - Skill * 0.2f - Personality.ReactionTime * 0.5f ) )
 				{
-					if (FMath::FRand() < 0.4f + 0.4f * Personality.Jumpiness && (Enemy == NULL || Impact.Actor != Enemy))
+					if (FMath::FRand() < 0.4f + 0.4f * Personality.Jumpiness && (Enemy == NULL || Impact.GetActor() != Enemy))
 					{
 						FVector Start = GetPawn()->GetActorLocation();
 						// reject if on special path, unless above dest already and dodge is in its direction, or in direct combat and prefer evasiveness
@@ -2593,7 +2593,7 @@ const FBotEnemyInfo* AUTBot::GetEnemyInfo(APawn* TestEnemy, bool bCheckTeam)
 	// this triggering probably means a notification bug where the AI hasn't been told about an enemy being killed or destroyed
 	if (TestEnemy == Enemy && bCheckTeam && PS != NULL && PS->Team != NULL)
 	{
-		UE_LOG(UT, Warning, TEXT("Bot %s has enemy %s that is not in team's enemy list! (enemy dead: %s)"), *PlayerState->GetPlayerName(), (TestEnemy->PlayerState != NULL) ? *TestEnemy->PlayerState->GetPlayerName() : *TestEnemy->GetName(), TestEnemy->IsPendingKillPending() ? TEXT("True") : TEXT("False"));
+		UE_LOG(UT, Warning, TEXT("Bot %s has enemy %s that is not in team's enemy list! (enemy dead: %s)"), *PlayerState->GetPlayerName(), (TestEnemy->GetPlayerState<APlayerState>() != NULL) ? *TestEnemy->GetPlayerState<APlayerState>()->GetPlayerName() : *TestEnemy->GetName(), TestEnemy->IsPendingKillPending() ? TEXT("True") : TEXT("False"));
 		return GetEnemyInfo(TestEnemy, false);
 	}
 	return NULL;
@@ -3400,7 +3400,7 @@ void AUTBot::DoHunt(APawn* NewHuntTarget)
 	if (NewHuntTarget == NULL || !FBotEnemyInfo::StaticIsValid(NewHuntTarget) || GetEnemyInfo(NewHuntTarget, false) == NULL)
 	{
 		AUTCharacter* UTC = Cast<AUTCharacter>(NewHuntTarget);
-		UE_LOG(UT, Warning, TEXT("Bot %s in DoHunt() with no or invalid enemy %s (flag %s)"), *PlayerState->GetPlayerName(), (NewHuntTarget != NULL && NewHuntTarget->PlayerState != NULL) ? *NewHuntTarget->PlayerState->GetPlayerName() : *GetNameSafe(NewHuntTarget), *GetNameSafe((UTC != NULL) ? UTC->GetCarriedObject() : NULL));
+		UE_LOG(UT, Warning, TEXT("Bot %s in DoHunt() with no or invalid enemy %s (flag %s)"), *PlayerState->GetPlayerName(), (NewHuntTarget != NULL && NewHuntTarget->GetPlayerState<APlayerState>() != NULL) ? *NewHuntTarget->GetPlayerState<APlayerState>()->GetPlayerName() : *GetNameSafe(NewHuntTarget), *GetNameSafe((UTC != NULL) ? UTC->GetCarriedObject() : NULL));
 		GoalString = TEXT("BUG - HUNT WITH BAD TARGET - Force CampAction");
 		StartNewAction(CampAction);
 	}
@@ -4149,13 +4149,13 @@ void AUTBot::NotifyPickup(APawn* PickedUpBy, AActor* Pickup, float AudibleRadius
 			}
 			// maybe send team message
 			AUTPickup* Item = Cast<AUTPickup>(Pickup);
-			if (Item != NULL && Item->BaseDesireability >= 1.0f && PickedUpBy->PlayerState != NULL)
+			if (Item != NULL && Item->BaseDesireability >= 1.0f && PickedUpBy->GetPlayerState<APlayerState>() != NULL)
 			{
 				static float PickupMessageTime = -1.0f;
 				if (PickupMessageTime != GetWorld()->TimeSeconds)
 				{
 					PickupMessageTime = GetWorld()->TimeSeconds;
-					Say(FText::Format(NSLOCTEXT("UTBot", "EnemyPickup", "Enemy {0} got {1}."), FText::FromString(PickedUpBy->PlayerState->GetPlayerName()), Item->GetDisplayName()).ToString(), true);
+					Say(FText::Format(NSLOCTEXT("UTBot", "EnemyPickup", "Enemy {0} got {1}."), FText::FromString(PickedUpBy->GetPlayerState<APlayerState>()->GetPlayerName()), Item->GetDisplayName()).ToString(), true);
 				}
 			}
 			if (bWillBecomeInactive && MoveTarget.Actor.Get() == Pickup && CurrentAction != nullptr)

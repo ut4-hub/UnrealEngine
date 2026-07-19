@@ -357,7 +357,7 @@ AInfo* AUTShowdownGame::GetTiebreakWinner(FName* WinReason) const
 		AUTCharacter* UTC = Cast<AUTCharacter>(It->Get());
 		if (UTC != NULL && !UTC->IsDead())
 		{
-			AUTPlayerState* PS = Cast<AUTPlayerState>(UTC->PlayerState);
+			AUTPlayerState* PS = Cast<AUTPlayerState>(UTC->GetPlayerState<APlayerState>());
 			if (PS != NULL)
 			{
 				AlivePlayers.Add(PS);
@@ -396,10 +396,10 @@ void AUTShowdownGame::ScoreExpiredRoundTime()
 				AUTCharacter* UTC = Cast<AUTCharacter>(It->Get());
 				if (UTC != NULL && !UTC->IsDead())
 				{
-					AUTPlayerState* PS = Cast<AUTPlayerState>(UTC->PlayerState);
+					AUTPlayerState* PS = Cast<AUTPlayerState>(UTC->GetPlayerState<APlayerState>());
 					if (PS != NULL)
 					{
-						PS->Score += 1.0f;
+						PS->GetScore() += 1.0f;
 						if (PS->Team != NULL)
 						{
 							PS->Team->Score += 1.0f;
@@ -413,7 +413,7 @@ void AUTShowdownGame::ScoreExpiredRoundTime()
 	}
 	else
 	{
-		RoundWinner->Score += 1.0f;
+		RoundWinner->GetScore() += 1.0f;
 		if (RoundWinner->Team != NULL)
 		{
 			RoundWinner->Team->Score += 1.0f;
@@ -455,7 +455,7 @@ void AUTShowdownGame::StartIntermission()
 		bool bTied = false;
 		AUTPlayerState* Winner = NULL;
 		Winner = IsThereAWinner(bTied);
-		if (Winner != NULL && !bTied && ((Winner->Team == NULL) ? (Winner->Score >= GoalScore) : (Winner->Team->Score >= GoalScore)))
+		if (Winner != NULL && !bTied && ((Winner->Team == NULL) ? (Winner->GetScore() >= GoalScore) : (Winner->Team->GetScore() >= GoalScore)))
 		{
 			EndGame(Winner, TEXT("scorelimit"));
 		}
@@ -625,7 +625,7 @@ void AUTShowdownGame::HandleMatchIntermission()
 			APawn* P = C->GetPawn();
 			if (P != NULL)
 			{
-				APlayerState* SavedPlayerState = P->PlayerState; // keep the PlayerState reference for end of round HUD stuff
+				APlayerState* SavedPlayerState = P->GetPlayerState<APlayerState>(); // keep the PlayerState reference for end of round HUD stuff
 				P->TurnOff();
 				C->UnPossess();
 				P->PlayerState = SavedPlayerState;

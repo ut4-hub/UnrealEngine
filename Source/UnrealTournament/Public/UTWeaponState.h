@@ -75,11 +75,11 @@ class UNREALTOURNAMENT_API UUTWeaponState : public UObject
 	{
 		if (HandsAnim != NULL)
 		{
-			return HandsAnim->SequenceLength / HandsAnim->RateScale;
+			return HandsAnim->GetPlayLength() / HandsAnim->RateScale;
 		}
 		else if (WeaponAnim != NULL)
 		{
-			return WeaponAnim->SequenceLength / WeaponAnim->RateScale;
+			return WeaponAnim->GetPlayLength() / WeaponAnim->RateScale;
 		}
 		else
 		{

@@ -45,7 +45,7 @@ void AUTAfterImageEffect::SetMeshProperties(USkeletalMeshComponent* DestComp)
 {
 	if (DestComp != NULL)
 	{
-		ACharacter* C = Cast<ACharacter>(Instigator);
+		ACharacter* C = Cast<ACharacter>(GetInstigator());
 		USkeletalMeshComponent* TemplateComp = NULL;
 		if (C != NULL && C->GetMesh() != NULL)
 		{

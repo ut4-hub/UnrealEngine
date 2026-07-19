@@ -448,10 +448,10 @@ void UStatManager::AddMatchToStats(const FString& MapName, const FString& GameTy
 					MatchPlayer.TeamIndex = 0;
 				}
 				MatchPlayer.StatsID = PlayerState.StatsID;
-				MatchPlayer.Score = PlayerState.Score;
+				MatchPlayer.Score = PlayerState.GetScore();
 				MatchPlayer.Kills = PlayerState.Kills;
 				MatchPlayer.Deaths = PlayerState.Deaths;
-				MatchPlayer.Score = PlayerState.Score;
+				MatchPlayer.Score = PlayerState.GetScore();
 				MatchPlayer.FlagCaptures = PlayerState.FlagCaptures;
 				MatchPlayer.FlagReturns = PlayerState.FlagReturns;
 			}
@@ -478,10 +478,10 @@ void UStatManager::AddMatchToStats(const FString& MapName, const FString& GameTy
 					MatchPlayer.TeamIndex = 0;
 				}
 				MatchPlayer.StatsID = PlayerState.StatsID;
-				MatchPlayer.Score = PlayerState.Score;
+				MatchPlayer.Score = PlayerState.GetScore();
 				MatchPlayer.Kills = PlayerState.Kills;
 				MatchPlayer.Deaths = PlayerState.Deaths;
-				MatchPlayer.Score = PlayerState.Score;
+				MatchPlayer.Score = PlayerState.GetScore();
 				MatchPlayer.FlagCaptures = PlayerState.FlagCaptures;
 				MatchPlayer.FlagReturns = PlayerState.FlagReturns;
 			}

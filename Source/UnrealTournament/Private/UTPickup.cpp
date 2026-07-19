@@ -185,7 +185,7 @@ void AUTPickup::ProcessTouch_Implementation(APawn* TouchedBy)
 		AUTGameMode* UTGameMode = GetWorld()->GetAuthGameMode<AUTGameMode>();
 		if (UTGameMode != NULL)
 		{
-			AUTPlayerState* PickedUpBy = Cast<AUTPlayerState>(TouchedBy->PlayerState);
+			AUTPlayerState* PickedUpBy = Cast<AUTPlayerState>(TouchedBy->GetPlayerState<APlayerState>());
 			UTGameMode->ScorePickup(this, PickedUpBy, LastPickedUpBy);
 			LastPickedUpBy = PickedUpBy;
 

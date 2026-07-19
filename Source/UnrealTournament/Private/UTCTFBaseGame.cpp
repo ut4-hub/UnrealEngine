@@ -61,7 +61,7 @@ void AUTCTFBaseGame::PreInitializeComponents()
 	Super::PreInitializeComponents();
 
 	FActorSpawnParameters SpawnInfo;
-	SpawnInfo.Instigator = Instigator;
+	SpawnInfo.Instigator = GetInstigator();
 	CTFScoring = GetWorld()->SpawnActor<AUTBaseScoring>(CTFScoringClass, SpawnInfo);
 	CTFScoring->InitFor(this);
 }
@@ -110,7 +110,7 @@ void AUTCTFBaseGame::CheatScore()
 
 void AUTCTFBaseGame::AddCaptureEventToReplay(AUTPlayerState* Holder, AUTTeamInfo* Team)
 {
-	UDemoNetDriver* DemoNetDriver = GetWorld()->DemoNetDriver;
+	UDemoNetDriver* DemoNetDriver = GetWorld()->GetDemoNetDriver();
 	if (DemoNetDriver != nullptr && DemoNetDriver->ServerConnection == nullptr)
 	{
 		TArray<uint8> Data;
@@ -131,7 +131,7 @@ void AUTCTFBaseGame::AddCaptureEventToReplay(AUTPlayerState* Holder, AUTTeamInfo
 
 void AUTCTFBaseGame::AddReturnEventToReplay(AUTPlayerState* Returner, AUTTeamInfo* Team)
 {
-	UDemoNetDriver* DemoNetDriver = GetWorld()->DemoNetDriver;
+	UDemoNetDriver* DemoNetDriver = GetWorld()->GetDemoNetDriver();
 	if (Returner && DemoNetDriver != nullptr && DemoNetDriver->ServerConnection == nullptr)
 	{
 		TArray<uint8> Data;
@@ -155,7 +155,7 @@ void AUTCTFBaseGame::AddReturnEventToReplay(AUTPlayerState* Returner, AUTTeamInf
 
 void AUTCTFBaseGame::AddDeniedEventToReplay(APlayerState* KillerPlayerState, AUTPlayerState* Holder, AUTTeamInfo* Team)
 {
-	UDemoNetDriver* DemoNetDriver = GetWorld()->DemoNetDriver;
+	UDemoNetDriver* DemoNetDriver = GetWorld()->GetDemoNetDriver();
 	if (DemoNetDriver != nullptr && DemoNetDriver->ServerConnection == nullptr)
 	{
 		TArray<uint8> Data;
@@ -570,7 +570,7 @@ void AUTCTFBaseGame::PlacePlayersAroundFlagBase(int32 TeamNum, int32 FlagTeamNum
 		{
 			while (PlacementCounter < MaxPlayers)
 			{
-				AUTPlayerState* PS = Cast<AUTPlayerState>(UTChar->PlayerState);
+				AUTPlayerState* PS = Cast<AUTPlayerState>(UTChar->GetPlayerState<APlayerState>());
 				if (PS && PS->CarriedObject && PS->CarriedObject->HolderTrail)
 				{
 					PS->CarriedObject->HolderTrail->DetachFromComponent(FDetachmentTransformRules::KeepRelativeTransform);
@@ -738,7 +738,7 @@ int32 AUTCTFBaseGame::GetComSwitch(FName CommandTag, AActor* ContextActor, AUTPl
 
 	AUTPlayerState* UTPlayerState = Cast<AUTPlayerState>(InInstigator->PlayerState);
 	AUTCharacter* ContextCharacter = ContextActor != nullptr ? Cast<AUTCharacter>(ContextActor) : nullptr;
-	AUTPlayerState* ContextPlayerState = ContextCharacter != nullptr ? Cast<AUTPlayerState>(ContextCharacter->PlayerState) : nullptr;
+	AUTPlayerState* ContextPlayerState = ContextCharacter != nullptr ? Cast<AUTPlayerState>(ContextCharacter->GetPlayerState<APlayerState>()) : nullptr;
 
 	if (ContextCharacter)
 	{

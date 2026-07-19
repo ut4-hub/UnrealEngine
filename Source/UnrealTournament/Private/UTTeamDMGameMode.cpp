@@ -129,10 +129,10 @@ AUTPlayerState* AUTTeamDMGameMode::IsThereAWinner_Implementation(bool& bTied)
 			AUTPlayerState* PS = Cast<AUTPlayerState>(UTGameState->PlayerArray[PlayerIdx]);
 			if (PS != NULL && PS->Team == BestTeam)
 			{
-				if (BestPlayer == NULL || PS->Score > BestScore)
+				if (BestPlayer == NULL || PS->GetScore() > BestScore)
 				{
 					BestPlayer = PS;
-					BestScore = BestPlayer->Score;
+					BestScore = BestPlayer->GetScore();
 				}
 			}
 		}

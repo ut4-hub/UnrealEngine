@@ -24,7 +24,7 @@ void AUTProj_Grenade_Sticky::BeginPlay()
 
 	if (Role == ROLE_Authority && !bFakeClientProjectile)
 	{
-		AUTCharacter* UTCharacter = Cast<AUTCharacter>(Instigator);
+		AUTCharacter* UTCharacter = Cast<AUTCharacter>(GetInstigator());
 		if (UTCharacter)
 		{ 
 			GrenadeLauncherOwner = Cast<AUTWeap_GrenadeLauncher>(UTCharacter->GetWeapon());
@@ -107,7 +107,7 @@ void AUTProj_Grenade_Sticky::ExplodeDueToTimeout()
 
 void AUTProj_Grenade_Sticky::Explode_Implementation(const FVector& HitLocation, const FVector& HitNormal, UPrimitiveComponent* HitComp)
 {
-	if (bArmed || Role != ROLE_Authority || GetTearOff())
+	if (bArmed || GetLocalRole() != ROLE_Authority || GetTearOff())
 	{
 		// If we still have a fake projectile, AUTProjectile::Explode may skip it
 		SavedFakeProjectile = MyFakeProjectile;
@@ -168,16 +168,16 @@ void AUTProj_Grenade_Sticky::OnStop(const FHitResult& Hit)
 
 	CollisionComp->SetCollisionObjectType(COLLISION_PROJECTILE_SHOOTABLE);
 
-	if (Hit.Actor.IsValid())
+	if (Hit.GetActor().IsValid())
 	{
-		AUTLift* Lift = Cast<AUTLift>(Hit.Actor.Get());
+		AUTLift* Lift = Cast<AUTLift>(Hit.GetActor().Get());
 		if (Lift && Lift->GetEncroachComponent())
 		{
 			AttachToComponent(Lift->GetEncroachComponent(), FAttachmentTransformRules::KeepWorldTransform);
 		}
 		else 
 		{
-			AttachToComponent(Hit.Actor->GetRootComponent(), FAttachmentTransformRules::KeepWorldTransform);
+			AttachToComponent(Hit.GetActor()->GetRootComponent(), FAttachmentTransformRules::KeepWorldTransform);
 		}
 	}
 }

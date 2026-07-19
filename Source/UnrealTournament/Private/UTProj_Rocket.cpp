@@ -66,7 +66,7 @@ void AUTProj_Rocket::Tick(float DeltaTime)
 			{
 				TargetActor = NULL;
 			}
-			else if (!bRocketTeamSet && Instigator)
+			else if (!bRocketTeamSet && GetInstigator())
 			{
 				OnRep_Instigator();
 			}
@@ -76,7 +76,7 @@ void AUTProj_Rocket::Tick(float DeltaTime)
 
 void AUTProj_Rocket::OnRep_TargetActor()
 {
-	AUTCharacter* UTChar = Cast<AUTCharacter>(Instigator);
+	AUTCharacter* UTChar = Cast<AUTCharacter>(GetInstigator());
 	AUTWeap_RocketLauncher* RL = UTChar ? Cast<AUTWeap_RocketLauncher>(UTChar->GetWeapon()) : nullptr;
 	if (RL && UTChar->IsLocallyViewed())
 	{
@@ -146,7 +146,7 @@ void AUTProj_Rocket::PostRenderFor(APlayerController* PC, UCanvas* Canvas, FVect
 void AUTProj_Rocket::OnRep_Instigator()
 {
 	Super::OnRep_Instigator();
-	AUTCharacter* UTChar = Cast<AUTCharacter>(Instigator);
+	AUTCharacter* UTChar = Cast<AUTCharacter>(GetInstigator());
 	if (UTChar && (GetNetMode() != NM_DedicatedServer))
 	{
 		bRocketTeamSet = true;
@@ -192,7 +192,7 @@ void AUTProj_Rocket::DamageImpactedActor_Implementation(AActor* OtherActor, UPri
 			PC->UTPlayerState->ModifyStatsValue(NAME_AirRox, 1);
 			PC->UTPlayerState->AddCoolFactorMinorEvent();
 			AirRoxCount = PC->UTPlayerState->GetStatsValue(NAME_AirRox);
-			PC->SendPersonalMessage(AirRocketRewardClass, AirRoxCount, PC->UTPlayerState, HitCharacter->PlayerState);
+			PC->SendPersonalMessage(AirRocketRewardClass, AirRoxCount, PC->UTPlayerState, HitCharacter->GetPlayerState<APlayerState>());
 		}
 	}
 	bPendingSpecialReward = false;

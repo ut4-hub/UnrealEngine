@@ -111,7 +111,7 @@ bool AUTRemoteRedeemer::TryToDrive(APawn* NewDriver)
 
 bool AUTRemoteRedeemer::DriverEnter(APawn* NewDriver)
 {
-	if (Role != ROLE_Authority)
+	if (GetLocalRole() != ROLE_Authority)
 	{
 		return false;
 	}
@@ -240,7 +240,7 @@ void AUTRemoteRedeemer::BlowUp(FVector HitNormal)
 {
 	if (GetWorld()->GetNetMode() == NM_Client)
 	{
-		UDemoNetDriver* DemoDriver = GetWorld()->DemoNetDriver;
+		UDemoNetDriver* DemoDriver = GetWorld()->GetDemoNetDriver();
 		if (DemoDriver)
 		{
 			AUTDemoRecSpectator* DemoRecSpec = Cast<AUTDemoRecSpectator>(DemoDriver->SpectatorController);
@@ -302,7 +302,7 @@ void AUTRemoteRedeemer::BlowUp(FVector HitNormal)
 		if (!HitNormal.IsZero())
 		{
 			ECollisionChannel TraceChannel = COLLISION_TRACE_WEAPONNOCHARACTER;
-			FCollisionQueryParams QueryParams(GetClass()->GetFName(), true, Instigator);
+			FCollisionQueryParams QueryParams(GetClass()->GetFName(), true, GetInstigator());
 			QueryParams.AddIgnoredActor(this);
 			FHitResult Hit;
 			FVector EndTrace = ExplosionCenter + 150.f * HitNormal; 
@@ -325,7 +325,7 @@ void AUTRemoteRedeemer::OnShotDown()
 {
 	if (GetWorld()->GetNetMode() == NM_Client)
 	{
-		UDemoNetDriver* DemoDriver = GetWorld()->DemoNetDriver;
+		UDemoNetDriver* DemoDriver = GetWorld()->GetDemoNetDriver();
 		if (DemoDriver)
 		{
 			AUTDemoRecSpectator* DemoRecSpec = Cast<AUTDemoRecSpectator>(DemoDriver->SpectatorController);

@@ -54,7 +54,7 @@ void AUTProj_StingerShard2::OnPawnSphereOverlapBegin(UPrimitiveComponent* Overla
 {
 	APawn* P = Cast<APawn>(OtherActor);
 	AUTGameState* GS = GetWorld()->GetGameState<AUTGameState>();
-	if (P != nullptr && !P->GetTearOff() && (P != Instigator || bCanHitInstigator) && (GS == nullptr || !GS->OnSameTeam(P, Instigator)))
+	if (P != nullptr && !P->GetTearOff() && (P != GetInstigator() || bCanHitInstigator) && (GS == nullptr || !GS->OnSameTeam(P, GetInstigator())))
 	{
 		PotentialTargets.Add(P);
 	}

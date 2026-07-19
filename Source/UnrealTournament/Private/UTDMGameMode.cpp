@@ -78,7 +78,7 @@ void AUTDMGameMode::PrepareRankedMatchResultGameCustom(FRankedMatchResult& Match
 			{
 				RankedMemberInfo.AccountId = PS->GetPlayerName();
 			}
-			RankedMemberInfo.Score = PS->Score;
+			RankedMemberInfo.Score = PS->GetScore();
 			MatchResult.RedTeam.Members.Add(RankedMemberInfo);
 			MatchResult.RedTeam.SocialPartySize = FMath::Max(MatchResult.RedTeam.SocialPartySize, PS->PartySize);
 		}
@@ -96,7 +96,7 @@ void AUTDMGameMode::PrepareRankedMatchResultGameCustom(FRankedMatchResult& Match
 			{
 				RankedMemberInfo.AccountId = PS->GetPlayerName();
 			}
-			RankedMemberInfo.Score = PS->Score;
+			RankedMemberInfo.Score = PS->GetScore();
 			MatchResult.RedTeam.Members.Add(RankedMemberInfo);
 			MatchResult.RedTeam.SocialPartySize = FMath::Max(MatchResult.RedTeam.SocialPartySize, PS->PartySize);
 		}

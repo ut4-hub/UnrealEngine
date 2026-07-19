@@ -79,11 +79,11 @@ void UUTGameplayStatics::UTPlaySound(UWorld* TheWorld, USoundBase* TheSound, AAc
 				}
 			}
 			// write into demo if there is one
-			if (TheWorld->DemoNetDriver != NULL && TheWorld->DemoNetDriver->ServerConnection == NULL && RepType != SRT_None && RepType != SRT_IfSourceNotReplicated)
+			if (TheWorld->GetDemoNetDriver() != NULL && TheWorld->GetDemoNetDriver()->ServerConnection == NULL && RepType != SRT_None && RepType != SRT_IfSourceNotReplicated)
 			{
 				// TODO: engine doesn't set this on record for some reason
 				//AUTPlayerController* PC = Cast<AUTPlayerController>(TheWorld->DemoNetDriver->SpectatorController);
-				AUTPlayerController* PC = (TheWorld->DemoNetDriver->ClientConnections.Num() > 0) ? Cast<AUTPlayerController>(TheWorld->DemoNetDriver->ClientConnections[0]->PlayerController) : NULL;
+				AUTPlayerController* PC = (TheWorld->GetDemoNetDriver()->ClientConnections.Num() > 0) ? Cast<AUTPlayerController>(TheWorld->GetDemoNetDriver()->ClientConnections[0]->PlayerController) : NULL;
 				if (PC != NULL)
 				{
 					PC->ClientHearSound(TheSound, SourceActor, (SourceActor != NULL && SourceActor->GetActorLocation() == SourceLoc) ? FVector::ZeroVector : SourceLoc, bStopWhenOwnerDestroyed, false, AmpType);

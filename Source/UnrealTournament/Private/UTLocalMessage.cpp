@@ -57,7 +57,7 @@ FString UUTLocalMessage::GetConsoleString(const FClientReceiveData& ClientData, 
 void UUTLocalMessage::ClientReceive(const FClientReceiveData& ClientData) const
 {
 	// Skip playing local messages if we're fast forwarding from a demo seek
-	UDemoNetDriver* DemoDriver = ClientData.LocalPC->GetWorld()->DemoNetDriver;
+	UDemoNetDriver* DemoDriver = ClientData.LocalPC->GetWorld()->GetDemoNetDriver();
 	if (DemoDriver)
 	{
 		if (DemoDriver->IsFastForwarding())
@@ -182,9 +182,9 @@ FText UUTLocalMessage::ResolveMessage_Implementation(int32 Switch, bool bTargets
 void UUTLocalMessage::GetArgs(FFormatNamedArguments& Args, int32 Switch, bool bTargetsPlayerState1, APlayerState* RelatedPlayerState_1, APlayerState* RelatedPlayerState_2, UObject* OptionalObject ) const
 {
 	Args.Add(TEXT("Player1Name"), RelatedPlayerState_1 != NULL ? FText::FromString(RelatedPlayerState_1->GetPlayerName()) : FText::GetEmpty());
-	Args.Add(TEXT("Player1Score"), RelatedPlayerState_1 != NULL ? FText::AsNumber(int32(RelatedPlayerState_1->Score)) : FText::GetEmpty());
+	Args.Add(TEXT("Player1Score"), RelatedPlayerState_1 != NULL ? FText::AsNumber(int32(RelatedPlayerState_1->GetScore())) : FText::GetEmpty());
 	Args.Add(TEXT("Player2Name"), RelatedPlayerState_2 != NULL ? FText::FromString(RelatedPlayerState_2->GetPlayerName()) : FText::GetEmpty());
-	Args.Add(TEXT("Player2Score"), RelatedPlayerState_2 != NULL ? FText::AsNumber(int32(RelatedPlayerState_2->Score)) : FText::GetEmpty());
+	Args.Add(TEXT("Player2Score"), RelatedPlayerState_2 != NULL ? FText::AsNumber(int32(RelatedPlayerState_2->GetScore())) : FText::GetEmpty());
 	Args.Add(TEXT("Player1OldName"), RelatedPlayerState_1 != NULL ? FText::FromString(RelatedPlayerState_1->GetOldPlayerName()) : FText::GetEmpty());
 
 	AUTPlayerState* UTPlayerState = Cast<AUTPlayerState>(RelatedPlayerState_1);

@@ -548,10 +548,10 @@ void UUTFlagRunScoreboard::DrawMinimap(float RenderDelta)
 				}
 			}
 			bNeedReplay = false;
-			if (GetWorld()->DemoNetDriver && (GetWorld()->GetTimeSeconds() - UTPlayerOwner->CreationTime > 15.0f + ScoreInfoDuration))
+			if (GetWorld()->GetDemoNetDriver() && (GetWorld()->GetTimeSeconds() - UTPlayerOwner->CreationTime > 15.0f + ScoreInfoDuration))
 			{
 				AUTCharacter* PawnToFocus = GS->ScoringPlayerState->GetUTCharacter();
-				FNetworkGUID FocusPawnGuid = PawnToFocus ? GetWorld()->DemoNetDriver->GetGUIDForActor(PawnToFocus) : GetWorld()->DemoNetDriver->GetGUIDForActor(GS->ScoringPlayerState);
+				FNetworkGUID FocusPawnGuid = PawnToFocus ? GetWorld()->GetDemoNetDriver()->GetGUIDForActor(PawnToFocus) : GetWorld()->GetDemoNetDriver()->GetGUIDForActor(GS->ScoringPlayerState);
 				UTPlayerOwner->ClientReceiveLocalizedMessage(UUTCTFRewardMessage::StaticClass(), 11, nullptr);
 				UTPlayerOwner->OnKillcamStart(FocusPawnGuid, 8.0f + ScoreInfoDuration);
 				GetWorld()->GetTimerManager().SetTimer(

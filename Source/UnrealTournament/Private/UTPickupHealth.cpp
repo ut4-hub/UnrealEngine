@@ -107,7 +107,7 @@ void AUTPickupHealth::GiveTo_Implementation(APawn* Target)
 			P->HealthRemovalAssists.Empty();
 		}
 		//Add to the stats pickup count
-		AUTPlayerState* PS = Cast<AUTPlayerState>(P->PlayerState);
+		AUTPlayerState* PS = Cast<AUTPlayerState>(P->GetPlayerState<APlayerState>());
 		if (PS != nullptr && StatsNameCount != NAME_None)
 		{
 			PS->ModifyStatsValue(StatsNameCount, 1);
