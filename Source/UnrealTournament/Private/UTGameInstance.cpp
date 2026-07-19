@@ -448,8 +448,7 @@ void UUTGameInstance::StartRecordingReplay(const FString& Name, const FString& F
 
 	CurrentWorld->DestroyDemoNetDriver();
 
-	const FName NAME_DemoNetDriver(TEXT("DemoNetDriver"));
-
+	// engine global NAME_DemoNetDriver used directly (local shadowed it, -Wshadow)
 	if (!GEngine->CreateNamedNetDriver(CurrentWorld, NAME_DemoNetDriver, NAME_DemoNetDriver))
 	{
 		UE_LOG(UT, Warning, TEXT("RecordReplay: failed to create demo net driver!"));
@@ -508,7 +507,7 @@ void UUTGameInstance::StartRecordingReplay(const FString& Name, const FString& F
 						CacheItem.PathName = Obj.ActorName;
 						CacheItem.OuterGUID = CurrentWorld->GetDemoNetDriver()->GuidCache->GetOrAssignNetGUID(Obj.Level.Get());
 						// warning: copied from AssignNewNetGUID_Server()
-						Info.NetGUID = FNetworkGUID((++CurrentWorld->GetDemoNetDriver()->GuidCache->UniqueNetIDs[1] << 1) | 1);
+						Info.NetGUID.ObjectId = (++CurrentWorld->GetDemoNetDriver()->GuidCache->UniqueNetIDs[1] << 1) | 1; // no int ctor in 5.8
 						CurrentWorld->GetDemoNetDriver()->GuidCache->RegisterNetGUID_Internal(Info.NetGUID, CacheItem);
 						Info.PathName = Obj.ActorName.ToString();
 						Info.ObjOuter = Obj.Level.Get();
@@ -553,8 +552,7 @@ bool UUTGameInstance::PlayReplay(const FString& Name, UWorld* WorldOverride, con
 		DemoURL.AddOption(*Option);
 	}
 
-	const FName NAME_DemoNetDriver(TEXT("DemoNetDriver"));
-
+	// engine global NAME_DemoNetDriver used directly (local shadowed it, -Wshadow)
 	if (!GEngine->CreateNamedNetDriver(CurrentWorld, NAME_DemoNetDriver, NAME_DemoNetDriver))
 	{
 		UE_LOG(UT, Warning, TEXT("PlayReplay: failed to create demo net driver!"));
@@ -640,7 +638,7 @@ bool UUTGameInstance::IsInSession(const FUniqueNetId& SessionId) const
 	IOnlineSessionPtr SessionInt = Online::GetSessionInterface(/*World*/);
 	if (SessionInt.IsValid())
 	{
-		FNamedOnlineSession* Session = SessionInt->GetNamedSession(GameSessionName);
+		FNamedOnlineSession* Session = SessionInt->GetNamedSession(NAME_GameSession);
 		if (Session && Session->SessionInfo.IsValid() && Session->SessionInfo->GetSessionId() == SessionId)
 		{
 			return true;

@@ -707,9 +707,9 @@ void UUTGameEngine::IndexExpansionContent()
 			FUserActivityTracking::SetActivity(FUserActivity(FString::Printf(TEXT("LoadingCustomContentPAK:_%s"),*PakFilename)));
 
 			// If dedicated server, mount the pak
-			if (bAltPaks && FCoreDelegates::OnMountPak.IsBound())
+			if (bAltPaks && FCoreDelegates::MountPak.IsBound())
 			{
-				FCoreDelegates::OnMountPak.Execute(PakPath, 0, nullptr);
+				FCoreDelegates::MountPak.Execute(PakPath, 0);
 			}
 
 			bool bValidPak = CheckVersionOfPakFile(PakFilename);
@@ -749,9 +749,9 @@ void UUTGameEngine::IndexExpansionContent()
 			FString PakFilename = FPaths::GetBaseFilename(PakPath);
 
 			// If dedicated server, mount the pak
-			if (bAltPaks && FCoreDelegates::OnMountPak.IsBound())
+			if (bAltPaks && FCoreDelegates::MountPak.IsBound())
 			{
-				FCoreDelegates::OnMountPak.Execute(PakPath, 0, nullptr);
+				FCoreDelegates::MountPak.Execute(PakPath, 0);
 			}
 			
 			bool bValidPak = CheckVersionOfPakFile(PakFilename);
@@ -981,13 +981,13 @@ UUTLevelSummary* UUTGameEngine::LoadLevelSummary(const FString& MapName)
 	{
 		static FName NAME_LevelSummary(TEXT("LevelSummary"));
 
-		UPackage* Pkg = CreatePackage(NULL, *MapFullName);
+		UPackage* Pkg = CreatePackage(*MapFullName);
 		Summary = FindObject<UUTLevelSummary>(Pkg, *NAME_LevelSummary.ToString());
 		if (Summary == NULL)
 		{
 			// LoadObject() actually forces the whole package to be loaded for some reason so we need to take the long way around
 			BeginLoad(FUObjectThreadContext::Get().GetSerializeContext());
-			FLinkerLoad* Linker = GetPackageLinker(Pkg, NULL, LOAD_NoWarn | LOAD_Quiet, NULL, NULL);
+			FLinkerLoad* Linker = GetPackageLinker(Pkg, FPackagePath::FromPackageNameChecked(MapFullName), LOAD_NoWarn | LOAD_Quiet, nullptr); // FPackagePath signature (Linker.h:662)
 			if (Linker != NULL)
 			{
 				//UUTLevelSummary* Summary = Cast<UUTLevelSummary>(Linker->Create(UUTLevelSummary::StaticClass(), FName(TEXT("LevelSummary")), Pkg, LOAD_NoWarn | LOAD_Quiet, false));

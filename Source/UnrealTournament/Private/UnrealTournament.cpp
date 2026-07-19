@@ -13,7 +13,7 @@
 #include "StatNames.h"
 #include "Runtime/PakFile/Public/IPlatformFilePak.h"
 #include "Misc/NetworkVersion.h"
-#include "ARFilter.h"
+#include "AssetRegistry/ARFilter.h"
 #include "Runtime/Launch/Resources/Version.h"
 
 #if WITH_PROFILE

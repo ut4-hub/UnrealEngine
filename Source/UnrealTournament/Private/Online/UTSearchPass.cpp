@@ -11,9 +11,10 @@
 #include "Online/UTPartyBeaconState.h"
 #include "UTLocalPlayer.h"
 
+#include "Online/OnlineSessionNames.h" // SETTING_* macros moved here
+
 #if WITH_PROFILE
 #include "OnlineIdentityMcp.h"
-#include "Online/OnlineSessionNames.h" // SETTING_* macros moved here
 #endif
 
 #define LOCTEXT_NAMESPACE "UTMatchmaking"

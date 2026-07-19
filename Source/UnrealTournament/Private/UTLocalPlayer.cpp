@@ -86,9 +86,10 @@
 #include "UTVoiceChatFeature.h"
 #include "SUTDLCWarningDialog.h"
 
+#include "Online/OnlineSessionNames.h" // SETTING_* macros moved here
+
 #if WITH_SOCIAL
 #include "Social.h"
-#include "Online/OnlineSessionNames.h" // SETTING_* macros moved here
 #endif
 
 UUTLocalPlayer::UUTLocalPlayer(const class FObjectInitializer& ObjectInitializer)

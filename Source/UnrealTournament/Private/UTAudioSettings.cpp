@@ -12,14 +12,14 @@ UUTAudioSettings::UUTAudioSettings(const class FObjectInitializer& ObjectInitial
 
 void UUTAudioSettings::SetSoundClassVolume(EUTSoundClass::Type SoundClassType, float NewVolume)
 {
-	const UEnum* EUTSoundClassPtr = FindObject<UEnum>(ANY_PACKAGE, TEXT("EUTSoundClass"), true);
+	const UEnum* EUTSoundClassPtr = FindFirstObject<UEnum>(TEXT("EUTSoundClass")); // ANY_PACKAGE removed
 	checkSlow(EUTSoundClassPtr != NULL);
 	if (EUTSoundClassPtr == NULL)
 	{
 		// add logging?
 		return;
 	}
-	FString EnumValueDisplayName = EUTSoundClassPtr->GetEnumName(SoundClassType);
+	FString EnumValueDisplayName = EUTSoundClassPtr->GetNameStringByIndex(SoundClassType);
 	SetSoundClassVolumeByName(EnumValueDisplayName, NewVolume);
 }
 
@@ -37,11 +37,10 @@ void UUTAudioSettings::SetSoundClassVolumeByName(const FString& SoundClassName, 
 			// This is a hack until UT-1201 is resolved to switch to using the correct SoundMixClassOverride system
 			FAudioThreadSuspendContext AudioThreadSuspend;
 
-			PRAGMA_DISABLE_DEPRECATION_WARNINGS
-			for (TMap<USoundClass*, FSoundClassProperties>::TConstIterator It(AudioDevice->GetSoundClassPropertyMap()); It; ++It)
-			PRAGMA_ENABLE_DEPRECATION_WARNINGS
+			// 5.8: FAudioDevice::GetSoundClassPropertyMap removed; iterate sound class objects
+			for (TObjectIterator<USoundClass> It; It; ++It)
 			{
-				USoundClass* ThisSoundClass = It.Key();
+				USoundClass* ThisSoundClass = *It;
 				if (ThisSoundClass != NULL && (ThisSoundClass->GetName() == SoundClassName))
 				{
 					// the audiodevice function logspams for some reason
