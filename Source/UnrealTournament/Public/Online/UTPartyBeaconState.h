@@ -62,7 +62,7 @@ class UUTPartyBeaconState : public UPartyBeaconState
 	/**
 	 * @return the unique id for the player who configured the beacon
 	 */
-	const TSharedPtr<const FUniqueNetId>& GetGameSessionOwner() const { return GameSessionOwner.GetUniqueNetId(); }
+	FUniqueNetIdPtr GetGameSessionOwner() const { return GameSessionOwner.GetUniqueNetId(); }
 	
 	/**
 	 * Change the current owner of the session as far as the beacon is concerned

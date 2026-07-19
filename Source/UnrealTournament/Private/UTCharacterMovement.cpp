@@ -403,14 +403,14 @@ bool UUTCharacterMovement::CheckFall(const FFindFloorResult& OldFloor, const FHi
 	return bResult;
 }
 
-FVector UUTCharacterMovement::GetLedgeMove(const FVector& OldLocation, const FVector& Delta, const FVector& GravDir) const
+FVector UUTCharacterMovement::GetLedgeMove(const FVector& OldLocation, const FVector& Delta, const FFindFloorResult& OldFloor) const
 {
 	AUTBot* B = Cast<AUTBot>(CharacterOwner->Controller);
 	if (B != NULL)
 	{
 		B->NotifyHitLedge();
 	}
-	return Super::GetLedgeMove(OldLocation, Delta, GravDir);
+	return Super::GetLedgeMove(OldLocation, Delta, OldFloor);
 }
 
 void UUTCharacterMovement::OnUnableToFollowBaseMove(const FVector& DeltaPosition, const FVector& OldLocation, const FHitResult& MoveOnBaseHit)

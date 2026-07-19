@@ -69,7 +69,7 @@ public:
 	}
 	AUTCharacter* GetUTOwner() const
 	{
-		checkSlow(UTOwner == GetOwner() || Role < ROLE_Authority); // on client RPC to assign UTOwner could be delayed
+		checkSlow(UTOwner == GetOwner() || GetLocalRole() < ROLE_Authority); // on client RPC to assign UTOwner could be delayed
 		return UTOwner;
 	}
 	virtual void DropFrom(const FVector& StartLocation, const FVector& TossVelocity);

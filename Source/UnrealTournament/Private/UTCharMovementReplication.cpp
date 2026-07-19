@@ -101,7 +101,7 @@ void UUTCharacterMovement::UpdateFromCompressedFlags(uint8 Flags)
 	}
 }
 
-void UUTCharacterMovement::ClientAdjustPosition_Implementation(float TimeStamp, FVector NewLocation, FVector NewVelocity, UPrimitiveComponent* NewBase, FName NewBaseBoneName, bool bHasBase, bool bBaseRelativePosition, uint8 ServerMovementMode)
+void UUTCharacterMovement::ClientAdjustPosition_Implementation(float TimeStamp, FVector NewLocation, FVector NewVelocity, UPrimitiveComponent* NewBase, FName NewBaseBoneName, bool bHasBase, bool bBaseRelativePosition, uint8 ServerMovementMode, TOptional<FRotator> OptionalRotation)
 {
 	TGuardValue<bool> FlagGuard(bProcessingClientAdjustment, true);
 	//UE_LOG(UTNet, Warning, TEXT("Received client adjust position for %f"), TimeStamp);
@@ -110,7 +110,7 @@ void UUTCharacterMovement::ClientAdjustPosition_Implementation(float TimeStamp, 
 	if (UTOwner == NULL || UTOwner->GetRootComponent() == NULL || (!UTOwner->GetRootComponent()->IsSimulatingPhysics() && !UTOwner->IsRagdoll()))
 	{
 		bool bWasFalling = (MovementMode == MOVE_Falling);
-		Super::ClientAdjustPosition_Implementation(TimeStamp, NewLocation, NewVelocity, NewBase, NewBaseBoneName, bHasBase, bBaseRelativePosition, ServerMovementMode);
+		Super::ClientAdjustPosition_Implementation(TimeStamp, NewLocation, NewVelocity, NewBase, NewBaseBoneName, bHasBase, bBaseRelativePosition, ServerMovementMode, OptionalRotation);
 		if (bWasFalling && (MovementMode == MOVE_Walking))
 		{
 			ClearFallingStateFlags();

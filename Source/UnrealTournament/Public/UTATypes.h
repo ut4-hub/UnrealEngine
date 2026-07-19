@@ -1979,9 +1979,13 @@ struct FUTMath
 		return End + ((End - Start) / 0.1f) * (FMath::Sin((Alpha - 0.1) * AV) / FMath::Exp(Decay * Alpha) / AV);
 	}
 
-	static void ReturnToZero(float& Value, float Speed)
+	/** UE5 port: templated because FVector components are double under Large
+	 * World Coordinates, so a float& parameter no longer binds to Value.X.
+	 */
+	template<typename T>
+	static void ReturnToZero(T& Value, float Speed)
 	{
-		Value = (Value < 0) ? FMath::Clamp<float>(Value + Speed, Value, 0) : FMath::Clamp<float>(Value - Speed, 0, Value);
+		Value = (Value < T(0)) ? FMath::Clamp<T>(Value + Speed, Value, T(0)) : FMath::Clamp<T>(Value - Speed, T(0), Value);
 	}
 
 	static void ReturnVectorToZero(FVector& Value, float Speed)

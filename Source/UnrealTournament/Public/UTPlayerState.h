@@ -436,7 +436,7 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Game")
 	inline bool CanAwardOnlineXP() const
 	{
-		return PrevXP >= 0 && UniqueId.IsValid() && !StatsID.IsEmpty(); // PrevXP == -1 before a successful read, should always be >= 0 after even if there was no value
+		return PrevXP >= 0 && GetUniqueId().IsValid() && !StatsID.IsEmpty(); // PrevXP == -1 before a successful read, should always be >= 0 after even if there was no value
 	}
 
 	void GiveXP(const FXPBreakdown& AddXP);

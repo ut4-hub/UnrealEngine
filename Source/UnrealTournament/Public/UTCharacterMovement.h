@@ -99,7 +99,7 @@ public:
 
 	virtual bool CheckFall(const FFindFloorResult& OldFloor, const FHitResult& Hit, const FVector& Delta, const FVector& OldLocation, float remainingTime, float timeTick, int32 Iterations, bool bMustJump) override;
 
-	virtual FVector GetLedgeMove(const FVector& OldLocation, const FVector& Delta, const FVector& GravDir) const override;
+	virtual FVector GetLedgeMove(const FVector& OldLocation, const FVector& Delta, const FFindFloorResult& OldFloor) const override;
 
 	/** If I'm on a lift, tell it to return */
 	virtual void OnUnableToFollowBaseMove(const FVector& DeltaPosition, const FVector& OldLocation, const FHitResult& MoveOnBaseHit) override;
@@ -700,7 +700,14 @@ public:
 	virtual void MoveAutonomous(float ClientTimeStamp, float DeltaTime, uint8 CompressedFlags, const FVector& NewAccel) override;
 	virtual void UpdateFromCompressedFlags(uint8 Flags) override;
 
-	virtual void ClientAdjustPosition_Implementation(float TimeStamp, FVector NewLocation, FVector NewVelocity, UPrimitiveComponent* NewBase, FName NewBaseBoneName, bool bHasBase, bool bBaseRelativePosition, uint8 ServerMovementMode) override;
+		/** WARNING (UE5 port): 5.8 declares two overloads of this. This one takes
+	 * UPrimitiveComponent* and is the DEPRECATED forwarder; the engine's real
+	 * correction path calls the FMovementBaseInterfaceData* overload. Matching
+	 * the signature makes this compile, but it will NOT be called at runtime,
+	 * so client corrections silently stop. Must be migrated to the new overload
+	 * before any multiplayer playtest.
+	 */
+	virtual void ClientAdjustPosition_Implementation(float TimeStamp, FVector NewLocation, FVector NewVelocity, UPrimitiveComponent* NewBase, FName NewBaseBoneName, bool bHasBase, bool bBaseRelativePosition, uint8 ServerMovementMode, TOptional<FRotator> OptionalRotation) override;
 
 	/** Accumulated timestamp error. */
 	float TotalTimeStampError;
