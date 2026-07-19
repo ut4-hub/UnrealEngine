@@ -865,7 +865,7 @@ float AUTCharacter::TakeDamage(float Damage, const FDamageEvent& DamageEvent, AC
 		if (!IsDead())
 		{
 			// cache here in case lose it when killed
-			AUTPlayerState* MyPS = Cast<AUTPlayerState>(PlayerState);
+			AUTPlayerState* MyPS = Cast<AUTPlayerState>(GetPlayerState());
 
 			// we need to pull the hit info out of FDamageEvent because ModifyDamage() goes through blueprints and that doesn't correctly handle polymorphic structs
 			FHitResult HitInfo;
@@ -1435,7 +1435,7 @@ void AUTCharacter::TargetedBy(APawn* Targeter, AUTPlayerState* PS)
 		TargeterChar->LastTargetingTime = GetWorld()->GetTimeSeconds();
 		TargeterChar->bHaveTargetVisual = true;
 		AUTCarriedObject* TargeterFlag = TargeterChar->GetCarriedObject();
-		if (TargeterFlag && TargeterFlag->bShouldPingFlag && GetController() && Cast<AUTPlayerState>(PlayerState))
+		if (TargeterFlag && TargeterFlag->bShouldPingFlag && GetController() && Cast<AUTPlayerState>(GetPlayerState()))
 		{
 			// ping the flag carrier if victim is looking at him or victim was killed by FC
 			bool bShouldPing = (Health <= 0);
@@ -1447,9 +1447,9 @@ void AUTCharacter::TargetedBy(APawn* Targeter, AUTPlayerState* PS)
 			}
 			if (bShouldPing)
 			{
-				TargeterChar->LastTargeter = Cast<AUTPlayerState>(PlayerState);
+				TargeterChar->LastTargeter = Cast<AUTPlayerState>(GetPlayerState());
 				TargeterChar->LastTargetSeenTime = GetWorld()->GetTimeSeconds();
-				TargeterChar->FlagPingedBy(Cast<AUTPlayerState>(PlayerState));
+				TargeterChar->FlagPingedBy(Cast<AUTPlayerState>(GetPlayerState()));
 			}
 		}
 	}
@@ -1475,7 +1475,7 @@ void AUTCharacter::TargetedBy(APawn* Targeter, AUTPlayerState* PS)
 	}
 	if (TargeterChar && GS && GS->bPlayStatusAnnouncements)
 	{
-		AUTPlayerState* UTPlayerState = Cast<AUTPlayerState>(PlayerState);
+		AUTPlayerState* UTPlayerState = Cast<AUTPlayerState>(GetPlayerState());
 		bool bBlueTeamWarning = (UTPlayerState && UTPlayerState->Team && (UTPlayerState->Team->TeamIndex == 1));
 		float LastSniperWarningTime = bBlueTeamWarning ? GS->LastBlueSniperWarningTime : GS->LastRedSniperWarningTime;
 		if (UTPlayerState && TargeterChar->GetWeapon() && TargeterChar->GetController() && TargeterChar->GetWeapon()->bSniping && (GetWorld()->GetTimeSeconds() - LastSniperWarningTime > 10.f) && ((TargeterChar->GetActorLocation() - GetActorLocation()).Size() > 2000.f))
@@ -1722,7 +1722,7 @@ bool AUTCharacter::Died(AController* EventInstigator, const FDamageEvent& Damage
 				LastTakeHitInfo.Count = 8;
 			}
 
-			AUTPlayerState* PS = Cast<AUTPlayerState>(PlayerState);
+			AUTPlayerState* PS = Cast<AUTPlayerState>(GetPlayerState());
 			GetWorld()->GetAuthGameMode<AUTGameMode>()->Killed(EventInstigator, ControllerKilled, this, DamageEvent.DamageTypeClass);
 
 			// Drop any carried objects when you die.
@@ -1773,7 +1773,7 @@ void AUTCharacter::AnnounceShred(AUTPlayerController *KillerPC)
 		KillerPS->ModifyStatsValue(FlakShredStatName, 1);
 		KillerPS->AddCoolFactorMinorEvent();
 		KillerPS->bAnnounceWeaponReward = true;
-		KillerPC->SendPersonalMessage(CloseFlakRewardMessageClass, KillerPS->GetStatsValue(FlakShredStatName), PlayerState, KillerPS);
+		KillerPC->SendPersonalMessage(CloseFlakRewardMessageClass, KillerPS->GetStatsValue(FlakShredStatName), GetPlayerState(), KillerPS);
 	}
 }
 
@@ -2283,7 +2283,7 @@ void AUTCharacter::ServerFeignDeath_Implementation()
 	}
 
 	AUTGameState* GS = GetWorld()->GetGameState<AUTGameState>();
-	AUTPlayerState* PS = Cast<AUTPlayerState>(PlayerState);
+	AUTPlayerState* PS = Cast<AUTPlayerState>(GetPlayerState());
 	if (GetLocalRole() == ROLE_Authority && 
 		!IsDead() && 
 		(!GS || (GS->IsMatchInProgress() && !GS->IsMatchIntermission()) || (GS->GetMatchState() == MatchState::WaitingToStart && PS && PS->bIsWarmingUp)) &&
@@ -3271,7 +3271,7 @@ void AUTCharacter::ServerVerifyWeapon_Implementation(AUTWeapon* NewWeapon)
 {
 	if (GetLocalRole() == ROLE_Authority && !IsLocallyControlled() && NewWeapon != nullptr && Weapon != NewWeapon && PendingWeapon != NewWeapon)
 	{
-		UE_LOG(UT, Warning, TEXT("%s (%s) weapon mismatch: server %s, client %s"), *GetName(), (PlayerState != nullptr) ? *PlayerState->GetPlayerName() : TEXT("None"), *GetNameSafe((PendingWeapon != nullptr) ? PendingWeapon : Weapon), *GetNameSafe(NewWeapon));
+		UE_LOG(UT, Warning, TEXT("%s (%s) weapon mismatch: server %s, client %s"), *GetName(), (GetPlayerState() != nullptr) ? *GetPlayerState()->GetPlayerName() : TEXT("None"), *GetNameSafe((PendingWeapon != nullptr) ? PendingWeapon : Weapon), *GetNameSafe(NewWeapon));
 		LocalSwitchWeapon(NewWeapon);
 		if (Weapon != NewWeapon && PendingWeapon != NewWeapon)
 		{
@@ -3406,7 +3406,7 @@ void AUTCharacter::UpdateWeaponSkinPrefFromProfile(AUTWeapon* InWeapon)
 {
 	if (InWeapon != nullptr && IsLocallyControlled())
 	{
-		AUTPlayerState* PS = Cast<AUTPlayerState>(PlayerState);
+		AUTPlayerState* PS = Cast<AUTPlayerState>(GetPlayerState());
 		if (PS)
 		{
 			PS->UpdateWeaponSkinPrefFromProfile(InWeapon);
@@ -3590,7 +3590,7 @@ void AUTCharacter::PostNetReceive()
 
 void AUTCharacter::AddDefaultInventory(const TArray<TSubclassOf<AUTInventory>>& DefaultInventoryToAdd)
 {
-	AUTPlayerState* UTPlayerState = Cast<AUTPlayerState>(PlayerState);
+	AUTPlayerState* UTPlayerState = Cast<AUTPlayerState>(GetPlayerState());
 	if (UTPlayerState)
 	{
 		if (UTPlayerState->PreservedKeepOnDeathInventoryList.Num() > 0)
@@ -3985,13 +3985,13 @@ void AUTCharacter::Landed(const FHitResult& Hit)
 	if (!bClientUpdating)
 	{
 		// cause crushing damage if we fell on another character
-		if (Cast<AUTCharacter>(Hit.Actor.Get()) != NULL)
+		if (Cast<AUTCharacter>(Hit.GetActor()) != NULL)
 		{
 			float Damage = CrushingDamageFactor * GetCharacterMovement()->Velocity.Z / -100.0f;
 			if (Damage >= 1.0f)
 			{
 				FUTPointDamageEvent DamageEvent(Damage, Hit, -GetCharacterMovement()->Velocity.GetSafeNormal(), CrushingDamageType);
-				Hit.Actor->TakeDamage(Damage, DamageEvent, Controller, this);
+				Hit.GetActor()->TakeDamage(Damage, DamageEvent, Controller, this);
 			}
 		}
 
@@ -4304,7 +4304,7 @@ void AUTCharacter::UpdateCharOverlays()
 		// note: MID doesn't have any safe way to change Parent at runtime, so we need to make a new one every time...
 		UMaterialInstanceDynamic* MID = UMaterialInstanceDynamic::Create(FirstOverlay.Material, OverlayMesh);
 		// apply team color, if applicable
-		AUTPlayerState* PS = Cast<AUTPlayerState>(PlayerState);
+		AUTPlayerState* PS = Cast<AUTPlayerState>(GetPlayerState());
 		if (PS != NULL && PS->Team != NULL)
 		{
 			static FName NAME_TeamColor(TEXT("TeamColor"));
@@ -5109,20 +5109,20 @@ uint8 AUTCharacter::GetTeamNum() const
 		}
 		else
 		{
-			AUTPlayerState* PS = Cast<AUTPlayerState>(DrivenVehicle->PlayerState);
+			AUTPlayerState* PS = Cast<AUTPlayerState>(DrivenVehicle->GetPlayerState());
 			return (PS != NULL && PS->Team != NULL) ? PS->Team->TeamIndex : 255;
 		}
 	}
 	else
 	{
-		AUTPlayerState* PS = Cast<AUTPlayerState>(PlayerState);
+		AUTPlayerState* PS = Cast<AUTPlayerState>(GetPlayerState());
 		return (PS != NULL && PS->Team != NULL) ? PS->Team->TeamIndex : 255;
 	}
 }
 
 FLinearColor AUTCharacter::GetTeamColor() const
 {
-	AUTPlayerState* PS = Cast<AUTPlayerState>(PlayerState);
+	AUTPlayerState* PS = Cast<AUTPlayerState>(GetPlayerState());
 	if (PS != NULL && PS->Team != NULL)
 	{
 		return PS->Team->TeamColor;
@@ -5158,7 +5158,7 @@ void AUTCharacter::PossessedBy(AController* NewController)
 	{
 		SetCosmeticsFromPlayerState();
 	}
-	OldPlayerState = Cast<AUTPlayerState>(PlayerState);
+	OldPlayerState = Cast<AUTPlayerState>(GetPlayerState());
 }
 
 void AUTCharacter::UnPossessed()
@@ -5199,11 +5199,11 @@ void AUTCharacter::StopDriving(APawn* Vehicle)
 void AUTCharacter::OnRep_PlayerState()
 {
 	Super::OnRep_PlayerState();
-	if (PlayerState != NULL)
+	if (GetPlayerState() != NULL)
 	{
 		NotifyTeamChanged();
 		PlayerCardUpdated();
-		OldPlayerState = Cast<AUTPlayerState>(PlayerState);
+		OldPlayerState = Cast<AUTPlayerState>(GetPlayerState());
 	}
 
 	SetCosmeticsFromPlayerState();
@@ -5211,7 +5211,7 @@ void AUTCharacter::OnRep_PlayerState()
 
 void AUTCharacter::PlayerCardUpdated()
 {
-	AUTPlayerState* PS = Cast<AUTPlayerState>(PlayerState);
+	AUTPlayerState* PS = Cast<AUTPlayerState>(GetPlayerState());
 	if (PS && PS->PlayerCard && UTCharacterMovement)
 	{
 		UTCharacterMovement->MaxMultiJumpCount = PS->PlayerCard->MaxMultiJumpCount;
@@ -5245,7 +5245,7 @@ void AUTCharacter::PlayerCardUpdated()
 
 void AUTCharacter::SetCosmeticsFromPlayerState()
 {
-	AUTPlayerState* PS = Cast<AUTPlayerState>(PlayerState);
+	AUTPlayerState* PS = Cast<AUTPlayerState>(GetPlayerState());
 	if (PS)
 	{
 		SetHatVariant(PS->HatVariant);
@@ -5268,7 +5268,7 @@ void AUTCharacter::ApplyCharacterData(TSubclassOf<AUTCharacterContent> CharType)
 	{
 		return;
 	}
-	AUTPlayerState* PS = Cast<AUTPlayerState>(PlayerState);
+	AUTPlayerState* PS = Cast<AUTPlayerState>(GetPlayerState());
 	if (CharType != NULL)
 	{
 		CharacterData = CharType;
@@ -5378,7 +5378,7 @@ void AUTCharacter::ApplyCharacterData(TSubclassOf<AUTCharacterContent> CharType)
 
 void AUTCharacter::NotifyTeamChanged()
 {
-	AUTPlayerState* PS = Cast<AUTPlayerState>(PlayerState);
+	AUTPlayerState* PS = Cast<AUTPlayerState>(GetPlayerState());
 	if (PS != NULL)
 	{
 		ApplyCharacterData(PS->GetSelectedCharacter());
@@ -5462,7 +5462,7 @@ bool AUTCharacter::CanPickupObject(AUTCarriedObject* PendingObject)
 
 AUTCarriedObject* AUTCharacter::GetCarriedObject()
 {
-	AUTPlayerState* PS = Cast<AUTPlayerState>(PlayerState);
+	AUTPlayerState* PS = Cast<AUTPlayerState>(GetPlayerState());
 	if (PS != NULL && PS->CarriedObject != NULL)
 	{
 		return PS->CarriedObject;
@@ -5557,7 +5557,7 @@ void AUTCharacter::UpdateArmorOverlay()
 			UMaterialInstanceDynamic* MID = OverlayMesh ? Cast<UMaterialInstanceDynamic>(OverlayMesh->GetMaterial(0)) : nullptr;
 			if (MID && (GetNetMode() != NM_DedicatedServer))
 			{
-				AUTPlayerState* PS = Cast<AUTPlayerState>(PlayerState);
+				AUTPlayerState* PS = Cast<AUTPlayerState>(GetPlayerState());
 				if (PS != NULL)
 				{
 					if (PS->Team != NULL)
@@ -5581,7 +5581,7 @@ void AUTCharacter::UpdateArmorOverlay()
 			UMaterialInstanceDynamic* MID = OverlayMesh ? Cast<UMaterialInstanceDynamic>(OverlayMesh->GetMaterial(0)) : nullptr;
 			if (MID && (GetNetMode() != NM_DedicatedServer))
 			{
-				AUTPlayerState* PS = Cast<AUTPlayerState>(PlayerState);
+				AUTPlayerState* PS = Cast<AUTPlayerState>(GetPlayerState());
 				if (PS != NULL)
 				{
 					if (PS->Team != NULL)
@@ -5753,7 +5753,7 @@ bool AUTCharacter::TeleportTo(const FVector& DestLocation, const FRotator& DestR
 				B->MoveTimer = -1.0f;
 			}
 		}
-		AUTPlayerState* PS = Cast<AUTPlayerState>(PlayerState);
+		AUTPlayerState* PS = Cast<AUTPlayerState>(GetPlayerState());
 		if (PS)
 		{
 			float Dist = (GetActorLocation() - TeleportStart).Size();
@@ -5798,7 +5798,7 @@ void AUTCharacter::OnOverlapBegin(AActor* OverlappedActor, AActor* OtherActor)
 
 void AUTCharacter::PostRenderFor(APlayerController* PC, UCanvas* Canvas, FVector CameraPosition, FVector CameraDir)
 {
-	AUTPlayerState* UTPS = Cast<AUTPlayerState>(PlayerState);
+	AUTPlayerState* UTPS = Cast<AUTPlayerState>(GetPlayerState());
 	if (UTPS == nullptr)
 	{
 		return;
@@ -5851,7 +5851,7 @@ void AUTCharacter::PostRenderFor(APlayerController* PC, UCanvas* Canvas, FVector
 				}
 			}
 			UFont* ChatFont = AUTHUD::StaticClass()->GetDefaultObject<AUTHUD>()->ChatFont;
-			Canvas->TextSize(ChatFont, PlayerState->GetPlayerName(), TextXL, YL, Scale, Scale);
+			Canvas->TextSize(ChatFont, GetPlayerState()->GetPlayerName(), TextXL, YL, Scale, Scale);
 			float BarWidth, Y;
 			Canvas->TextSize(ChatFont, FString("AAAWWW"), BarWidth, Y, Scale, Scale);
 			float MaxBarWidth = 2.f*BarWidth;
@@ -5895,7 +5895,7 @@ void AUTCharacter::PostRenderFor(APlayerController* PC, UCanvas* Canvas, FVector
 				Canvas->DrawTile(Canvas->DefaultTexture, XPos - Border, YPos - YL - Border, XL + 2.f*Border, Height + 2.f*Border, 0, 0, 1, 1);
 				FLinearColor BeaconTextColor = FLinearColor::White;
 				BeaconTextColor.A = 0.8f * CenterFade;
-				FUTCanvasTextItem TextItem(FVector2D(FMath::TruncToFloat(Canvas->OrgX + XPos + 0.5f*(XL - TextXL)), FMath::TruncToFloat(Canvas->OrgY + YPos - 1.2f*YL)), FText::FromString(PlayerState->GetPlayerName()), ChatFont, BeaconTextColor, NULL);
+				FUTCanvasTextItem TextItem(FVector2D(FMath::TruncToFloat(Canvas->OrgX + XPos + 0.5f*(XL - TextXL)), FMath::TruncToFloat(Canvas->OrgY + YPos - 1.2f*YL)), FText::FromString(GetPlayerState()->GetPlayerName()), ChatFont, BeaconTextColor, NULL);
 				TextItem.Scale = FVector2D(TextScaling*Scale, TextScaling*Scale);
 				TextItem.BlendMode = SE_BLEND_Translucent;
 				FLinearColor ShadowColor = FLinearColor::Black;
@@ -5937,7 +5937,7 @@ void AUTCharacter::PostRenderFor(APlayerController* PC, UCanvas* Canvas, FVector
 
 void AUTCharacter::PostRenderForInGameIntro(APlayerController* PC, UCanvas *Canvas, FVector CameraPosition, FVector CameraDir)
 {
-	AUTPlayerState* UTPS = Cast<AUTPlayerState>(PlayerState);
+	AUTPlayerState* UTPS = Cast<AUTPlayerState>(GetPlayerState());
 	if (UTPS && PC)
 	{
 		AUTHUD* UTHUD = Cast<AUTHUD>(PC->MyHUD);
@@ -6309,7 +6309,7 @@ void AUTCharacter::CascadeGroupTaunt()
 					CurrentPawnIdx = CharacterList.Num() - 1;
 				}
 
-				if (GS->ScoringPlayerState == UTChar->PlayerState)
+				if (GS->ScoringPlayerState == UTChar->GetPlayerState())
 				{ 
 					bStartingPawnFound = true;
 				}
@@ -6325,7 +6325,7 @@ void AUTCharacter::CascadeGroupTaunt()
 			NextPawnIdx = 0;
 		}
 		
-		if (GS->ScoringPlayerState == CharacterList[NextPawnIdx]->PlayerState)
+		if (GS->ScoringPlayerState == CharacterList[NextPawnIdx]->GetPlayerState())
 		{
 			// Everyone has played
 			return;
@@ -6484,7 +6484,7 @@ void AUTCharacter::ResetTaunt()
 
 	if (GetLocalRole() == ROLE_Authority)
 	{
-		AUTPlayerState* PS = Cast<AUTPlayerState>(PlayerState);
+		AUTPlayerState* PS = Cast<AUTPlayerState>(GetPlayerState());
 		if (PS)
 		{
 			PS->EmoteReplicationInfo.EmoteCount = 0;
@@ -6987,7 +6987,7 @@ bool AUTCharacter::UTServerMoveQuick_Validate(float TimeStamp, FVector_NetQuanti
 
 void AUTCharacter::HasHighScoreChanged_Implementation()
 {
-	AUTPlayerState* UTPlayerState = Cast<AUTPlayerState>(PlayerState);
+	AUTPlayerState* UTPlayerState = Cast<AUTPlayerState>(GetPlayerState());
 	bShouldWearLeaderHat = UTPlayerState && UTPlayerState->bHasHighScore;
 	LeaderHatStatusChanged_Implementation();
 }
@@ -7006,7 +7006,7 @@ void AUTCharacter::LeaderHatStatusChanged_Implementation()
 			TSubclassOf<class AUTHatLeader> LeaderHatClass;
 
 			// See if player has selected a leader hat class
-			AUTPlayerState* PS = Cast<AUTPlayerState>(PlayerState);
+			AUTPlayerState* PS = Cast<AUTPlayerState>(GetPlayerState());
 			if (PS && PS->LeaderHatClass)
 			{
 				LeaderHatClass = PS->LeaderHatClass;
@@ -7329,7 +7329,7 @@ void AUTCharacter::TriggerBoostPower()
 	if (!IsDead() && Controller != nullptr)
 	{
 		AUTGameMode* Game = GetWorld()->GetAuthGameMode<AUTGameMode>();
-		AUTPlayerState* PS = Cast<AUTPlayerState>(PlayerState);
+		AUTPlayerState* PS = Cast<AUTPlayerState>(GetPlayerState());
 		if (PS != nullptr && PS->BoostClass != nullptr && Game != nullptr && Game->AttemptBoost(PS))
 		{
 			AUTInventory* Powerup = PS->BoostClass->GetDefaultObject<AUTInventory>();
@@ -7368,7 +7368,7 @@ void AUTCharacter::TriggerBoostPower()
 void AUTCharacter::TeamNotifyBoostPowerUse()
 {
 	AUTGameMode* GameMode = GetWorld()->GetAuthGameMode<AUTGameMode>();
-	AUTPlayerState* MyPS = Cast<AUTPlayerState>(PlayerState);
+	AUTPlayerState* MyPS = Cast<AUTPlayerState>(GetPlayerState());
 	if (GameMode != nullptr && GameMode->UTGameState != nullptr && MyPS != nullptr && MyPS->Team != nullptr && MyPS->BoostClass != nullptr)
 	{
 		AUTInventory* Powerup = MyPS->BoostClass->GetDefaultObject<AUTInventory>();

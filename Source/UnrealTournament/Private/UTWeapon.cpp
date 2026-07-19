@@ -1283,7 +1283,7 @@ void AUTWeapon::GetImpactSpawnPosition(const FVector& TargetLoc, FVector& SpawnL
 
 bool AUTWeapon::CancelImpactEffect(const FHitResult& ImpactHit) const
 {
-	return (!ImpactHit.Actor.IsValid() && !ImpactHit.Component.IsValid()) || Cast<AUTCharacter>(ImpactHit.Actor.Get());
+	return (!ImpactHit.HasValidHitObjectHandle() && !ImpactHit.Component.IsValid()) || Cast<AUTCharacter>(ImpactHit.GetActor());
 }
 
 void AUTWeapon::PlayImpactEffects_Implementation(const FVector& TargetLoc, uint8 FireMode, const FVector& SpawnLocation, const FRotator& SpawnRotation)
@@ -1390,7 +1390,7 @@ void AUTWeapon::FireShot()
 				FireInstantHit(true, &OutHit);
 				if (bTrackHitScanReplication && (UTOwner == nullptr || !UTOwner->IsLocallyControlled() || Cast<APlayerController>(UTOwner->GetController()) != nullptr))
 				{
-					HitScanHitChar = Cast<AUTCharacter>(OutHit.Actor.Get());
+					HitScanHitChar = Cast<AUTCharacter>(OutHit.GetActor());
 					if ((GetLocalRole() < ROLE_Authority) && HitScanHitChar)
 					{
 						ServerHitScanHit(HitScanHitChar, FireEventIndex);
@@ -1766,9 +1766,9 @@ void AUTWeapon::HitScanTrace(const FVector& StartLocation, const FVector& EndTra
 			{
 				Hit.Location = EndTrace;
 			}
-			else if (Hit.Actor.IsValid() && ShouldTraceIgnore(Hit.GetActor()))
+			else if (Hit.HasValidHitObjectHandle() && ShouldTraceIgnore(Hit.GetActor()))
 			{
-				QueryParams.AddIgnoredActor(Hit.Actor.Get());
+				QueryParams.AddIgnoredActor(Hit.GetActor());
 				NewSkipActorCount = SkipActorCount--;
 			}
 			SkipActorCount = NewSkipActorCount;
@@ -1787,24 +1787,24 @@ void AUTWeapon::HitScanTrace(const FVector& StartLocation, const FVector& EndTra
 			else
 			{
 				Hit.Location += (EndTrace - StartLocation).GetSafeNormal() * TraceRadius; // so impact point is still on the surface of the target collision
-				if (Hit.Actor.IsValid())
+				if (Hit.HasValidHitObjectHandle())
 				{
-					if (bIgnoreShockballs && Cast<AUTProj_ShockBall>(Hit.Actor.Get()))
+					if (bIgnoreShockballs && Cast<AUTProj_ShockBall>(Hit.GetActor()))
 					{
-						QueryParams.AddIgnoredActor(Hit.Actor.Get());
+						QueryParams.AddIgnoredActor(Hit.GetActor());
 						NewSkipActorCount = SkipActorCount--;
 					}
-					else if (UTOwner && Cast<AUTTeamDeco>(Hit.Actor.Get()) && !((AUTTeamDeco *)(Hit.Actor.Get()))->bBlockTeamProjectiles)
+					else if (UTOwner && Cast<AUTTeamDeco>(Hit.GetActor()) && !((AUTTeamDeco *)(Hit.GetActor()))->bBlockTeamProjectiles)
 					{
-						if (GS && GS->OnSameTeam(UTOwner, Hit.Actor.Get()))
+						if (GS && GS->OnSameTeam(UTOwner, Hit.GetActor()))
 						{
-							QueryParams.AddIgnoredActor(Hit.Actor.Get());
+							QueryParams.AddIgnoredActor(Hit.GetActor());
 							NewSkipActorCount = SkipActorCount--;
 						}
 					}
-					else if (Cast<AUTProj_WeaponScreen>(Hit.Actor.Get()) != nullptr && GS != nullptr && GS->OnSameTeam(UTOwner, ((AUTProj_WeaponScreen*)Hit.Actor.Get())->GetInstigator()))
+					else if (Cast<AUTProj_WeaponScreen>(Hit.GetActor()) != nullptr && GS != nullptr && GS->OnSameTeam(UTOwner, ((AUTProj_WeaponScreen*)Hit.GetActor())->GetInstigator()))
 					{
-						QueryParams.AddIgnoredActor(Hit.Actor.Get());
+						QueryParams.AddIgnoredActor(Hit.GetActor());
 						NewSkipActorCount = SkipActorCount--;
 					}
 				}
@@ -1888,7 +1888,7 @@ void AUTWeapon::HitScanTrace(const FVector& StartLocation, const FVector& EndTra
 			Hit.Location = BestPoint + BackDist * (StartLocation - EndTrace).GetSafeNormal();
 			Hit.Normal = (Hit.Location - BestCapsulePoint).GetSafeNormal();
 			Hit.ImpactNormal = Hit.Normal; 
-			Hit.Actor = BestTarget;
+			Hit.HitObjectHandle = FActorInstanceHandle(BestTarget); // FHitResult::Actor removed; explicit handle ctor (ActorInstanceHandle.h:38)
 			Hit.bBlockingHit = true;
 			Hit.Component = BestTarget->GetCapsuleComponent();
 			Hit.ImpactPoint = BestPoint; //FIXME
@@ -1914,7 +1914,7 @@ void AUTWeapon::FireInstantHit(bool bDealDamage, FHitResult* OutHit)
 	float PredictionTime = UTPC ? UTPC->GetPredictionTime() : 0.f;
 	HitScanTrace(SpawnLocation, EndTrace, InstantHitInfo[CurrentFireMode].TraceHalfSize, Hit, PredictionTime);
 
-	if (UTPC && bCheckHeadSphere && (Cast<AUTCharacter>(Hit.Actor.Get()) == NULL) && ((Spread.Num() <= GetCurrentFireMode()) || (Spread[GetCurrentFireMode()] == 0.f)) && (UTOwner->GetVelocity().IsNearlyZero() || bCheckMovingHeadSphere))
+	if (UTPC && bCheckHeadSphere && (Cast<AUTCharacter>(Hit.GetActor()) == NULL) && ((Spread.Num() <= GetCurrentFireMode()) || (Spread[GetCurrentFireMode()] == 0.f)) && (UTOwner->GetVelocity().IsNearlyZero() || bCheckMovingHeadSphere))
 	{
 		// in some cases the head sphere is partially outside the capsule
 		// so do a second search just for that
@@ -1935,7 +1935,7 @@ void AUTWeapon::FireInstantHit(bool bDealDamage, FHitResult* OutHit)
 		// warn bot target, if any
 		if (UTPC != NULL)
 		{
-			APawn* PawnTarget = Cast<APawn>(Hit.Actor.Get());
+			APawn* PawnTarget = Cast<APawn>(Hit.GetActor());
 			if (PawnTarget != NULL)
 			{
 				UTPC->LastShotTargetGuess = PawnTarget;
@@ -1955,7 +1955,7 @@ void AUTWeapon::FireInstantHit(bool bDealDamage, FHitResult* OutHit)
 			AUTBot* B = Cast<AUTBot>(UTOwner->Controller);
 			if (B != NULL)
 			{
-				APawn* PawnTarget = Cast<APawn>(Hit.Actor.Get());
+				APawn* PawnTarget = Cast<APawn>(Hit.GetActor());
 				if (PawnTarget == NULL)
 				{
 					PawnTarget = Cast<APawn>(B->GetTarget());
@@ -1975,14 +1975,14 @@ void AUTWeapon::FireInstantHit(bool bDealDamage, FHitResult* OutHit)
 	{
 		PlayPredictedImpactEffects(Hit.Location);
 	}
-	if (Hit.Actor != NULL && Hit.Actor->bCanBeDamaged && bDealDamage)
+	if (Hit.GetActor() != NULL && Hit.GetActor()->CanBeDamaged() && bDealDamage)
 	{
 		if ((GetLocalRole() == ROLE_Authority) && PS && (HitsStatsName != NAME_None))
 		{
 			PS->ModifyStatsValue(HitsStatsName, 1);
 		}
 		OnHitScanDamage(Hit, FireDir);
-		Hit.Actor->TakeDamage(InstantHitInfo[CurrentFireMode].Damage, FUTPointDamageEvent(InstantHitInfo[CurrentFireMode].Damage, Hit, FireDir, InstantHitInfo[CurrentFireMode].DamageType, FireDir * GetImpartedMomentumMag(Hit.Actor.Get())), UTOwner->Controller, this);
+		Hit.GetActor()->TakeDamage(InstantHitInfo[CurrentFireMode].Damage, FUTPointDamageEvent(InstantHitInfo[CurrentFireMode].Damage, Hit, FireDir, InstantHitInfo[CurrentFireMode].DamageType, FireDir * GetImpartedMomentumMag(Hit.GetActor())), UTOwner->Controller, this);
 	}
 	if (OutHit != NULL)
 	{
@@ -2381,7 +2381,7 @@ void AUTWeapon::FireCone()
 		// warn bot target, if any
 		if (UTPC != NULL)
 		{
-			APawn* PawnTarget = RealHits.Num() > 0 ? Cast<APawn>(RealHits[0].Actor.Get()) : nullptr;
+			APawn* PawnTarget = RealHits.Num() > 0 ? Cast<APawn>(RealHits[0].GetActor()) : nullptr;
 			if (PawnTarget != NULL)
 			{
 				UTPC->LastShotTargetGuess = PawnTarget;
@@ -2400,7 +2400,7 @@ void AUTWeapon::FireCone()
 			AUTBot* B = Cast<AUTBot>(UTOwner->Controller);
 			if (B != NULL)
 			{
-				APawn* PawnTarget = RealHits.Num() > 0 ? Cast<APawn>(RealHits[0].Actor.Get()) : nullptr;
+				APawn* PawnTarget = RealHits.Num() > 0 ? Cast<APawn>(RealHits[0].GetActor()) : nullptr;
 				if (PawnTarget == NULL)
 				{
 					PawnTarget = Cast<APawn>(B->GetTarget());
@@ -2418,13 +2418,13 @@ void AUTWeapon::FireCone()
 	}
 	for (const FHitResult& Hit : RealHits)
 	{
-		if (UTOwner && Hit.Actor != NULL && Hit.Actor->bCanBeDamaged)
+		if (UTOwner && Hit.GetActor() != NULL && Hit.GetActor()->CanBeDamaged())
 		{
 			if ((GetLocalRole() == ROLE_Authority) && PS && (HitsStatsName != NAME_None))
 			{
 				PS->ModifyStatsValue(HitsStatsName, 1);
 			}
-			Hit.Actor->TakeDamage(InstantHitInfo[CurrentFireMode].Damage, FUTPointDamageEvent(InstantHitInfo[CurrentFireMode].Damage, Hit, FireDir, InstantHitInfo[CurrentFireMode].DamageType, FireDir * GetImpartedMomentumMag(Hit.Actor.Get())), UTOwner->Controller, this);
+			Hit.GetActor()->TakeDamage(InstantHitInfo[CurrentFireMode].Damage, FUTPointDamageEvent(InstantHitInfo[CurrentFireMode].Damage, Hit, FireDir, InstantHitInfo[CurrentFireMode].DamageType, FireDir * GetImpartedMomentumMag(Hit.GetActor())), UTOwner->Controller, this);
 		}
 	}
 }
@@ -2671,12 +2671,12 @@ bool AUTWeapon::ShouldDrawFFIndicator(APlayerController* Viewer, AUTPlayerState 
 		Viewer->GetPlayerViewPoint(CameraLoc, CameraRot);
 		FHitResult Hit;
 		GetWorld()->LineTraceSingleByChannel(Hit, CameraLoc, CameraLoc + CameraRot.Vector() * 50000.0f, COLLISION_TRACE_WEAPON, FCollisionQueryParams(FName(TEXT("CrosshairFriendIndicator")), true, UTOwner));
-		if (Hit.Actor != NULL)
+		if (Hit.GetActor() != NULL)
 		{
-			AUTCharacter* Char = Cast<AUTCharacter>(Hit.Actor.Get());
+			AUTCharacter* Char = Cast<AUTCharacter>(Hit.GetActor());
 			if (Char != NULL)
 			{
-				bDrawFriendlyIndicator = GS->OnSameTeam(Hit.Actor.Get(), UTOwner);
+				bDrawFriendlyIndicator = GS->OnSameTeam(Hit.GetActor(), UTOwner);
 
 				int32 MyVisibilityMask = 0;
 				if (UTOwner)

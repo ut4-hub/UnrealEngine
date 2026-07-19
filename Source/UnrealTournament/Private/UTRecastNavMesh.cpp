@@ -1050,7 +1050,7 @@ bool AUTRecastNavMesh::IsValidJumpPoint(const FVector& TestPolyCenter) const
 			// TODO: ideally we could make KillZVolumes block navigation despite not having blocking collision
 			for (const FOverlapResult& TestHit : Overlaps)
 			{
-				if (Cast<AKillZVolume>(TestHit.Actor.Get()) != NULL)
+				if (Cast<AKillZVolume>(TestHit.GetActor()) != NULL)
 				{
 					return false;
 				}

@@ -139,7 +139,7 @@ bool AUTRemoteRedeemer::DriverEnter(APawn* NewDriver)
 					UTChar->UTCharacterMovement->AddDampedImpulse(FVector(0.f, 0.f, 4000.f), false);
 				}
 				UTChar->StartDriving(this);
-				UTChar->PlayerState = PlayerState;
+				UTChar->SetPlayerState(GetPlayerState()); // APawn::PlayerState is private in 5.8; SetPlayerState also fixes the PS->pawn backlink (Pawn.cpp)
 			}
 			DamageInstigator = C;
 		}
@@ -434,7 +434,7 @@ void AUTRemoteRedeemer::PlayExplosionEffects()
 
 uint8 AUTRemoteRedeemer::GetTeamNum() const
 {
-	const IUTTeamInterface* TeamInterface = Cast<IUTTeamInterface>(PlayerState);
+	const IUTTeamInterface* TeamInterface = Cast<IUTTeamInterface>(GetPlayerState());
 	if (TeamInterface != NULL)
 	{
 		return TeamInterface->GetTeamNum();
@@ -537,7 +537,7 @@ void AUTRemoteRedeemer::ServerDriverLeave_Implementation()
 
 void AUTRemoteRedeemer::OnRep_PlayerState()
 {
-	AUTPlayerState* PS = Cast<AUTPlayerState>(PlayerState);
+	AUTPlayerState* PS = Cast<AUTPlayerState>(GetPlayerState());
 	if (PS != nullptr)
 	{
 		CachedTeamNum = PS->GetTeamNum();
@@ -548,7 +548,7 @@ void AUTRemoteRedeemer::OnRep_PlayerState()
 		for (FLocalPlayerIterator It(GEngine, GetWorld()); It; ++It)
 		{
 			AUTPlayerController* UTPC = Cast<AUTPlayerController>(It->PlayerController);
-			if (UTPC && UTPC->LastSpectatedPlayerState == PlayerState)
+			if (UTPC && UTPC->LastSpectatedPlayerState == GetPlayerState())
 			{
 				UTPC->ViewPawn(this);
 			}

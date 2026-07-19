@@ -680,7 +680,7 @@ void AUTPlayerController::ClientRestart_Implementation(APawn* NewPawn)
 	// Probably not the best solution. Make sure the PlayerState is set
 	if (GetLocalRole() < ROLE_Authority && GetPawn() != nullptr && GetPawn()->GetPlayerState<APlayerState>() == nullptr)
 	{
-		GetPawn()->PlayerState = PlayerState;
+		GetPawn()->SetPlayerState(PlayerState); // APawn::PlayerState private in 5.8; matches APawn::PossessedBy behavior
 	}
 
 	// JackP recommended course of action
@@ -4663,7 +4663,7 @@ AUTCharacter* AUTPlayerController::GhostTrace()
 	FHitResult Hit;
 	GetWorld()->LineTraceSingleByChannel(Hit, CameraLoc, CameraLoc + CameraRot.Vector() * 50000.0f, COLLISION_TRACE_WEAPON, FCollisionQueryParams(FName(TEXT("GhostTrace")), true, GetUTCharacter()));
 
-	return Cast<AUTCharacter>(Hit.Actor.Get());
+	return Cast<AUTCharacter>(Hit.GetActor());
 }
 
 void AUTPlayerController::GhostStart()

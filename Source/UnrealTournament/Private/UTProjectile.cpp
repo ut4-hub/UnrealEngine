@@ -725,17 +725,17 @@ void AUTProjectile::OnPawnSphereOverlapBegin(UPrimitiveComponent* OverlappedComp
 
 void AUTProjectile::OnStop(const FHitResult& Hit)
 {
-	ProcessHit(Hit.Actor.Get(), Hit.Component.Get(), Hit.Location, Hit.Normal);
+	ProcessHit(Hit.GetActor(), Hit.Component.Get(), Hit.Location, Hit.Normal);
 }
 
 void AUTProjectile::OnBounce(const struct FHitResult& ImpactResult, const FVector& ImpactVelocity)
 {
-	if (bDamageOnBounce && ImpactResult.Actor.IsValid() && ImpactResult.Actor->bCanBeDamaged)
+	if (bDamageOnBounce && ImpactResult.HasValidHitObjectHandle() && ImpactResult.GetActor()->CanBeDamaged())
 	{
-		ProcessHit(ImpactResult.Actor.Get(), ImpactResult.Component.Get(), ImpactResult.ImpactPoint, ImpactResult.ImpactNormal);
+		ProcessHit(ImpactResult.GetActor(), ImpactResult.Component.Get(), ImpactResult.ImpactPoint, ImpactResult.ImpactNormal);
 		return;
 	}
-	if ((MyFakeProjectile == NULL) && (Cast<AUTProjectile>(ImpactResult.Actor.Get()) == NULL || InteractsWithProj(Cast<AUTProjectile>(ImpactResult.Actor.Get()))))
+	if ((MyFakeProjectile == NULL) && (Cast<AUTProjectile>(ImpactResult.GetActor()) == NULL || InteractsWithProj(Cast<AUTProjectile>(ImpactResult.GetActor()))))
 	{
 		InitialVisualOffset = FinalVisualOffset;
 

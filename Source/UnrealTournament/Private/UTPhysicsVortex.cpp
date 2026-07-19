@@ -29,9 +29,9 @@ void AUTPhysicsVortex::Tick(float DeltaTime)
 
 	for (const FOverlapResult& TestHit : Hits)
 	{
-		if (TestHit.Actor.IsValid())
+		if (TestHit.HasValidHitObjectHandle())
 		{
-			AUTCharacter* P = Cast<AUTCharacter>(TestHit.Actor.Get());
+			AUTCharacter* P = Cast<AUTCharacter>(TestHit.GetActor());
 			if (P != NULL && P->IsRagdoll() && P->IsDead())
 			{
 				const FVector OtherLocation = P->GetActorLocation();

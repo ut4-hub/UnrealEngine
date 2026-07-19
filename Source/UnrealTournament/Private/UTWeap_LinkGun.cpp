@@ -470,9 +470,9 @@ void AUTWeap_LinkGun::FiringExtraUpdated_Implementation(uint8 NewFlashExtra, uin
 				GetWorld()->OverlapMultiByChannel(Hits, UTOwner->FlashLocation.Position, FQuat::Identity, COLLISION_TRACE_WEAPON, FCollisionShape::MakeSphere(10.0f), FCollisionQueryParams(NAME_None, true, UTOwner));
 				for (const FOverlapResult& Hit : Hits)
 				{
-					if (Cast<APawn>(Hit.Actor.Get()) != NULL)
+					if (Cast<APawn>(Hit.GetActor()) != NULL)
 					{
-						GuessTarget = Hit.Actor.Get();
+						GuessTarget = Hit.GetActor();
 					}
 				}
 			}

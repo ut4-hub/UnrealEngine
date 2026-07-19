@@ -629,7 +629,7 @@ void AUTShowdownGame::HandleMatchIntermission()
 				APlayerState* SavedPlayerState = P->GetPlayerState<APlayerState>(); // keep the PlayerState reference for end of round HUD stuff
 				P->TurnOff();
 				C->UnPossess();
-				P->PlayerState = SavedPlayerState;
+				P->SetPlayerState(SavedPlayerState); // APawn::PlayerState private in 5.8
 				// we want the character around for the HUD displays of status but we don't need to actually see it and this prevents potential camera clipping
 				P->GetRootComponent()->SetHiddenInGame(true, true);
 				AUTCharacter* UTC = Cast<AUTCharacter>(P);
