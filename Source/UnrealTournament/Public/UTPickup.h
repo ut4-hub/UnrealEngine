@@ -205,7 +205,7 @@ class UNREALTOURNAMENT_API AUTPickup : public AActor, public IUTResetInterface, 
 		{
 			if (TimerEffect != NULL)
 			{
-				HiddenComponents.Add(TimerEffect->ComponentId);
+				HiddenComponents.Add(TimerEffect->GetPrimitiveSceneId());
 			}
 		}
 	}

@@ -206,7 +206,7 @@ class UNREALTOURNAMENT_API UUTInputDisplayData : public UDataAsset
 	GENERATED_UCLASS_BODY()
 
 public:
-	virtual void PreSave(const class ITargetPlatform* TargetPlatform) override;
+	virtual void PreSave(FObjectPreSaveContext SaveContext) override;
 	virtual void PostLoad() override;
 
 	/** Replaces the given action name with the gamepad equivalent */

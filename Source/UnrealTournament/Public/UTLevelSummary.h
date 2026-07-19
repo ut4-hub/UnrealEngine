@@ -50,7 +50,7 @@ class UNREALTOURNAMENT_API UUTLevelSummary : public UObject
 	UPROPERTY(EditInstanceOnly, AssetRegistrySearchable, Category = LevelSummary)
 	TArray<FMapVignetteInfo> Vignettes;
 
-	virtual void PreSave(const class ITargetPlatform* TargetPlatform)
+	virtual void PreSave(FObjectPreSaveContext SaveContext)
 	{
 		if (Screenshot)
 		{

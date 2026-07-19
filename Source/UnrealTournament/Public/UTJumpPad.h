@@ -86,9 +86,9 @@ protected:
 public:
 	virtual void PostEditChangeProperty(FPropertyChangedEvent& PropertyChangedEvent) override;
 	virtual void CheckForErrors() override;
-	virtual void PreSave(const class ITargetPlatform* TargetPlatform) override
+	virtual void PreSave(FObjectPreSaveContext SaveContext) override
 	{
-		Super::PreSave(TargetPlatform);
+		Super::PreSave(SaveContext);
 
 		if (GIsEditor && !IsTemplate() && !IsRunningCommandlet())
 		{

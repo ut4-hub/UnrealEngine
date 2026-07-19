@@ -523,7 +523,7 @@ void AUTProjectile::GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>& 
 	}
 
 	DOREPLIFETIME(AActor, bHidden);
-	DOREPLIFETIME(AActor, bTearOff);
+	DOREPLIFETIME_WITH_PARAMS_FAST(AActor, bTearOff, FDoRepLifetimeParams());
 	DOREPLIFETIME(AActor, bCanBeDamaged);
 
 	// POLGE TODO: Fix the issues with this being private
@@ -625,7 +625,7 @@ void AUTProjectile::PostNetReceiveLocationAndRotation()
 	else if (Role != ROLE_Authority)
 	{
 		// tick particle systems for e.g. SpawnPerUnit trails
-		if (!bTearOff && !bExploded) // if torn off ShutDown() will do this
+		if (!GetTearOff() && !bExploded) // if torn off ShutDown() will do this
 		{
 			TArray<USceneComponent*> Components;
 			GetComponents<USceneComponent>(Components);
@@ -975,7 +975,7 @@ void AUTProjectile::Explode_Implementation(const FVector& HitLocation, const FVe
 			}
 			if (Role == ROLE_Authority)
 			{
-				bTearOff = true;
+				TearOff();
 				bReplicateUTMovement = true; // so position of explosion is accurate even if flight path was a little off
 			}
 		}

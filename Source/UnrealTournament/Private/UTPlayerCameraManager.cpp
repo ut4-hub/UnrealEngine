@@ -497,7 +497,7 @@ void AUTPlayerCameraManager::UpdateViewTarget(FTViewTarget& OutVT, float DeltaTi
 
 bool AUTPlayerCameraManager::IsValidCamLocation(FVector InLoc)
 {
-	APhysicsVolume* PV = Cast<APawn>(GetViewTarget()) ? ((APawn *)GetViewTarget())->GetPawnPhysicsVolume() : NULL;
+	APhysicsVolume* PV = Cast<APawn>(GetViewTarget()) ? ((APawn *)GetViewTarget())->GetPhysicsVolume() : NULL;
 	if (PV && (Cast<AKillZVolume>(PV) || Cast<AUTNoCameraVolume>(PV)))
 	{
 		return false;

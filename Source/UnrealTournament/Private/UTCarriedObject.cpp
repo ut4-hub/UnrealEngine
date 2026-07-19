@@ -486,7 +486,7 @@ void AUTCarriedObject::SetHolder(AUTCharacter* NewHolder)
 	{
 		PC->UTClientPlaySound(HolderPickupSound);
 	}
-	AUTGameVolume* GV = Cast<AUTGameVolume>(HoldingPawn->GetPawnPhysicsVolume());
+	AUTGameVolume* GV = Cast<AUTGameVolume>(HoldingPawn->GetPhysicsVolume());
 	if (GV && GV->bIsDefenderBase)
 	{
 		PlayAlarm();
@@ -1118,11 +1118,11 @@ FText AUTCarriedObject::GetHUDStatusMessage(AUTHUD* HUD)
 	APawn* CurrentHolder = Cast<APawn>(GetAttachmentReplication().AttachParent);
 	if (CurrentHolder)
 	{
-		GV = Cast<AUTGameVolume>(CurrentHolder->GetPawnPhysicsVolume());
+		GV = Cast<AUTGameVolume>(CurrentHolder->GetPhysicsVolume());
 	}
 	if (GV == nullptr)
 	{
-		GV = HoldingPawn ? Cast<AUTGameVolume>(HoldingPawn->GetPawnPhysicsVolume()) : Cast<AUTGameVolume>(Collision->GetPhysicsVolume());
+		GV = HoldingPawn ? Cast<AUTGameVolume>(HoldingPawn->GetPhysicsVolume()) : Cast<AUTGameVolume>(Collision->GetPhysicsVolume());
 	}
 	LastLocationName = (GV && !GV->VolumeName.IsEmpty()) ? GV->VolumeName : LastLocationName;
 	return LastLocationName;
@@ -1137,7 +1137,7 @@ float AUTCarriedObject::GetGhostFlagTimerTime(AUTGhostFlag* Ghost)
 
 void AUTCarriedObject::PlayAlarm()
 {
-	AUTGameVolume* GV = HoldingPawn ? Cast<AUTGameVolume>(HoldingPawn->GetPawnPhysicsVolume()) : nullptr;
+	AUTGameVolume* GV = HoldingPawn ? Cast<AUTGameVolume>(HoldingPawn->GetPhysicsVolume()) : nullptr;
 	if (GV && GV->bIsDefenderBase && GV->AlarmSound && (!GetWorld()->GetTimerManager().IsTimerActive(AlarmHandle) || (GetWorld()->GetTimerManager().GetTimerRemaining(AlarmHandle) < 1.f)))
 	{
 		// play alarm

@@ -951,7 +951,7 @@ public:
 	virtual void StartDriving(APawn* Vehicle);
 	virtual void StopDriving(APawn* Vehicle);
 
-	virtual APhysicsVolume* GetPawnPhysicsVolume() const override
+	virtual APhysicsVolume* GetPhysicsVolume() const override
 	{
 		if (IsRagdoll() && RootComponent != NULL)
 		{
@@ -960,7 +960,7 @@ public:
 		}
 		else
 		{
-			return Super::GetPawnPhysicsVolume();
+			return Super::GetPhysicsVolume();
 		}
 	}
 
@@ -1031,7 +1031,7 @@ public:
 	virtual bool ShouldTakeDamage(float Damage, FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser) const override
 	{
 		// we want to allow zero damage (momentum only) hits so never pass 0 to super call
-		return bTearOff || Super::ShouldTakeDamage(FMath::Max<float>(1.0f, Damage), DamageEvent, EventInstigator, DamageCauser);
+		return GetTearOff() || Super::ShouldTakeDamage(FMath::Max<float>(1.0f, Damage), DamageEvent, EventInstigator, DamageCauser);
 	}
 
 	virtual float TakeDamage(float Damage, const FDamageEvent& DamageEvent, AController* EventInstigator, AActor* DamageCauser) override;
@@ -2305,7 +2305,7 @@ protected:
 
 inline bool AUTCharacter::IsDead() const
 {
-	return bTearOff || IsPendingKillPending();
+	return GetTearOff() || IsPendingKillPending();
 }
 
 

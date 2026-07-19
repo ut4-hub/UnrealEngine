@@ -2750,7 +2750,7 @@ void AUTRecastNavMesh::ClearRebuildWarning()
 }
 #endif
 
-void AUTRecastNavMesh::PreSave(const class ITargetPlatform* TargetPlatform)
+void AUTRecastNavMesh::PreSave(FObjectPreSaveContext SaveContext)
 {
 #if !UE_SERVER && WITH_EDITOR && WITH_EDITORONLY_DATA
 	if (NeedsRebuild() && !IsRunningCommandlet())
@@ -2772,7 +2772,7 @@ void AUTRecastNavMesh::PreSave(const class ITargetPlatform* TargetPlatform)
 	}
 #endif
 
-	Super::PreSave(TargetPlatform);
+	Super::PreSave(SaveContext);
 }
 
 void AUTRecastNavMesh::PreInitializeComponents()

@@ -51,9 +51,9 @@ void AUTWorldSettings::PostInitProperties()
 		CreateLevelSummary();
 	}
 }
-void AUTWorldSettings::PreSave(const class ITargetPlatform* TargetPlatform)
+void AUTWorldSettings::PreSave(FObjectPreSaveContext SaveContext)
 {
-	Super::PreSave(TargetPlatform);
+	Super::PreSave(SaveContext);
 	if (LevelSummary == nullptr || !LevelSummary->IsIn(GetOutermost()))
 	{
 		LevelSummary = nullptr;

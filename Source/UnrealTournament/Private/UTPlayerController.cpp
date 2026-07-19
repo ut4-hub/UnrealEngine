@@ -2236,7 +2236,7 @@ static void HideComponentTree(const USceneComponent* SceneComp, TSet<FPrimitiveC
 		const UPrimitiveComponent* PrimComp = Cast<UPrimitiveComponent>(SceneComp);
 		if (PrimComp)
 		{
-			HiddenComponents.Add(PrimComp->ComponentId);
+			HiddenComponents.Add(PrimComp->GetPrimitiveSceneId());
 		}
 
 		TArray<USceneComponent*> Children;
@@ -2246,7 +2246,7 @@ static void HideComponentTree(const USceneComponent* SceneComp, TSet<FPrimitiveC
 			UPrimitiveComponent* ChildPrim = Cast<UPrimitiveComponent>(Children[i]);
 			if (ChildPrim != NULL)
 			{
-				HiddenComponents.Add(ChildPrim->ComponentId);
+				HiddenComponents.Add(ChildPrim->GetPrimitiveSceneId());
 			}
 		}
 	}
@@ -2301,7 +2301,7 @@ void AUTPlayerController::UpdateHiddenComponents(const FVector& ViewLocation, TS
 		// hide first person weapon
 		if (P != NULL)
 		{
-			HiddenComponents.Add(P->FirstPersonMesh->ComponentId);
+			HiddenComponents.Add(P->FirstPersonMesh->GetPrimitiveSceneId());
 			if (P->GetWeapon() != NULL)
 			{
 				TArray<UMeshComponent*> Meshes = P->GetWeapon()->Get1PMeshes();
@@ -2344,7 +2344,7 @@ void AUTPlayerController::UpdateHiddenComponents(const FVector& ViewLocation, TS
 		// hide first person mesh (but not attachments) if hidden weapons
 		if (P->GetWeapon() != NULL && P->GetWeapon()->ZoomState != EZoomState::EZS_NotZoomed)
 		{
-			HiddenComponents.Add(P->FirstPersonMesh->ComponentId);
+			HiddenComponents.Add(P->FirstPersonMesh->GetPrimitiveSceneId());
 			if (P->GetWeapon() != NULL)
 			{
 				TArray<UMeshComponent*> Meshes = P->GetWeapon()->Get1PMeshes();
@@ -2352,7 +2352,7 @@ void AUTPlayerController::UpdateHiddenComponents(const FVector& ViewLocation, TS
 				{
 					if (WeapMesh != NULL)
 					{
-						HiddenComponents.Add(WeapMesh->ComponentId);
+						HiddenComponents.Add(WeapMesh->GetPrimitiveSceneId());
 					}
 				}
 			}
@@ -2360,7 +2360,7 @@ void AUTPlayerController::UpdateHiddenComponents(const FVector& ViewLocation, TS
 		else if (P->GetWeapon() == NULL || P->GetWeapon()->HandsAttachSocket == NAME_None)
 		{
 			// weapon doesn't use hands
-			HiddenComponents.Add(P->FirstPersonMesh->ComponentId);
+			HiddenComponents.Add(P->FirstPersonMesh->GetPrimitiveSceneId());
 		}
 		// hide third person character model
 		HideComponentTree(P->GetMesh(), HiddenComponents);
@@ -2384,7 +2384,7 @@ void AUTPlayerController::UpdateHiddenComponents(const FVector& ViewLocation, TS
 		UPrimitiveComponent* RootPrim = Cast<UPrimitiveComponent>(GetViewTarget()->GetRootComponent());
 		if (RootPrim != NULL)
 		{
-			HiddenComponents.Add(RootPrim->ComponentId);
+			HiddenComponents.Add(RootPrim->GetPrimitiveSceneId());
 		}
 	}
 

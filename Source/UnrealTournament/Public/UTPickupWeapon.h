@@ -74,7 +74,7 @@ public:
 		{
 			if (GetGhostDepthMesh() != NULL)
 			{
-				HiddenComponents.Add(GetGhostDepthMesh()->ComponentId);
+				HiddenComponents.Add(GetGhostDepthMesh()->GetPrimitiveSceneId());
 			}
 		}
 	}

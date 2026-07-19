@@ -96,9 +96,9 @@ public:
 	TArray<FSoftObjectPath> GrantedBots;
 
 #if WITH_EDITOR
-	virtual void PreSave(const class ITargetPlatform* TargetPlatform) override
+	virtual void PreSave(FObjectPreSaveContext SaveContext) override
 	{
-		Super::PreSave(TargetPlatform);
+		Super::PreSave(SaveContext);
 
 		// if there's only one granted item, match names
 		if (GIsEditor && !IsTemplate() && GrantedCosmeticItems.Num() + GrantedCharacters.Num() + GrantedBots.Num() == 1)

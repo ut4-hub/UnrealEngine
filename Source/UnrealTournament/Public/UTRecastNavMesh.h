@@ -691,7 +691,7 @@ public:
 	virtual void BuildSpecialLinks(int32 NumToProcess);
 
 	virtual void Tick(float DeltaTime) override;
-	virtual void PreSave(const class ITargetPlatform* TargetPlatform) override;
+	virtual void PreSave(FObjectPreSaveContext SaveContext) override;
 
 	virtual bool NeedsRebuild() const
 	{

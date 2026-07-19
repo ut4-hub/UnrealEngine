@@ -105,18 +105,18 @@ public:
 		{
 			if (GetMesh() != NULL)
 			{
-				HiddenComponents.Add(GetMesh()->ComponentId);
+				HiddenComponents.Add(GetMesh()->GetPrimitiveSceneId());
 			}
 		}
 		else
 		{
 			if (GetGhostMesh() != NULL)
 			{
-				HiddenComponents.Add(GetGhostMesh()->ComponentId);
+				HiddenComponents.Add(GetGhostMesh()->GetPrimitiveSceneId());
 			}
 			if (TimerEffect != NULL)
 			{
-				HiddenComponents.Add(TimerEffect->ComponentId);
+				HiddenComponents.Add(TimerEffect->GetPrimitiveSceneId());
 			}
 		}
 	}

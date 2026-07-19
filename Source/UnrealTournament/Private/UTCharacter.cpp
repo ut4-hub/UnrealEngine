@@ -1222,7 +1222,7 @@ bool AUTCharacter::ModifyDamageCaused_Implementation(int32& AppliedDamage, int32
 void AUTCharacter::SetLastTakeHitInfo(int32 AttemptedDamage, int32 Damage, const FVector& Momentum, AUTInventory* HitArmor, const FDamageEvent& DamageEvent)
 {
 	// if we haven't replicated a previous hit yet (generally, multi hit within same frame), stack with it
-	bool bStackHit = (LastTakeHitTime > LastTakeHitReplicatedTime) && (DamageEvent.DamageTypeClass == LastTakeHitInfo.DamageType) && (bTearOff || (GetNetMode() == NM_DedicatedServer));
+	bool bStackHit = (LastTakeHitTime > LastTakeHitReplicatedTime) && (DamageEvent.DamageTypeClass == LastTakeHitInfo.DamageType) && (GetTearOff() || (GetNetMode() == NM_DedicatedServer));
 	LastTakeHitInfo.Damage = Damage;
 	LastTakeHitInfo.DamageType = DamageEvent.DamageTypeClass;
 	if (!bStackHit || LastTakeHitInfo.HitArmor == NULL)
@@ -1294,7 +1294,7 @@ void AUTCharacter::PlayTakeHitEffects_Implementation()
 		}
 
 		// never play armor effect if dead, prefer blood
-		bool bPlayedArmorEffect = (LastTakeHitInfo.HitArmor != NULL && !bTearOff) ? LastTakeHitInfo.HitArmor.GetDefaultObject()->HandleArmorEffects(this) : false;
+		bool bPlayedArmorEffect = (LastTakeHitInfo.HitArmor != NULL && !GetTearOff()) ? LastTakeHitInfo.HitArmor.GetDefaultObject()->HandleArmorEffects(this) : false;
 		TSubclassOf<UUTDamageType> UTDmg(*LastTakeHitInfo.DamageType);
 		if (UTDmg != NULL)
 		{
@@ -1515,7 +1515,7 @@ void AUTCharacter::TargetedBy(APawn* Targeter, AUTPlayerState* PS)
 				// always do behind you in defender base if defender
 				if ((UTPlayerState->Team->TeamIndex == 1) == GS->bRedToCap)
 				{
-					AUTGameVolume* EnemyVolume = Cast<AUTGameVolume>(Targeter->GetPawnPhysicsVolume());
+					AUTGameVolume* EnemyVolume = Cast<AUTGameVolume>(Targeter->GetPhysicsVolume());
 					if (EnemyVolume && EnemyVolume->bIsDefenderBase)
 					{
 						bBaseWarning = true;
@@ -1686,7 +1686,7 @@ bool AUTCharacter::Died(AController* EventInstigator, const FDamageEvent& Damage
 		}
 		else
 		{
-			bTearOff = true; // important to set this as early as possible so IsDead() returns true
+			TearOff(); // important to set this as early as possible so IsDead() returns true
 			Health = FMath::Min<int32>(Health, 0);
 
 			AUTRemoteRedeemer* Redeemer = Cast<AUTRemoteRedeemer>(DrivenVehicle);
@@ -1796,7 +1796,7 @@ void AUTCharacter::StartRagdoll()
 		TGuardValue<bool> RagdollGuard(bStartingRagdoll, true);
 
 		// turn off any taccom when dead
-		if (bTearOff || !bFeigningDeath)
+		if (GetTearOff() || !bFeigningDeath)
 		{
 			SetOutlineLocal(false);
 		}
@@ -3063,7 +3063,7 @@ void AUTCharacter::RemoveInventory(AUTInventory* InvToRemove)
 					WeaponAttachmentClass = NULL;
 					UpdateWeaponAttachment();
 				}
-				if (!bTearOff)
+				if (!GetTearOff())
 				{
 					if (IsLocallyControlled())
 					{
@@ -3107,7 +3107,7 @@ void AUTCharacter::TossInventory(AUTInventory* InvToToss, FVector ExtraVelocity)
 		{
 			if (InvToToss->bNoDropInTeamSafe)
 			{
-				AUTGameVolume* GameVolume = Cast<AUTGameVolume>(GetPawnPhysicsVolume());
+				AUTGameVolume* GameVolume = Cast<AUTGameVolume>(GetPhysicsVolume());
 				if (GameVolume && GameVolume->bIsTeamSafeVolume)
 				{
 					// don't drop in team safe volumes to prevent exploits
@@ -5454,7 +5454,7 @@ void AUTCharacter::PlayerSuicide()
 
 bool AUTCharacter::CanPickupObject(AUTCarriedObject* PendingObject)
 {
-	return GetCarriedObject() == NULL && Controller != NULL && !bTearOff && !IsDead();
+	return GetCarriedObject() == NULL && Controller != NULL && !GetTearOff() && !IsDead();
 }
 
 AUTCarriedObject* AUTCharacter::GetCarriedObject()
@@ -6806,7 +6806,7 @@ void AUTCharacter::OnRep_UTReplicatedMovement()
 
 void AUTCharacter::OnRep_ReplicatedMovement()
 {
-	if ((bTearOff || bFeigningDeath) && (RootComponent == NULL || !RootComponent->IsSimulatingPhysics()))
+	if ((GetTearOff() || bFeigningDeath) && (RootComponent == NULL || !RootComponent->IsSimulatingPhysics()))
 	{
 		bDeferredReplicatedMovement = true;
 	}

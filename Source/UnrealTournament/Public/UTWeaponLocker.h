@@ -77,7 +77,7 @@ public:
 			{
 				if (WeapMesh != NULL)
 				{
-					HiddenComponents.Add(WeapMesh->ComponentId);
+					HiddenComponents.Add(WeapMesh->GetPrimitiveSceneId());
 				}
 			}
 		}

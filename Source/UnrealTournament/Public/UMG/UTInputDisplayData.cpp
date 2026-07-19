@@ -123,7 +123,7 @@ UUTInputDisplayData::UUTInputDisplayData(const FObjectInitializer& ObjectInitial
 	OverrideNames.Add(EKeys::LeftShift.GetFName(), LOCTEXT("Shift Key", "Shift"));
 }
 
-void UUTInputDisplayData::PreSave(const class ITargetPlatform* TargetPlatform)
+void UUTInputDisplayData::PreSave(FObjectPreSaveContext SaveContext)
 {
 #if WITH_EDITOR
 	// When saving, convert the editor-exposed array into the map that we serialize
@@ -142,7 +142,7 @@ void UUTInputDisplayData::PreSave(const class ITargetPlatform* TargetPlatform)
 
 #endif
 
-	Super::PreSave(TargetPlatform);
+	Super::PreSave(SaveContext);
 }
 
 void UUTInputDisplayData::PostLoad()

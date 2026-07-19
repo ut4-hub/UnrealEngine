@@ -706,7 +706,7 @@ void AUTPickupInventory::PostRenderFor(APlayerController* PC, UCanvas* Canvas, F
 		bool bPulse = false;
 		if (bViewerOnOffense && UTPC->GetUTCharacter() && State.bActive)
 		{
-			AUTGameVolume* GameVolume = Cast<AUTGameVolume>(UTPC->GetUTCharacter()->GetPawnPhysicsVolume());
+			AUTGameVolume* GameVolume = Cast<AUTGameVolume>(UTPC->GetUTCharacter()->GetPhysicsVolume());
 			if (GameVolume && GameVolume->bIsTeamSafeVolume)
 			{
 				bPulse = true;

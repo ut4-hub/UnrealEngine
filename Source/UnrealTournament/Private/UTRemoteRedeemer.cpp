@@ -272,7 +272,7 @@ void AUTRemoteRedeemer::BlowUp(FVector HitNormal)
 			GM->BroadcastLocalized(this, UUTRedeemerLaunchAnnounce::StaticClass(), 3);
 		}
 		bExploded = true;
-		bTearOff = true;
+		TearOff();
 
 		if (OverlayMI != NULL)
 		{
@@ -349,7 +349,7 @@ void AUTRemoteRedeemer::OnShotDown()
 
 		if (Role == ROLE_Authority)
 		{
-			bTearOff = true;
+			TearOff();
 			DriverLeave(true);
 		}
 
