@@ -2732,7 +2732,7 @@ void AUTGameMode::KickIdlePlayers()
 	for (int32 i = 0; i < UTGameState->PlayerArray.Num(); i++)
 	{
 		AUTPlayerState* UTPlayerState = Cast<AUTPlayerState>(UTGameState->PlayerArray[i]);
-		if (!bIgnoreIdlePlayers && UTPlayerState != nullptr && IsPlayerIdle(UTPlayerState) && !UTPlayerState->bIsABot)
+		if (!bIgnoreIdlePlayers && UTPlayerState != nullptr && IsPlayerIdle(UTPlayerState) && !UTPlayerState->IsABot())
 		{
 			AUTPlayerController* Controller = Cast<AUTPlayerController>(UTPlayerState->GetOwner());
 			if (Controller)
@@ -2747,7 +2747,7 @@ void AUTGameMode::KickIdlePlayers()
 				}
 			}
 		}
-		else if (UTPlayerState != nullptr && !UTPlayerState->bIsABot && bGameEnded)
+		else if (UTPlayerState != nullptr && !UTPlayerState->IsABot() && bGameEnded)
 		{
 			// Collect non-idle players for the next round
 			UUTGameEngine* UTGameEngine = Cast<UUTGameEngine>(GEngine);
@@ -3031,7 +3031,7 @@ void AUTGameMode::GiveDefaultInventory(APawn* PlayerPawn)
 			}
 		}
 		UTCharacter->AddDefaultInventory(DefaultInventory);
-		AUTPlayerState * PS = Cast<AUTPlayerState>(UTCharacter->PlayerState);
+		AUTPlayerState * PS = Cast<AUTPlayerState>(UTCharacter->GetPlayerState<APlayerState>());
 		if (StartingArmorClass && PS && PS->PlayerCard && (PS->PlayerCard->ExtraArmor > 0))
 		{
 			UTCharacter->SetArmorAmount(StartingArmorClass.GetDefaultObject(), FMath::Max(FMath::Max(UTCharacter->GetArmorAmount(), PS->PlayerCard->ExtraArmor), FMath::Min(100, UTCharacter->GetArmorAmount() + PS->PlayerCard->ExtraArmor)));
@@ -3094,7 +3094,7 @@ FString AUTGameMode::InitNewPlayer(APlayerController* NewPlayerController, const
 	FString ErrorMessage = Super::InitNewPlayer(NewPlayerController, UniqueId, Options, Portal);
 
 	AUTPlayerState* NewPlayerState = Cast<AUTPlayerState>(NewPlayerController->PlayerState);
-	if (bHasRespawnChoices && NewPlayerState && !NewPlayerState->bIsSpectator)
+	if (bHasRespawnChoices && NewPlayerState && !NewPlayerState->IsSpectator())
 	{
 		bCheckAgainstPotentialStarts = true;
 		NewPlayerState->RespawnChoiceA = nullptr;
@@ -3262,7 +3262,7 @@ float AUTGameMode::RatePlayerStart(APlayerStart* P, AController* Player)
 			AController* OtherController = Iterator->Get();
 			ACharacter* OtherCharacter = Cast<ACharacter>( OtherController->GetPawn());
 
-			if ( OtherCharacter && OtherCharacter->PlayerState && (!UTGameState || !UTGameState->IsLineUpActive()) )
+			if ( OtherCharacter && OtherCharacter->GetPlayerState<APlayerState>() && (!UTGameState || !UTGameState->IsLineUpActive()) )
 			{
 				if (FMath::Abs(StartLoc.Z - OtherCharacter->GetActorLocation().Z) < P->GetCapsuleComponent()->GetScaledCapsuleHalfHeight() + OtherCharacter->GetCapsuleComponent()->GetScaledCapsuleHalfHeight()
 					&& (StartLoc - OtherCharacter->GetActorLocation()).Size2D() < P->GetCapsuleComponent()->GetScaledCapsuleRadius() + OtherCharacter->GetCapsuleComponent()->GetScaledCapsuleRadius())
@@ -3312,7 +3312,7 @@ float AUTGameMode::AdjustNearbyPlayerStartScore(const AController* Player, const
 	if (((NextDist < 5000.0f) || bTwoPlayerGame) && !UTGameState->OnSameTeam(Player, OtherController))
 	{
 		static FName NAME_RatePlayerStart = FName(TEXT("RatePlayerStart"));
-		bool bIsLastKiller = (OtherCharacter->PlayerState == Cast<AUTPlayerState>(Player->PlayerState)->LastKillerPlayerState);
+		bool bIsLastKiller = (OtherCharacter->GetPlayerState<APlayerState>() == Cast<AUTPlayerState>(Player->GetPlayerState<APlayerState>())->LastKillerPlayerState);
 		if (bIsInstagib && !bIsLastKiller)
 		{
 			return 0.f;
@@ -3459,7 +3459,7 @@ bool AUTGameMode::ReadyToStartMatch_Implementation()
 					AUTPlayerState* PS = Cast<AUTPlayerState>(UTGameState->PlayerArray[i]);
 					if (PS != NULL && !PS->IsOnlyASpectator() && !PS->IsInactive())
 					{
-						if (PS->bIsWarmingUp || PS->bIsABot)
+						if (PS->bIsWarmingUp || PS->IsABot())
 						{
 							WarmupCount++;
 						}
@@ -3666,7 +3666,7 @@ void AUTGameMode::EndPlayerIntro()
 			PC->UTPlayerState->bIsWarmingUp = false;
 			PC->UTPlayerState->RespawnChoiceA = nullptr;
 			PC->UTPlayerState->RespawnChoiceB = nullptr;
-			if (!PC->UTPlayerState->bIsSpectator)
+			if (!PC->UTPlayerState->IsSpectator())
 			{
 				PC->UTPlayerState->RespawnChoiceA = Cast<APlayerStart>(ChoosePlayerStart(PC));
 				if (bHasRespawnChoices)

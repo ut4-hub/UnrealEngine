@@ -1276,7 +1276,7 @@ struct FRemotePlayerInfo
 	FUniqueNetIdRepl PlayerID;
 
 	UPROPERTY()
-	bool bIsSpectator;
+	bool IsSpectator();
 
 	// The current name of this player
 	UPROPERTY()
@@ -1302,7 +1302,7 @@ struct FRemotePlayerInfo
 
 	FRemotePlayerInfo(FUniqueNetIdRepl inPlayerID, FString inPlayerName, float inPlayerScore, bool inbIsSpectator, uint8 inTeamNum, int32 inRankCheck, int32 inXPLevel, FName inAvatar)
 		: PlayerID(inPlayerID)
-		, bIsSpectator(inbIsSpectator)
+		, IsSpectator()(inbIsSpectator)
 		, PlayerName(inPlayerName)
 		, PlayerScore(inPlayerScore)
 		, RankCheck(inRankCheck)
@@ -1314,7 +1314,7 @@ struct FRemotePlayerInfo
 
 	FRemotePlayerInfo(const FRemotePlayerInfo& NewInfo)
 		: PlayerID(NewInfo.PlayerID)
-		, bIsSpectator(NewInfo.bIsSpectator)
+		, IsSpectator()(NewInfo.IsSpectator())
 		, PlayerName(NewInfo.PlayerName)
 		, PlayerScore(NewInfo.PlayerScore)
 		, RankCheck(NewInfo.RankCheck)
@@ -1326,7 +1326,7 @@ struct FRemotePlayerInfo
 
 	FRemotePlayerInfo(AUTPlayerState* PlayerState, int32 InRankCheck)
 		: PlayerID(PlayerState->GetUniqueId())
-		, bIsSpectator(PlayerState->IsOnlyASpectator())
+		, IsSpectator()(PlayerState->IsOnlyASpectator())
 		, PlayerName(PlayerState->GetPlayerName())
 		, PlayerScore(PlayerState->GetScore())
 		, RankCheck(InRankCheck)
@@ -1340,7 +1340,7 @@ struct FRemotePlayerInfo
 	void Update(const FRemotePlayerInfo& NewInfo)
 	{
 		PlayerID = NewInfo.PlayerID;
-		bIsSpectator = NewInfo.bIsSpectator;
+		bIsSpectator = NewInfo.IsSpectator();
 		PlayerName = NewInfo.PlayerName;
 		PlayerScore = NewInfo.PlayerScore;
 		RankCheck = NewInfo.RankCheck;

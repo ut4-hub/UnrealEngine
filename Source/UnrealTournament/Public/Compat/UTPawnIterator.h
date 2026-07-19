@@ -26,7 +26,9 @@ public:
 	explicit FUTConstPawnIterator(UWorld* InWorld) : It(InWorld) {}
 
 	explicit operator bool() const { return static_cast<bool>(It); }
-	FUTPawnIterRef operator*() const { return FUTPawnIterRef{ *It }; }
+	// Returns APawn* directly: UT4 does Cast<T>(*It), and Cast<> is a template
+	// so it cannot go through FUTPawnIterRef's conversion operator.
+	APawn* operator*() const { return *It; }
 	TUniquePtr<FUTPawnIterRef> operator->() const { return MakeUnique<FUTPawnIterRef>(FUTPawnIterRef{ *It }); }
 	FUTConstPawnIterator& operator++() { ++It; return *this; }
 	FUTConstPawnIterator& operator++(int) { ++It; return *this; }

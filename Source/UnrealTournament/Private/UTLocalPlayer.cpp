@@ -1009,7 +1009,7 @@ void UUTLocalPlayer::OnLoginComplete(int32 LocalUserNum, bool bWasSuccessful, co
 			SaveConfig();
 
 			// Now download initial profiles.
-			TSharedPtr<const FUniqueNetId> UserId = MakeShareable(FUniqueNetIdString::Create(UniqueID, NAME_Unset));
+			TSharedPtr<const FUniqueNetId> UserId = FUniqueNetIdString::Create(UniqueID, NAME_Unset);
 #if WITH_PROFILE
 			GetMcpProfileManager()->Init(UserId, UserId, Account->GetDisplayName(), FUTProfilesLoaded::CreateUObject(this, &UUTLocalPlayer::OnProfileManagerInitComplete));
 #endif
@@ -1116,7 +1116,7 @@ void UUTLocalPlayer::PersistentPartyCreated(const FUniqueNetId& LocalUserId, con
 			UPartyContext* PartyContext = Cast<UPartyContext>(UBlueprintContextLibrary::GetContext(GetWorld(), UPartyContext::StaticClass()));
 			if (PartyContext)
 			{
-				TSharedPtr<const FUniqueNetId> UserId = MakeShareable(FUniqueNetIdString::Create(FriendId, NAME_Unset));
+				TSharedPtr<const FUniqueNetId> UserId = FUniqueNetIdString::Create(FriendId, NAME_Unset);
 				PartyContext->JoinParty(*UserId);
 			}
 			else
@@ -4511,8 +4511,8 @@ void UUTLocalPlayer::VerifyGameSession(const FString& ServerSessionId)
 			TSharedPtr<const FUniqueNetId> UserId = OnlineIdentityInterface->GetUniquePlayerId(GetControllerId());
 			if (UserId.IsValid())
 			{
-				TSharedPtr<const FUniqueNetId> ServerId = MakeShareable(FUniqueNetIdString::Create(ServerSessionId, NAME_Unset));		
-				TSharedPtr<const FUniqueNetId> EmptyId = MakeShareable(FUniqueNetIdString::Create("", NAME_Unset));				
+				TSharedPtr<const FUniqueNetId> ServerId = FUniqueNetIdString::Create(ServerSessionId, NAME_Unset);		
+				TSharedPtr<const FUniqueNetId> EmptyId = FUniqueNetIdString::Create("", NAME_Unset);				
 				FOnSingleSessionResultCompleteDelegate CompletionDelegate;
 				CompletionDelegate.BindUObject(this, &UUTLocalPlayer::OnFindSessionByIdComplete);
 				OnlineSessionInterface->FindSessionById(*UserId, *ServerId, *EmptyId, CompletionDelegate);
@@ -5152,7 +5152,7 @@ void UUTLocalPlayer::UpdateSharedProfiles()
 			
 			UUtMcpProfileManager* NewManager = NewObject<UUtMcpProfileManager>(this);
 			SharedMcpProfileManager.Add(NewManager);
-			TSharedPtr< const FUniqueNetId > ProfileNetID = MakeShareable(FUniqueNetIdString::Create(McpAccountId, NAME_Unset));
+			TSharedPtr< const FUniqueNetId > ProfileNetID = FUniqueNetIdString::Create(McpAccountId, NAME_Unset);
 
 			TSharedPtr<const FUniqueNetId> UserId = nullptr;
 			if (OnlineIdentityInterface.IsValid())

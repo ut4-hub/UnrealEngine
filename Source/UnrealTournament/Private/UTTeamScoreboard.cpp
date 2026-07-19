@@ -127,7 +127,7 @@ void UUTTeamScoreboard::SelectNext(int32 Offset, bool bDoNoWrap)
 			if (SelectedIndex < 0 || SelectedIndex >= GS->PlayerArray.Num()) return;
 
 			Next = Cast<AUTPlayerState>(GS->PlayerArray[SelectedIndex]);
-			if (Next && !Next->IsOnlyASpectator() && !Next->bIsSpectator && GS->OnSameTeam(Next, SelectedPlayer.Get()))
+			if (Next && !Next->IsOnlyASpectator() && !Next->IsSpectator() && GS->OnSameTeam(Next, SelectedPlayer.Get()))
 			{
 				// Valid potential player.
 				Offset -= Step;

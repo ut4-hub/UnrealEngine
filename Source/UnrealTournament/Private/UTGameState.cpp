@@ -1598,7 +1598,7 @@ bool AUTGameState::VoteForTempBan(AUTPlayerState* BadGuy, AUTPlayerState* Voter)
 		int32 NumPlayers = 0;
 		for (int32 i = 0; i <PlayerArray.Num(); i++)
 		{
-			if (!PlayerArray[i]->bIsSpectator && !PlayerArray[i]->IsOnlyASpectator() && !PlayerArray[i]->IsABot())
+			if (!PlayerArray[i]->IsSpectator() && !PlayerArray[i]->IsOnlyASpectator() && !PlayerArray[i]->IsABot())
 			{
 				if (!bOnlyTeamCanVoteKick || OnSameTeam(BadGuy, PlayerArray[i]))
 				{
@@ -2070,15 +2070,15 @@ void AUTGameState::UpdateHighlights_Implementation()
 				// don't show top scorer highlight if 2 or fewer players
 				if (PS->GetScore() >= TopScoreOverall)
 				{
-					PS->AddMatchHighlight(HighlightNames::TopScorer, int32(PS->Score));
+					PS->AddMatchHighlight(HighlightNames::TopScorer, int32(PS->GetScore()));
 				}
 				else if (PS->Team)
 				{
 					int32 TeamIndex = PS->Team ? PS->Team->TeamIndex : 0;
-					if (PS->Score >= ((PS->Team->TeamIndex == 0) ? TopScoreRed : TopScoreBlue))
+					if (PS->GetScore() >= ((PS->Team->TeamIndex == 0) ? TopScoreRed : TopScoreBlue))
 					{
 						FName TopScoreHighlightName = (TeamIndex == 0) ? HighlightNames::TopScorerRed : HighlightNames::TopScorerBlue;
-						PS->AddMatchHighlight(TopScoreHighlightName, int32(PS->Score));
+						PS->AddMatchHighlight(TopScoreHighlightName, int32(PS->GetScore()));
 					}
 				}
 			}

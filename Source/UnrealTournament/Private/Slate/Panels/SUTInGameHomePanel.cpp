@@ -150,7 +150,7 @@ void SUTInGameHomePanel::ConstructPanel(FVector2D CurrentViewportSize)
 				]
 			];
 		}
-		else if (!bIsSpectator)
+		else if (!IsSpectator())
 		{
 			MatchButtonBox->AddSlot().AutoWidth().Padding(5.0f,0.0f,0.0f,0.0f)
 			[
@@ -176,7 +176,7 @@ void SUTInGameHomePanel::ConstructPanel(FVector2D CurrentViewportSize)
 			];
 		}
 
-		if (GS->bTeamGame && !bIsSpectator && GS->bAllowTeamSwitches)
+		if (GS->bTeamGame && !IsSpectator() && GS->bAllowTeamSwitches)
 		{
 			MatchButtonBox->AddSlot().AutoWidth().Padding(5.0f,0.0f,0.0f,0.0f)
 			[

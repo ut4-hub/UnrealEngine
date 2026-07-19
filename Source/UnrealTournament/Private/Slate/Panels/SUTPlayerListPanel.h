@@ -65,7 +65,7 @@ public:
 	// This is the last known team num.  This will be used to resort the array when a player's team has changed. 
 	uint8 TeamNum;
 
-	bool bIsSpectator;
+	bool IsSpectator();
 
 	float SortOrder;
 
@@ -94,7 +94,7 @@ public:
 		, bIsHost(inbIsHost)
 		, bIsOwner(inbIsOwner)
 		, TeamNum(inTeamNum)
-		, bIsSpectator(inbIsSpectator)
+		, IsSpectator()(inbIsSpectator)
 		, RankCheck(inRankCheck)
 		, XP(inXP)
 		, PlayerState(inPlayerState)
@@ -135,7 +135,7 @@ public:
 			return FSlateColor(FLinearColor(0.25f, 1.0f, 1.0f,1.0f));
 		}
 
-		return bIsSpectator ? FSlateColor(FLinearColor::Gray) : FSlateColor(FLinearColor::White);
+		return IsSpectator() ? FSlateColor(FLinearColor::Gray) : FSlateColor(FLinearColor::White);
 	}
 
 	FText GetLobbyStatusText()

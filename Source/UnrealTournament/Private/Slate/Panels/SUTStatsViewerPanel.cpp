@@ -299,7 +299,7 @@ void SUTStatsViewerPanel::DownloadStats()
 		FString StatsIDCapture = StatsID;
 		FString QueryWindowCapture = QueryWindow;
 
-		TSharedPtr<const FUniqueNetId> QueryUserId = MakeShareable(FUniqueNetIdString::Create(*StatsID, NAME_Unset));
+		TSharedPtr<const FUniqueNetId> QueryUserId = FUniqueNetIdString::Create(*StatsID, NAME_Unset);
 		McpUtils->GetBulkSpecifiedAccountMmr(MatchRatingTypes, QueryUserId, [Delegate, StatsIDCapture, QueryWindowCapture](const FOnlineError& Result, const FBulkAccountMmr& Response)
 		{
 			if (Result.bSucceeded)

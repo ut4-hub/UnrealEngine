@@ -1306,7 +1306,7 @@ void AUTHUD::CalcStanding()
 		for (int32 i=0;i<GameState->PlayerArray.Num();i++)
 		{
 			AUTPlayerState* PS = Cast<AUTPlayerState>(GameState->PlayerArray[i]);
-			if (PS != NULL && !PS->bIsSpectator && !PS->IsOnlyASpectator())
+			if (PS != NULL && !PS->IsSpectator() && !PS->IsOnlyASpectator())
 			{
 				// Sort in to the leaderboard
 				int32 Index = -1;

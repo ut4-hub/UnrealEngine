@@ -262,7 +262,7 @@ void SUTChatPanel::Tick( const FGeometry& AllottedGeometry, const double InCurre
 			AUTPlayerState* PS = Cast<AUTPlayerState>(GS->PlayerArray[i]);
 			if (PS != NULL)
 			{
-				if (PS->bIsSpectator)
+				if (PS->IsSpectator())
 				{
 					UserList.Add( FSimpleListData::Make(PS->GetPlayerName(), FLinearColor::Gray));
 				}

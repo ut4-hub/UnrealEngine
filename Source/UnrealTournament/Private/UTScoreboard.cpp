@@ -723,7 +723,7 @@ void UUTScoreboard::DrawPlayer(int32 Index, AUTPlayerState* PlayerState, float R
 
 		for (int32 i=0; i < UTGameState->PlayerArray.Num(); i++)
 		{
-			if (!UTGameState->PlayerArray[i]->bIsSpectator && !UTGameState->PlayerArray[i]->IsOnlyASpectator() && !UTGameState->PlayerArray[i]->IsABot())		
+			if (!UTGameState->PlayerArray[i]->IsSpectator() && !UTGameState->PlayerArray[i]->IsOnlyASpectator() && !UTGameState->PlayerArray[i]->IsABot())		
 			{
 				if (!UTGameState->bOnlyTeamCanVoteKick || UTGameState->OnSameTeam(PlayerState,UTGameState->PlayerArray[i]) )
 				{
@@ -908,7 +908,7 @@ void UUTScoreboard::DefaultSelection(AUTGameState* GS, uint8 TeamIndex)
 		for (int32 i=0; i < GS->PlayerArray.Num(); i++)
 		{
 			AUTPlayerState* PS = Cast<AUTPlayerState>(GS->PlayerArray[i]);
-			if (PS && !PS->bIsSpectator && !PS->IsOnlyASpectator() && (TeamIndex == 255 || PS->GetTeamNum() == TeamIndex))
+			if (PS && !PS->IsSpectator() && !PS->IsOnlyASpectator() && (TeamIndex == 255 || PS->GetTeamNum() == TeamIndex))
 			{
 				SelectedPlayer = PS;
 				return;
@@ -945,7 +945,7 @@ void UUTScoreboard::SelectNext(int32 Offset, bool bDoNoWrap)
 			}
 
 			Next = Cast<AUTPlayerState>(GS->PlayerArray[SelectedIndex]);
-			if (Next && !Next->IsOnlyASpectator() && !Next->bIsSpectator)
+			if (Next && !Next->IsOnlyASpectator() && !Next->IsSpectator())
 			{
 				// Valid potential player.
 				Offset -= Step;

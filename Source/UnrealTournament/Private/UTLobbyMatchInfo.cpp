@@ -150,7 +150,7 @@ void AUTLobbyMatchInfo::InitializeMatch(AUTLobbyPlayerState* Creator, const FStr
 
 
 
-void AUTLobbyMatchInfo::AddPlayer(AUTLobbyPlayerState* PlayerToAdd, bool bIsOwner, bool bIsSpectator)
+void AUTLobbyMatchInfo::AddPlayer(AUTLobbyPlayerState* PlayerToAdd, bool bIsOwner, bool IsSpectator())
 {
 	if (bIsOwner && !OwnerId.IsValid())
 	{
@@ -205,7 +205,7 @@ void AUTLobbyMatchInfo::AddPlayer(AUTLobbyPlayerState* PlayerToAdd, bool bIsOwne
 		}
 	}
 
-	if (bIsSpectator)
+	if (IsSpectator())
 	{
 		PlayerToAdd->DesiredTeamNum = 255;
 	}
@@ -494,7 +494,7 @@ void AUTLobbyMatchInfo::AssignTeams()
 	{
 		for (int32 i = 0 ; i < Players.Num(); i++)
 		{
-			if (!Players[i]->bIsSpectator)
+			if (!Players[i]->IsSpectator())
 			{
 				if (CurrentRuleset->Data.bTeamGame)
 				{
@@ -585,7 +585,7 @@ int32 AUTLobbyMatchInfo::NumPlayersInMatch()
 		int32 Cnt = ActualPlayerCount;
 		for (int32 i=0; i < PlayersInMatchInstance.Num(); i++)
 		{
-			if (!PlayersInMatchInstance[i].bIsSpectator)
+			if (!PlayersInMatchInstance[i].IsSpectator())
 			{
 				Cnt++;
 			}
@@ -613,7 +613,7 @@ int32 AUTLobbyMatchInfo::NumSpectatorsInMatch()
 		int32 Cnt = Players.Num();
 		for (int32 i=0; i < PlayersInMatchInstance.Num(); i++)
 		{
-			if (PlayersInMatchInstance[i].bIsSpectator)
+			if (PlayersInMatchInstance[i].IsSpectator())
 			{
 				Cnt++;
 			}
@@ -696,7 +696,7 @@ void AUTLobbyMatchInfo::FillPlayerColumnsForDisplay(TArray<FMatchPlayerListStruc
 		{
 			if (Players[i].IsValid())
 			{
-				if (Players[i]->bIsSpectator) 
+				if (Players[i]->IsSpectator()) 
 				{
 					Spectators = Spectators.IsEmpty() ? Players[i]->GetPlayerName() : FString::Printf(TEXT("%s, %s"),*Spectators, *Players[i]->GetPlayerName());
 				}
@@ -717,7 +717,7 @@ void AUTLobbyMatchInfo::FillPlayerColumnsForDisplay(TArray<FMatchPlayerListStruc
 
 		for (int32 i=0; i < PlayersInMatchInstance.Num(); i++)
 		{
-			if (PlayersInMatchInstance[i].bIsSpectator) 
+			if (PlayersInMatchInstance[i].IsSpectator()) 
 			{
 				Spectators = Spectators.IsEmpty() ? PlayersInMatchInstance[i].PlayerName : FString::Printf(TEXT("%s, %s"), *Spectators , *PlayersInMatchInstance[i].PlayerName);
 			}
