@@ -67,7 +67,7 @@ TSharedRef<SWidget> UUTBlurWidget::RebuildWidget()
 		MyBackgroundBlur->SetContent(GetContentSlot()->Content ? GetContentSlot()->Content->TakeWidget() : SNullWidget::NullWidget);
 	}
 
-	return BuildDesignTimeWidget(MyBackgroundBlur.ToSharedRef());
+	return MyBackgroundBlur.ToSharedRef();
 }
 */
 

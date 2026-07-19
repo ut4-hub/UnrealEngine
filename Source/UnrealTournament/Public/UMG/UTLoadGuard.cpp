@@ -110,7 +110,7 @@ TSharedRef<SWidget> UUTLoadGuard::RebuildWidget()
 
 	SetIsLoadingInternal(bIsLoading);
 
-	return BuildDesignTimeWidget(MyGuardOverlay.ToSharedRef());
+	return MyGuardOverlay.ToSharedRef();
 }
 
 void UUTLoadGuard::SynchronizeProperties()

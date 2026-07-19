@@ -156,7 +156,7 @@ TSharedRef<SWidget> UUTTextBlock::RebuildWidget()
 	// clang-format on
 
 	TickHandle = FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateUObject(this, &ThisClass::OnTick));
-	return BuildDesignTimeWidget(ScrollBox.ToSharedRef());
+	return ScrollBox.ToSharedRef();
 }
 
 TAttribute<FText> UUTTextBlock::GetDisplayText()

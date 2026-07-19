@@ -38,7 +38,7 @@ struct FUTObjectLibraryEntry
  * Ex:
  * TSharedPtr< FClassType > = NewShared< FClassType >( Arg1, Arg2, ArgN... );
  */
-template <typename DataType, ESPMode ModeType = ESPMode::NotThreadSafe, typename... TS>
+template <typename DataType, ESPMode ModeType = ESPMode::ThreadSafe, typename... TS> // UE5: TSharedPtr default mode is ThreadSafe; NotThreadSafe default made every NewShared assignment a type mismatch
 FORCEINLINE TSharedPtr<DataType, ModeType> NewShared( TS&&... Arguments )
 {
 	return MakeShareable( new DataType( Forward<TS>( Arguments )... ) );

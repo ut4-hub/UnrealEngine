@@ -672,12 +672,12 @@ void AUTRecastNavMesh::BuildNodeNetwork()
 					{
 						NavNodeRef ResultPolys[20];
 						int32 NumPolys = 0;
-						InternalQuery.queryPolygons((float*)&RecastCenter, (float*)&RecastExtent, GetDefaultDetourFilter(), ResultPolys, &NumPolys, UE_ARRAY_COUNT(ResultPolys));
+						InternalQuery.queryPolygons(&RecastCenter.X, &RecastExtent.X, GetDefaultDetourFilter(), ResultPolys, &NumPolys, UE_ARRAY_COUNT(ResultPolys));
 						if (NumPolys == 0)
 						{
 							// hack: try lower
 							RecastCenter.Y -= RecastExtent.Y; // note: Recast Y is our Z
-							InternalQuery.queryPolygons((float*)&RecastCenter, (float*)&RecastExtent, GetDefaultDetourFilter(), ResultPolys, &NumPolys, UE_ARRAY_COUNT(ResultPolys));
+							InternalQuery.queryPolygons(&RecastCenter.X, &RecastExtent.X, GetDefaultDetourFilter(), ResultPolys, &NumPolys, UE_ARRAY_COUNT(ResultPolys));
 						}
 						FinalPolys.Reserve(NumPolys);
 						// remove polygons that do not truly intersect the bounding cylinder, since queryPolygons() is an AABB test
@@ -903,7 +903,7 @@ void AUTRecastNavMesh::BuildNodeNetwork()
 							const FVector RecastStart = Unreal2RecastPoint(GetPolyCenter(PolyRef));
 							const FVector RecastEnd = Unreal2RecastPoint(GetPolyCenter(OtherIslandPoly));
 							dtQueryResult PathData;
-							dtStatus PathResult = InternalQuery.findPath(PolyRef, OtherIslandPoly, (float*)&RecastStart, (float*)&RecastEnd, 0.0f, GetDefaultDetourFilter(), PathData, nullptr);
+							dtStatus PathResult = InternalQuery.findPath(PolyRef, OtherIslandPoly, &RecastStart.X, &RecastEnd.X, 0.0f, GetDefaultDetourFilter(), PathData, nullptr);
 							if (dtStatusSucceed(PathResult) && !(PathResult & DT_PARTIAL_RESULT))
 							{
 								bAlreadyProcessed = true;
@@ -1734,7 +1734,7 @@ NavNodeRef AUTRecastNavMesh::UTFindNearestPoly(const FVector& Loc, const FVector
 			{
 				NavNodeRef ResultPolys[10];
 				int32 NumPolys = 0;
-				GetRecastNavMeshImpl()->SharedNavQuery.queryPolygons((float*)&RecastCenter, (float*)&RecastExtent, GetDefaultDetourFilter(), ResultPolys, &NumPolys, UE_ARRAY_COUNT(ResultPolys));
+				GetRecastNavMeshImpl()->SharedNavQuery.queryPolygons(&RecastCenter.X, &RecastExtent.X, GetDefaultDetourFilter(), ResultPolys, &NumPolys, UE_ARRAY_COUNT(ResultPolys));
 				Extent2DPolys.Reserve(NumPolys);
 				for (int32 i = 0; i < NumPolys; i++)
 				{
@@ -2838,7 +2838,7 @@ void AUTRecastNavMesh::SaveMapLearningData()
 		DataAr->ArIsSaveGame = true;
 		FObjectAndNameAsStringProxyArchive OuterAr(*DataAr, false);
 		OuterAr << NavMeshMagicNumberVersion1;
-		int32 UE4Ver = OuterAr.UE4Ver();
+		int32 UE4Ver = OuterAr.UEVer().FileVersionUE4;
 		OuterAr << UE4Ver;
 		OuterAr.ArIsSaveGame = true;
 		for (UUTPathNode* Node : PathNodes)
@@ -2917,12 +2917,12 @@ void AUTRecastNavMesh::LoadMapLearningData()
 				{
 					int32 NavMeshUE4Ver;
 					OuterAr << NavMeshUE4Ver;
-					OuterAr.SetUE4Ver(NavMeshUE4Ver);
+					OuterAr.SetUEVer(FPackageFileVersion::CreateUE4Version(NavMeshUE4Ver));
 				}
 				else
 				{
 					// Very likely this is from an unversioned nav mesh, set it to the last released serialization version
-					OuterAr.SetUE4Ver(UE4VerForUnversionedNavMesh);
+					OuterAr.SetUEVer(FPackageFileVersion::CreateUE4Version(UE4VerForUnversionedNavMesh));
 					// Rewind to the beginning as the magic number was not in the archive
 					OuterAr.Seek(0);
 				}
@@ -3044,20 +3044,20 @@ void AUTRecastNavMesh::GetNodeTriangleMap(TMap<const UUTPathNode*, FNavMeshTrian
 						if (NodeToTile.FindPair(Node, Tile) == NULL)
 						{
 							NodeToTile.Add(Node, Tile);
-							// add all the poly verts
-							float* F = Tile->verts;
+							// add all the poly verts (5.8: dtTileVert local offsets, decode via toWorld)
 							for (int32 VertIdx = 0; VertIdx < Header->vertCount; ++VertIdx)
 							{
-								TriangleData.Verts.Add(Recast2UnrealPoint(F));
-								F += 3;
+								dtReal V[3];
+								Tile->verts[VertIdx].toWorld(Header->bmin, V);
+								TriangleData.Verts.Add(Recast2UnrealPoint(V));
 							}
 							int32 const DetailVertIndexBase = Header->vertCount;
 							// add the detail verts
-							F = Tile->detailVerts;
 							for (int32 DetailVertIdx = 0; DetailVertIdx < Header->detailVertCount; ++DetailVertIdx)
 							{
-								TriangleData.Verts.Add(Recast2UnrealPoint(F));
-								F += 3;
+								dtReal V[3];
+								Tile->detailVerts[DetailVertIdx].toWorld(Header->bmin, V);
+								TriangleData.Verts.Add(Recast2UnrealPoint(V));
 							}
 						}
 

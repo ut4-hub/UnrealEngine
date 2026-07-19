@@ -1192,7 +1192,7 @@ void AUTPlayerController::DemoSeek(float DeltaSeconds)
 	if (DemoDriver && !DemoDriver->IsFastForwarding())
 	{
 		OnDemoSeeking();
-		DemoDriver->GotoTimeInSeconds(DemoDriver->DemoCurrentTime + DeltaSeconds);
+		DemoDriver->GotoTimeInSeconds(DemoDriver->GetDemoCurrentTime() + DeltaSeconds);
 	}
 }
 
@@ -1269,7 +1269,7 @@ void AUTPlayerController::ViewPlayerNum(int32 Index, uint8 TeamNum)
 	AUTGameState* GS = GetWorld()->GetGameState<AUTGameState>();
 	if (GS != NULL)
 	{
-		APlayerState** PlayerToView = NULL;
+		TObjectPtr<APlayerState>* PlayerToView = NULL; // PlayerArray elements are TObjectPtr in 5.8
 		if ((TeamNum == 255) || !GS->Teams.IsValidIndex(TeamNum))
 		{
 			if (TeamNum == 1)

@@ -50,7 +50,7 @@ TSharedRef<SWidget> UUTListView::RebuildWidget()
 			RebuildListWidget()
 		];
 
-	return BuildDesignTimeWidget(ScissorRectBox.ToSharedRef());
+	return ScissorRectBox.ToSharedRef(); // BuildDesignTimeWidget removed from UMG (design-time chrome is editor-side now)
 }
 
 void UUTListView::ReleaseSlateResources(bool bReleaseChildren)
