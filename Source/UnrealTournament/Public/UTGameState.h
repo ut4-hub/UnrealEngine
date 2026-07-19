@@ -5,6 +5,7 @@
 #include "GameFramework/GameState.h"
 #include "ChartCreation.h"
 
+#include "Interfaces/OnlineUserInterface.h"
 #include "UTGameState.generated.h"
 
 

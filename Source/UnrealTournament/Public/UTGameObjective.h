@@ -91,7 +91,7 @@ class UNREALTOURNAMENT_API AUTGameObjective : public AActor, public IUTPathBuild
 
 	virtual void SetTeamForSideSwap_Implementation(uint8 NewTeamNum) override
 	{
-		if (Role == ROLE_Authority)
+		if (GetLocalRole() == ROLE_Authority)
 		{
 			TeamNum = NewTeamNum;
 

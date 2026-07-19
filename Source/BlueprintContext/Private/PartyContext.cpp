@@ -13,6 +13,7 @@
 
 #if WITH_SOCIAL
 #include "Social.h"
+#include "Interfaces/OnlineUserInterface.h"
 #endif
 
 #define LOCTEXT_NAMESPACE "UTPartyContext"
@@ -399,7 +400,7 @@ void UPartyContext::GetLocalPartyMemberIDs(TArray<FUniqueNetIdRepl>& PartyMember
 
 	for (UPartyMemberState* PartyMember : PartyMembers)
 	{	
-		PartyMemberIDs.Add(PartyMember->GetUniqueId());
+		PartyMemberIDs.Add(PartyMember->UniqueId);
 	}
 }
 

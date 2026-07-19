@@ -12,6 +12,8 @@
 #include "Http.h"
 #include "UTProfileItem.h"
 
+#include "OnlineSessionSettings.h"
+#include "Interfaces/OnlinePartyInterface.h"
 #include "UTLocalPlayer.generated.h"
 
 class SUTMenuBase;

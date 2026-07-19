@@ -106,13 +106,13 @@ class UNREALTOURNAMENT_API AUTTeamInfo : public AInfo, public IUTTeamInterface
 	/** returns current number of players on the team; server only */
 	inline uint32 GetSize() const
 	{
-		checkSlow(Role == ROLE_Authority);
+		checkSlow(GetLocalRole() == ROLE_Authority);
 		return TeamMembers.Num();
 	}
 	/** returns number of human (not bot) players on the team; server only */
 	inline uint32 GetNumHumans() const
 	{
-		checkSlow(Role == ROLE_Authority);
+		checkSlow(GetLocalRole() == ROLE_Authority);
 		uint32 Count = 0;
 		for (AController* Member : TeamMembers)
 		{
