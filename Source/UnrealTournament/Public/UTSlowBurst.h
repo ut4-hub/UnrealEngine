@@ -62,7 +62,7 @@ public:
 	{
 		Super::BeginPlay();
 
-		if (!IsPendingKill())
+		if (IsValidChecked(this))
 		{
 			AUTGameState* GS = GetWorld()->GetGameState<AUTGameState>();
 			for (FUTConstPawnIterator It(GetWorld()); It; ++It)
@@ -188,7 +188,7 @@ public:
 		// expire slow effects on dead characters
 		for (int32 i = AffectedPawnPSCs.Num() - 1; i >= 0; i--)
 		{
-			if (AffectedPawnPSCs[i] == nullptr || AffectedPawnPSCs[i]->IsPendingKill())
+			if (!IsValid(AffectedPawnPSCs[i]))
 			{
 				AffectedPawnPSCs.RemoveAt(i);
 			}

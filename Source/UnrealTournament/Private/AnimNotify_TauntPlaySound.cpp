@@ -2,7 +2,7 @@
 #include "AnimNotify_TauntPlaySound.h"
 #include "UnrealTournament.h"
 
-void UAnimNotify_TauntPlaySound::Notify(class USkeletalMeshComponent* MeshComp, class UAnimSequenceBase* Animation)
+void UAnimNotify_TauntPlaySound::Notify(class USkeletalMeshComponent* MeshComp, class UAnimSequenceBase* Animation, const FAnimNotifyEventReference& EventReference)
 {
 	// Don't call super to avoid call back in to blueprints
 	if (Sound && MeshComp)

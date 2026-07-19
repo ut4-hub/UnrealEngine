@@ -12,7 +12,7 @@ class UAnimNotify_TauntPlaySound : public UAnimNotify
 public:	
 	// Begin UAnimNotify interface
 	virtual FString GetNotifyName_Implementation() const override;
-	virtual void Notify(USkeletalMeshComponent* MeshComp, UAnimSequenceBase* Animation) override;
+	virtual void Notify(USkeletalMeshComponent* MeshComp, UAnimSequenceBase* Animation, const FAnimNotifyEventReference& EventReference) override; // 5.8 signature, AnimNotify.h:85
 	// End UAnimNotify interface
 
 	// Sound to Play

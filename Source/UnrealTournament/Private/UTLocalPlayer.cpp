@@ -4059,7 +4059,7 @@ void UUTLocalPlayer::CloseMapVote()
 void UUTLocalPlayer::OpenReplayWindow()
 {
 #if !UE_SERVER
-	UDemoNetDriver* DemoDriver = GetWorld()->DemoNetDriver;
+	UDemoNetDriver* DemoDriver = GetWorld()->GetDemoNetDriver();
 	if (DemoDriver)
 	{
 		// If the demo net driver changed, reopen the window, we're in a different replay.
@@ -4117,12 +4117,12 @@ void UUTLocalPlayer::ToggleReplayWindow()
 
 bool UUTLocalPlayer::IsReplay()
 {
-	if (GetWorld()->DemoNetDriver == nullptr)
+	if (GetWorld()->GetDemoNetDriver() == nullptr)
 	{
 		return false;
 	}
 
-	UUTDemoNetDriver* UTDemoNetDriver = Cast<UUTDemoNetDriver>(GetWorld()->DemoNetDriver);
+	UUTDemoNetDriver* UTDemoNetDriver = Cast<UUTDemoNetDriver>(GetWorld()->GetDemoNetDriver());
 	if (UTDemoNetDriver && UTDemoNetDriver->bIsLocalReplay)
 	{
 		return false;

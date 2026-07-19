@@ -361,7 +361,7 @@ bool AUTCarriedObject::CanBePickedUpBy(AUTCharacter* Character)
 		}
 		else
 		{
-			if (!bHidden && !bGradualAutoReturn)
+			if (!IsHidden() && !bGradualAutoReturn)
 			{
 				AUTPlayerController* PC = Character ? Cast < AUTPlayerController>(Character->GetController()) : NULL;
 				if (PC)
@@ -385,7 +385,7 @@ bool AUTCarriedObject::CanBePickedUpBy(AUTCharacter* Character)
 		}
 		else if (!bEnemyCanPickup)
 		{
-			if (!bHidden && !bGradualAutoReturn)
+			if (!IsHidden() && !bGradualAutoReturn)
 			{
 				AUTPlayerController* PC = Character ? Cast < AUTPlayerController>(Character->GetController()) : NULL;
 				if (PC)

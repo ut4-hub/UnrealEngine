@@ -23,6 +23,11 @@ public:
 		}
 	}
 
+	/** UE5-PORT: UDemoNetDriver::bIsLocalReplay was removed from the engine ("LocalReplay"
+	 * no longer appears anywhere in Engine). UT was both the only writer (UTGameInstance,
+	 * UTKillcamPlayback) and the only reader, so the flag lives on the UT subclass now. */
+	bool bIsLocalReplay = false;
+
 	// UE5-PORT-DEFERRED(replay-checkpoint): 4.15 overrode ShouldSaveCheckpoint() to defer
 	// checkpoint saves while the local player is alive and mid-action (hitch avoidance).
 	// 5.8 moved the policy into non-virtual FReplayHelper::ShouldSaveCheckpoint

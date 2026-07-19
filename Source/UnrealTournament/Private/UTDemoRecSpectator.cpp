@@ -250,7 +250,7 @@ void AUTDemoRecSpectator::ReceivedPlayer()
 {
 	Super::ReceivedPlayer();
 
-	if (GetWorld()->IsServer())
+	if (GetWorld()->GetNetMode() != NM_Client) // UWorld::IsServer removed in 5.8; 4.x body was NetDriver ? NetDriver->IsServer() : true
 	{
 		AUTGameMode* Game = GetWorld()->GetAuthGameMode<AUTGameMode>();
 		if (Game != NULL)
@@ -561,7 +561,7 @@ void AUTDemoRecSpectator::ClientReceiveLocalizedMessage_Implementation(TSubclass
 		UDemoNetDriver* DemoDriver = GetWorld()->GetDemoNetDriver();
 		if (DemoDriver)
 		{
-			AUTDemoRecSpectator* DemoRecSpec = Cast<AUTDemoRecSpectator>(DemoDriver->SpectatorController);
+			AUTDemoRecSpectator* DemoRecSpec = Cast<AUTDemoRecSpectator>(DemoDriver->GetSpectatorController());
 			
 			if (DemoRecSpec && (GetWorld()->GetTimeSeconds() - DemoRecSpec->LastKillcamSeekTime) < 2.0f)
 			{

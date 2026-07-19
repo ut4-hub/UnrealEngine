@@ -2150,7 +2150,7 @@ void AUTCharacter::PlayDying()
 
 void AUTCharacter::DeathAnimEnd(UAnimMontage* Montage, bool bInterrupted)
 {
-	if (!bHidden && !IsRagdoll())
+	if (!IsHidden() && !IsRagdoll())
 	{
 		StartRagdoll();
 	}
@@ -3832,7 +3832,7 @@ void AUTCharacter::PlayFootstep(uint8 FootNum, bool bFirstPerson)
 
 	UUTGameplayStatics::UTPlaySound(GetWorld(), FootstepSoundToPlay, this, SRT_IfSourceNotReplicated, false, FVector::ZeroVector, NULL, NULL, false, SAT_Footstep);
 
-	if (FootStepEffect && GetMesh() && (GetWorld()->GetTimeSeconds() - GetMesh()->LastRenderTime < 0.05f)
+	if (FootStepEffect && GetMesh() && (GetWorld()->GetTimeSeconds() - GetMesh()->GetLastRenderTime() < 0.05f)
 		&& (GetLocalViewer() || (GetCachedScalabilityCVars().DetailMode != 0)))
 	{
 		AUTWorldSettings* WS = Cast<AUTWorldSettings>(GetWorld()->GetWorldSettings());
@@ -3907,7 +3907,7 @@ void AUTCharacter::Falling()
 void AUTCharacter::OnWallDodge_Implementation(const FVector& DodgeLocation, const FVector &DodgeDir)
 {
 	OnDodge_Implementation(DodgeLocation, DodgeDir);
-	if ((DodgeEffect != NULL) && (GetWorld()->GetTimeSeconds() - GetMesh()->LastRenderTime < 0.05f) && GetCharacterMovement() && !GetCharacterMovement()->IsSwimming())
+	if ((DodgeEffect != NULL) && (GetWorld()->GetTimeSeconds() - GetMesh()->GetLastRenderTime() < 0.05f) && GetCharacterMovement() && !GetCharacterMovement()->IsSwimming())
 	{
 		AUTWorldSettings* WS = Cast<AUTWorldSettings>(GetWorld()->GetWorldSettings());
 		if (WS->EffectIsRelevant(this, GetActorLocation(), true, Cast<APlayerController>(GetController()) != nullptr, 5000.f, 0.f, false))
@@ -3970,7 +3970,7 @@ void AUTCharacter::PlayLandedEffect_Implementation()
 	UUTGameplayStatics::UTPlaySound(GetWorld(), CharacterData.GetDefaultObject()->LandingSound, this, SRT_None);
 	UParticleSystem* EffectToPlay = ((GetNetMode() != NM_DedicatedServer) && (FMath::Abs(GetCharacterMovement()->Velocity.Z)) > LandEffectSpeed) ? LandEffect : NULL;
 	AUTWorldSettings* WS = Cast<AUTWorldSettings>(GetWorld()->GetWorldSettings());
-	if ((EffectToPlay != nullptr) && (GetWorld()->GetTimeSeconds() - GetMesh()->LastRenderTime < 0.05f) && WS->EffectIsRelevant(this, GetActorLocation(), true, Cast<APlayerController>(GetController()) != nullptr, 5000.f, 0.f, false))
+	if ((EffectToPlay != nullptr) && (GetWorld()->GetTimeSeconds() - GetMesh()->GetLastRenderTime() < 0.05f) && WS->EffectIsRelevant(this, GetActorLocation(), true, Cast<APlayerController>(GetController()) != nullptr, 5000.f, 0.f, false))
 	{
 		FRotator EffectRot = GetCharacterMovement()->CurrentFloor.HitResult.Normal.Rotation();
 		EffectRot.Pitch -= 90.f;
@@ -4067,7 +4067,7 @@ void AUTCharacter::EnteredWater(AUTWaterVolume* WaterVolume)
 
 void AUTCharacter::PlayWaterEntryEffect(const FVector& InWaterLoc, const FVector& OutofWaterLoc)
 {
-	if (GetMesh() && (GetWorld()->GetTimeSeconds() - GetMesh()->LastRenderTime < 0.05f)
+	if (GetMesh() && (GetWorld()->GetTimeSeconds() - GetMesh()->GetLastRenderTime() < 0.05f)
 		&& (GetCachedScalabilityCVars().DetailMode != 0) )
 	{
 		AUTWorldSettings* WS = Cast<AUTWorldSettings>(GetWorld()->GetWorldSettings());
@@ -4297,7 +4297,7 @@ void AUTCharacter::UpdateCharOverlays()
 			OverlayMesh->RegisterComponent();
 			OverlayMesh->AttachToComponent(GetMesh(), FAttachmentTransformRules::SnapToTargetNotIncludingScale);
 			OverlayMesh->SetRelativeScale3D(FVector(1.0f, 1.0f, 1.0f));
-			OverlayMesh->LastRenderTime = GetMesh()->LastRenderTime;
+			OverlayMesh->SetLastRenderTime(GetMesh()->GetLastRenderTime());
 		}
 
 		FOverlayEffect FirstOverlay = GS->GetFirstOverlay(CharOverlayFlags, false);
@@ -4473,7 +4473,7 @@ void AUTCharacter::UpdateOutline()
 		if (!CustomDepthMesh->IsRegistered())
 		{
 			CustomDepthMesh->RegisterComponent();
-			CustomDepthMesh->LastRenderTime = GetMesh()->LastRenderTime;
+			CustomDepthMesh->SetLastRenderTime(GetMesh()->GetLastRenderTime());
 		}
 	}
 	else
@@ -5031,7 +5031,7 @@ float AUTCharacter::GetLastRenderTime() const
 		const UPrimitiveComponent* PrimComp = Cast<const UPrimitiveComponent>(ActorComponent);
 		if (PrimComp != NULL && PrimComp->IsRegistered() && (!PrimComp->bRenderCustomDepth || PrimComp == GetMesh()))
 		{
-			LastRenderTime = FMath::Max(LastRenderTime, PrimComp->LastRenderTime);
+			LastRenderTime = FMath::Max(LastRenderTime, PrimComp->GetLastRenderTime());
 		}
 	}
 	return LastRenderTime;
@@ -5315,7 +5315,7 @@ void AUTCharacter::ApplyCharacterData(TSubclassOf<AUTCharacterContent> CharType)
 		FirstPersonMesh->SetRelativeScale3D_Direct(GetClass()->GetDefaultObject<AUTCharacter>()->FirstPersonMesh->GetRelativeScale3D() * Data->RelativeScale1p);
 		if (FirstPersonMesh != GetRootComponent())
 		{
-			FirstPersonMesh->RelativeRotation = Data->RelativeRotation1p;
+			FirstPersonMesh->SetRelativeRotation_Direct(Data->RelativeRotation1p); // 4.15 raw write; transform applied by later update, matches _Direct
 		}
 	}
 
@@ -5355,7 +5355,7 @@ void AUTCharacter::ApplyCharacterData(TSubclassOf<AUTCharacterContent> CharType)
 		GetMesh()->RelativeScale3D = GetClass()->GetDefaultObject<AUTCharacter>()->GetMesh()->GetRelativeScale3D() * Data->Mesh->GetRelativeScale3D();
 		if (GetMesh() != GetRootComponent())
 		{
-			GetMesh()->RelativeRotation = Data->Mesh->RelativeRotation;
+			GetMesh()->SetRelativeRotation_Direct(Data->Mesh->GetRelativeRotation());
 		}
 		// reapply any temporary override effects
 		if (OverlayMesh != NULL)
@@ -5475,7 +5475,7 @@ void AUTCharacter::OnHealthUpdated()
 	if ((Health > OldHealth) && (GetNetMode() != NM_DedicatedServer))
 	{
 		// play first or third person armor effects
-		if (GetWorld()->TimeSeconds - GetMesh()->LastRenderTime < 0.1f)
+		if (GetWorld()->TimeSeconds - GetMesh()->GetLastRenderTime() < 0.1f)
 		{
 			if (GetCachedScalabilityCVars().DetailMode > 0)
 			{
@@ -5530,7 +5530,7 @@ void AUTCharacter::OnArmorUpdated()
 	if ((ArmorAmount > OldArmorAmount) && (GetNetMode() != NM_DedicatedServer))
 	{
 		// play first or third person armor effects
-		if (GetWorld()->TimeSeconds - GetMesh()->LastRenderTime < 0.1f)
+		if (GetWorld()->TimeSeconds - GetMesh()->GetLastRenderTime() < 0.1f)
 		{
 			if (GetCachedScalabilityCVars().DetailMode > 0)
 			{

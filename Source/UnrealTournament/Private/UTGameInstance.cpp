@@ -423,7 +423,7 @@ void UUTGameInstance::StartRecordingReplay(const FString& Name, const FString& F
 		return;
 	}
 
-	if (CurrentWorld->DemoNetDriver && CurrentWorld->DemoNetDriver->IsPlaying())
+	if (CurrentWorld->GetDemoNetDriver() && CurrentWorld->GetDemoNetDriver()->IsPlaying())
 	{
 		UE_LOG(UT, Warning, TEXT("UGameInstance::StartRecordingReplay: A replay is already playing, cannot begin recording another one."));
 		return;
@@ -454,23 +454,23 @@ void UUTGameInstance::StartRecordingReplay(const FString& Name, const FString& F
 		return;
 	}
 
-	CurrentWorld->DemoNetDriver = Cast< UDemoNetDriver >(GEngine->FindNamedNetDriver(CurrentWorld, NAME_DemoNetDriver));
+	CurrentWorld->SetDemoNetDriver(Cast< UDemoNetDriver >(GEngine->FindNamedNetDriver(CurrentWorld, NAME_DemoNetDriver)));
 
-	check(CurrentWorld->DemoNetDriver != NULL);
+	check(CurrentWorld->GetDemoNetDriver() != NULL);
 
-	CurrentWorld->DemoNetDriver->SetWorld(CurrentWorld);
+	CurrentWorld->GetDemoNetDriver()->SetWorld(CurrentWorld);
 
 	// Set the new demo driver as the current collection's driver
 	FLevelCollection* CurrentLevelCollection = CurrentWorld->FindCollectionByType(ELevelCollectionType::DynamicSourceLevels);
 	if (CurrentLevelCollection)
 	{
-		CurrentLevelCollection->SetDemoNetDriver(CurrentWorld->DemoNetDriver);
+		CurrentLevelCollection->SetDemoNetDriver(CurrentWorld->GetDemoNetDriver());
 	}
 
 	/*
 	if (DemoURL.Map == TEXT("_DeathCam"))
 	{
-		UUTDemoNetDriver* UTDemoNetDriver = Cast<UUTDemoNetDriver>(CurrentWorld->DemoNetDriver);
+		UUTDemoNetDriver* UTDemoNetDriver = Cast<UUTDemoNetDriver>(CurrentWorld->GetDemoNetDriver());
 		if (UTDemoNetDriver)
 		{
 			UTDemoNetDriver->bIsLocalReplay = true;
@@ -479,19 +479,19 @@ void UUTGameInstance::StartRecordingReplay(const FString& Name, const FString& F
 	*/
 	FString Error;
 
-	if (!CurrentWorld->DemoNetDriver->InitListen(CurrentWorld, DemoURL, false, Error))
+	if (!CurrentWorld->GetDemoNetDriver()->InitListen(CurrentWorld, DemoURL, false, Error))
 	{
 		UE_LOG(UT, Warning, TEXT("Demo recording failed: %s"), *Error);
-		CurrentWorld->DemoNetDriver = NULL;
+		CurrentWorld->SetDemoNetDriver(NULL);
 	}
 	else
 	{
-		//UE_LOG(UT, VeryVerbose, TEXT("Num Network Actors: %i"), CurrentWorld->DemoNetDriver->GetNetworkObjectList().GetObjects().Num());
+		//UE_LOG(UT, VeryVerbose, TEXT("Num Network Actors: %i"), CurrentWorld->GetDemoNetDriver()->GetNetworkObjectList().GetObjects().Num());
 		
 		// propagate level actors destroyed prior to replay being initialized as this isn't normally tracked in all cases
 		// NOTE: in the server case we could copy from the game net driver, but there's a lot of interdependencies between the list and the net GUID cache
 		//		and anyway the code below has to be reliable for non-server cases so there's no clear value in having split codepaths
-		if (CurrentWorld->DemoNetDriver->ClientConnections.Num() > 0 && CurrentWorld->DemoNetDriver->ClientConnections[0] != nullptr)
+		if (CurrentWorld->GetDemoNetDriver()->ClientConnections.Num() > 0 && CurrentWorld->GetDemoNetDriver()->ClientConnections[0] != nullptr)
 		{
 			AUTWorldSettings* WS = Cast<AUTWorldSettings>(CurrentWorld->GetWorldSettings());
 			if (WS != nullptr)
@@ -504,18 +504,18 @@ void UUTGameInstance::StartRecordingReplay(const FString& Name, const FString& F
 
 						FNetGuidCacheObject CacheItem;
 						CacheItem.PathName = Obj.ActorName;
-						CacheItem.OuterGUID = CurrentWorld->DemoNetDriver->GuidCache->GetOrAssignNetGUID(Obj.Level.Get());
+						CacheItem.OuterGUID = CurrentWorld->GetDemoNetDriver()->GuidCache->GetOrAssignNetGUID(Obj.Level.Get());
 						// warning: copied from AssignNewNetGUID_Server()
-						Info.NetGUID = FNetworkGUID((++CurrentWorld->DemoNetDriver->GuidCache->UniqueNetIDs[1] << 1) | 1);
-						CurrentWorld->DemoNetDriver->GuidCache->RegisterNetGUID_Internal(Info.NetGUID, CacheItem);
+						Info.NetGUID = FNetworkGUID((++CurrentWorld->GetDemoNetDriver()->GuidCache->UniqueNetIDs[1] << 1) | 1);
+						CurrentWorld->GetDemoNetDriver()->GuidCache->RegisterNetGUID_Internal(Info.NetGUID, CacheItem);
 						Info.PathName = Obj.ActorName.ToString();
 						Info.ObjOuter = Obj.Level.Get();
-						UActorChannel* Channel = (UActorChannel*)CurrentWorld->DemoNetDriver->ClientConnections[0]->CreateChannelByName(NAME_Actor, EChannelCreateFlags::OpenedLocally);
+						UActorChannel* Channel = (UActorChannel*)CurrentWorld->GetDemoNetDriver()->ClientConnections[0]->CreateChannelByName(NAME_Actor, EChannelCreateFlags::OpenedLocally);
 						if (Channel != nullptr)
 						{
 							Channel->SetChannelActorForDestroy(&Info);
 						}
-						CurrentWorld->DemoNetDriver->DeletedNetStartupActors.Add(Obj.FullName);
+						CurrentWorld->GetDemoNetDriver()->DeletedNetStartupActors.Add(Obj.FullName);
 					}
 				}
 			}
@@ -559,15 +559,15 @@ bool UUTGameInstance::PlayReplay(const FString& Name, UWorld* WorldOverride, con
 		return false;
 	}
 
-	CurrentWorld->DemoNetDriver = Cast< UDemoNetDriver >(GEngine->FindNamedNetDriver(CurrentWorld, NAME_DemoNetDriver));
+	CurrentWorld->SetDemoNetDriver(Cast< UDemoNetDriver >(GEngine->FindNamedNetDriver(CurrentWorld, NAME_DemoNetDriver)));
 
-	check(CurrentWorld->DemoNetDriver != NULL);
+	check(CurrentWorld->GetDemoNetDriver() != NULL);
 
-	CurrentWorld->DemoNetDriver->SetWorld(CurrentWorld);
+	CurrentWorld->GetDemoNetDriver()->SetWorld(CurrentWorld);
 
 	if (DemoURL.Map == TEXT("_DeathCam"))
 	{
-		UUTDemoNetDriver* UTDemoNetDriver = Cast<UUTDemoNetDriver>(CurrentWorld->DemoNetDriver);
+		UUTDemoNetDriver* UTDemoNetDriver = Cast<UUTDemoNetDriver>(CurrentWorld->GetDemoNetDriver());
 		if (UTDemoNetDriver)
 		{
 			UTDemoNetDriver->bIsLocalReplay = true;
@@ -575,7 +575,7 @@ bool UUTGameInstance::PlayReplay(const FString& Name, UWorld* WorldOverride, con
 	}
 	FString Error;
 
-	if (!CurrentWorld->DemoNetDriver->InitConnect(CurrentWorld, DemoURL, Error))
+	if (!CurrentWorld->GetDemoNetDriver()->InitConnect(CurrentWorld, DemoURL, Error))
 	{
 		UE_LOG(UT, Warning, TEXT("Demo playback failed: %s"), *Error);
 		CurrentWorld->DestroyDemoNetDriver();

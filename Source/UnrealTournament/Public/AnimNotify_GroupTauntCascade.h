@@ -11,7 +11,7 @@ class UAnimNotify_GroupTauntCascade : public UAnimNotify
 
 public:
 	// Begin UAnimNotify interface
-	virtual void Notify(USkeletalMeshComponent* MeshComp, UAnimSequenceBase* Animation) override;
+	virtual void Notify(USkeletalMeshComponent* MeshComp, UAnimSequenceBase* Animation, const FAnimNotifyEventReference& EventReference) override; // 5.8 signature, AnimNotify.h:85
 	// End UAnimNotify interface
 
 };
