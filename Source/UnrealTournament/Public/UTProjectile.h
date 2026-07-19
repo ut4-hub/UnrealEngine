@@ -7,8 +7,8 @@
 #include "UTResetInterface.h"
 #include "UTTeamInterface.h"
 #include "GameFramework/ProjectileMovementComponent.h"
-#include "UTProjectile.generated.h"
 #include "Engine/DamageEvents.h"
+#include "UTProjectile.generated.h"
 
 /** Replicated movement data of our RootComponent.
 * More efficient than engine's FRepMovement

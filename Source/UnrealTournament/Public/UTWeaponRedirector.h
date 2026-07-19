@@ -5,8 +5,8 @@
 #pragma once
 #include "GameFramework/Actor.h"
 
-#include "UTWeaponRedirector.generated.h"
 #include "Engine/DamageEvents.h"
+#include "UTWeaponRedirector.generated.h"
 
 /** replicatable version of FCollisionShape... */
 USTRUCT(BlueprintType)

@@ -5,8 +5,8 @@
 #include "UTRecastNavMesh.h"
 #include "UTTeamInterface.h"
 
-#include "UTBot.generated.h"
 #include "Engine/DamageEvents.h"
+#include "UTBot.generated.h"
 
 // priority passed to SetFocus()/SetFocalPoint() for AI looking at a required target to do a special move (e.g. impact jump)
 #define SCRIPTEDMOVE_FOCUS_PRIORITY 10

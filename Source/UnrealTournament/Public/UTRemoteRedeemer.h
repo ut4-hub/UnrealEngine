@@ -3,8 +3,8 @@
 #include "UTCharacter.h"
 
 #include "Kismet/KismetMaterialLibrary.h"
-#include "UTRemoteRedeemer.generated.h"
 #include "Engine/DamageEvents.h"
+#include "UTRemoteRedeemer.generated.h"
 
 UCLASS(Abstract, config = Game)
 class UNREALTOURNAMENT_API AUTRemoteRedeemer : public APawn, public IUTTeamInterface

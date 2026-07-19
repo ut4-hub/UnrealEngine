@@ -4,8 +4,8 @@
 
 #include "UTProjectile.h"
 #include "UTShockComboEffect.h"
-#include "UTProj_ShockBall.generated.h"
 #include "Engine/DamageEvents.h"
+#include "UTProj_ShockBall.generated.h"
 
 UCLASS(Abstract)
 class UNREALTOURNAMENT_API AUTProj_ShockBall : public AUTProjectile

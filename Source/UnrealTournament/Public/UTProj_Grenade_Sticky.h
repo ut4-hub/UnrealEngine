@@ -3,8 +3,8 @@
 #pragma once
 
 #include "UTProjectile.h"
-#include "UTProj_Grenade_Sticky.generated.h"
 #include "Engine/DamageEvents.h"
+#include "UTProj_Grenade_Sticky.generated.h"
 
 
 UCLASS()

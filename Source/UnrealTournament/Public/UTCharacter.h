@@ -9,8 +9,8 @@
 #include "UTHatLeader.h"
 #include "UTEyewear.h"
 
-#include "UTCharacter.generated.h"
 #include "Engine/DamageEvents.h"
+#include "UTCharacter.generated.h"
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FCharacterDiedSignature, class AController*, Killer, const class UDamageType*, DamageType);
 

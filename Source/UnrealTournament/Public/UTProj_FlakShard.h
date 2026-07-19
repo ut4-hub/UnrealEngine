@@ -2,8 +2,8 @@
 #pragma once
 
 #include "UTProjectile.h"
-#include "UTProj_FlakShard.generated.h"
 #include "Engine/DamageEvents.h"
+#include "UTProj_FlakShard.generated.h"
 
 /**
  * Flak Cannon Shard

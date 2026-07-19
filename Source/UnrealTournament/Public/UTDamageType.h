@@ -6,8 +6,8 @@
 #include "Engine/Canvas.h"
 #include "UTGib.h"
 
-#include "UTDamageType.generated.h"
 #include "Engine/DamageEvents.h"
+#include "UTDamageType.generated.h"
 
 USTRUCT(BlueprintType)
 struct FUTPointDamageEvent : public FPointDamageEvent

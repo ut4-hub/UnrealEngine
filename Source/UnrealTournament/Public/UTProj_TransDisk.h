@@ -2,8 +2,8 @@
 
 #include "UTProjectile.h"
 #include "UTMovementBaseInterface.h"
-#include "UTProj_TransDisk.generated.h"
 #include "Engine/DamageEvents.h"
+#include "UTProj_TransDisk.generated.h"
 
 UENUM()
 enum ETLState

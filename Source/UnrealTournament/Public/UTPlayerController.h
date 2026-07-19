@@ -11,8 +11,8 @@
 #include "UtMcpProfileManager.h"
 #endif
 
-#include "UTPlayerController.generated.h"
 #include "Engine/DamageEvents.h"
+#include "UTPlayerController.generated.h"
 
 // range user is allowed to configure FOV angle
 #define FOV_CONFIG_MIN 80.0f

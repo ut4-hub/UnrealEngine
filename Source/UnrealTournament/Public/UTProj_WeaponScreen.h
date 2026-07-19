@@ -2,8 +2,8 @@
 #pragma once
 #include "UTProjectile.h"
 
-#include "UTProj_WeaponScreen.generated.h"
 #include "Engine/DamageEvents.h"
+#include "UTProj_WeaponScreen.generated.h"
 
 /** projectile that expands and explodes other projectiles, transferring Instigator so the shooter of this projectile gets kill credit */
 UCLASS()
