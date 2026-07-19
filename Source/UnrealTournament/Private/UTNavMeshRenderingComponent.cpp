@@ -2,23 +2,23 @@
 #include "UTNavMeshRenderingComponent.h"
 #include "UnrealTournament.h"
 
-FPrimitiveSceneProxy* UUTNavMeshRenderingComponent::CreateSceneProxy()
+#if UE_ENABLE_DEBUG_DRAWING
+FDebugRenderSceneProxy* UUTNavMeshRenderingComponent::CreateDebugSceneProxy()
 {
 #if WITH_RECAST && WITH_EDITOR
-	FNavMeshSceneProxy* NewSceneProxy = NULL;
+	FNavMeshSceneProxy* NewSceneProxy = nullptr;
 	ARecastNavMesh* NavMesh = Cast<ARecastNavMesh>(GetOwner());
-	if (IsVisible() && NavMesh != NULL && !NavMesh->IsPendingKillPending())
+	if (IsVisible() && NavMesh != nullptr && !NavMesh->IsPendingKillPending())
 	{
 		FNavMeshSceneProxyData ProxyData;
-		ProxyData.Reset();
-		// use our own handling of NavMesh->bDrawNavMesh
+		// use our own handling of NavMesh->bDrawFilledPolys
 		{
 			bool bSavedDrawNavMesh = NavMesh->bDrawFilledPolys;
 			NavMesh->bDrawFilledPolys = false;
 
-			const int32 DetailFlags = ProxyData.GetDetailFlags(NavMesh);
-			TArray<int32> EmptyTileSet;
-			ProxyData.GatherData(NavMesh, DetailFlags, EmptyTileSet);
+			// 5.8: FNavMeshSceneProxyData::GetDetailFlags/GatherData(NavMesh, flags, tiles)
+			// were replaced by the component-level GatherData (NavMeshRenderingComponent.h:218)
+			GatherData(*NavMesh, ProxyData);
 
 			NavMesh->bDrawFilledPolys = bSavedDrawNavMesh;
 		}
@@ -28,20 +28,15 @@ FPrimitiveSceneProxy* UUTNavMeshRenderingComponent::CreateSceneProxy()
 		}
 
 		NewSceneProxy = new FNavMeshSceneProxy(this, &ProxyData);
-		ProxyData.Reset();
-#if WITH_RECAST && !UE_BUILD_SHIPPING && !UE_BUILD_TEST
-		if (NewSceneProxy)
-		{
-			NavMeshDebugDrawDelgateManager.InitDelegateHelper(NewSceneProxy);
-			NavMeshDebugDrawDelgateManager.ReregisterDebugDrawDelgate();
-		}
-#endif
+		// 5.8 delegate-helper pattern (NavMeshRenderingComponent.cpp:1917)
+		NavMeshDebugDrawDelegateManager.SetupFromProxy(NewSceneProxy);
 	}
 	return NewSceneProxy;
 #else
-	return NULL;
+	return nullptr;
 #endif
 }
+#endif // UE_ENABLE_DEBUG_DRAWING
 
 void UUTNavMeshRenderingComponent::GatherTriangleData(FNavMeshSceneProxyData* CurrentData) const
 {

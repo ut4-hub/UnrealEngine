@@ -390,8 +390,8 @@ void AUTProjectile::BeginFakeProjectileSynch(AUTProjectile* InFakeProjectile)
 
 	if (bMoveFakeToReplicatedPos)
 	{
-		MyFakeProjectile->GetReplicatedMovement().Location = GetActorLocation();
-		MyFakeProjectile->GetReplicatedMovement().Rotation = GetActorRotation();
+		MyFakeProjectile->GetReplicatedMovement_Mutable().Location = GetActorLocation();
+		MyFakeProjectile->GetReplicatedMovement_Mutable().Rotation = GetActorRotation();
 		MyFakeProjectile->PostNetReceiveLocationAndRotation();
 	}
 	else
@@ -597,7 +597,7 @@ void AUTProjectile::PostNetReceiveLocationAndRotation()
 	{
 		// use fake proj position
 		GetReplicatedMovement_Mutable().Location = MyFakeProjectile->GetActorLocation();
-		GetReplicatedMovement().Rotation = MyFakeProjectile->GetActorRotation();
+		GetReplicatedMovement_Mutable().Rotation = MyFakeProjectile->GetActorRotation();
 	}
 	Super::PostNetReceiveLocationAndRotation();
 	if (!bMoveFakeToReplicatedPos && MyFakeProjectile)
@@ -621,8 +621,8 @@ void AUTProjectile::PostNetReceiveLocationAndRotation()
 
 	if (MyFakeProjectile)
 	{
-		MyFakeProjectile->GetReplicatedMovement().Location = GetActorLocation();
-		MyFakeProjectile->GetReplicatedMovement().Rotation = GetActorRotation();
+		MyFakeProjectile->GetReplicatedMovement_Mutable().Location = GetActorLocation();
+		MyFakeProjectile->GetReplicatedMovement_Mutable().Rotation = GetActorRotation();
 		MyFakeProjectile->PostNetReceiveLocationAndRotation();
 	}
 	else if (GetLocalRole() != ROLE_Authority)
