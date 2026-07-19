@@ -276,6 +276,11 @@ class UNREALTOURNAMENT_API AUTCharacter : public ACharacter, public IUTTeamInter
 	friend class UUTGhostComponent;
 	friend void UUTCharacterMovement::PerformMovement(float DeltaSeconds);
 
+	/** UE5-PORT-DEFERRED(movementbase): 5.8 routes base changes through the
+	 * FMovementBaseInterfaceData* overload; this UPrimitiveComponent* form is
+	 * a deprecated forwarder the engine no longer calls, so this override is
+	 * DEAD — lifts and elevators break silently. See docs/PORT-DEBT.md.
+	 */
 	virtual void SetBase(UPrimitiveComponent* NewBase, const FName BoneName = NAME_None, bool bNotifyActor = true) override;
 
 	//====================================

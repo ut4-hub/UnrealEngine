@@ -117,6 +117,13 @@ void AUTProj_WeaponScreen::OnStop(const FHitResult& Hit)
 	{
 		if (GetLocalRole() == ROLE_Authority)
 		{
+		// UE5-PORT-DEFERRED(tearoff): AActor::TearOff() is net-mode gated
+		// (Actor.cpp:3345, ListenServer/DedicatedServer only). The 4.15 code
+		// wrote bTearOff directly, which worked in ALL net modes. UT4 reads
+		// GetTearOff() in 41 places as a death/destroyed flag, so on standalone
+		// and client this is now a no-op and those reads stay false.
+		// bTearOff is private with no public unconditional setter — needs a
+		// UT-side flag. See docs/PORT-DEBT.md.
 			TearOff();
 			bReplicateUTMovement = true; // so position of explosion is accurate even if flight path was a little off
 		}

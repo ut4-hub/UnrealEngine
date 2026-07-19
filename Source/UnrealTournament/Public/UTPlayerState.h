@@ -1276,7 +1276,7 @@ struct FRemotePlayerInfo
 	FUniqueNetIdRepl PlayerID;
 
 	UPROPERTY()
-	bool IsSpectator();
+	bool bIsSpectator;
 
 	// The current name of this player
 	UPROPERTY()
