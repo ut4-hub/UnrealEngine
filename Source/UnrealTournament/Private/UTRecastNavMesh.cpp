@@ -17,6 +17,7 @@
 #include "UTNavMeshRenderingComponent.h"
 #include "Logging/MessageLog.h"
 #include "Misc/UObjectToken.h"
+#include "Engine/OverlapResult.h"
 #if WITH_EDITOR
 #include "EditorBuildUtils.h"
 #include "Misc/MapErrors.h"
@@ -129,8 +130,11 @@ FCapsuleSize AUTRecastNavMesh::GetSteppedEdgeSize(NavNodeRef PolyRef, const stru
 	dtNavMeshQuery& InternalQuery = GetRecastNavMeshImpl()->SharedNavQuery;
 
 	int32 EdgeRadius = 0;
-	float* Vert1 = &TileData->verts[PolyData->verts[Link.edge] * 3];
-	float* Vert2 = &TileData->verts[PolyData->verts[(Link.edge + 1) % PolyData->vertCount] * 3];
+	// 5.8: tile verts are dtTileVert local offsets from header->bmin (DetourNavMesh.h:208)
+	dtReal Vert1[3];
+	TileData->verts[PolyData->verts[Link.edge]].toWorld(TileData->header->bmin, Vert1);
+	dtReal Vert2[3];
+	TileData->verts[PolyData->verts[(Link.edge + 1) % PolyData->vertCount]].toWorld(TileData->header->bmin, Vert2);
 	FVector UnrealVert1 = Recast2UnrealPoint(Vert1);
 	FVector UnrealVert2 = Recast2UnrealPoint(Vert2);
 	FCapsuleSize ActualSize;
@@ -486,14 +490,14 @@ int32 AUTRecastNavMesh::CalcPolyDistance(NavNodeRef StartPoly, NavNodeRef EndPol
 {
 	dtNavMeshQuery& InternalQuery = GetRecastNavMeshImpl()->SharedNavQuery;
 
-	float Distance = 0.0f;
+	dtReal Distance = 0.0f;
 
 	FVector Start = Unreal2RecastPoint(GetPolyCenter(StartPoly));
 	FVector End = Unreal2RecastPoint(GetPolyCenter(EndPoly));
-	float RecastStart[3] = { Start.X, Start.Y, Start.Z };
-	float RecastEnd[3] = { End.X, End.Y, End.Z };
-	float HitNormal[3];
-	float HitTime = 0.0f;
+	dtReal RecastStart[3] = { Start.X, Start.Y, Start.Z };
+	dtReal RecastEnd[3] = { End.X, End.Y, End.Z };
+	dtReal HitNormal[3];
+	dtReal HitTime = 0.0f;
 	if (dtStatusSucceed(InternalQuery.raycast(StartPoly, RecastStart, RecastEnd, GetDefaultDetourFilter(), &HitTime, HitNormal, NULL, NULL, 0)) && HitTime >= 1.0f)
 	{
 		// raycast succeeded, so use line distance
@@ -524,14 +528,14 @@ FVector AUTRecastNavMesh::GetPolySurfaceCenter(NavNodeRef PolyID) const
 	}
 	else
 	{
-		float PolyHeight = PolyCenter.Z;
+		dtReal PolyHeight = PolyCenter.Z;
 		{
 			// this gets called early enough that superclass may not have initialized the query object
 			GetRecastNavMeshImpl()->SharedNavQuery.init(GetRecastNavMeshImpl()->DetourNavMesh, RECAST_MAX_SEARCH_NODES);
 
 			dtNavMeshQuery& InternalQuery = GetRecastNavMeshImpl()->SharedNavQuery;
 			FVector RecastCenter = Unreal2RecastPoint(PolyCenter);
-			if (dtStatusSucceed(InternalQuery.getPolyHeight(PolyID, (float*)&RecastCenter, &PolyHeight)))
+			if (dtStatusSucceed(InternalQuery.getPolyHeight(PolyID, &RecastCenter.X, &PolyHeight)))
 			{
 				PolyCenter.Z = PolyHeight;
 			}
@@ -1174,7 +1178,7 @@ void AUTRecastNavMesh::BuildSpecialLinks(int32 NumToProcess)
 							continue;
 						}
 
-						float SegmentVerts[36];
+						dtReal SegmentVerts[36];
 						int32 NumSegments = 0;
 						InternalQuery.getPolyWallSegments(PolyRef, GetDefaultDetourFilter(), SegmentVerts, NULL, &NumSegments, 6);
 						for (int32 i = 0; i < NumSegments; i++)
@@ -1202,12 +1206,12 @@ void AUTRecastNavMesh::BuildSpecialLinks(int32 NumToProcess)
 										bool bWalkReachable = true;
 										{
 											FVector RecastStartVect = Unreal2RecastPoint(PolyCenter); // note, not wall loc so we're less likely to barely catch on corners
-											float RecastStart[3] = { RecastStartVect.X, RecastStartVect.Y, RecastStartVect.Z };
+											dtReal RecastStart[3] = { RecastStartVect.X, RecastStartVect.Y, RecastStartVect.Z };
 											FVector RecastEndVect = Unreal2RecastPoint(TestLoc);
-											float RecastEnd[3] = { RecastEndVect.X, RecastEndVect.Y, RecastEndVect.Z };
+											dtReal RecastEnd[3] = { RecastEndVect.X, RecastEndVect.Y, RecastEndVect.Z };
 
-											float HitTime = 1.0f;
-											float HitNormal[3];
+											dtReal HitTime = 1.0f;
+											dtReal HitNormal[3];
 											if (dtStatusSucceed(InternalQuery.raycast(PolyRef, RecastStart, RecastEnd, GetDefaultDetourFilter(), &HitTime, HitNormal, NULL, NULL, 0)))
 											{
 												bWalkReachable = (HitTime >= 1.0f);
@@ -1497,7 +1501,7 @@ void AUTRecastNavMesh::BuildSpecialLinks(int32 NumToProcess)
 									TestPolys.Add(Link.EndPoly);
 									TestPolys += Link.AdditionalEndPolys;
 									// sort the polys by distance, which will tend to prioritize shorter, easier to complete jumps
-									TestPolys.Sort([=](const NavNodeRef A, const NavNodeRef B) { return (GetPolyCenter(A) - TestLoc).SizeSquared() < (GetPolyCenter(B) - TestLoc).SizeSquared(); });
+									TestPolys.Sort([this, &TestLoc](const NavNodeRef A, const NavNodeRef B) { return (GetPolyCenter(A) - TestLoc).SizeSquared() < (GetPolyCenter(B) - TestLoc).SizeSquared(); });
 
 									// search for existing links and skip testing any polys for which the path would be equal or greater difficulty than those already present
 									for (int32 i = 0; i < TestPolys.Num(); i++)
@@ -1523,7 +1527,7 @@ void AUTRecastNavMesh::BuildSpecialLinks(int32 NumToProcess)
 											/*FVector BestWallCenter = StartLoc;
 											float BestDist = FLT_MAX;
 											{
-												float SegmentVerts[36];
+												dtReal SegmentVerts[36];
 												int32 NumSegments = 0;
 												InternalQuery.getPolyWallSegments(StartPoly, GetDefaultDetourFilter(), SegmentVerts, NULL, &NumSegments, 6);
 												for (int32 i = 0; i < NumSegments; i++)
@@ -1619,7 +1623,7 @@ void AUTRecastNavMesh::DeletePaths()
 {
 	for (UUTPathNode* Node : PathNodes)
 	{
-		Node->MarkPendingKill();
+		Node->MarkAsGarbage();
 	}
 	PathNodes.Empty();
 	PolyToNode.Empty();
@@ -1816,7 +1820,7 @@ bool AUTRecastNavMesh::RaycastWithZCheck(const FVector& RayStart, const FVector&
 	NavQueryVariable.init(GetRecastNavMeshImpl()->GetRecastMesh(), RECAST_MAX_SEARCH_NODES, &LinkFilter);
 	
 	const FCapsuleSize HumanSize = GetHumanPathSize();
-	const float Extent[3] = { float(HumanSize.Radius), float(HumanSize.Height), float(HumanSize.Radius) };
+	const dtReal Extent[3] = { dtReal(HumanSize.Radius), dtReal(HumanSize.Height), dtReal(HumanSize.Radius) };
 
 	const FVector RecastStart = Unreal2RecastPoint(RayStart);
 	const FVector RecastEnd = Unreal2RecastPoint(RayEnd);
@@ -1878,7 +1882,7 @@ TArray<FLine> AUTRecastNavMesh::GetPolyWalls(NavNodeRef PolyRef) const
 {
 	TArray<FLine> ResultLines;
 
-	float SegmentVerts[36];
+	dtReal SegmentVerts[36];
 	int32 NumSegments = 0;
 	GetRecastNavMeshImpl()->SharedNavQuery.getPolyWallSegments(PolyRef, GetDefaultDetourFilter(), SegmentVerts, nullptr, &NumSegments, 6);
 	for (int32 i = 0; i < NumSegments; i++)
@@ -1892,8 +1896,8 @@ TArray<FLine> AUTRecastNavMesh::GetPolyWalls(NavNodeRef PolyRef) const
 float AUTRecastNavMesh::GetPolyZAtLoc(NavNodeRef PolyID, const FVector2D& Loc2D) const
 {
 	FVector RecastLoc = Unreal2RecastPoint(FVector(Loc2D, 0.0f));
-	float Result = 0.0f;
-	if (dtStatusSucceed(GetRecastNavMeshImpl()->SharedNavQuery.getPolyHeight(PolyID, (float*)&RecastLoc, &Result)))
+	dtReal Result = 0.0f;
+	if (dtStatusSucceed(GetRecastNavMeshImpl()->SharedNavQuery.getPolyHeight(PolyID, &RecastLoc.X, &Result)))
 	{
 		return Result;
 	}
@@ -1971,8 +1975,8 @@ NavNodeRef AUTRecastNavMesh::FindLiftPoly(APawn* Asker, const FNavAgentPropertie
 				TestBox += TraceEnd;
 				
 				TestBox = Unreal2RecastBox(TestBox);
-				float RecastCenter[3] = { TestBox.GetCenter().X, TestBox.GetCenter().Y, TestBox.GetCenter().Z };
-				float RecastExtent[3] = { TestBox.GetExtent().X, TestBox.GetExtent().Y, TestBox.GetExtent().Z };
+				dtReal RecastCenter[3] = { TestBox.GetCenter().X, TestBox.GetCenter().Y, TestBox.GetCenter().Z };
+				dtReal RecastExtent[3] = { TestBox.GetExtent().X, TestBox.GetExtent().Y, TestBox.GetExtent().Z };
 				dtNavMeshQuery& InternalQuery = GetRecastNavMeshImpl()->SharedNavQuery;
 				NavNodeRef ResultPolys[10];
 				int32 NumPolys = 0;
@@ -1990,7 +1994,7 @@ NavNodeRef AUTRecastNavMesh::FindLiftPoly(APawn* Asker, const FNavAgentPropertie
 						PolyBox += Vert;
 					}
 					FVector HitLocation, HitNormal;
-					float HitTime;
+					FVector::FReal HitTime;
 					if (FMath::LineExtentBoxIntersection(PolyBox, AgentLoc, TraceEnd, AgentExtent * FVector(1.5f, 1.5f, 1.0f), HitLocation, HitNormal, HitTime))
 					{
 						float Dist = (PolyBox.GetCenter() - AgentLoc).SizeSquared();
@@ -2450,9 +2454,9 @@ bool AUTRecastNavMesh::FindPolyPath(FVector StartLoc, const FNavAgentProperties&
 	else
 	{
 		StartLoc = Unreal2RecastPoint(StartLoc);
-		float RecastStart[3] = { StartLoc.X, StartLoc.Y, StartLoc.Z };
+		dtReal RecastStart[3] = { StartLoc.X, StartLoc.Y, StartLoc.Z };
 		FVector RecastEndVect = Unreal2RecastPoint(GetPolySurfaceCenter(Target.TargetPoly));
-		float RecastEnd[3] = { RecastEndVect.X, RecastEndVect.Y, RecastEndVect.Z };
+		dtReal RecastEnd[3] = { RecastEndVect.X, RecastEndVect.Y, RecastEndVect.Z };
 		dtQueryResult PathData;
 		dtStatus Result = GetRecastNavMeshImpl()->SharedNavQuery.findPath(StartPoly, Target.TargetPoly, RecastStart, RecastEnd, 0.0f, GetDefaultDetourFilter(), PathData, NULL);
 		if (!dtStatusSucceed(Result) || (Result & DT_PARTIAL_RESULT))
@@ -2479,11 +2483,11 @@ bool AUTRecastNavMesh::DoStringPulling(const FVector& OrigStartLoc, const TArray
 	else
 	{
 		FVector StartLoc = Unreal2RecastPoint(OrigStartLoc);
-		float RecastStart[3] = { StartLoc.X, StartLoc.Y, StartLoc.Z };
+		dtReal RecastStart[3] = { StartLoc.X, StartLoc.Y, StartLoc.Z };
 		FVector RecastEndVect = Unreal2RecastPoint(GetPolySurfaceCenter(PolyRoute.Last()));
-		float RecastEnd[3] = { RecastEndVect.X, RecastEndVect.Y, RecastEndVect.Z };
+		dtReal RecastEnd[3] = { RecastEndVect.X, RecastEndVect.Y, RecastEndVect.Z };
 		int32 NumResultPoints = PolyRoute.Num() * 3;
-		float* ResultPoints = (float*)FMemory_Alloca(sizeof(float)* 3 * NumResultPoints);
+		dtReal* ResultPoints = (dtReal*)FMemory_Alloca(sizeof(dtReal)* 3 * NumResultPoints);
 		unsigned char* ResultFlags = (unsigned char*)FMemory_Alloca(sizeof(unsigned char)* NumResultPoints);
 		NavNodeRef* ResultPolys = (NavNodeRef*)FMemory_Alloca(sizeof(NavNodeRef)* NumResultPoints);
 
@@ -2667,10 +2671,10 @@ bool AUTRecastNavMesh::HasReachedTarget(APawn* Asker, const FNavAgentProperties&
 
 						FVector RecastAskerLoc = Unreal2RecastPoint(AskerLoc);
 						FVector QueryExtent = FVector(AgentProps.AgentRadius, AgentProps.AgentRadius, AgentProps.AgentHeight * 0.5f);
-						float RecastExtent[3] = { QueryExtent.X, QueryExtent.Z, QueryExtent.Y };
+						dtReal RecastExtent[3] = { QueryExtent.X, QueryExtent.Z, QueryExtent.Y };
 						NavNodeRef Polys[16];
 						int32 PolyCount = 0;
-						if (dtStatusSucceed(InternalQuery.queryPolygons((float*)&RecastAskerLoc, RecastExtent, GetDefaultDetourFilter(), Polys, &PolyCount, UE_ARRAY_COUNT(Polys))))
+						if (dtStatusSucceed(InternalQuery.queryPolygons(&RecastAskerLoc.X, RecastExtent, GetDefaultDetourFilter(), Polys, &PolyCount, UE_ARRAY_COUNT(Polys))))
 						{
 							for (int32 i = 0; i < PolyCount; i++)
 							{
