@@ -5,3 +5,6 @@ DerivedDataCache/
 Build/Receipts/
 *.tmp
 *.o
+
+# 33GB uncooked content is bind-mounted from ~/workspace/ut4editor/extracted, never committed
+Content/
