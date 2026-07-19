@@ -180,12 +180,14 @@ public:
 		return Reply;
 	}
 	
-	virtual bool IsHovered() const override
+	// 5.8: SWidget::IsHovered is non-virtual (SWidget.h:1039); this shadows it, and UT
+	// always calls through SUTButton-typed pointers so the gating still applies.
+	bool IsHovered() const
 	{
 		return bIsInteractionEnabled ? SButton::IsHovered() : false;
 	}
 
-	virtual bool IsPressed() const override
+	bool IsPressed() const // shadows non-virtual SButton::IsPressed (SButton.h:184)
 	{
 		return bIsInteractionEnabled ? SButton::IsPressed() : false;
 	}
@@ -317,7 +319,7 @@ void UUTBaseButton::InitializeUTWidget()
 {
 	UUTButtonInternal* RootButtonRaw = WidgetTree->ConstructWidget<UUTButtonInternal>(UUTButtonInternal::StaticClass(), FName(TEXT("InternalRootButton")));
 	RootButtonRaw->ClickMethod = ClickMethod;
-	RootButtonRaw->IsFocusable = bSupportsKeyboardFocus_DEPRECATED;
+	RootButtonRaw->InitIsFocusable(IsFocusable()); // bSupportsKeyboardFocus_DEPRECATED removed; UUserWidget::IsFocusable (UserWidget.h:1102), UButton::InitIsFocusable (Button.h:206)
 	RootButtonRaw->SetInteractionEnabled(bInteractionEnabled);
 	RootButton = RootButtonRaw;
 

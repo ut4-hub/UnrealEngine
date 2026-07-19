@@ -120,7 +120,7 @@ public:
 		FKey PreviousKey = Key;
 		Key = NewKey;
 
-		KeyText->SetText(Key == FKey() ? FString() : Key.ToString());
+		KeyText->SetText(Key == FKey() ? FText::GetEmpty() : FText::FromString(Key.ToString())); // STextBlock::SetText(FString) overload removed
 		KeyText->SetColorAndOpacity( Key.GetFName() == DefaultKey->GetFName() ? FLinearColor::Black : NonDefaultKeyColor);
 			
 		if( bNotify )
@@ -148,7 +148,7 @@ protected:
 		FSlateApplication::Get().ClearKeyboardFocus(EFocusCause::SetDirectly);
 		FSlateApplication::Get().GetPlatformApplication().Get()->Cursor->Lock(nullptr);
 
-		KeyText->SetText(Key == FKey() ? FString() : Key.ToString());
+		KeyText->SetText(Key == FKey() ? FText::GetEmpty() : FText::FromString(Key.ToString())); // STextBlock::SetText(FString) overload removed
 		KeyText->SetColorAndOpacity(Key.GetFName() == DefaultKey->GetFName() ? FLinearColor::Black : NonDefaultKeyColor);
 
 		ClearButton->SetVisibility(Key != FKey() ? EVisibility::Visible : EVisibility::Collapsed);
