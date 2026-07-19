@@ -826,7 +826,9 @@ void UUTGameInstance::BeginLevelLoading(const FString& LevelName)
 		{
 			if (Asset.PackageName.ToString() == LevelName)
 			{
-				const FString* Title = Asset.TagsAndValues.Find(NAME_MapInfo_Title);
+				const FAssetTagValueRef TitleRef = Asset.TagsAndValues.FindTag(NAME_MapInfo_Title);
+				const FString TitleStr = TitleRef.IsSet() ? TitleRef.AsString() : FString();
+				const FString* Title = TitleRef.IsSet() ? &TitleStr : nullptr;
 				if (Title != nullptr)
 				{
 					LoadingMapFriendlyName = *Title;
@@ -921,7 +923,9 @@ void UUTGameInstance::BeginLevelLoading(const FString& LevelName)
 		{
 			if (Asset.PackageName.ToString() == LevelName)
 			{
-				const FString* VignetteArrayAsString = Asset.TagsAndValues.Find(NAME_Vignettes);
+				const FAssetTagValueRef VignetteArrayAsStringRef = Asset.TagsAndValues.FindTag(NAME_Vignettes);
+				const FString VignetteArrayAsStringStr = VignetteArrayAsStringRef.IsSet() ? VignetteArrayAsStringRef.AsString() : FString();
+				const FString* VignetteArrayAsString = VignetteArrayAsStringRef.IsSet() ? &VignetteArrayAsStringStr : nullptr;
 				if (VignetteArrayAsString != nullptr)
 				{
 					FindFProperty<FProperty>(UUTLevelSummary::StaticClass(), NAME_Vignettes)->ImportText(**VignetteArrayAsString, &MapVignettes, 0, nullptr);

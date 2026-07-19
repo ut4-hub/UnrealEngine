@@ -1659,7 +1659,9 @@ void AUTGameState::GetAvailableGameData(TArray<UClass*>& GameModes, TArray<UClas
 		for (const FAssetData& Asset : AssetList)
 		{
 			static FName NAME_GeneratedClass(TEXT("GeneratedClass"));
-			const FString* ClassPath = Asset.TagsAndValues.Find(NAME_GeneratedClass);
+			const FAssetTagValueRef ClassPathRef = Asset.TagsAndValues.FindTag(NAME_GeneratedClass);
+			const FString ClassPathStr = ClassPathRef.IsSet() ? ClassPathRef.AsString() : FString();
+			const FString* ClassPath = ClassPathRef.IsSet() ? &ClassPathStr : nullptr;
 			if ((ClassPath != NULL) && !ClassPath->IsEmpty())
 			{
 				UE_LOG(UTLoading, Log, TEXT("load gamemode object classpath %s"), **ClassPath);
@@ -1679,7 +1681,9 @@ void AUTGameState::GetAvailableGameData(TArray<UClass*>& GameModes, TArray<UClas
 		for (const FAssetData& Asset : AssetList)
 		{
 			static FName NAME_GeneratedClass(TEXT("GeneratedClass"));
-			const FString* ClassPath = Asset.TagsAndValues.Find(NAME_GeneratedClass);
+			const FAssetTagValueRef ClassPathRef = Asset.TagsAndValues.FindTag(NAME_GeneratedClass);
+			const FString ClassPathStr = ClassPathRef.IsSet() ? ClassPathRef.AsString() : FString();
+			const FString* ClassPath = ClassPathRef.IsSet() ? &ClassPathStr : nullptr;
 			if ((ClassPath != NULL) && !ClassPath->IsEmpty())
 			{
 				UE_LOG(UTLoading, Log, TEXT("load mutator object classpath %s"), **ClassPath);
@@ -1730,19 +1734,31 @@ void AUTGameState::ScanForMaps(const TArray<FString>& AllowedMapPrefixes, TArray
  **/
 AUTReplicatedMapInfo* AUTGameState::CreateMapInfo(const FAssetData& MapAsset)
 {
-	const FString* Title = MapAsset.TagsAndValues.Find(NAME_MapInfo_Title); 
-	const FString* Author = MapAsset.TagsAndValues.Find(NAME_MapInfo_Author);
-	const FString* Description = MapAsset.TagsAndValues.Find(NAME_MapInfo_Description);
-	const FString* Screenshot = MapAsset.TagsAndValues.Find(NAME_MapInfo_ScreenshotReference);
+	const FAssetTagValueRef TitleRef = MapAsset.TagsAndValues.FindTag(NAME_MapInfo_Title);
+	const FString TitleStr = TitleRef.IsSet() ? TitleRef.AsString() : FString();
+	const FString* Title = TitleRef.IsSet() ? &TitleStr : nullptr; 
+	const FAssetTagValueRef AuthorRef = MapAsset.TagsAndValues.FindTag(NAME_MapInfo_Author);
+	const FString AuthorStr = AuthorRef.IsSet() ? AuthorRef.AsString() : FString();
+	const FString* Author = AuthorRef.IsSet() ? &AuthorStr : nullptr;
+	const FAssetTagValueRef DescriptionRef = MapAsset.TagsAndValues.FindTag(NAME_MapInfo_Description);
+	const FString DescriptionStr = DescriptionRef.IsSet() ? DescriptionRef.AsString() : FString();
+	const FString* Description = DescriptionRef.IsSet() ? &DescriptionStr : nullptr;
+	const FAssetTagValueRef ScreenshotRef = MapAsset.TagsAndValues.FindTag(NAME_MapInfo_ScreenshotReference);
+	const FString ScreenshotStr = ScreenshotRef.IsSet() ? ScreenshotRef.AsString() : FString();
+	const FString* Screenshot = ScreenshotRef.IsSet() ? &ScreenshotStr : nullptr;
 
-	const FString* OptimalPlayerCountStr = MapAsset.TagsAndValues.Find(NAME_MapInfo_OptimalPlayerCount);
+	const FAssetTagValueRef OptimalPlayerCountStrRef = MapAsset.TagsAndValues.FindTag(NAME_MapInfo_OptimalPlayerCount);
+	const FString OptimalPlayerCountStrStr = OptimalPlayerCountStrRef.IsSet() ? OptimalPlayerCountStrRef.AsString() : FString();
+	const FString* OptimalPlayerCountStr = OptimalPlayerCountStrRef.IsSet() ? &OptimalPlayerCountStrStr : nullptr;
 	int32 OptimalPlayerCount = 6;
 	if (OptimalPlayerCountStr != NULL)
 	{
 		OptimalPlayerCount = FCString::Atoi(**OptimalPlayerCountStr);
 	}
 
-	const FString* OptimalTeamPlayerCountStr = MapAsset.TagsAndValues.Find(NAME_MapInfo_OptimalTeamPlayerCount);
+	const FAssetTagValueRef OptimalTeamPlayerCountStrRef = MapAsset.TagsAndValues.FindTag(NAME_MapInfo_OptimalTeamPlayerCount);
+	const FString OptimalTeamPlayerCountStrStr = OptimalTeamPlayerCountStrRef.IsSet() ? OptimalTeamPlayerCountStrRef.AsString() : FString();
+	const FString* OptimalTeamPlayerCountStr = OptimalTeamPlayerCountStrRef.IsSet() ? &OptimalTeamPlayerCountStrStr : nullptr;
 	int32 OptimalTeamPlayerCount = 10;
 	if (OptimalTeamPlayerCountStr != NULL)
 	{

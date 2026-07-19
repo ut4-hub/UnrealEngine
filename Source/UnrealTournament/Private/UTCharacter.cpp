@@ -6625,18 +6625,18 @@ void AUTCharacter::PostNetReceiveLocationAndRotation()
 
 void AUTCharacter::PreReplication(IRepChangedPropertyTracker & ChangedPropertyTracker)
 {
-	if (bReplicateMovement || GetAttachmentReplication().AttachParent)
+	if (IsReplicatingMovement() || GetAttachmentReplication().AttachParent)
 	{
 		if (GatherUTMovement())
 		{
-			DOREPLIFETIME_ACTIVE_OVERRIDE(AUTCharacter, UTReplicatedMovement, bReplicateMovement);
+			DOREPLIFETIME_ACTIVE_OVERRIDE(AUTCharacter, UTReplicatedMovement, IsReplicatingMovement());
 			DOREPLIFETIME_ACTIVE_OVERRIDE(AActor, ReplicatedMovement, false);
 		}
 		else
 		{
 			GatherCurrentMovement();
 			DOREPLIFETIME_ACTIVE_OVERRIDE(AUTCharacter, UTReplicatedMovement, false);
-			DOREPLIFETIME_ACTIVE_OVERRIDE(AActor, ReplicatedMovement, bReplicateMovement);
+			DOREPLIFETIME_ACTIVE_OVERRIDE(AActor, ReplicatedMovement, IsReplicatingMovement());
 		}
 	}
 	else

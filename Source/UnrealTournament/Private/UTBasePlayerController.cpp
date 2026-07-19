@@ -1240,7 +1240,7 @@ void AUTBasePlayerController::ServerReceiveStatsID_Implementation(const FString&
 			AUTGameState* GameState = GetWorld()->GetGameState<AUTGameState>();
 			if (GameState)
 			{
-				TSharedRef<const FUniqueNetId> UserId = MakeShareable(new FUniqueNetIdString(NewStatsID));
+				TSharedRef<const FUniqueNetId> UserId = MakeShareable(FUniqueNetIdString::Create(NewStatsID, NAME_Unset));
 				if (UserId->IsValid())
 				{
 					GameState->AddUserInfoQuery(UserId);

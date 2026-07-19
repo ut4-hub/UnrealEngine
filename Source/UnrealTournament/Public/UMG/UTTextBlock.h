@@ -159,5 +159,5 @@ private:
 	TSharedPtr<SScrollBox> ScrollBox;
 	TSharedPtr<SScrollBar> ScrollBar;
 
-	FDelegateHandle TickHandle;
+	FTSTicker::FDelegateHandle TickHandle;
 };

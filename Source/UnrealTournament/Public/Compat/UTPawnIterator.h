@@ -3,6 +3,7 @@
 
 #include "EngineUtils.h"
 #include "GameFramework/Pawn.h"
+#include "Engine/PawnIterator.h"
 
 /**
  * UE5 removed UWorld::GetPawnIterator(), and FConstPawnIterator's constructor is

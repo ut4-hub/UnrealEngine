@@ -400,7 +400,7 @@ FReply SUTPartyWidget::InviteToParty(FString UserId)
 {
 #if WITH_SOCIAL
 	TSharedPtr<IGameAndPartyService> GameAndPartyService = ISocialModule::Get().GetFriendsAndChatManager(TEXT(""), true)->GetGameAndPartyService();
-	TSharedPtr<const FUniqueNetId > UniqueNetId = MakeShareable(new FUniqueNetIdString(*UserId));
+	TSharedPtr<const FUniqueNetId > UniqueNetId = MakeShareable(FUniqueNetIdString::Create(*UserId, NAME_Unset));
 	GameAndPartyService->SendPartyInvite(*UniqueNetId);
 #endif
 

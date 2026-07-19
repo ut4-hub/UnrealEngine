@@ -232,7 +232,7 @@ void SUTPlayerInfoDialog::OnUniqueIdChanged()
 		{
 			OnReadUserFileCompleteDelegate = OnlineSubsystem->GetUserCloudInterface()->AddOnReadUserFileCompleteDelegate_Handle(FOnReadUserFileCompleteDelegate::CreateSP(this, &SUTPlayerInfoDialog::OnReadUserFileComplete));
 
-			FUniqueNetId* Id = new FUniqueNetIdString(TargetUniqueId);
+			FUniqueNetId* Id = FUniqueNetIdString::Create(TargetUniqueId, NAME_Unset);
 			OnlineSubsystem->GetUserCloudInterface()->ReadUserFile(*Id, PlayerOwner->GetProfileFilename());
 			delete Id;
 		}

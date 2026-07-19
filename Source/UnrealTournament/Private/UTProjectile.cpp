@@ -594,7 +594,7 @@ void AUTProjectile::PostNetReceiveLocationAndRotation()
 	{
 		// use fake proj position
 		GetReplicatedMovement_Mutable().Location = MyFakeProjectile->GetActorLocation();
-		ReplicatedMovement.Rotation = MyFakeProjectile->GetActorRotation();
+		GetReplicatedMovement().Rotation = MyFakeProjectile->GetActorRotation();
 	}
 	Super::PostNetReceiveLocationAndRotation();
 	if (!bMoveFakeToReplicatedPos && MyFakeProjectile)
@@ -618,8 +618,8 @@ void AUTProjectile::PostNetReceiveLocationAndRotation()
 
 	if (MyFakeProjectile)
 	{
-		MyFakeProjectile->ReplicatedMovement.Location = GetActorLocation();
-		MyFakeProjectile->ReplicatedMovement.Rotation = GetActorRotation();
+		MyFakeProjectile->GetReplicatedMovement().Location = GetActorLocation();
+		MyFakeProjectile->GetReplicatedMovement().Rotation = GetActorRotation();
 		MyFakeProjectile->PostNetReceiveLocationAndRotation();
 	}
 	else if (GetLocalRole() != ROLE_Authority)

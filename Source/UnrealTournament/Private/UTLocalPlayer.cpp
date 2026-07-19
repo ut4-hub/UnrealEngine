@@ -1009,7 +1009,7 @@ void UUTLocalPlayer::OnLoginComplete(int32 LocalUserNum, bool bWasSuccessful, co
 			SaveConfig();
 
 			// Now download initial profiles.
-			TSharedPtr<const FUniqueNetId> UserId = MakeShareable(new FUniqueNetIdString(UniqueID));
+			TSharedPtr<const FUniqueNetId> UserId = MakeShareable(FUniqueNetIdString::Create(UniqueID, NAME_Unset));
 #if WITH_PROFILE
 			GetMcpProfileManager()->Init(UserId, UserId, Account->GetDisplayName(), FUTProfilesLoaded::CreateUObject(this, &UUTLocalPlayer::OnProfileManagerInitComplete));
 #endif
@@ -1116,7 +1116,7 @@ void UUTLocalPlayer::PersistentPartyCreated(const FUniqueNetId& LocalUserId, con
 			UPartyContext* PartyContext = Cast<UPartyContext>(UBlueprintContextLibrary::GetContext(GetWorld(), UPartyContext::StaticClass()));
 			if (PartyContext)
 			{
-				TSharedPtr<const FUniqueNetId> UserId = MakeShareable(new FUniqueNetIdString(FriendId));
+				TSharedPtr<const FUniqueNetId> UserId = MakeShareable(FUniqueNetIdString::Create(FriendId, NAME_Unset));
 				PartyContext->JoinParty(*UserId);
 			}
 			else
@@ -4511,8 +4511,8 @@ void UUTLocalPlayer::VerifyGameSession(const FString& ServerSessionId)
 			TSharedPtr<const FUniqueNetId> UserId = OnlineIdentityInterface->GetUniquePlayerId(GetControllerId());
 			if (UserId.IsValid())
 			{
-				TSharedPtr<const FUniqueNetId> ServerId = MakeShareable(new FUniqueNetIdString(ServerSessionId));		
-				TSharedPtr<const FUniqueNetId> EmptyId = MakeShareable(new FUniqueNetIdString(""));				
+				TSharedPtr<const FUniqueNetId> ServerId = MakeShareable(FUniqueNetIdString::Create(ServerSessionId, NAME_Unset));		
+				TSharedPtr<const FUniqueNetId> EmptyId = MakeShareable(FUniqueNetIdString::Create("", NAME_Unset));				
 				FOnSingleSessionResultCompleteDelegate CompletionDelegate;
 				CompletionDelegate.BindUObject(this, &UUTLocalPlayer::OnFindSessionByIdComplete);
 				OnlineSessionInterface->FindSessionById(*UserId, *ServerId, *EmptyId, CompletionDelegate);
@@ -4729,10 +4729,14 @@ void UUTLocalPlayer::AwardAchievement(FName AchievementName)
 		GetAllBlueprintAssetData(AUTCharacterContent::StaticClass(), PossibleUnlocks, true);
 		for (const FAssetData& Item : PossibleUnlocks)
 		{
-			const FString* ReqAchievement = Item.TagsAndValues.Find(NAME_RequiredAchievement);
+			const FAssetTagValueRef ReqAchievementRef = Item.TagsAndValues.FindTag(NAME_RequiredAchievement);
+			const FString ReqAchievementStr = ReqAchievementRef.IsSet() ? ReqAchievementRef.AsString() : FString();
+			const FString* ReqAchievement = ReqAchievementRef.IsSet() ? &ReqAchievementStr : nullptr;
 			if (ReqAchievement != NULL && FName(**ReqAchievement) == AchievementName)
 			{
-				const FString* DisplayName = Item.TagsAndValues.Find(NAME_DisplayName);
+				const FAssetTagValueRef DisplayNameRef = Item.TagsAndValues.FindTag(NAME_DisplayName);
+				const FString DisplayNameStr = DisplayNameRef.IsSet() ? DisplayNameRef.AsString() : FString();
+				const FString* DisplayName = DisplayNameRef.IsSet() ? &DisplayNameStr : nullptr;
 				if (DisplayName == NULL)
 				{
 					DisplayName = Item.TagsAndValues.Find(NAME_CosmeticName);
@@ -5148,7 +5152,7 @@ void UUTLocalPlayer::UpdateSharedProfiles()
 			
 			UUtMcpProfileManager* NewManager = NewObject<UUtMcpProfileManager>(this);
 			SharedMcpProfileManager.Add(NewManager);
-			TSharedPtr< const FUniqueNetId > ProfileNetID = MakeShareable(new FUniqueNetIdString(McpAccountId));
+			TSharedPtr< const FUniqueNetId > ProfileNetID = MakeShareable(FUniqueNetIdString::Create(McpAccountId, NAME_Unset));
 
 			TSharedPtr<const FUniqueNetId> UserId = nullptr;
 			if (OnlineIdentityInterface.IsValid())

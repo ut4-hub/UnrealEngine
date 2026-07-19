@@ -520,7 +520,9 @@ void AUTGameMode::AddMutator(const FString& MutatorPath)
 		{
 			if (Asset.AssetName == FName(*MutatorPath) || Asset.AssetName == FName(*FString(TEXT("Mutator_") + MutatorPath)) || Asset.AssetName == FName(*FString(TEXT("UTMutator_") + MutatorPath)))
 			{
-				const FString* ClassPath = Asset.TagsAndValues.Find(NAME_GeneratedClass);
+				const FAssetTagValueRef ClassPathRef = Asset.TagsAndValues.FindTag(NAME_GeneratedClass);
+				const FString ClassPathStr = ClassPathRef.IsSet() ? ClassPathRef.AsString() : FString();
+				const FString* ClassPath = ClassPathRef.IsSet() ? &ClassPathStr : nullptr;
 				if (ClassPath != NULL)
 				{
 					MutClass = LoadObject<UClass>(NULL, **ClassPath);
@@ -2821,8 +2823,12 @@ bool AUTGameMode::PrepareMapVote()
 		FString PackageName = MapAsset.PackageName.ToString();
 		if (MapList.Find(PackageName) != INDEX_NONE)
 		{
-			const FString* Title = MapAsset.TagsAndValues.Find(NAME_MapInfo_Title);
-			const FString* Screenshot = MapAsset.TagsAndValues.Find(NAME_MapInfo_ScreenshotReference);
+			const FAssetTagValueRef TitleRef = MapAsset.TagsAndValues.FindTag(NAME_MapInfo_Title);
+			const FString TitleStr = TitleRef.IsSet() ? TitleRef.AsString() : FString();
+			const FString* Title = TitleRef.IsSet() ? &TitleStr : nullptr;
+			const FAssetTagValueRef ScreenshotRef = MapAsset.TagsAndValues.FindTag(NAME_MapInfo_ScreenshotReference);
+			const FString ScreenshotStr = ScreenshotRef.IsSet() ? ScreenshotRef.AsString() : FString();
+			const FString* Screenshot = ScreenshotRef.IsSet() ? &ScreenshotStr : nullptr;
 			UTGameState->CreateMapVoteInfo(PackageName, (Title != NULL && !Title->IsEmpty()) ? *Title : *MapAsset.AssetName.ToString(), Screenshot != nullptr ? *Screenshot : TEXT(""));
 		}
 	}

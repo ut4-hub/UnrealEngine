@@ -277,7 +277,9 @@ void AUTHUD::PostInitializeComponents()
 	for (const FAssetData& Asset : AssetList)
 	{
 		static FName NAME_GeneratedClass(TEXT("GeneratedClass"));
-		const FString* ClassPath = Asset.TagsAndValues.Find(NAME_GeneratedClass);
+		const FAssetTagValueRef ClassPathRef = Asset.TagsAndValues.FindTag(NAME_GeneratedClass);
+		const FString ClassPathStr = ClassPathRef.IsSet() ? ClassPathRef.AsString() : FString();
+		const FString* ClassPath = ClassPathRef.IsSet() ? &ClassPathStr : nullptr;
 		UClass* CrosshairClass = LoadObject<UClass>(NULL, **ClassPath);
 		if (CrosshairClass != nullptr)
 		{

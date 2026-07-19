@@ -87,7 +87,7 @@ class UNREALTOURNAMENT_API AUTProjectile : public AActor, public IUTResetInterfa
 	UPROPERTY(ReplicatedUsing = OnRep_Slomo)
 		float Slomo;
 
-	/** enables UT optimized movement replication; USE THIS INSTEAD OF bReplicateMovement */
+	/** enables UT optimized movement replication; USE THIS INSTEAD OF IsReplicatingMovement() */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Replication)
 	bool bReplicateUTMovement;
 

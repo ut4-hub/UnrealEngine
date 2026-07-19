@@ -287,7 +287,7 @@ namespace DPPrivate
 		}
 
 		FOnChange OnChangeEvent;
-		FDelegateHandle TickHandle;
+		FTSTicker::FDelegateHandle TickHandle;
 		ArrayType Data;
 	};
 

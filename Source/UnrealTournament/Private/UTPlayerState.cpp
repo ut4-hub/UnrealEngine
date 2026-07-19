@@ -241,7 +241,7 @@ FString AUTPlayerState::ValidatePlayerName()
 		AUTGameState* UTGameState = GetWorld()->GetGameState<AUTGameState>();
 		if (UTGameState)
 		{
-			TSharedRef<const FUniqueNetId> UserId = MakeShareable(new FUniqueNetIdString(*StatsID));
+			TSharedRef<const FUniqueNetId> UserId = MakeShareable(FUniqueNetIdString::Create(*StatsID, NAME_Unset));
 			EpicAccountName = UTGameState->GetEpicAccountNameForAccount(UserId).ToString();
 			if (!EpicAccountName.IsEmpty() && (EpicAccountName != TEXT("InvalidMCPUser")))
 			{
@@ -1698,7 +1698,7 @@ void AUTPlayerState::ReadStatsFromCloud()
 void AUTPlayerState::ReadMMRFromBackend()
 {
 	// get MCP Utils
-	TSharedPtr<const FUniqueNetId> UserId = MakeShareable(new FUniqueNetIdString(*StatsID));
+	TSharedPtr<const FUniqueNetId> UserId = MakeShareable(FUniqueNetIdString::Create(*StatsID, NAME_Unset));
 	UUTMcpUtils* McpUtils = UUTMcpUtils::Get(GetWorld(), UserId);
 	if (McpUtils == nullptr)
 	{
@@ -3033,7 +3033,7 @@ void AUTPlayerState::BuildPlayerInfo(TSharedPtr<SUTTabWidget> TabWidget, TArray<
 		FText EpicAccountNameText = FText::GetEmpty();
 		if (!StatsID.IsEmpty())
 		{
-			TSharedRef<const FUniqueNetId> UserId = MakeShareable(new FUniqueNetIdString(*StatsID));
+			TSharedRef<const FUniqueNetId> UserId = MakeShareable(FUniqueNetIdString::Create(*StatsID, NAME_Unset));
 			if (UserId->IsValid())
 			{	
 				if (GetWorld())

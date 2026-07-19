@@ -979,8 +979,12 @@ FReply SUTChallengePanel::ChallengeClicked(FName ChallengeTag)
 			FString MapPackageName = Asset.PackageName.ToString();
 			if (MapPackageName == Map)
 			{
-				const FString* Screenshot = Asset.TagsAndValues.Find(NAME_MapInfo_ScreenshotReference);
-				const FString* MapDescription = Asset.TagsAndValues.Find(NAME_MapInfo_Description);
+				const FAssetTagValueRef ScreenshotRef = Asset.TagsAndValues.FindTag(NAME_MapInfo_ScreenshotReference);
+				const FString ScreenshotStr = ScreenshotRef.IsSet() ? ScreenshotRef.AsString() : FString();
+				const FString* Screenshot = ScreenshotRef.IsSet() ? &ScreenshotStr : nullptr;
+				const FAssetTagValueRef MapDescriptionRef = Asset.TagsAndValues.FindTag(NAME_MapInfo_Description);
+				const FString MapDescriptionStr = MapDescriptionRef.IsSet() ? MapDescriptionRef.AsString() : FString();
+				const FString* MapDescription = MapDescriptionRef.IsSet() ? &MapDescriptionStr : nullptr;
 
 				FText Parsed = FText::GetEmpty();
 				if (MapDescription != nullptr)

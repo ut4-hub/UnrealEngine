@@ -113,11 +113,15 @@ bool AUTMutator_WeaponReplacement::CheckRelevance_Implementation(AActor* Other)
 					for (const FAssetData& Asset : AssetList)
 					{
 						static FName NAME_Ammo(TEXT("Ammo"));
-						const FString* AmmoData = Asset.TagsAndValues.Find(NAME_Ammo);
+						const FAssetTagValueRef AmmoDataRef = Asset.TagsAndValues.FindTag(NAME_Ammo);
+						const FString AmmoDataStr = AmmoDataRef.IsSet() ? AmmoDataRef.AsString() : FString();
+						const FString* AmmoData = AmmoDataRef.IsSet() ? &AmmoDataStr : nullptr;
 						if (AmmoData != NULL && AmmoData->Contains(NewWeapon->GetPathName()))
 						{
 							static FName NAME_GeneratedClass(TEXT("GeneratedClass"));
-							const FString* ClassPath = Asset.TagsAndValues.Find(NAME_GeneratedClass);
+							const FAssetTagValueRef ClassPathRef = Asset.TagsAndValues.FindTag(NAME_GeneratedClass);
+							const FString ClassPathStr = ClassPathRef.IsSet() ? ClassPathRef.AsString() : FString();
+							const FString* ClassPath = ClassPathRef.IsSet() ? &ClassPathStr : nullptr;
 							if (ClassPath != NULL)
 							{
 								UClass* TestClass = LoadObject<UClass>(NULL, **ClassPath);

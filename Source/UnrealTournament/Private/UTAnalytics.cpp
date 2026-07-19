@@ -685,7 +685,7 @@ FString FUTAnalytics::GetEpicAccountName(AUTBasePlayerController* UTPC)
 		AUTGameState* UTGS = UTPC->GetWorld()->GetGameState<AUTGameState>();
 		if (UTGS)
 		{
-			TSharedRef<const FUniqueNetId> UserId = MakeShareable(new FUniqueNetIdString(*UTPC->UTPlayerState->StatsID));
+			TSharedRef<const FUniqueNetId> UserId = MakeShareable(FUniqueNetIdString::Create(*UTPC->UTPlayerState->StatsID, NAME_Unset));
 			FText EpicAccountName = UTGS->GetEpicAccountNameForAccount(UserId);
 
 			return EpicAccountName.ToString();
@@ -702,7 +702,7 @@ FString FUTAnalytics::GetEpicAccountName(AUTPlayerState* UTPS)
 		AUTGameState* UTGS = UTPS->GetWorld()->GetGameState<AUTGameState>();
 		if (UTGS)
 		{
-			TSharedRef<const FUniqueNetId> UserId = MakeShareable(new FUniqueNetIdString(*UTPS->StatsID));
+			TSharedRef<const FUniqueNetId> UserId = MakeShareable(FUniqueNetIdString::Create(*UTPS->StatsID, NAME_Unset));
 			FText EpicAccountName = UTGS->GetEpicAccountNameForAccount(UserId);
 
 			return EpicAccountName.ToString();

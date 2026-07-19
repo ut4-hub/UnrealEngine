@@ -3330,7 +3330,7 @@ void AUTPlayerController::PlayerTick( float DeltaTime )
 				APawn* PawnIter = Iterator->Get();
 				if (PawnIter != nullptr)
 				{
-					AUTPlayerState* PS = Cast<AUTPlayerState>(PawnIter->PlayerState);
+					AUTPlayerState* PS = Cast<AUTPlayerState>(PawnIter->GetPlayerState<APlayerState>());
 					if (PS && PS->SpectatingID == LastSpectatedPlayerId)
 					{
 						AUTCharacter* TargetChar = Cast<AUTCharacter>(PawnIter);
@@ -3486,7 +3486,7 @@ void AUTPlayerController::ChooseBestCamera()
 		for (FUTConstPawnIterator Iterator(GetWorld()); Iterator; ++Iterator)
 		{
 			AUTCharacter* CamPawn = Cast<AUTCharacter>(*Iterator);
-			AUTPlayerState* NextPlayerState = (CamPawn && (CamPawn->Health > 0)) ? Cast<AUTPlayerState>(CamPawn->PlayerState) : NULL;
+			AUTPlayerState* NextPlayerState = (CamPawn && (CamPawn->Health > 0)) ? Cast<AUTPlayerState>(CamPawn->GetPlayerState<APlayerState>()) : NULL;
 			if (NextPlayerState && GS && GS->CanSpectate(this, NextPlayerState))
 			{
 				float NewScore = UTCam->RatePlayerCamera(NextPlayerState, CamPawn, LastSpectatedPlayerState);
@@ -3858,7 +3858,7 @@ void AUTPlayerController::ServerViewPawn_Implementation(APawn* PawnToView)
 
 	if (PawnToView)
 	{
-		SetViewTarget(PawnToView->PlayerState);
+		SetViewTarget(PawnToView->GetPlayerState<APlayerState>());
 	}
 }
 
