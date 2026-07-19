@@ -61,7 +61,7 @@ void AUTPickupEnergy::BeginPlay()
 			}
 			GhostMesh->RegisterComponent();
 			GhostMesh->AttachToComponent(Mesh, FAttachmentTransformRules::SnapToTargetIncludingScale);
-			if (GhostMesh->bAbsoluteScale) // SnapToTarget doesn't handle absolute...
+			if (GhostMesh->IsUsingAbsoluteScale()) // SnapToTarget doesn't handle absolute...
 			{
 				GhostMesh->SetWorldScale3D(Mesh->GetComponentScale());
 			}

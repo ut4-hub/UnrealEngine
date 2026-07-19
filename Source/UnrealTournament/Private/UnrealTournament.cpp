@@ -2,7 +2,7 @@
 
 #include "UnrealTournament.h"
 #include "BuildSettings.h"
-#include "AssetRegistryModule.h"
+#include "AssetRegistry/AssetRegistryModule.h"
 #include "UTWorldSettings.h"
 #include "UTLevelSummary.h"
 #include "Net/UnrealNetwork.h"

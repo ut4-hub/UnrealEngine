@@ -26,7 +26,9 @@
 #include "Widgets/SUTAspectPanel.h"
 #endif
 
-#define USE_SQLITE UE_SERVER
+// UE5-PORT-DEFERRED(sqlite): engine no longer ships Source/ThirdParty/sqlite; local
+// match-stats DB disabled until re-vendored or ported to the SQLiteCore plugin.
+#define USE_SQLITE 0
 
 #if USE_SQLITE
 #include "ThirdParty/sqlite/sqlite3.h"

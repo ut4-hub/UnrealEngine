@@ -456,7 +456,7 @@ void AUTShowdownGame::StartIntermission()
 		bool bTied = false;
 		AUTPlayerState* Winner = NULL;
 		Winner = IsThereAWinner(bTied);
-		if (Winner != NULL && !bTied && ((Winner->Team == NULL) ? (Winner->GetScore() >= GoalScore) : (Winner->Team->GetScore() >= GoalScore)))
+		if (Winner != NULL && !bTied && ((Winner->Team == NULL) ? (Winner->GetScore() >= GoalScore) : (Winner->Team->Score >= GoalScore)))
 		{
 			EndGame(Winner, TEXT("scorelimit"));
 		}

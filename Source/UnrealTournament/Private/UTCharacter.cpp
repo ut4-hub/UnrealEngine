@@ -1636,7 +1636,7 @@ void AUTCharacter::OnRepFloorSliding()
 	{
 		UTCharacterMovement->bIsFloorSliding = bRepFloorSliding;
 		// replay sim breaks if the capsule doesn't get updated correctly but SimulatedTick() doesn't do that for slide, force it here
-		if (GetLocalRole() < ROLE_AutonomousProxy && UTCharacterMovement->NetworkSmoothingMode == ENetworkSmoothingMode::Replay)
+		if (GetLocalRole() < ROLE_AutonomousProxy && GetWorld()->IsPlayingReplay()) // ENetworkSmoothingMode::Replay removed in UE5
 		{
 			if (bRepFloorSliding)
 			{
@@ -2203,7 +2203,7 @@ void AUTCharacter::GibExplosion_Implementation()
 
 void AUTCharacter::DeathCleanupTimer()
 {
-	if (!IsLocallyViewed() && (bHidden || GetWorld()->TimeSeconds - GetLastRenderTime() > 0.5f || GetWorld()->TimeSeconds - TimeOfDeath > MaxDeathLifeSpan))
+	if (!IsLocallyViewed() && (IsHidden() || GetWorld()->TimeSeconds - GetLastRenderTime() > 0.5f || GetWorld()->TimeSeconds - TimeOfDeath > MaxDeathLifeSpan))
 	{
 		Destroy();
 	}
@@ -3872,7 +3872,7 @@ FVector AUTCharacter::GetPawnViewLocation() const
 
 void AUTCharacter::CalcCamera(float DeltaTime, FMinimalViewInfo& OutResult)
 {
-	if (bFindCameraComponentWhenViewTarget && CharacterCameraComponent && CharacterCameraComponent->bIsActive)
+	if (bFindCameraComponentWhenViewTarget && CharacterCameraComponent && CharacterCameraComponent->IsActive())
 	{
 		// don't allow FOV override, we handle that in UTPlayerController/UTPlayerCameraManager
 		float SavedFOV = OutResult.FOV;
@@ -4289,8 +4289,8 @@ void AUTCharacter::UpdateCharOverlays()
 			OverlayMesh->BoundsScale = 15000.f;
 			OverlayMesh->InvalidateCachedBounds();
 			OverlayMesh->UpdateBounds();
-			OverlayMesh->bVisible = true;
-			OverlayMesh->bHiddenInGame = false;
+			OverlayMesh->SetVisibility(true);
+			OverlayMesh->SetHiddenInGame(false);
 		}
 		if (!OverlayMesh->IsRegistered())
 		{
@@ -4798,8 +4798,8 @@ void AUTCharacter::Tick(float DeltaTime)
 			GetMesh()->SetSimulatePhysics(false);
 			GetMesh()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 			GetMesh()->AttachToComponent(GetCapsuleComponent(), FAttachmentTransformRules::SnapToTargetIncludingScale);
-			GetMesh()->SetRelativeLocation(GetClass()->GetDefaultObject<AUTCharacter>()->GetMesh()->RelativeLocation);
-			GetMesh()->SetRelativeRotation(GetClass()->GetDefaultObject<AUTCharacter>()->GetMesh()->RelativeRotation);
+			GetMesh()->SetRelativeLocation(GetClass()->GetDefaultObject<AUTCharacter>()->GetMesh()->GetRelativeLocation());
+			GetMesh()->SetRelativeRotation(GetClass()->GetDefaultObject<AUTCharacter>()->GetMesh()->GetRelativeRotation());
 			GetMesh()->SetRelativeScale3D(GetClass()->GetDefaultObject<AUTCharacter>()->GetMesh()->GetRelativeScale3D());
 
 			if (!GS || !GS->IsMatchIntermission() || !GS->HasMatchEnded())
@@ -5352,7 +5352,7 @@ void AUTCharacter::ApplyCharacterData(TSubclassOf<AUTCharacterContent> CharType)
 			}
 		}
 		GetMesh()->PhysicsAssetOverride = Data->Mesh->PhysicsAssetOverride;
-		GetMesh()->RelativeScale3D = GetClass()->GetDefaultObject<AUTCharacter>()->GetMesh()->GetRelativeScale3D() * Data->Mesh->GetRelativeScale3D();
+		GetMesh()->SetRelativeScale3D_Direct(GetClass()->GetDefaultObject<AUTCharacter>()->GetMesh()->GetRelativeScale3D() * Data->Mesh->GetRelativeScale3D()); // 4.15 raw write
 		if (GetMesh() != GetRootComponent())
 		{
 			GetMesh()->SetRelativeRotation_Direct(Data->Mesh->GetRelativeRotation());
@@ -6656,7 +6656,7 @@ void AUTCharacter::PreReplication(IRepChangedPropertyTracker & ChangedPropertyTr
 		RepRootMotion.Rotation = RepRootMotion.bRelativeRotation ? BasedMovement.Rotation : GetActorRotation();
 		RepRootMotion.MovementBase = BasedMovement.MovementBase;
 		RepRootMotion.MovementBaseBoneName = BasedMovement.BoneName;
-		RepRootMotion.AnimMontage = RootMotionMontageInstance->Montage;
+		RepRootMotion.Animation = RootMotionMontageInstance->Montage; // field renamed (Character.h:63)
 		RepRootMotion.Position = RootMotionMontageInstance->GetPosition();
 
 		DOREPLIFETIME_ACTIVE_OVERRIDE_FAST(ACharacter, RepRootMotion, true);
@@ -6692,23 +6692,10 @@ void AUTCharacter::PreReplication(IRepChangedPropertyTracker & ChangedPropertyTr
 
 	LastTakeHitReplicatedTime = GetWorld()->TimeSeconds;
 
-	if (ChangedPropertyTracker.IsReplay())
-	{
-		// If this is a replay, we save out certain values we need to runtime to do smooth interpolation
-		// We'll be able to look ahead in the replay to have these ahead of time for smoother playback
-		FCharacterReplaySample ReplaySample;
-
-		ReplaySample.Location = GetActorLocation();
-		ReplaySample.Rotation = GetActorRotation();
-		ReplaySample.Velocity = GetVelocity();
-		ReplaySample.Acceleration = GetCharacterMovement()->GetCurrentAcceleration();
-		ReplaySample.RemoteViewPitch = FRotator::CompressAxisToByte(GetControlRotation().Pitch);
-
-		FBitWriter Writer(0, true);
-		Writer << ReplaySample;
-
-		ChangedPropertyTracker.SetExternalData(Writer.GetData(), Writer.GetNumBits());
-	}
+	// UE5-PORT-DEFERRED(replay-sample): 4.15 wrote FCharacterReplaySample external data via
+	// IRepChangedPropertyTracker::SetExternalData for smooth replay interpolation. Both the type
+	// and the tracker API were removed in 5.x; the engine records character replay samples
+	// internally now. No UT-side action possible.
 }
 
 bool AUTCharacter::GatherUTMovement()
@@ -6720,7 +6707,7 @@ bool AUTCharacter::GatherUTMovement()
 		{
 			FRigidBodyState RBState;
 			RootPrimComp->GetRigidBodyState(RBState);
-			GetReplicatedMovement_Mutable().FillFrom(RBState);
+			GetReplicatedMovement_Mutable().FillFrom(RBState, this); // disambiguate overload set
 		}
 	}
 	else if (RootComponent != NULL)
@@ -6820,7 +6807,12 @@ void AUTCharacter::OnRep_ReplicatedMovement()
 		{
 			// we handle this ourselves, do not use base version
 			// why on earth isn't SyncReplicatedPhysicsSimulation() virtual?
-			ReplicatedMovement.bRepPhysics = RootComponent->IsSimulatingPhysics();
+			const bool bPrevRepPhysics = GetReplicatedMovement().bRepPhysics;
+			GetReplicatedMovement_Mutable().bRepPhysics = RootComponent->IsSimulatingPhysics();
+			if (bPrevRepPhysics != GetReplicatedMovement().bRepPhysics)
+			{
+				UpdateReplicatePhysicsCondition(); // keep push-model physics condition in sync (Actor.h:3524)
+			}
 		}
 
 		Super::OnRep_ReplicatedMovement();
@@ -7159,7 +7151,7 @@ void AUTCharacter::BehindViewChange(APlayerController* PC, bool bNowBehindView)
 	else
 	{
 		FirstPersonMesh->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPose;
-		FirstPersonMesh->LastRenderTime = GetWorld()->TimeSeconds;
+		FirstPersonMesh->SetLastRenderTime(GetWorld()->TimeSeconds);
 		FirstPersonMesh->bRecentlyRendered = true;
 	}
 }

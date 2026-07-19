@@ -7,6 +7,7 @@
 #include "UTGameEngine.h"
 #include "Net/UnrealNetwork.h"
 #include "Misc/NetworkVersion.h"
+#include "Online/OnlineSessionNames.h" // SETTING_* macros moved here
 
 FUTOnlineGameSettingsBase::FUTOnlineGameSettingsBase(bool bIsLanGame, bool bIsPresense, bool bPrivate, int32 MaxNumberPlayers)
 {

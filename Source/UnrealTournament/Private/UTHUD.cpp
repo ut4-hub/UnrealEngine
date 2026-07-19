@@ -380,7 +380,11 @@ AUTPlayerState* AUTHUD::GetScorerPlayerState()
 		// view your own score unless you are a spectator
 		return PS;
 	}
-	APawn* PawnOwner = (UTPlayerOwner->GetPawn() != NULL) ? UTPlayerOwner->GetPawn() : Cast<APawn>(UTPlayerOwner->GetViewTarget());
+	APawn* PawnOwner = UTPlayerOwner->GetPawn();
+	if (PawnOwner == NULL)
+	{
+		PawnOwner = Cast<APawn>(UTPlayerOwner->GetViewTarget());
+	}
 	if (PawnOwner != NULL && Cast<AUTPlayerState>(PawnOwner->GetPlayerState<APlayerState>()) != NULL)
 	{
 		PS = (AUTPlayerState*)PawnOwner->GetPlayerState<APlayerState>();
@@ -798,7 +802,7 @@ void AUTHUD::DrawHUD()
 		return;
 	}
 
-	if (!IsPendingKillPending() && !IsPendingKill())
+	if (IsValidChecked(this) && !IsUnreachable())
 	{
 		Super::DrawHUD();
 
@@ -850,7 +854,7 @@ void AUTHUD::DrawHUD()
 		for (int32 WidgetIndex = 0; WidgetIndex < HudWidgets.Num(); WidgetIndex++)
 		{
 			// If we aren't hidden then set the canvas and render..
-			if (HudWidgets[WidgetIndex] && !HudWidgets[WidgetIndex]->IsHidden() && !HudWidgets[WidgetIndex]->IsPendingKill())
+			if (IsValid(HudWidgets[WidgetIndex]) && !HudWidgets[WidgetIndex]->IsHidden())
 			{
 				HudWidgets[WidgetIndex]->PreDraw(RenderDelta, this, Canvas, Center);
 				if (HudWidgets[WidgetIndex]->ShouldDraw(bScoreboardIsUp))

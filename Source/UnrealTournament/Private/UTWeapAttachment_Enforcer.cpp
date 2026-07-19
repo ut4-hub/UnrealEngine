@@ -46,7 +46,7 @@ void AUTWeapAttachment_Enforcer::AttachToOwnerNative()
 
 	LeftMesh->SetRelativeLocation(LeftAttachOffset);
 	LeftMesh->bRecentlyRendered = UTOwner->GetMesh()->bRecentlyRendered;
-	LeftMesh->LastRenderTime = UTOwner->GetMesh()->GetLastRenderTime();
+	LeftMesh->SetLastRenderTime(UTOwner->GetMesh()->GetLastRenderTime());
 	UpdateOverlays();
 	SetSkin(UTOwner->GetSkin());
 

@@ -130,7 +130,7 @@ void UUTCharacterMovement::SmoothClientPosition(float DeltaSeconds)
 	}
 
 	SmoothClientPosition_Interpolate(DeltaSeconds);
-	if (IsMovingOnGround() && NetworkSmoothingMode != ENetworkSmoothingMode::Replay)
+	if (IsMovingOnGround() && !GetWorld()->IsPlayingReplay()) // ENetworkSmoothingMode::Replay removed in UE5
 	{
 		FNetworkPredictionData_Client_Character* ClientData = GetPredictionData_Client_Character();
 		if (ClientData)
@@ -570,7 +570,7 @@ void UUTCharacterMovement::ClientNoBaseAdjustPosition_Implementation(float TimeS
 		SetBase(static_cast<FMovementBaseInterfaceData*>(nullptr)); // disambiguated: engine idiom, CharacterMovementComponent.cpp:2472
 		CurrentBaseData.Clear();
 	}
-	ClientAdjustPosition_Implementation(TimeStamp, NewLocation, NewVelocity, &CurrentBaseData, NAME_None, CurrentBaseData.IsValid(), false, ServerMovementMode);
+	ClientAdjustPosition_Implementation(TimeStamp, NewLocation, NewVelocity, &CurrentBaseData, NAME_None, CurrentBaseData.IsValid(), false, ServerMovementMode, TOptional<FRotator>());
 }
 
 void UUTCharacterMovement::ReplicateMoveToServer(float DeltaTime, const FVector& NewAcceleration)

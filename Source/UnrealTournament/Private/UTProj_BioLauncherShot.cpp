@@ -168,9 +168,9 @@ void AUTProj_BioLauncherShot::SpawnWebEffects()
 			WebMesh->SetStaticMesh(WebStringMesh);
 			WebMesh->SetRelativeRotation_Direct(Dir.Rotation());
 			{ FRotator _R = WebMesh->GetRelativeRotation(); _R.Roll += 360.0f * FMath::FRand(); WebMesh->SetRelativeRotation_Direct(_R); }
-			WebMesh->bAbsoluteRotation = true;
-			WebMesh->GetRelativeScale3D().X = Dir.Size() / 190.0f; // TODO: probably should use content bounds
-			WebMesh->bAbsoluteScale = true;
+			WebMesh->SetUsingAbsoluteRotation(true);
+			{ FVector WebScale = WebMesh->GetRelativeScale3D(); WebScale.X = Dir.Size() / 190.0f; WebMesh->SetRelativeScale3D_Direct(WebScale); } // TODO: probably should use content bounds
+			WebMesh->SetUsingAbsoluteScale(true);
 			WebMesh->SetupAttachment(RootComponent);
 			WebMesh->RegisterComponent();
 			WebMIDs.Add(WebMesh->CreateAndSetMaterialInstanceDynamic(0));

@@ -1657,7 +1657,7 @@ void AUTRecastNavMesh::Tick(float DeltaTime)
 	Super::Tick(DeltaTime);
 
 	// it would be nice if we were just given a callback when things were done instead of having to poll...
-	bool bNewIsBuilding = NavDataGenerator.Get() != NULL && NavDataGenerator->IsBuildInProgress(false);
+	bool bNewIsBuilding = NavDataGenerator.Get() != NULL && NavDataGenerator->IsBuildInProgress();
 	if (bIsBuilding && !bNewIsBuilding)
 	{
 		// build is done, post process
@@ -1994,7 +1994,7 @@ NavNodeRef AUTRecastNavMesh::FindLiftPoly(APawn* Asker, const FNavAgentPropertie
 						PolyBox += Vert;
 					}
 					FVector HitLocation, HitNormal;
-					FVector::FReal HitTime;
+					float HitTime; // LineExtentBoxIntersection still takes float&
 					if (FMath::LineExtentBoxIntersection(PolyBox, AgentLoc, TraceEnd, AgentExtent * FVector(1.5f, 1.5f, 1.0f), HitLocation, HitNormal, HitTime))
 					{
 						float Dist = (PolyBox.GetCenter() - AgentLoc).SizeSquared();
@@ -2338,7 +2338,7 @@ bool AUTRecastNavMesh::FindBestPath(APawn* Asker, const FNavAgentProperties& Age
 
 			if (bAllowDetours && !bNeedMoveToStartNode && Asker != NULL && (RequestOwner == NULL || RequestOwner == Asker->Controller) && NodeRoute.Num() > ((RouteGoal != NULL) ? 2 : 1))
 			{
-				AUTPlayerState* PS = Cast<AUTPlayerState>(Asker->PlayerState);
+				AUTPlayerState* PS = Cast<AUTPlayerState>(Asker->GetPlayerState());
 				FVector NextLoc = NodeRoute[0].GetLocation(Asker);
 				FVector NextDir = (NextLoc - StartLoc).GetSafeNormal();
 				float MaxDetourDist = (StartLoc - NextLoc).Size() * 1.5f;
@@ -2823,7 +2823,7 @@ FString AUTRecastNavMesh::GetMapLearningDataFilename() const
 	{
 		GameModeName = GetWorld()->GetGameState()->GameModeClass->GetFName();
 	}
-	return FPaths::ProjectSavedDir() + GetOutermost()->GetGuid().ToString() + TEXT("-") + GameModeName.ToString() + TEXT(".ai");
+	return FPaths::ProjectSavedDir() + GetOutermost()->GetFName().ToString().Replace(TEXT("/"), TEXT("_")) + TEXT("-") + GameModeName.ToString() + TEXT(".ai"); // UPackage::GetGuid removed; package name keys the AI cache now
 }
 
 void AUTRecastNavMesh::SaveMapLearningData()

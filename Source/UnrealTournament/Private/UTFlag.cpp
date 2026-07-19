@@ -90,7 +90,7 @@ void AUTFlag::UpdateOutline()
 		if (!CustomDepthMesh->IsRegistered())
 		{
 			CustomDepthMesh->RegisterComponent();
-			CustomDepthMesh->LastRenderTime = GetMesh()->GetLastRenderTime();
+			CustomDepthMesh->SetLastRenderTime(GetMesh()->GetLastRenderTime());
 		}
 	}
 	else

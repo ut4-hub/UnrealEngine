@@ -156,7 +156,7 @@ void FUTCanvasTextItem::UTDrawStringInternal(class FCanvas* InCanvas, const FVec
 	if (GetFontCacheType() == EFontCacheType::Runtime)
 	{
 		BlendMode = SE_BLEND_TranslucentAlphaOnly;
-		DrawStringInternal_RuntimeCache(InCanvas, DrawPos, InColour);
+		DrawStringInternal_RuntimeCache(InCanvas, DrawPos, InColour, TArrayView<FTextEffect>()); // 4th param added (CanvasItem.h:535)
 		return;
 	}
 

@@ -101,7 +101,7 @@ void UUTHUDWidget_WeaponBar::UpdateGroups(AUTHUD* Hud)
 				continue;
 			}
 
-			if (!WeaponClass->IsPendingKill())
+			if (IsValid(WeaponClass))
 			{
 				AUTWeapon* DefaultWeaponObj = Cast<AUTWeapon>(WeaponClass->GetDefaultObject());
 				NumWeaponsToDraw++;

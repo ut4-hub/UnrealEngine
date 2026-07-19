@@ -721,7 +721,7 @@ void AUTPlayerState::IncrementDeaths(TSubclassOf<UDamageType> DamageType, AUTPla
 
 void AUTPlayerState::AdjustScore(int32 ScoreAdjustment)
 {
-	Score += ScoreAdjustment;
+	SetScore(GetScore() + ScoreAdjustment);
 	ForceNetUpdate();
 }
 

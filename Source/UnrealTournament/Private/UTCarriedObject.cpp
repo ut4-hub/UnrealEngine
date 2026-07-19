@@ -1044,7 +1044,7 @@ void AUTCarriedObject::OnRep_AttachmentReplication()
 			{
 				// Calculate scale before attachment as ComponentToWorld will be modified after AttachTo()
 				FVector NewRelativeScale3D = RootComponent->GetRelativeScale3D();
-				if (!RootComponent->bAbsoluteScale)
+				if (!RootComponent->IsUsingAbsoluteScale())
 				{
 					FTransform ParentToWorld = NewParentComponent->GetSocketTransform(AttachSocket);
 					FTransform RelativeTM = RootComponent->GetComponentTransform().GetRelativeTransform(ParentToWorld);

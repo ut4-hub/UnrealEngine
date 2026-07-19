@@ -272,7 +272,7 @@ void AUTPickupInventory::CreatePickupMesh(AActor* Pickup, UMeshComponent*& Picku
 				}
 
 				PickupMesh->SetRelativeRotation_Direct(FRotator::ZeroRotator);
-				PickupMesh->GetRelativeLocation().Z += MeshFloatHeight;
+				{ FVector AdjLoc = PickupMesh->GetRelativeLocation(); AdjLoc.Z += MeshFloatHeight; PickupMesh->SetRelativeLocation_Direct(AdjLoc); } // 4.15 raw-write semantics
 				if (!OverrideScale.IsZero())
 				{
 					PickupMesh->SetWorldScale3D(OverrideScale);
@@ -379,7 +379,7 @@ void AUTPickupInventory::InventoryTypeUpdated_Implementation()
 			}
 			GhostMesh->RegisterComponent();
 			GhostMesh->AttachToComponent(Mesh, FAttachmentTransformRules::SnapToTargetIncludingScale);
-			if (GhostMesh->bAbsoluteScale) // SnapToTarget doesn't handle absolute...
+			if (GhostMesh->IsUsingAbsoluteScale()) // SnapToTarget doesn't handle absolute...
 			{
 				GhostMesh->SetWorldScale3D(Mesh->GetComponentScale());
 			}

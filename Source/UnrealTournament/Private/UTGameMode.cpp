@@ -1156,12 +1156,12 @@ void AUTGameMode::CheckBotCount()
 
 void AUTGameMode::BeginLineUp(const FString& LineUpTypeName)
 {
-	const UEnum* LineUpTypeEnum = FindObject<UEnum>(ANY_PACKAGE, TEXT("LineUpTypes"));
+	const UEnum* LineUpTypeEnum = FindFirstObject<UEnum>(TEXT("LineUpTypes")); // ANY_PACKAGE removed
 	if (UTGameState && LineUpTypeEnum)
 	{
 		for (int EnumIndex = 0; EnumIndex < LineUpTypeEnum->NumEnums(); ++EnumIndex)
 		{
-			if (LineUpTypeEnum->GetEnumName(EnumIndex).Equals(LineUpTypeName, ESearchCase::IgnoreCase))
+			if (LineUpTypeEnum->GetNameStringByIndex(EnumIndex).Equals(LineUpTypeName, ESearchCase::IgnoreCase))
 			{
 				LineUpTypes TypeToCreate = static_cast<LineUpTypes>(EnumIndex);
 				
@@ -1237,7 +1237,7 @@ void AUTGameMode::DefaultTimer()
 		}
 	}
 
- 	if (LobbyBeacon && LobbyBeacon->GetNetConnection()->State == EConnectionState::USOCK_Closed)
+ 	if (LobbyBeacon && LobbyBeacon->GetNetConnection()->GetConnectionState() == EConnectionState::USOCK_Closed)
 	{
 		// if the server is empty and would be asking the hub to kill it, just kill ourselves rather than waiting for reconnection
 		// this relies on there being good monitoring and cleanup code in the hub, but it's better than some kind of network port failure leaving an instance spamming connection attempts forever
@@ -5190,7 +5190,7 @@ void AUTGameMode::SetPlayerStateInactive(APlayerState* NewPlayerState)
 void AUTGameMode::AddInactivePlayer(APlayerState* PlayerState, APlayerController* PC)
 {
 	// don't store if it's an old PlayerState from the previous level or if it's a spectator
-	if (!PlayerState->bFromPreviousLevel && !PlayerState->IsOnlyASpectator())
+	if (!PlayerState->IsFromPreviousLevel() && !PlayerState->IsOnlyASpectator())
 	{
 		APlayerState* NewPlayerState = PlayerState->Duplicate();
 		if (NewPlayerState)

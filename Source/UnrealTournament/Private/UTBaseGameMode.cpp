@@ -381,7 +381,7 @@ void AUTBaseGameMode::ChangeName(AController* Other, const FString& S, bool bNam
 	}
 	if ((ClampedName.FindChar(160, FindCharIndex) || ClampedName.FindChar(38, FindCharIndex)) || (FCString::Stricmp(TEXT("Player"), *ClampedName) == 0))
 	{
-		ClampedName = FString::Printf(TEXT("%s%i"), *DefaultPlayerName.ToString(), PS->PlayerId);
+		ClampedName = FString::Printf(TEXT("%s%i"), *DefaultPlayerName.ToString(), PS->GetPlayerId());
 	}
 
 	if (FCString::Stricmp(*PS->GetPlayerName(), *ClampedName) != 0)

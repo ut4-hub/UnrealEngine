@@ -31,7 +31,7 @@ void AUTProj_FlakShardMain::DamageImpactedActor_Implementation(AActor* OtherActo
 		{
 			if (ShortRangeKillShake)
 			{
-				PC->ClientPlayCameraShake(ShortRangeKillShake);
+				PC->ClientStartCameraShake(ShortRangeKillShake);
 			}
 			UTC->CloseFlakRewardMessageClass = CloseFlakRewardMessageClass;
 			UTC->FlakShredStatName = NAME_FlakShreds;

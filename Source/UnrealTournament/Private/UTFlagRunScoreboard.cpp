@@ -539,7 +539,7 @@ void UUTFlagRunScoreboard::DrawMinimap(float RenderDelta)
 		if (bNeedReplay && GS->ScoringPlayerState)
 		{
 			// take care of any effects that got frozen
-			for (FObjectIterator It(UParticleSystemComponent::StaticClass()); It; ++It)
+			for (TObjectIterator<UParticleSystemComponent> It; It; ++It)
 			{
 				UParticleSystemComponent* PSC = (UParticleSystemComponent*)*It;
 				if (PSC && PSC->GetOwner() && (PSC->CustomTimeDilation == 0.001f) && (PSC->GetOwner()->GetWorld() == GetWorld()))

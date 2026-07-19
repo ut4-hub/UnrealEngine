@@ -795,7 +795,7 @@ void AUTGameSessionRanked::CheckForDuplicatePlayer(const FUniqueNetIdRepl& Playe
 	{
 		// Unregister the player from the session, then nullptr the id so HandlePlayerLogout (during Destroy) doesn't remove the reservation for the new logging in connection
 		UnregisterPlayer(PC);
-		PC->PlayerState->GetUniqueId().SetUniqueNetId(nullptr);
+		PC->PlayerState->SetUniqueId(FUniqueNetIdRepl()); // GetUniqueId() is const in 5.8
 
 		// Kick the player (destroys pawn/controller)
 		KickPlayer(PC, NSLOCTEXT("NetworkErrors", "DuplicateReservation", "Duplicate player detected."));

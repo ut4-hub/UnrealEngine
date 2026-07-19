@@ -28,7 +28,7 @@ AUTImpactEffect::AUTImpactEffect(const FObjectInitializer& ObjectInitializer)
 	AlwaysSpawnDistance = 500.0f;
 	CullDistance = 20000.0f;
 	DecalLifeScaling = 1.f;
-	bCanBeDamaged = false;
+	SetCanBeDamaged(false);
 	AudioSAT = SAT_WeaponFire;
 }
 
@@ -162,7 +162,7 @@ void AUTImpactEffect::ComponentCreated_Implementation(USceneComponent* NewComp, 
 			}
 			if (HitComp != NULL && HitComp->Mobility == EComponentMobility::Movable)
 			{
-				Decal->bAbsoluteScale = true;
+				Decal->SetUsingAbsoluteScale(true);
 				Decal->AttachToComponent(HitComp, FAttachmentTransformRules::KeepWorldTransform);
 			}
 			Decal->UpdateComponentToWorld();

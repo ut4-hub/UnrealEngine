@@ -224,7 +224,7 @@ void AUTJumpPad::AddSpecialPaths(class UUTPathNode* MyNode, class AUTRecastNavMe
 			{
 				if (!Hit.bBlockingHit)
 				{
-					APhysicsVolume* Volume = Cast<APhysicsVolume>(Hit.GetActor().Get());
+					APhysicsVolume* Volume = Cast<APhysicsVolume>(Hit.GetActor());
 					if (Volume != NULL && Volume->bWaterVolume)
 					{
 						bJumpThroughWater = true;

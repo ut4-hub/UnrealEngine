@@ -37,7 +37,7 @@ AUTProj_BioShot::AUTProj_BioShot(const class FObjectInitializer& ObjectInitializ
 		BioMesh->SetGenerateOverlapEvents(false);
 	}
 
-	CollisionComp->bAbsoluteScale = true;
+	CollisionComp->SetUsingAbsoluteScale(true);
 	DamageParams.BaseDamage = 21.0f;
 
 	Momentum = 40000.0f;
@@ -294,7 +294,7 @@ void AUTProj_BioShot::MergeWithGlob(AUTProj_BioShot* OtherBio)
 	}
 
 	SetGlobStrength(GlobStrength + OtherBio->GlobStrength);
-	if (TrackedPawn != NULL && !TrackedPawn->IsPendingKillPending() && !TrackedPawn->GetCapsuleComponent()->IsPendingKill()) // we check in tick but it's still possible they get gibbed first
+	if (TrackedPawn != NULL && !TrackedPawn->IsPendingKillPending() && IsValid(TrackedPawn->GetCapsuleComponent())) // we check in tick but it's still possible they get gibbed first
 	{
 		ProjectileMovement->bIsHomingProjectile = true;
 		ProjectileMovement->SetUpdatedComponent(CollisionComp);

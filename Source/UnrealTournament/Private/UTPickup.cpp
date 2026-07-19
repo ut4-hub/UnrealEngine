@@ -14,7 +14,7 @@ void AUTPickup::PostEditImport()
 {
 	Super::PostEditImport();
 
-	if (!IsPendingKill())
+	if (IsValidChecked(this))
 	{
 		Collision->OnComponentBeginOverlap.Clear();
 		Collision->OnComponentBeginOverlap.AddDynamic(this, &AUTPickup::OnOverlapBegin);
@@ -24,7 +24,7 @@ void AUTPickup::PostEditImport()
 AUTPickup::AUTPickup(const FObjectInitializer& ObjectInitializer)
 : Super(ObjectInitializer)
 {
-	bCanBeDamaged = false;
+	SetCanBeDamaged(false);
 
 	Collision = ObjectInitializer.CreateDefaultSubobject<UCapsuleComponent>(this, TEXT("Capsule"));
 	Collision->SetCollisionProfileName(FName(TEXT("Pickup")));

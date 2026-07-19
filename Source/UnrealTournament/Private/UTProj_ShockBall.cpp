@@ -222,7 +222,7 @@ void AUTProj_ShockBall::Explode_Implementation(const FVector& HitLocation, const
 				GetComponents<UPrimitiveComponent>(Components);
 				for (UPrimitiveComponent* Comp : Components)
 				{
-					Comp->LastRenderTime = FMath::Max<float>(Comp->GetLastRenderTime(), FakeLastRenderTime);
+					Comp->SetLastRenderTime(FMath::Max<float>(Comp->GetLastRenderTime(), FakeLastRenderTime));
 				}
 
 				MyFakeProjectile->Destroy();

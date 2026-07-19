@@ -34,7 +34,7 @@ void UUTMatchmakingSingleSession::StartMatchmaking()
 		Super::StartMatchmaking();
 		//CurrentSessionParams.MMStats = MMStats;
 		
-		JoinSessionById(NAME_GameSession, FUniqueNetIdString(CurrentParams.SessionId));
+		JoinSessionById(NAME_GameSession, *FUniqueNetIdString::Create(CurrentParams.SessionId, NAME_Unset));
 	}
 }
 

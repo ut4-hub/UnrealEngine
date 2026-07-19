@@ -399,7 +399,7 @@ void AUTCTFBaseGame::HandleExitingIntermission()
 	for (FActorIterator It(GetWorld()); It; ++It)
 	{
 		AActor* TestActor = *It;
-		if (TestActor && !TestActor->IsPendingKill() && TestActor->IsA<AUTProjectile>())
+		if (IsValid(TestActor) && TestActor->IsA<AUTProjectile>())
 		{
 			TestActor->Destroy();
 		}

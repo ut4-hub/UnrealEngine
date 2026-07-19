@@ -1409,7 +1409,7 @@ void AUTGameState::OnRep_MatchState()
 		for (int32 i = 0; i<PawnsToDestroy.Num(); i++)
 		{
 			APawn* Pawn = PawnsToDestroy[i];
-			if (Pawn != NULL && !Pawn->IsPendingKill() && Pawn->GetTearOff())
+			if (IsValid(Pawn) && Pawn->GetTearOff())
 			{
 				Pawn->Destroy();
 			}
@@ -2593,7 +2593,7 @@ void AUTGameState::PrepareForIntermission()
 	for (FActorIterator It(GetWorld()); It; ++It)
 	{
 		AUTProjectile* TestProj = Cast<AUTProjectile>(*It);
-		if (TestProj && !TestProj->IsPendingKill())
+		if (IsValid(TestProj))
 		{
 			TestProj->PrepareForIntermission();
 		}

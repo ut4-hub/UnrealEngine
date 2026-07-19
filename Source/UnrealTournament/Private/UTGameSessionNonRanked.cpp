@@ -7,6 +7,7 @@
 #include "UTAnalytics.h"
 #include "AnalyticsEventAttribute.h"
 #include "Interfaces/IAnalyticsProvider.h"
+#include "Online/OnlineSessionNames.h" // SETTING_* macros moved here
 
 void AUTGameSessionNonRanked::CleanUpOnlineSubsystem()
 {

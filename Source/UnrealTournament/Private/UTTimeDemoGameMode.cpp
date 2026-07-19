@@ -12,7 +12,7 @@ AUTTimeDemoGameMode::AUTTimeDemoGameMode(const class FObjectInitializer& ObjectI
 
 bool AUTTimeDemoGameMode::Exec(UWorld* InWorld, const TCHAR* Cmd, FOutputDevice& Ar)
 {
-	if (IsTemplate() || IsPendingKill())
+	if (IsTemplate() || !IsValidChecked(this))
 	{
 		return false;
 	}

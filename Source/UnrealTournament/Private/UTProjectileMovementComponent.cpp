@@ -42,7 +42,7 @@ void UUTProjectileMovementComponent::SetUpdatedComponent(USceneComponent* NewUpd
 	USceneComponent* OldUpdatedComponent = UpdatedComponent;
 	APhysicsVolume* OldPhysicsVolume = UpdatedComponent ? UpdatedComponent->GetPhysicsVolume() : nullptr;
 	Super::SetUpdatedComponent(NewUpdatedComponent);
-	if (bKeepPhysicsVolumeWhenStopped && OldUpdatedComponent && OldPhysicsVolume && !OldUpdatedComponent->IsPendingKill())
+	if (bKeepPhysicsVolumeWhenStopped && OldPhysicsVolume && IsValid(OldUpdatedComponent))
 	{
 		OldUpdatedComponent->SetPhysicsVolume(OldPhysicsVolume, true);
 		OldUpdatedComponent->SetShouldUpdatePhysicsVolume(true);
@@ -62,7 +62,7 @@ bool UUTProjectileMovementComponent::MoveUpdatedComponentImpl(const FVector& Del
 		// make sure elements are valid
 		for (int32 i = AddlUpdatedComponents.Num() - 1; i >= 0; i--)
 		{
-			if (AddlUpdatedComponents[i] == NULL || AddlUpdatedComponents[i]->IsPendingKill())
+			if (!IsValid(AddlUpdatedComponents[i]))
 			{
 				AddlUpdatedComponents.RemoveAt(i);
 			}
@@ -108,7 +108,7 @@ bool UUTProjectileMovementComponent::MoveUpdatedComponentImpl(const FVector& Del
 		{
 			// hack so InternalSetWorldLocationAndRotation() counts the component as moved (which will also clobber this hacked value)
 			// otherwise it will pull the updated transform from the parent above and think nothing has happened, which prevents overlaps from working
-			AddlUpdatedComponents[i]->GetRelativeLocation().Z += 0.1f;
+			{ FVector HackLoc = AddlUpdatedComponents[i]->GetRelativeLocation(); HackLoc.Z += 0.1f; AddlUpdatedComponents[i]->SetRelativeLocation_Direct(HackLoc); }
 
 			FHitResult NewHit;
 			AddlUpdatedComponents[i]->MoveComponent(Delta, AddlUpdatedComponents[i]->GetComponentTransform().GetRotation().Rotator() + RotChange, bSweep, &NewHit, MoveComponentFlags);

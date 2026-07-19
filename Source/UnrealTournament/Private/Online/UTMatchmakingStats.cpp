@@ -6,6 +6,7 @@
 #include "Runtime/Analytics/Analytics/Public/AnalyticsEventAttribute.h"
 #include "Runtime/Analytics/Analytics/Public/Interfaces/IAnalyticsProvider.h"
 #include "Online/UTOnlineGameSettings.h"
+#include "Online/OnlineSessionNames.h" // SETTING_* macros moved here
 
 #define STATS_VERSION 5
 #define ATTEMPT_RECORDS_CONSTRAINT 100

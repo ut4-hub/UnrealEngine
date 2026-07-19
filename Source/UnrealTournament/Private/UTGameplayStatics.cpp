@@ -477,7 +477,7 @@ AActor* UUTGameplayStatics::GetCurrentAimContext(AUTCharacter* PawnTarget, float
 	for(TActorIterator<AActor> It(TheWorld, TargetClass); It; ++It)
 	{
 		AActor* Actor = *It;
-		if(!Actor->IsPendingKill())
+		if(IsValid(Actor))
 		{
 			if (TheWorld->GetTimeSeconds() - Actor->GetLastRenderTime() < 0.15f)
 			{

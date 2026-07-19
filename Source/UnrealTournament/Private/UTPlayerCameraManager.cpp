@@ -72,7 +72,7 @@ FName AUTPlayerCameraManager::GetCameraStyleWithOverrides() const
 {
 	static const FName NAME_FreeCam = FName(TEXT("FreeCam"));
 	static const FName NAME_FirstPerson = FName(TEXT("FirstPerson"));
-	static const FName NAME_Default = FName(TEXT("Default"));
+	static const FName NAME_CamDefault = FName(TEXT("Default"));
 	static const FName NAME_LineUpCam = FName(TEXT("LineUpCam"));
 	static const FName NAME_PreRallyCam = FName(TEXT("PreRallyCam"));
 	static const FName NAME_RallyCam = FName(TEXT("RallyCam"));
@@ -98,7 +98,7 @@ FName AUTPlayerCameraManager::GetCameraStyleWithOverrides() const
 	ACameraActor* CameraActor = Cast<ACameraActor>(CurrentViewTarget);
 	if (CameraActor)
 	{
-		return NAME_Default;
+		return NAME_CamDefault;
 	}
 
 	AUTCharacter* UTCharacter = Cast<AUTCharacter>(CurrentViewTarget);
@@ -120,7 +120,7 @@ void AUTPlayerCameraManager::UpdateCamera(float DeltaTime)
 {
 	if (GetNetMode() == NM_DedicatedServer)
 	{
-		CameraStyle = NAME_Default;
+		CameraStyle = NAME_CamDefault;
 		LastThirdPersonCameraLoc = FVector::ZeroVector;
 		ViewTarget.CheckViewTarget(PCOwner);
 		// our camera is now viewing there

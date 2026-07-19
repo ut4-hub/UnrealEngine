@@ -3270,7 +3270,7 @@ void AUTPlayerController::ServerUpdatePing_Implementation(float ExactPing)
 	if (PlayerState)
 	{
 		PlayerState->ExactPing = ExactPing;
-		PlayerState->Ping = FMath::Min(255, (int32)(ExactPing * 0.25f));
+		PlayerState->SetCompressedPing(FMath::Min(255, (int32)(ExactPing * 0.25f)));
 	}
 }
 
@@ -3558,7 +3558,7 @@ void AUTPlayerController::ClientNotifyCausedHit_Implementation(AActor* HitActor,
 			UPrimitiveComponent* Prim = Cast<UPrimitiveComponent>(Components[i]);
 			if (Prim != NULL)
 			{
-				VictimLastRenderTime = FMath::Max<float>(VictimLastRenderTime, Prim->LastRenderTime);
+				VictimLastRenderTime = FMath::Max<float>(VictimLastRenderTime, Prim->GetLastRenderTime());
 			}
 		}
 		if (GetWorld()->TimeSeconds - VictimLastRenderTime < 0.15f)
@@ -4183,7 +4183,7 @@ void AUTPlayerController::OnRep_CastingGuide()
 			{
 				// partial copy from UGameInstance::CreateLocalPlayer() and ULocalPlayer::SendSplitJoin() as we want to do special join handling
 				ULocalPlayer* NewPlayer = NewObject<ULocalPlayer>(GEngine, GEngine->LocalPlayerClass);
-				int32 InsertIndex = LP->GetGameInstance()->AddLocalPlayer(NewPlayer, 7);
+				int32 InsertIndex = LP->GetGameInstance()->AddLocalPlayer(NewPlayer, FPlatformUserId::CreateFromInternalId(7));
 				if (InsertIndex == INDEX_NONE)
 				{
 					// something went wrong
@@ -4468,7 +4468,7 @@ void AUTPlayerController::UpdateRotation(float DeltaTime)
 	{
 		if (Input->AccelerationPower > 0)
 		{
-			float BaseSensivity = Input->GetMouseSensitivity();
+			float BaseSensivity = Input->GetMouseSensitivityX(); // GetMouseSensitivity removed; X==Y for UT (PlayerInput.h:505)
 			FRotator UnscaledInput = RotationInput * (1.0f / BaseSensivity);
 			float InputLength = FMath::Sqrt(UnscaledInput.Yaw * UnscaledInput.Yaw + UnscaledInput.Pitch * UnscaledInput.Pitch);
 			float InputSpeed = InputLength / DeltaTime;
@@ -5193,7 +5193,7 @@ void AUTPlayerController::ClientPrepareForLineUp_Implementation()
 		for (FActorIterator It(GetWorld()); It; ++It)
 		{
 			AActor* TestActor = *It;
-			if (TestActor && !TestActor->IsPendingKill() && TestActor->IsA<AUTProjectile>())
+			if (IsValid(TestActor) && TestActor->IsA<AUTProjectile>())
 			{
 				TestActor->Destroy();
 			}

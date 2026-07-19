@@ -5,7 +5,7 @@
 #include "UObject/UObjectThreadContext.h"
 #include "UTAnalytics.h"
 #include "Runtime/Core/Public/Features/IModularFeatures.h"
-#include "AssetRegistryModule.h"
+#include "AssetRegistry/AssetRegistryModule.h"
 #include "UTLevelSummary.h"
 #include "Engine/Console.h"
 #include "Runtime/Launch/Resources/Version.h"

@@ -54,7 +54,7 @@ void AUTProj_RocketGrenade::OnRep_Instigator()
 		{
 			static FName NAME_TeamColor(TEXT("TeamColor"));
 			AUTCharacter* UTChar = Cast<AUTCharacter>(GetInstigator());
-			PSCs[0]->SetColorParameter(NAME_TeamColor, UTChar ? UTChar->GetTeamColor() : FVector(0.7f, 0.4f, 0.f));
+			PSCs[0]->SetColorParameter(NAME_TeamColor, UTChar ? FLinearColor(UTChar->GetTeamColor()) : FLinearColor(0.7f, 0.4f, 0.f));
 		}
 	}
 }

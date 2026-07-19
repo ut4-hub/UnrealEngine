@@ -93,7 +93,7 @@ void AUTPainVolume::PainTimer()
 		for (int32 iTouching = 0; iTouching < TouchingActors.Num(); ++iTouching)
 		{
 			AActor* const A = TouchingActors[iTouching];
-			if (A && A->CanBeDamaged() && !A->IsPendingKill())
+			if (IsValid(A) && A->CanBeDamaged())
 			{
 				CausePainTo(A);
 			}

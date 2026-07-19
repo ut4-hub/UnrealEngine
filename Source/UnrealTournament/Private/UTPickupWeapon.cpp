@@ -82,7 +82,7 @@ void AUTPickupWeapon::InventoryTypeUpdated_Implementation()
 		GhostDepthMesh->RegisterComponent();
 		GhostDepthMesh->SetShouldUpdatePhysicsVolume(false);
 		GhostDepthMesh->AttachToComponent(Mesh, FAttachmentTransformRules::SnapToTargetIncludingScale);
-		if (GhostDepthMesh->bAbsoluteScale) // SnapToTarget doesn't handle absolute...
+		if (GhostDepthMesh->IsUsingAbsoluteScale()) // SnapToTarget doesn't handle absolute...
 		{
 			GhostDepthMesh->SetWorldScale3D(Mesh->GetComponentScale());
 		}
@@ -282,7 +282,7 @@ void AUTPickupWeapon::SetPickupHidden(bool bNowHidden)
 	Super::SetPickupHidden(bNowHidden);
 	if (GhostMesh != NULL && GhostDepthMesh != NULL)
 	{
-		GhostDepthMesh->SetVisibility(GhostMesh->bVisible, true);
+		GhostDepthMesh->SetVisibility(GhostMesh->GetVisibleFlag(), true);
 	}
 }
 

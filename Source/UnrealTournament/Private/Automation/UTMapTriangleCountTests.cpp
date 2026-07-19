@@ -72,10 +72,10 @@ DEFINE_LATENT_AUTOMATION_COMMAND_ONE_PARAMETER(FProfileGPUCommand, MapBugItGoLoc
 DEFINE_LATENT_AUTOMATION_COMMAND_ONE_PARAMETER(FOutputTestResultsCommand, TArray<MapBugItGoLocationData*>, PerfData);
 
 
-UWorld* GetSimpleAutomationTestGameWorld(const int32 TestFlags)
+UWorld* GetSimpleAutomationTestGameWorld(const EAutomationTestFlags TestFlags)
 {
 	// Accessing the game world is only valid for game-only 
-	check((TestFlags & EAutomationTestFlags::ApplicationContextMask) == EAutomationTestFlags::ClientContext);
+	check((TestFlags & EAutomationTestFlags_ApplicationContextMask) == EAutomationTestFlags::ClientContext);
 	check(GEngine->GetWorldContexts().Num() == 1);
 	check(GEngine->GetWorldContexts()[0].WorldType == EWorldType::Game);
 

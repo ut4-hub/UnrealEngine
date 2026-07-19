@@ -88,6 +88,7 @@
 
 #if WITH_SOCIAL
 #include "Social.h"
+#include "Online/OnlineSessionNames.h" // SETTING_* macros moved here
 #endif
 
 UUTLocalPlayer::UUTLocalPlayer(const class FObjectInitializer& ObjectInitializer)
@@ -1009,7 +1010,7 @@ void UUTLocalPlayer::OnLoginComplete(int32 LocalUserNum, bool bWasSuccessful, co
 			SaveConfig();
 
 			// Now download initial profiles.
-			TSharedPtr<const FUniqueNetId> UserId = FUniqueNetIdString::Create(UniqueID, NAME_Unset);
+			TSharedPtr<const FUniqueNetId> UserId = UniqueID.AsShared(); // param is const FUniqueNetId&
 #if WITH_PROFILE
 			GetMcpProfileManager()->Init(UserId, UserId, Account->GetDisplayName(), FUTProfilesLoaded::CreateUObject(this, &UUTLocalPlayer::OnProfileManagerInitComplete));
 #endif
@@ -2825,8 +2826,7 @@ void UUTLocalPlayer::ClearDefaultURLOption(const FString& Key)
 			const TCHAR* s = *DefaultURL.Op[i];
 			if (s[KeyLen - 1] == '=' || s[KeyLen] == '=' || s[KeyLen] == '\0')
 			{
-				FConfigSection* Sec = GConfig->GetSectionPrivate(TEXT("DefaultPlayer"), 0, 0, GGameIni);
-				if (Sec != NULL && Sec->Remove(*Key) > 0)
+				if (GConfig->RemoveKey(TEXT("DefaultPlayer"), *Key, GGameIni)) // GetSectionPrivate removed (ConfigCacheIni.h:1410)
 				{
 					GConfig->Flush(0, GGameIni);
 				}

@@ -440,7 +440,7 @@ void AUTProjectile::SendInitialReplication()
 		NetDriver->ReplicationFrame++;
 		for (int32 i = 0; i < NetDriver->ClientConnections.Num(); i++)
 		{
-			if (NetDriver->ClientConnections[i]->State == USOCK_Open && NetDriver->ClientConnections[i]->PlayerController != NULL && NetDriver->ClientConnections[i]->IsNetReady(0))
+			if (NetDriver->ClientConnections[i]->GetConnectionState() == USOCK_Open && NetDriver->ClientConnections[i]->PlayerController != NULL && NetDriver->ClientConnections[i]->IsNetReady(0))
 			{
 				AActor* ViewTarget = NetDriver->ClientConnections[i]->PlayerController->GetViewTarget();
 				if (ViewTarget == NULL)
@@ -935,10 +935,10 @@ void AUTProjectile::Explode_Implementation(const FVector& HitLocation, const FVe
 {
 	if (GetWorld()->GetNetMode() == NM_Client)
 	{
-		UDemoNetDriver* DemoDriver = GetWorld()->DemoNetDriver;
+		UDemoNetDriver* DemoDriver = GetWorld()->GetDemoNetDriver();
 		if (DemoDriver)
 		{
-			AUTDemoRecSpectator* DemoRecSpec = Cast<AUTDemoRecSpectator>(DemoDriver->SpectatorController);
+			AUTDemoRecSpectator* DemoRecSpec = Cast<AUTDemoRecSpectator>(DemoDriver->GetSpectatorController());
 			if (DemoRecSpec && (GetWorld()->GetTimeSeconds() - DemoRecSpec->LastKillcamSeekTime) < 2.0f)
 			{
 				bExploded = true;
@@ -991,9 +991,9 @@ void AUTProjectile::Explode_Implementation(const FVector& HitLocation, const FVe
 		// explosion effect unless I have a fake projectile doing it for me
 		if (MyFakeProjectile == NULL && ExplosionEffects != NULL)
 		{
-			if (!InstigatorController && Instigator)
+			if (!InstigatorController && GetInstigator())
 			{
-				InstigatorController = Instigator->GetController();
+				InstigatorController = GetInstigator()->GetController();
 			}
 			ExplosionEffects.GetDefaultObject()->SpawnEffect(GetWorld(), FTransform(HitNormal.Rotation(), HitLocation), HitComp, this, InstigatorController, SRT_IfSourceNotReplicated, FImpactEffectNamedParameters(AdjustedDamageParams.OuterRadius));
 		}

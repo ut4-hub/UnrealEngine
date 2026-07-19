@@ -694,7 +694,7 @@ void UUTScoreboard::DrawPlayer(int32 Index, AUTPlayerState* PlayerState, float R
 	UFont* NameFont = UTHUDOwner->SmallFont;
 	FLinearColor DrawColor = GetPlayerColorFor(PlayerState);
 
-	int32 Ping = PlayerState->Ping * 4;
+	int32 Ping = PlayerState->GetCompressedPing() * 4;
 	if (UTHUDOwner->UTPlayerOwner->UTPlayerState == PlayerState)
 	{
 		Ping = PlayerState->ExactPing;

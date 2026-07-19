@@ -6,6 +6,7 @@
 #include "UTGameInstance.h"
 #include "OnlineSubsystemSessionSettings.h"
 #include "OnlineSubsystemUtils.h"
+#include "Online/OnlineSessionNames.h" // SETTING_* macros moved here
 
 #define LOCTEXT_NAMESPACE "UTParties"
 
