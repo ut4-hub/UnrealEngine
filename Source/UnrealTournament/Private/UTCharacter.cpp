@@ -226,11 +226,11 @@ float AUTCharacter::GetWeaponBobScaling()
 	return PC ? PC->WeaponBobGlobalScaling : 1.f;
 }
 
-void AUTCharacter::SetBase(UPrimitiveComponent* NewBaseComponent, const FName BoneName, bool bNotifyPawn)
+void AUTCharacter::SetBase(FMovementBaseInterfaceData* MovementBaseInterfaceData, const FName BoneName, bool bNotifyPawn)
 {
 	// @TODO FIXMESTEVE - BaseChange() would be useful for this if it passed the old base as well
 	AActor* OldMovementBase = GetMovementBaseActor(this);
-	Super::SetBase(NewBaseComponent, BoneName, bNotifyPawn);
+	Super::SetBase(MovementBaseInterfaceData, BoneName, bNotifyPawn);
 	if (GetCharacterMovement() && GetCharacterMovement()->MovementMode != MOVE_None)
 	{
 		AActor* NewMovementBase = GetMovementBaseActor(this);

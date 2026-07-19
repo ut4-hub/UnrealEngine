@@ -707,7 +707,10 @@ public:
 	 * so client corrections silently stop. Must be migrated to the new overload
 	 * before any multiplayer playtest.
 	 */
-	virtual void ClientAdjustPosition_Implementation(float TimeStamp, FVector NewLocation, FVector NewVelocity, UPrimitiveComponent* NewBase, FName NewBaseBoneName, bool bHasBase, bool bBaseRelativePosition, uint8 ServerMovementMode, TOptional<FRotator> OptionalRotation) override;
+	// UE5.8: server corrections dispatch to the FMovementBaseInterfaceData* variant directly
+	// (CharacterMovementComponent.cpp:11019/11477/11566); the UPrimitiveComponent* variant is a
+	// forwarder (CharacterMovementComponent.cpp:11223). Overriding the old form received nothing.
+	virtual void ClientAdjustPosition_Implementation(float TimeStamp, FVector NewLocation, FVector NewVelocity, FMovementBaseInterfaceData* NewMovementBaseInterfaceData, FName NewBaseBoneName, bool bHasBase, bool bBaseRelativePosition, uint8 ServerMovementMode, TOptional<FRotator> OptionalRotation) override;
 
 	/** Accumulated timestamp error. */
 	float TotalTimeStampError;

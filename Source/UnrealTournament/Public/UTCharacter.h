@@ -281,7 +281,11 @@ class UNREALTOURNAMENT_API AUTCharacter : public ACharacter, public IUTTeamInter
 	 * a deprecated forwarder the engine no longer calls, so this override is
 	 * DEAD — lifts and elevators break silently. See docs/PORT-DEBT.md.
 	 */
-	virtual void SetBase(UPrimitiveComponent* NewBase, const FName BoneName = NAME_None, bool bNotifyActor = true) override;
+	// UE5.8: engine base changes go through the FMovementBaseInterfaceData* overload only
+	// (UCharacterMovementComponent::SetBase, CharacterMovementComponent.cpp:2424/2445); the
+	// UPrimitiveComponent* form is a plain forwarder (Character.cpp:1146), so overriding it is dead.
+	using ACharacter::SetBase; // keep the UPrimitiveComponent* forwarder callable on AUTCharacter*
+	virtual void SetBase(FMovementBaseInterfaceData* MovementBaseInterfaceData, const FName BoneName = NAME_None, bool bNotifyActor = true) override;
 
 	//====================================
 	// Networking

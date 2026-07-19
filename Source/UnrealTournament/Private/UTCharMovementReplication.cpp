@@ -101,7 +101,7 @@ void UUTCharacterMovement::UpdateFromCompressedFlags(uint8 Flags)
 	}
 }
 
-void UUTCharacterMovement::ClientAdjustPosition_Implementation(float TimeStamp, FVector NewLocation, FVector NewVelocity, UPrimitiveComponent* NewBase, FName NewBaseBoneName, bool bHasBase, bool bBaseRelativePosition, uint8 ServerMovementMode, TOptional<FRotator> OptionalRotation)
+void UUTCharacterMovement::ClientAdjustPosition_Implementation(float TimeStamp, FVector NewLocation, FVector NewVelocity, FMovementBaseInterfaceData* NewMovementBaseInterfaceData, FName NewBaseBoneName, bool bHasBase, bool bBaseRelativePosition, uint8 ServerMovementMode, TOptional<FRotator> OptionalRotation)
 {
 	TGuardValue<bool> FlagGuard(bProcessingClientAdjustment, true);
 	//UE_LOG(UTNet, Warning, TEXT("Received client adjust position for %f"), TimeStamp);
@@ -110,7 +110,7 @@ void UUTCharacterMovement::ClientAdjustPosition_Implementation(float TimeStamp, 
 	if (UTOwner == NULL || UTOwner->GetRootComponent() == NULL || (!UTOwner->GetRootComponent()->IsSimulatingPhysics() && !UTOwner->IsRagdoll()))
 	{
 		bool bWasFalling = (MovementMode == MOVE_Falling);
-		Super::ClientAdjustPosition_Implementation(TimeStamp, NewLocation, NewVelocity, NewBase, NewBaseBoneName, bHasBase, bBaseRelativePosition, ServerMovementMode, OptionalRotation);
+		Super::ClientAdjustPosition_Implementation(TimeStamp, NewLocation, NewVelocity, NewMovementBaseInterfaceData, NewBaseBoneName, bHasBase, bBaseRelativePosition, ServerMovementMode, OptionalRotation);
 		if (bWasFalling && (MovementMode == MOVE_Walking))
 		{
 			ClearFallingStateFlags();
@@ -563,12 +563,14 @@ void UUTCharacterMovement::ClientNoBaseAdjustPosition_Implementation(float TimeS
 	{
 		return;
 	}
-	if (MovementBaseUtility::UseRelativeLocation(CharacterOwner->GetMovementBase()))
+	FMovementBaseInterfaceData CurrentBaseData(CharacterOwner->GetMovementBaseInterfaceData());
+	if (MovementBaseUtility::UseRelativeLocation(&CurrentBaseData))
 	{
 		// need to change to no base, cause server doesn't think I'm based on something relative.
-		SetBase(NULL);
+		SetBase(static_cast<FMovementBaseInterfaceData*>(nullptr)); // disambiguated: engine idiom, CharacterMovementComponent.cpp:2472
+		CurrentBaseData.Clear();
 	}
-	ClientAdjustPosition_Implementation(TimeStamp, NewLocation, NewVelocity, CharacterOwner->GetMovementBase(), NAME_None, (CharacterOwner->GetMovementBase() != NULL), false, ServerMovementMode);
+	ClientAdjustPosition_Implementation(TimeStamp, NewLocation, NewVelocity, &CurrentBaseData, NAME_None, CurrentBaseData.IsValid(), false, ServerMovementMode);
 }
 
 void UUTCharacterMovement::ReplicateMoveToServer(float DeltaTime, const FVector& NewAcceleration)

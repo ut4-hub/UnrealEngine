@@ -28,16 +28,27 @@ legitimate because it is `UPROPERTY(Replicated)` (Actor.h:367) — and calls
 `ensureMsgf` trips loudly if a future engine drops the UPROPERTY. All 5 write
 sites converted; all 41 `GetTearOff()` read sites untouched by design.
 
-## 2. `movementbase` — AUTCharacter::SetBase is dead. 52 sites.
+## 2. `movementbase` — AUTCharacter::SetBase is dead. **RESOLVED 2026-07-19.**
 
 5.8 routes base changes through the `FMovementBaseInterfaceData*` overload; the
 `UPrimitiveComponent*` form UT4 overrides is a deprecated forwarder the engine
 never calls. Lifts and elevators break silently.
 
-## 3. `movementbase` — ClientAdjustPosition_Implementation is dead.
+## 3. `movementbase` — ClientAdjustPosition_Implementation is dead. **RESOLVED 2026-07-19.**
 
 Same cause. Client-side movement correction silently stops arriving; manifests as
 desync, not as an error. Tagged at UTCharacterMovement.h:705.
+
+**Resolution (2 and 3):** both overrides migrated to the `FMovementBaseInterfaceData*`
+signatures the engine actually dispatches to (UCharacterMovementComponent::SetBase
+CharacterMovementComponent.cpp:2424/2445; correction dispatch 11019/11477/11566).
+`using ACharacter::SetBase;` keeps the UPrimitiveComponent* forwarder callable on
+AUTCharacter*. ClientNoBaseAdjustPosition_Implementation migrated off deprecated
+GetMovementBase(), and its `SetBase(NULL)` ambiguity resolved with the engine
+static_cast idiom (CharacterMovementComponent.cpp:2472). Remaining UT-internal
+RPC plumbing (ProcessServerMove / UTServerMoveHandleClientError) still uses the
+deprecated UPrimitiveComponent MovementBaseUtility overloads — deprecated but
+functional; churn only, not silent failure.
 
 ## Unverified-edit categories (no compiler has read these)
 
