@@ -15,6 +15,9 @@ public class UnrealTournamentEditorTarget : TargetRules
 		// bumping DefaultBuildSettings, which would also escalate the V4-V7
 		// warning levels to errors.
 		CppStandard = CppStandardVersion.Cpp20;
+		// UT4 changes engine-level settings (logging/checks in Shipping), so it
+		// cannot share build products with UnrealGame under an Installed Build.
+		BuildEnvironment = TargetBuildEnvironment.Unique;
 
 		ExtraModuleNames.AddRange(new string[] {
 			"UnrealTournament",

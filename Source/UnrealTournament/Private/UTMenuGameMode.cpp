@@ -23,7 +23,7 @@ AUTMenuGameMode::AUTMenuGameMode(const class FObjectInitializer& ObjectInitializ
 		};
 	
 
-	for (int32 i = 0; i < ARRAY_COUNT(DefaultMusicRef); i++)
+	for (int32 i = 0; i < UE_ARRAY_COUNT(DefaultMusicRef); i++)
 	{
 		DefaultMusics.Add(DefaultMusicRef[i].Object);
 	}

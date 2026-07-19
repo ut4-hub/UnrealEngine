@@ -155,7 +155,7 @@ TSharedRef<SWidget> UUTTextBlock::RebuildWidget()
 		];
 	// clang-format on
 
-	TickHandle = FTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateUObject(this, &ThisClass::OnTick));
+	TickHandle = FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateUObject(this, &ThisClass::OnTick));
 	return BuildDesignTimeWidget(ScrollBox.ToSharedRef());
 }
 

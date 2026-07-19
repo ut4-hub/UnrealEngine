@@ -914,7 +914,7 @@ const TArray<int32>& GetLevelTable()
 	const int32 MAX_LEVEL = 50;
 	const int32 STARTING_INCREMENT = 50;
 	const int32 TENTH_LEVEL_INCREMENT_BOOST[] = { 0, 5, 5, 10, 10, 10 };
-	checkSlow(MAX_LEVEL < ARRAY_COUNT(TENTH_LEVEL_INCREMENT_BOOST) * 10 - 1);
+	checkSlow(MAX_LEVEL < UE_ARRAY_COUNT(TENTH_LEVEL_INCREMENT_BOOST) * 10 - 1);
 
 	// note: req to next level, so element 0 is XP required for level 1
 	static TArray<int32> LevelReqs = [&]()

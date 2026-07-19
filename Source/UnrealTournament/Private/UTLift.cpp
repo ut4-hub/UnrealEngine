@@ -323,7 +323,7 @@ void AUTLift::AddSpecialPaths(class UUTPathNode* MyNode, class AUTRecastNavMesh*
 			TArray<FVector> ExitOffsets;
 			FVector RelDirs[] = { FVector(1.0f, 0.0f, 0.0f), FVector(-1.0f, 0.0f, 0.0f), FVector(0.0f, 1.0f, 0.0f), FVector(0.0f, -1.0f, 0.0f) };
 			FRotationMatrix ActorRotMat(GetActorRotation());
-			for (int32 i = 0; i < ARRAY_COUNT(RelDirs); i++)
+			for (int32 i = 0; i < UE_ARRAY_COUNT(RelDirs); i++)
 			{
 				FVector WorldDir = ActorRotMat.TransformVector(RelDirs[i]);
 				FHitResult Hit;

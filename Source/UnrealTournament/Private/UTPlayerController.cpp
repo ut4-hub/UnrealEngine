@@ -4784,7 +4784,7 @@ void AUTPlayerController::TestCallstack()
 	if (StackTrace != NULL)
 	{
 		StackTrace[0] = 0;
-		FPlatformStackWalk::StackWalkAndDump(StackTrace, ARRAY_COUNT(StackTrace), 2);
+		FPlatformStackWalk::StackWalkAndDump(StackTrace, UE_ARRAY_COUNT(StackTrace), 2);
 	}
 
 	UE_LOG(UT, Log, TEXT("%s"), ANSI_TO_TCHAR(StackTrace));

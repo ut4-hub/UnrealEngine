@@ -159,15 +159,15 @@ public:
 		if (!InOpt.IsEmpty())
 		{
 			if (FCString::Stricmp(*InOpt, TEXT("True")) == 0
-				|| FCString::Stricmp(*InOpt, *GTrue.ToString()) == 0
-				|| FCString::Stricmp(*InOpt, *GYes.ToString()) == 0)
+				|| FCString::Stricmp(*InOpt, *FCoreTexts::Get().True.ToString()) == 0
+				|| FCString::Stricmp(*InOpt, *FCoreTexts::Get().Yes.ToString()) == 0)
 			{
 				return true;
 			}
 			else if (FCString::Stricmp(*InOpt, TEXT("False")) == 0
-				|| FCString::Stricmp(*InOpt, *GFalse.ToString()) == 0
+				|| FCString::Stricmp(*InOpt, *FCoreTexts::Get().False.ToString()) == 0
 				|| FCString::Stricmp(*InOpt, TEXT("No")) == 0
-				|| FCString::Stricmp(*InOpt, *GNo.ToString()) == 0)
+				|| FCString::Stricmp(*InOpt, *FCoreTexts::Get().No.ToString()) == 0)
 			{
 				return false;
 			}

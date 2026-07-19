@@ -667,12 +667,12 @@ void AUTRecastNavMesh::BuildNodeNetwork()
 					{
 						NavNodeRef ResultPolys[20];
 						int32 NumPolys = 0;
-						InternalQuery.queryPolygons((float*)&RecastCenter, (float*)&RecastExtent, GetDefaultDetourFilter(), ResultPolys, &NumPolys, ARRAY_COUNT(ResultPolys));
+						InternalQuery.queryPolygons((float*)&RecastCenter, (float*)&RecastExtent, GetDefaultDetourFilter(), ResultPolys, &NumPolys, UE_ARRAY_COUNT(ResultPolys));
 						if (NumPolys == 0)
 						{
 							// hack: try lower
 							RecastCenter.Y -= RecastExtent.Y; // note: Recast Y is our Z
-							InternalQuery.queryPolygons((float*)&RecastCenter, (float*)&RecastExtent, GetDefaultDetourFilter(), ResultPolys, &NumPolys, ARRAY_COUNT(ResultPolys));
+							InternalQuery.queryPolygons((float*)&RecastCenter, (float*)&RecastExtent, GetDefaultDetourFilter(), ResultPolys, &NumPolys, UE_ARRAY_COUNT(ResultPolys));
 						}
 						FinalPolys.Reserve(NumPolys);
 						// remove polygons that do not truly intersect the bounding cylinder, since queryPolygons() is an AABB test
@@ -1729,7 +1729,7 @@ NavNodeRef AUTRecastNavMesh::UTFindNearestPoly(const FVector& Loc, const FVector
 			{
 				NavNodeRef ResultPolys[10];
 				int32 NumPolys = 0;
-				GetRecastNavMeshImpl()->SharedNavQuery.queryPolygons((float*)&RecastCenter, (float*)&RecastExtent, GetDefaultDetourFilter(), ResultPolys, &NumPolys, ARRAY_COUNT(ResultPolys));
+				GetRecastNavMeshImpl()->SharedNavQuery.queryPolygons((float*)&RecastCenter, (float*)&RecastExtent, GetDefaultDetourFilter(), ResultPolys, &NumPolys, UE_ARRAY_COUNT(ResultPolys));
 				Extent2DPolys.Reserve(NumPolys);
 				for (int32 i = 0; i < NumPolys; i++)
 				{
@@ -1975,7 +1975,7 @@ NavNodeRef AUTRecastNavMesh::FindLiftPoly(APawn* Asker, const FNavAgentPropertie
 				dtNavMeshQuery& InternalQuery = GetRecastNavMeshImpl()->SharedNavQuery;
 				NavNodeRef ResultPolys[10];
 				int32 NumPolys = 0;
-				InternalQuery.queryPolygons(RecastCenter, RecastExtent, GetDefaultDetourFilter(), ResultPolys, &NumPolys, ARRAY_COUNT(ResultPolys));
+				InternalQuery.queryPolygons(RecastCenter, RecastExtent, GetDefaultDetourFilter(), ResultPolys, &NumPolys, UE_ARRAY_COUNT(ResultPolys));
 				float BestDist = FLT_MAX;
 				NavNodeRef BestResult = INVALID_NAVNODEREF;
 				for (int32 i = 0; i < NumPolys; i++)
@@ -2669,7 +2669,7 @@ bool AUTRecastNavMesh::HasReachedTarget(APawn* Asker, const FNavAgentProperties&
 						float RecastExtent[3] = { QueryExtent.X, QueryExtent.Z, QueryExtent.Y };
 						NavNodeRef Polys[16];
 						int32 PolyCount = 0;
-						if (dtStatusSucceed(InternalQuery.queryPolygons((float*)&RecastAskerLoc, RecastExtent, GetDefaultDetourFilter(), Polys, &PolyCount, ARRAY_COUNT(Polys))))
+						if (dtStatusSucceed(InternalQuery.queryPolygons((float*)&RecastAskerLoc, RecastExtent, GetDefaultDetourFilter(), Polys, &PolyCount, UE_ARRAY_COUNT(Polys))))
 						{
 							for (int32 i = 0; i < PolyCount; i++)
 							{

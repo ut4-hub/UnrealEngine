@@ -76,7 +76,7 @@ void UUTGameUserSettings::ApplySettings(bool bCheckForCommandLineOverrides)
 {
 	Super::ApplySettings(bCheckForCommandLineOverrides);
 
-	for (int32 i = 0; i < ARRAY_COUNT(SoundClassVolumes); i++)
+	for (int32 i = 0; i < UE_ARRAY_COUNT(SoundClassVolumes); i++)
 	{
 		SetSoundClassVolume(EUTSoundClass::Type(i), SoundClassVolumes[i]);
 	}
@@ -107,7 +107,7 @@ void UUTGameUserSettings::SetFullscreenMode(EWindowMode::Type InFullscreenMode)
 
 void UUTGameUserSettings::SetSoundClassVolume(EUTSoundClass::Type Category, float NewValue)
 {
-	if (Category < ARRAY_COUNT(SoundClassVolumes))
+	if (Category < UE_ARRAY_COUNT(SoundClassVolumes))
 	{
 		SoundClassVolumes[Category] = NewValue;
 		UUTAudioSettings* AudioSettings = UUTAudioSettings::StaticClass()->GetDefaultObject<UUTAudioSettings>();
@@ -119,7 +119,7 @@ void UUTGameUserSettings::SetSoundClassVolume(EUTSoundClass::Type Category, floa
 }
 float UUTGameUserSettings::GetSoundClassVolume(EUTSoundClass::Type Category)
 {
-	return (Category < ARRAY_COUNT(SoundClassVolumes)) ? SoundClassVolumes[Category] : 0.0f;
+	return (Category < UE_ARRAY_COUNT(SoundClassVolumes)) ? SoundClassVolumes[Category] : 0.0f;
 }
 
 FString UUTGameUserSettings::GetEpicID()

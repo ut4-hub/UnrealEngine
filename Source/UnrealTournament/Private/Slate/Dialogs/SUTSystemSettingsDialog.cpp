@@ -1380,7 +1380,7 @@ FReply SUTSystemSettingsDialog::OKClick()
 {
 	UUTGameUserSettings* UserSettings = Cast<UUTGameUserSettings>(GEngine->GetGameUserSettings());
 	// sound settings
-	for (int32 i = 0; i < ARRAY_COUNT(SoundVolumes); i++)
+	for (int32 i = 0; i < UE_ARRAY_COUNT(SoundVolumes); i++)
 	{
 		if (SoundVolumes[i].IsValid())
 		{
@@ -1498,7 +1498,7 @@ FReply SUTSystemSettingsDialog::CancelClick()
 {
 	UUTGameUserSettings* UserSettings = Cast<UUTGameUserSettings>(GEngine->GetGameUserSettings());
 	// revert sound settings to default
-	for (int32 i = 0; i < ARRAY_COUNT(SoundVolumes); i++)
+	for (int32 i = 0; i < UE_ARRAY_COUNT(SoundVolumes); i++)
 	{
 		UserSettings->SetSoundClassVolume(EUTSoundClass::Type(i), UserSettings->GetSoundClassVolume(EUTSoundClass::Type(i)));
 	}

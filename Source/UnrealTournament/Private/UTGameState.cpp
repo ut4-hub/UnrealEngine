@@ -438,7 +438,7 @@ void AUTGameState::AddOverlayEffect(const FOverlayEffect& NewOverlay, const FOve
 		{
 			UE_LOG(UT, Warning, TEXT("UTGameState::AddOverlayMaterial() called after startup; may not take effect on clients"));
 		}
-		for (int32 i = 0; i < ARRAY_COUNT(OverlayEffects); i++)
+		for (int32 i = 0; i < UE_ARRAY_COUNT(OverlayEffects); i++)
 		{
 			if (OverlayEffects[i] == NewOverlay)
 			{
@@ -1757,7 +1757,7 @@ AUTReplicatedMapInfo* AUTGameState::CreateMapInfo(const FAssetData& MapAsset)
 		FText LocDesc = FText::GetEmpty();
 		if (Description != nullptr)
 		{
-			FTextStringHelper::ReadFromString(**Description, LocDesc);
+			FTextStringHelper::ReadFromBuffer(**Description, LocDesc);
 		}
 
 		MapInfo->MapPackageName = MapAsset.PackageName.ToString();
