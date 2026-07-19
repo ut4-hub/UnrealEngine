@@ -7,6 +7,32 @@
 #include "Engine/DamageEvents.h"
 #include "Engine/OverlapResult.h"
 #include "UTPawnIterator.h"
+#include "Net/NetPushModelHelpers.h"
+
+void UUTGameplayStatics::ForceTearOff(AActor* Actor)
+{
+	if (Actor == nullptr || Actor->GetTearOff())
+	{
+		return;
+	}
+	// Server net modes: engine path sets bTearOff and calls NotifyActorTearOff on
+	// every active net driver (AActor::TearOff, Actor.cpp:3345).
+	Actor->TearOff();
+	if (!Actor->GetTearOff())
+	{
+		// NM_Standalone (or client): the engine gate refused. bTearOff is
+		// UPROPERTY(Replicated) (Actor.h:367), so the property system is a
+		// supported write path that restores the 4.15 raw-write semantics.
+		static FBoolProperty* const TearOffProp = FindFProperty<FBoolProperty>(AActor::StaticClass(), TEXT("bTearOff"));
+		if (ensureMsgf(TearOffProp != nullptr, TEXT("AActor::bTearOff is no longer a bool UPROPERTY - revisit ForceTearOff")))
+		{
+			TearOffProp->SetPropertyValue_InContainer(Actor, true);
+			// Keep push-model bookkeeping coherent for demo/replay drivers that can be
+			// active while GetNetMode() reports NM_Standalone.
+			UNetPushModelHelpers::MarkPropertyDirty(Actor, TEXT("bTearOff"));
+		}
+	}
+}
 
 void UUTGameplayStatics::UTPlaySound(UWorld* TheWorld, USoundBase* TheSound, AActor* SourceActor, ESoundReplicationType RepType, bool bStopWhenOwnerDestroyed, const FVector& SoundLoc, AUTPlayerController* AmpedListener, APawn* Instigator, bool bNotifyAI, ESoundAmplificationType AmpType)
 {

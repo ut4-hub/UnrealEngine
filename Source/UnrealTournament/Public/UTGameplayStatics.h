@@ -36,6 +36,15 @@ class UNREALTOURNAMENT_API UUTGameplayStatics : public UBlueprintFunctionLibrary
 	: Super(ObjectInitializer)
 	{}
 
+	/** Tear an actor off from replication and mark it torn-off in ALL net modes.
+	 * UE5 gates AActor::TearOff() to ListenServer/DedicatedServer (Actor.cpp:3345) and makes
+	 * bTearOff private with no public setter (Actor.h:368). UT reads GetTearOff() as a death
+	 * flag in 41 places, and 4.15 wrote the field raw in every net mode. This calls the engine
+	 * TearOff() first (preserving NotifyActorTearOff on servers), then falls back to writing
+	 * the UPROPERTY(Replicated) bTearOff through the property system where the gate blocked it
+	 * (standalone). */
+	static void ForceTearOff(AActor* Actor);
+
 	/** plays a sound with optional replication parameters
 	* additionally will check that clients will actually be able to hear the sound (don't replicate if out of sound's audible range)
 	* if called on client, always local only

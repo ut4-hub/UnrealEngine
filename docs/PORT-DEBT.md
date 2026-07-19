@@ -3,7 +3,7 @@
 Grep tag: `UE5-PORT-DEFERRED`. Anything that COMPILES but is wrong at runtime
 goes here. The census loop cannot see these — that is the whole point.
 
-## 1. `tearoff` — TearOff() is net-mode gated. **5 sites. Highest severity.**
+## 1. `tearoff` — TearOff() is net-mode gated. **RESOLVED 2026-07-19.**
 
 `AActor::TearOff()` (Actor.cpp:3345) only sets `bTearOff` on ListenServer or
 DedicatedServer. The 4.15 code wrote `bTearOff = true` directly, which worked in
@@ -18,6 +18,15 @@ gating and bot target selection all key off it.
 UE::Net::FTearOffSetter`). **Needs a UT-side replicated flag, not a substitution.**
 Sites: UTCharacter.cpp:1691, UTProjectile.cpp:978, UTRemoteRedeemer.cpp:276/353,
 UTProj_WeaponScreen.cpp:120.
+
+**Resolution:** `UUTGameplayStatics::ForceTearOff(AActor*)` (UTGameplayStatics.cpp).
+Calls the engine `TearOff()` first — on listen/dedicated servers that sets the flag
+and fires `NotifyActorTearOff` on every net driver (Actor.cpp:3345). If the gate
+refused (standalone), it writes `bTearOff` through the property system —
+legitimate because it is `UPROPERTY(Replicated)` (Actor.h:367) — and calls
+`UNetPushModelHelpers::MarkPropertyDirty` for demo-driver coherence. An
+`ensureMsgf` trips loudly if a future engine drops the UPROPERTY. All 5 write
+sites converted; all 41 `GetTearOff()` read sites untouched by design.
 
 ## 2. `movementbase` — AUTCharacter::SetBase is dead. 52 sites.
 
