@@ -65,7 +65,7 @@ DECLARE_MULTICAST_DELEGATE_TwoParams(FOnUPartyMemberPromoted, UPartyGameState*, 
 
 // Stub class for UParty
 UCLASS(Abstract)
-class PARTY_API UParty : public UObject
+class UNREALTOURNAMENT_API UParty : public UObject
 {
 	GENERATED_BODY()
 

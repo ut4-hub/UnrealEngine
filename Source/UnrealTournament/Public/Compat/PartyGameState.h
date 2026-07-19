@@ -72,7 +72,7 @@ DECLARE_MULTICAST_DELEGATE_OneParam(FOnPartyMemberPropertyChanged, const FString
 
 // Stub class for UPartyGameState
 UCLASS(Abstract)
-class PARTY_API UPartyGameState : public UObject
+class UNREALTOURNAMENT_API UPartyGameState : public UObject
 {
 	GENERATED_BODY()
 

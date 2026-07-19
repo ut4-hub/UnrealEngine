@@ -547,7 +547,7 @@ void UUTCharacterMovement::TickComponent(float DeltaTime, enum ELevelTick TickTy
 	{
 		for (FUTConstPawnIterator It(GetWorld()); It; ++It)
 		{
-			AUTCharacter* Char = It->Get() != nullptr ? Cast<AUTCharacter>((*It).Get()) : nullptr;
+			AUTCharacter* Char = It->Get() != nullptr ? Cast<AUTCharacter>(*It) : nullptr;
 			if (Char)
 			{
 				((UPrimitiveComponent *)(UpdatedComponent))->IgnoreActorWhenMoving(Char, GS->OnSameTeam(UTOwner, Char) && (UTOwner != Char) && !Char->IsPendingKillPending() && !Char->IsDead() && !Char->IsRagdoll());

@@ -2066,7 +2066,7 @@ void AUTGameMode::RemoveAllPawns()
 	TArray<APawn*> PawnsToDestroy;
 	for (FUTConstPawnIterator It(GetWorld()); It; ++It)
 	{
-		if (It->Get() != nullptr && !Cast<ASpectatorPawn>((*It).Get()))
+		if (It->Get() != nullptr && !Cast<ASpectatorPawn>(*It))
 		{
 			PawnsToDestroy.Add(It->Get());
 		}

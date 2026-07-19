@@ -19,7 +19,7 @@ struct FPartyMemberRepState
 
 // Stub class for UPartyMemberState
 UCLASS(Abstract)
-class PARTY_API UPartyMemberState : public UObject
+class UNREALTOURNAMENT_API UPartyMemberState : public UObject
 {
 	GENERATED_BODY()
 
