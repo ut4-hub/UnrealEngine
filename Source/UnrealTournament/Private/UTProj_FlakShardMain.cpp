@@ -20,13 +20,13 @@ void AUTProj_FlakShardMain::DamageImpactedActor_Implementation(AActor* OtherActo
 {
 	AUTCharacter* UTC = Cast<AUTCharacter>(OtherActor);
 	int32 OldHealth = UTC ? UTC->Health : 0;
-	bPendingSpecialReward = (UTC && (UTC != Instigator) && GetLocalRole() == ROLE_Authority && Instigator != NULL && (InitialLifeSpan - GetLifeSpan() < 0.5f*MaxShreddedTime)); 
+	bPendingSpecialReward = (UTC && (UTC != GetInstigator()) && GetLocalRole() == ROLE_Authority && GetInstigator() != NULL && (InitialLifeSpan - GetLifeSpan() < 0.5f*MaxShreddedTime)); 
 	Super::DamageImpactedActor_Implementation(OtherActor, OtherComp, HitLocation, HitNormal);
 
 	// check for camera shake
 	if (bPendingSpecialReward)
 	{
-		AUTPlayerController* PC = Cast<AUTPlayerController>(Instigator->Controller);
+		AUTPlayerController* PC = Cast<AUTPlayerController>(GetInstigator()->Controller);
 		if (PC && UTC->IsDead() && (UTC->TimeOfDeath == GetWorld()->GetTimeSeconds()))
 		{
 			if (ShortRangeKillShake)

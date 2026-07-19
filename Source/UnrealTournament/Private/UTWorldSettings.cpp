@@ -88,9 +88,9 @@ void AUTWorldSettings::LevelActorDestroyed(AActor* TheActor)
 void AUTWorldSettings::NotifyBeginPlay()
 {
 	UWorld* World = GetWorld();
-	if (!World->bBegunPlay)
+	if (!World->GetBegunPlay())
 	{
-		World->bBegunPlay = true;
+		World->SetBegunPlay(true); // accessors: World.h:1325/1328
 		// in order to avoid double calls to newly added actors we need to track what we started with
 		TArray<AActor*> FullActorList;
 		TArray<AActor*> LevelActorList;

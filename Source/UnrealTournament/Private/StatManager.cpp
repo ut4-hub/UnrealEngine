@@ -403,7 +403,7 @@ void UStatManager::InsertDataFromNonBackendJsonObject(TSharedPtr<FJsonObject> Js
 	}
 }
 
-void UStatManager::AddMatchToStats(const FString& MapName, const FString& GameType, const TArray<class AUTTeamInfo*>* Teams, const TArray<APlayerState*>* ActivePlayerStates, const TArray<APlayerState*>* InactivePlayerStates)
+void UStatManager::AddMatchToStats(const FString& MapName, const FString& GameType, const TArray<class AUTTeamInfo*>* Teams, const TArray<TObjectPtr<APlayerState>>* ActivePlayerStates, const TArray<TObjectPtr<APlayerState>>* InactivePlayerStates)
 {
 	// Keep match stats at 5
 	if (MatchStats.Num() >= NumMatchesToKeep)

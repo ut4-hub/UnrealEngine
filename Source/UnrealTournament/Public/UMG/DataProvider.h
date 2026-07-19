@@ -244,7 +244,7 @@ namespace DPPrivate
 			}
 
 			TickHandle =
-			    FTSTicker::GetCoreTicker().AddTicker( FTickerDelegate::CreateLambda( [=]( float Delta ) -> bool { return OnUpdate( Delta ); } ) );
+			    FTSTicker::GetCoreTicker().AddTicker( FTickerDelegate::CreateLambda( [this]( float Delta ) -> bool { return OnUpdate( Delta ); } ) );
 		}
 
 		/**

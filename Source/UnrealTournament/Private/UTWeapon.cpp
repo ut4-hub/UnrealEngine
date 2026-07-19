@@ -932,12 +932,12 @@ void AUTWeapon::AttachToOwner_Implementation()
 		{
 			UTOwner->OnFirstPersonWeaponEquipped(this);
 			Mesh->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPose; // needed for anims to be ticked even if weapon is not currently displayed, e.g. sniper zoom
-			Mesh->LastRenderTime = GetWorld()->TimeSeconds;
+			Mesh->SetLastRenderTime(GetWorld()->TimeSeconds);
 			Mesh->bRecentlyRendered = true;
 			if (OverlayMesh != NULL)
 			{
 				OverlayMesh->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPose;
-				OverlayMesh->LastRenderTime = GetWorld()->TimeSeconds;
+				OverlayMesh->SetLastRenderTime(GetWorld()->TimeSeconds);
 				OverlayMesh->bRecentlyRendered = true;
 			}
 			UpdateViewBob(0.0f);
@@ -1332,14 +1332,14 @@ void AUTWeapon::PlayImpactEffects_Implementation(const FVector& TargetLoc, uint8
 				? AdjustedSpawnLocation + MaxTracerDist * (TargetLoc - AdjustedSpawnLocation).GetSafeNormal()
 				: TargetLoc;
 			PSC->SetVectorParameter(NAME_HitLocation, AdjustedTargetLoc);
-			PSC->SetVectorParameter(NAME_LocalHitLocation, PSC->ComponentToWorld.InverseTransformPosition(AdjustedTargetLoc));
+			PSC->SetVectorParameter(NAME_LocalHitLocation, PSC->GetComponentTransform().InverseTransformPosition(AdjustedTargetLoc));
 			ModifyFireEffect(PSC);
 		}
 		// perhaps the muzzle flash also contains hit effect (constant beam, etc) so set the parameter on it instead
 		else if (MuzzleFlash.IsValidIndex(FireMode) && MuzzleFlash[FireMode] != NULL)
 		{
 			MuzzleFlash[FireMode]->SetVectorParameter(NAME_HitLocation, TargetLoc);
-			MuzzleFlash[FireMode]->SetVectorParameter(NAME_LocalHitLocation, MuzzleFlash[FireMode]->ComponentToWorld.InverseTransformPositionNoScale(TargetLoc));
+			MuzzleFlash[FireMode]->SetVectorParameter(NAME_LocalHitLocation, MuzzleFlash[FireMode]->GetComponentTransform().InverseTransformPositionNoScale(TargetLoc));
 		}
 
 		// Always spawn effects instigated by local player unless beyond cull distance
@@ -2147,12 +2147,12 @@ AUTProjectile* AUTWeapon::SpawnNetPredictedProjectile(TSubclassOf<AUTProjectile>
 			{
 				case EWeaponHand::HAND_Center:
 					NewProjectile->InitialVisualOffset = NewProjectile->InitialVisualOffset + LowMeshOffset;
-					NewProjectile->OffsetVisualComponent->RelativeLocation = NewProjectile->InitialVisualOffset;
+					NewProjectile->OffsetVisualComponent->SetRelativeLocation(NewProjectile->InitialVisualOffset);
 					break;
 				case EWeaponHand::HAND_Hidden:
 				{
 					NewProjectile->InitialVisualOffset = NewProjectile->InitialVisualOffset + VeryLowMeshOffset;
-					NewProjectile->OffsetVisualComponent->RelativeLocation = NewProjectile->InitialVisualOffset;
+					NewProjectile->OffsetVisualComponent->SetRelativeLocation(NewProjectile->InitialVisualOffset);
 					break;
 				}
 			}
@@ -2215,12 +2215,12 @@ void AUTWeapon::SpawnDelayedFakeProjectile()
 				{
 				case EWeaponHand::HAND_Center:
 					NewProjectile->InitialVisualOffset = NewProjectile->InitialVisualOffset + LowMeshOffset;
-					NewProjectile->OffsetVisualComponent->RelativeLocation = NewProjectile->InitialVisualOffset;
+					NewProjectile->OffsetVisualComponent->SetRelativeLocation(NewProjectile->InitialVisualOffset);
 					break;
 				case EWeaponHand::HAND_Hidden:
 				{
 					NewProjectile->InitialVisualOffset = NewProjectile->InitialVisualOffset + VeryLowMeshOffset;
-					NewProjectile->OffsetVisualComponent->RelativeLocation = NewProjectile->InitialVisualOffset;
+					NewProjectile->OffsetVisualComponent->SetRelativeLocation(NewProjectile->InitialVisualOffset);
 					break;
 				}
 				}
@@ -2691,13 +2691,13 @@ bool AUTWeapon::ShouldDrawFFIndicator(APlayerController* Viewer, AUTPlayerState 
 
 				if (Char != NULL && !Char->IsFeigningDeath() && bCanSee)
 				{
-					if (Char->PlayerState != nullptr)
+					if (Char->GetPlayerState() != nullptr)
 					{
-						HitPlayerState = Cast<AUTPlayerState>(Char->PlayerState);
+						HitPlayerState = Cast<AUTPlayerState>(Char->GetPlayerState());
 					}
-					else if (Char->DrivenVehicle != nullptr && Char->DrivenVehicle->PlayerState != nullptr)
+					else if (Char->DrivenVehicle != nullptr && Char->DrivenVehicle->GetPlayerState() != nullptr)
 					{
-						HitPlayerState = Cast<AUTPlayerState>(Char->DrivenVehicle->PlayerState);
+						HitPlayerState = Cast<AUTPlayerState>(Char->DrivenVehicle->GetPlayerState());
 					}
 				}
 			}
@@ -2952,7 +2952,7 @@ void AUTWeapon::UpdateOutline()
 		// show outline on weapon if ENEMIES have outline
 		bool bOutlined = false;
 		// this is a little hacky because the flag carrier outline replicates through PlayerState and isn't using UTCharacter's team mask
-		AUTPlayerState* PS = Cast<AUTPlayerState>(UTOwner->PlayerState);
+		AUTPlayerState* PS = Cast<AUTPlayerState>(UTOwner->GetPlayerState());
 		if (PS != nullptr && PS->bSpecialPlayer)
 		{
 			bOutlined = true;
@@ -2992,7 +2992,7 @@ void AUTWeapon::UpdateOutline()
 			if (!CustomDepthMesh->IsRegistered())
 			{
 				CustomDepthMesh->RegisterComponent();
-				CustomDepthMesh->LastRenderTime = GetMesh()->LastRenderTime;
+				CustomDepthMesh->SetLastRenderTime(GetMesh()->GetLastRenderTime());
 				CustomDepthMesh->bRecentlyRendered = true;
 			}
 		}

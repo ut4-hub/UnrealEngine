@@ -50,7 +50,7 @@ void AUTProj_BioGrenade::OnRep_Instigator()
 		{
 			if (PSCs[i] != nullptr)
 			{
-				PSCs[i]->SetColorParameter(NAME_TeamColor, TeamColor);
+				PSCs[i]->SetColorParameter(NAME_TeamColor, FLinearColor(TeamColor.X, TeamColor.Y, TeamColor.Z)); // FVector->FLinearColor no longer implicit (double LWC)
 			}
 		}
 	}

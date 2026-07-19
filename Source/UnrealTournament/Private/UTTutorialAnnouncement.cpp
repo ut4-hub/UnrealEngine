@@ -27,7 +27,7 @@ void UUTTutorialAnnouncement::PrecacheAnnouncements_Implementation(UUTAnnouncer*
 		if (It->IsChildOf(AUTPickup::StaticClass()) && !It->HasAnyClassFlags(CLASS_Abstract | CLASS_Deprecated | CLASS_NewerVersionExists))
 		{
 			UClass* PickupClass = *It;
-			if (!PickupClass->IsPendingKill())
+			if (IsValid(PickupClass))
 			{
 				AUTPickup* DefaultPickupObj = Cast<AUTPickup>(PickupClass->GetDefaultObject());
 				if (DefaultPickupObj)
@@ -39,7 +39,7 @@ void UUTTutorialAnnouncement::PrecacheAnnouncements_Implementation(UUTAnnouncer*
 		else if (It->IsChildOf(AUTInventory::StaticClass()) && !It->HasAnyClassFlags(CLASS_Abstract | CLASS_Deprecated | CLASS_NewerVersionExists) && !It->GetName().StartsWith(TEXT("SKEL_")))
 		{
 			UClass* InvClass = *It;
-			if (!InvClass->IsPendingKill())
+			if (IsValid(InvClass))
 			{
 				AUTInventory* DefaultInventoryObj = Cast<AUTInventory>(InvClass->GetDefaultObject());
 				if (DefaultInventoryObj)

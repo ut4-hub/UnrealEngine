@@ -40,7 +40,7 @@ void AUTProj_BioLauncherShot::Landed(UPrimitiveComponent* HitComp, const FVector
 
 void AUTProj_BioLauncherShot::SpawnWeb(FVector HitNormal)
 {
-	if (bExploded || IsPendingKill() || GetNetMode() == NM_Client || WebHitLocations.Num() > 0)
+	if (bExploded || !IsValidChecked(this) || GetNetMode() == NM_Client || WebHitLocations.Num() > 0)
 	{
 		return;
 	}
@@ -143,7 +143,7 @@ void AUTProj_BioLauncherShot::SpawnWeb(FVector HitNormal)
 			WebCapsule->RegisterComponent();
 			WebCapsule->SetWorldLocation(GetActorLocation() + Dir * 0.5f);
 			WebCapsule->SetWorldRotation(FRotationMatrix::MakeFromZ(Dir.GetSafeNormal()).Rotator());
-			if (bExploded || IsPendingKill())
+			if (bExploded || !IsValidChecked(this))
 			{
 				// the web capsule immediately collided and blew up
 				return;

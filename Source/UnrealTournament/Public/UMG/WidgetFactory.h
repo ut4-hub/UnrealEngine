@@ -54,6 +54,12 @@ public:
 		return *this;
 	}
 
+	// UE5: FGCObject::GetReferencerName is pure virtual
+	virtual FString GetReferencerName() const override
+	{
+		return TEXT("TWidgetFactory");
+	}
+
 	bool IsInitialized() const
 	{
 		return WidgetClass && OuterGetter != nullptr;

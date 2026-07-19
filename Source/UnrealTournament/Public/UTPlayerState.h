@@ -812,7 +812,7 @@ public:
 
 	void WriteStatsToCloud();
 	void StatsWriteComplete(FHttpRequestPtr HttpRequest, FHttpResponsePtr HttpResponse, bool bSucceeded);
-	virtual void AddMatchToStats(const FString& MapName, const FString& GameType, const TArray<class AUTTeamInfo*>* Teams, const TArray<APlayerState*>* ActivePlayerStates, const TArray<APlayerState*>* InactivePlayerStates);
+	virtual void AddMatchToStats(const FString& MapName, const FString& GameType, const TArray<class AUTTeamInfo*>* Teams, const TArray<TObjectPtr<APlayerState>>* ActivePlayerStates, const TArray<TObjectPtr<APlayerState>>* InactivePlayerStates);
 	
 	UPROPERTY(BlueprintReadOnly)
 		FString EpicAccountName;

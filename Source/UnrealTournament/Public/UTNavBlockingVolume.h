@@ -6,6 +6,7 @@
 #include "AI/Navigation/NavRelevantInterface.h"
 
 #include "UTNavBlockingVolume.generated.h"
+#include "AI/Navigation/NavigationElement.h"
 
 UCLASS(CustomConstructor)
 class UNREALTOURNAMENT_API AUTNavBlockingVolume : public AVolume, public INavRelevantInterface // can't sublcass ABlockingVolume either...
@@ -56,10 +57,11 @@ class UNREALTOURNAMENT_API AUTNavBlockingVolume : public AVolume, public INavRel
 		if (!bBlockSpecialMoveTests)
 		{
 			UNavigationSystemV1* NavSys = FNavigationSystem::GetCurrent<UNavigationSystemV1>(GetWorld());
-			if (NavSys != NULL && NavSys->GetNavOctree() != NULL && NavSys->GetNavOctree()->ComponentExportDelegate.IsBound())
+			if (NavSys != NULL && NavSys->GetNavOctree() != NULL && NavSys->GetNavOctree()->GeometryExportDelegate.IsBound())
 			{
 				GetBrushComponent()->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
-				NavSys->GetNavOctree()->ComponentExportDelegate.Execute(GetBrushComponent(), Data);
+				// 5.8: ComponentExportDelegate became FGeometryExportDelegate(const FNavigationElement&, ...) (NavigationOctree.h:144)
+				NavSys->GetNavOctree()->GeometryExportDelegate.Execute(*FNavigationElement::CreateFromNavRelevantInterface(*GetBrushComponent()), Data);
 				GetBrushComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 			}
 		}

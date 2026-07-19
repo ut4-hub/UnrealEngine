@@ -35,6 +35,7 @@
 #include "UTFlagRunGameState.h"
 #include "UTCTFMajorMessage.h"
 #include "Engine/DemoNetDriver.h"
+#include "UTPawnIterator.h"
 #include "UTDeathMessage.h"
 #include "UTLineUpHelper.h"
 #include "UTRallyPoint.h"
@@ -1691,7 +1692,7 @@ void AUTPlayerState::ReadStatsFromCloud()
 	// Don't read stats from cloud if we've already written them, consider memory to be a valid representation of the stats
 	if (!StatsID.IsEmpty() && OnlineUserCloudInterface.IsValid() && !bWroteStatsToCloud && !IsOnlyASpectator() && StatManager && !GetWorld()->IsPlayInEditor() && !bSuccessfullyReadStatsFromCloud)
 	{
-		OnlineUserCloudInterface->ReadUserFile(FUniqueNetIdString(*StatsID), GetStatsFilename());
+		OnlineUserCloudInterface->ReadUserFile(*FUniqueNetIdString::Create(*StatsID, NAME_Unset), GetStatsFilename());
 	}
 }
 
@@ -1910,7 +1911,7 @@ void AUTPlayerState::WriteStatsToCloud()
 			UE_LOG(LogGameStats, Log, TEXT("Writing stats for %s, previously read stats: %d"), *GetPlayerName(), bSuccessfullyReadStatsFromCloud ? 1 : 0);
 			UE_LOG(LogGameStats, VeryVerbose, TEXT("JSON: %s"), *OutputJsonString);
 
-			OnlineUserCloudInterface->WriteUserFile(FUniqueNetIdString(*StatsID), GetStatsFilename(), FileContents);
+			OnlineUserCloudInterface->WriteUserFile(*FUniqueNetIdString::Create(*StatsID, NAME_Unset), GetStatsFilename(), FileContents);
 			bWroteStatsToCloud = true;
 		}
 
@@ -1969,7 +1970,7 @@ void AUTPlayerState::StatsWriteComplete(FHttpRequestPtr HttpRequest, FHttpRespon
 	}
 }
 
-void AUTPlayerState::AddMatchToStats(const FString& MapName, const FString& GameType, const TArray<class AUTTeamInfo*>* Teams, const TArray<APlayerState*>* ActivePlayerStates, const TArray<APlayerState*>* InactivePlayerStates)
+void AUTPlayerState::AddMatchToStats(const FString& MapName, const FString& GameType, const TArray<class AUTTeamInfo*>* Teams, const TArray<TObjectPtr<APlayerState>>* ActivePlayerStates, const TArray<TObjectPtr<APlayerState>>* InactivePlayerStates)
 {
 	if (StatManager != nullptr && !StatsID.IsEmpty())
 	{
@@ -3364,7 +3365,7 @@ void AUTPlayerState::OnPlayerCardLoadError()
 
 void AUTPlayerState::UpdateOldName()
 {
-	OldNamePrivate = GetPlayerName();
+	SetOldPlayerName(GetPlayerName()); // OldNamePrivate is private; accessor PlayerState.h:244
 }
 
 void AUTPlayerState::OnRep_PlayerName()
@@ -3379,7 +3380,7 @@ void AUTPlayerState::OnRep_PlayerName()
 
 	if (GetWorld()->TimeSeconds < 2.f)
 	{
-		OldNamePrivate = GetPlayerName();
+		SetOldPlayerName(GetPlayerName()); // OldNamePrivate is private; accessor PlayerState.h:244
 		bHasBeenWelcomed = true;
 		return;
 	}
@@ -3658,7 +3659,7 @@ void AUTPlayerState::OnRepEmoteSpeed()
 
 void AUTPlayerState::OnRepTaunt()
 {
-	UDemoNetDriver* DemoDriver = GetWorld()->DemoNetDriver;
+	UDemoNetDriver* DemoDriver = GetWorld()->GetDemoNetDriver();
 	if (DemoDriver && DemoDriver->IsFastForwarding())
 	{
 		return;
@@ -3726,7 +3727,7 @@ void AUTPlayerState::PlayTauntByIndex(int32 TauntIndex)
 
 void AUTPlayerState::OnRep_ActiveGroupTaunt()
 {
-	UDemoNetDriver* DemoDriver = GetWorld()->DemoNetDriver;
+	UDemoNetDriver* DemoDriver = GetWorld()->GetDemoNetDriver();
 	if (DemoDriver && DemoDriver->IsFastForwarding())
 	{
 		return;

@@ -2161,7 +2161,7 @@ void AUTGameMode::BeginGame()
 	for (FActorIterator It(GetWorld()); It; ++It)
 	{
 		AActor* TestActor = *It;
-		if (TestActor && !TestActor->IsPendingKill() && TestActor->IsA<AUTPlayerState>())
+		if (IsValid(TestActor) && TestActor->IsA<AUTPlayerState>())
 		{
 			Cast<AUTPlayerState>(TestActor)->SetStartTime(0);
 			Cast<AUTPlayerState>(TestActor)->bSentLogoutAnalytics = false;
@@ -4630,12 +4630,12 @@ void AUTGameMode::UpdatePlayersPresence()
 			const auto SessionInterface = OnlineSub->GetSessionInterface();
 			if (SessionInterface.IsValid())
 			{
-				EOnlineSessionState::Type State = SessionInterface->GetSessionState(GameSessionName);
+				EOnlineSessionState::Type State = SessionInterface->GetSessionState(NAME_GameSession);
 				if (State == EOnlineSessionState::Pending ||
 					State == EOnlineSessionState::Starting ||
 					State == EOnlineSessionState::InProgress)
 				{
-					GameSession->UpdateSessionJoinability(GameSessionName, true, bAllowInvites, true, false);
+					GameSession->UpdateSessionJoinability(NAME_GameSession, true, bAllowInvites, true, false);
 				}
 			}
 		}
@@ -5417,7 +5417,7 @@ void AUTGameMode::ReportRankedMatchResults(const FString& MatchRatingType)
 	
 	// get the session ID
 	IOnlineSessionPtr SessionInt = IOnlineSubsystem::Get()->GetSessionInterface();
-	FNamedOnlineSession* SessionPtr = SessionInt.IsValid() ? SessionInt->GetNamedSession(GameSessionName) : nullptr;
+	FNamedOnlineSession* SessionPtr = SessionInt.IsValid() ? SessionInt->GetNamedSession(NAME_GameSession) : nullptr;
 	TSharedPtr<FOnlineSessionInfo> SessionInfo = SessionPtr ? SessionPtr->SessionInfo : TSharedPtr<FOnlineSessionInfo>();
 	if (SessionInfo.IsValid())
 	{

@@ -118,8 +118,8 @@ void AUTRallyPoint::BeginPlay()
 		DecalRotation.Pitch -= 90.f;
 		AvailableDecal = UGameplayStatics::SpawnDecalAtLocation(this, GlowDecalMaterialInstance, FVector(192.f, 192.f, 192.f), GetActorLocation() - FVector(0.f, 0.f, 190.f), DecalRotation);
 
-		static FName NAME_Color(TEXT("Color"));
-		GlowDecalMaterialInstance->SetVectorParameterValue(NAME_Color, FVector(1.f, 1.f, 1.f));
+		static FName NAME_GlowColor(TEXT("Color")); // renamed: shadows global NAME_Color (-Wshadow, UnrealNames.inl:75)
+		GlowDecalMaterialInstance->SetVectorParameterValue(NAME_GlowColor, FLinearColor(1.f, 1.f, 1.f));
 		static FName NAME_EmissiveBrightness(TEXT("EmissiveBrightness"));
 		GlowDecalMaterialInstance->SetScalarParameterValue(NAME_EmissiveBrightness, 5.f);
 	}
@@ -541,8 +541,8 @@ void AUTRallyPoint::OnAvailableEffectChanged()
 		AvailableEffectPSC->SetVectorParameter(NAME_RingColor, RingColor);
 		if (GlowDecalMaterialInstance)
 		{
-			static FName NAME_Color(TEXT("Color"));
-			GlowDecalMaterialInstance->SetVectorParameterValue(NAME_Color, 5.f*RingColor);
+			static FName NAME_GlowColor(TEXT("Color"));
+			GlowDecalMaterialInstance->SetVectorParameterValue(NAME_GlowColor, FLinearColor(5.f*RingColor));
 			static FName NAME_EmissiveBrightness(TEXT("EmissiveBrightness"));
 			GlowDecalMaterialInstance->SetScalarParameterValue(NAME_EmissiveBrightness, 1.f);
 		}
@@ -694,8 +694,8 @@ void AUTRallyPoint::Tick(float DeltaTime)
 				}
 				if (GlowDecalMaterialInstance)
 				{
-					static FName NAME_Color(TEXT("Color"));
-					GlowDecalMaterialInstance->SetVectorParameterValue(NAME_Color, UTGS && UTGS->bRedToCap ? FVector(5.f, 0.f, 0.f) : FVector(0.f, 0.f, 5.f));
+					static FName NAME_GlowColor(TEXT("Color"));
+					GlowDecalMaterialInstance->SetVectorParameterValue(NAME_GlowColor, (UTGS && UTGS->bRedToCap) ? FLinearColor(5.f, 0.f, 0.f) : FLinearColor(0.f, 0.f, 5.f));
 				}
 			}
 		}
