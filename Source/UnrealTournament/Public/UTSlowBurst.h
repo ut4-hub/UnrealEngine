@@ -9,7 +9,7 @@
 #include "UTGameState.h"
 #include "UTWeaponAttachment.h"
 
-#include "Engine/PawnIterator.h"
+#include "UTPawnIterator.h"
 #include "UTSlowBurst.generated.h"
 
 UCLASS(Blueprintable)
@@ -65,7 +65,7 @@ public:
 		if (!IsPendingKill())
 		{
 			AUTGameState* GS = GetWorld()->GetGameState<AUTGameState>();
-			for (FConstPawnIterator It(GetWorld()); It; ++It)
+			for (FUTConstPawnIterator It(GetWorld()); It; ++It)
 			{
 				if (It->Get() != nullptr)
 				{

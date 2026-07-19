@@ -44,7 +44,7 @@
 #if !UE_SERVER
 #include "SlateBasics.h"
 #include "SlateExtras.h"
-#include "Engine/PawnIterator.h"
+#include "UTPawnIterator.h"
 #endif
 
 /** disables load warnings for dedicated server where invalid client input can cause unpreventable logspam, but enables on clients so developers can make sure their stuff is working */
@@ -936,7 +936,7 @@ AUTCharacter* AUTPlayerState::GetUTCharacter()
 	// note: this is set up to use the old character as long as possible after death, until the player respawns
 	if (CachedCharacter == NULL || CachedCharacter->IsDead() || CachedCharacter->GetPlayerState<APlayerState>() != this)
 	{
-		for (FConstPawnIterator Iterator(GetWorld()); Iterator; ++Iterator)
+		for (FUTConstPawnIterator Iterator(GetWorld()); Iterator; ++Iterator)
 		{
 			AUTCharacter* UTChar = Cast<AUTCharacter>(*Iterator);
 			if (UTChar != NULL && UTChar->GetPlayerState<APlayerState>() == this && !UTChar->IsDead())
@@ -3735,7 +3735,7 @@ void AUTPlayerState::OnRep_ActiveGroupTaunt()
 	AUTGameState* GS = GetWorld()->GetGameState<AUTGameState>();
 	if (GS && GS->ActiveLineUpHelper && GS->ActiveLineUpHelper->CanInitiateGroupTaunt(this) && ActiveGroupTaunt != nullptr)
 	{
-		for (FConstPawnIterator It(GetWorld()); It; ++It)
+		for (FUTConstPawnIterator It(GetWorld()); It; ++It)
 		{
 			AUTCharacter *UTChar = Cast<AUTCharacter>(*It);
 			if (UTChar != NULL)

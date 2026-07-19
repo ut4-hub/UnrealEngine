@@ -176,14 +176,14 @@ public:
 	/**  Actually plays bulletwhip sound, delayed by BulletWhipDelay*/
 	virtual void DelayedBulletWhip();
 
-	virtual void MarkComponentsAsPendingKill() override
+	virtual void MarkComponentsAsGarbage() override
 	{
 		// work around engine bug where components being destroyed try to calc bounding box and end up querying MasterPoseComponent in an invalid state
 		if (OverlayMesh != NULL)
 		{
 			OverlayMesh->SetMasterPoseComponent(NULL);
 		}
-		Super::MarkComponentsAsPendingKill();
+		Super::MarkComponentsAsGarbage();
 	}
 
 	/** blueprint hook to modify team color materials */

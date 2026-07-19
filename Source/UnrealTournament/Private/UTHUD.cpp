@@ -37,7 +37,7 @@
 #include "UTFlagRunGameState.h"
 #include "UTHUDWidgetAnnouncements.h"
 #include "SUTWindowBase.h"
-#include "Engine/PawnIterator.h"
+#include "UTPawnIterator.h"
 
 static FName NAME_Intensity(TEXT("Intensity"));
 
@@ -1764,7 +1764,7 @@ void AUTHUD::DrawMinimapSpectatorIcons()
 	{
 		const FVector2D PlayerIconScale = 32.f*RenderScale*FVector2D(1.f, 1.f);
 		bool bOnlyShowTeammates = !UTPlayerOwner || !UTPlayerOwner->UTPlayerState || !UTPlayerOwner->UTPlayerState->IsOnlyASpectator();
-		for (FConstPawnIterator Iterator(GetWorld()); Iterator; ++Iterator)
+		for (FUTConstPawnIterator Iterator(GetWorld()); Iterator; ++Iterator)
 		{
 			AUTCharacter* UTChar = Cast<AUTCharacter>(*Iterator);
 			if (UTChar)

@@ -1001,7 +1001,7 @@ void AUTCarriedObject::FellOutOfWorld(const UDamageType& dmgType)
 	else
 	{
 		// Force it back to the last replicated location
-		SetActorLocation(GetReplicatedMovement().Location);
+		SetActorLocation(GetReplicatedMovement_Mutable().Location);
 	}
 }
 
@@ -1018,7 +1018,7 @@ void AUTCarriedObject::EnteredPainVolume(AUTPainVolume* PainVolume)
 	else
 	{
 		// Force it back to the last replicated location
-		SetActorLocation(GetReplicatedMovement().Location);
+		SetActorLocation(GetReplicatedMovement_Mutable().Location);
 	}
 }
 
@@ -1043,7 +1043,7 @@ void AUTCarriedObject::OnRep_AttachmentReplication()
 			if (NewParentComponent)
 			{
 				// Calculate scale before attachment as ComponentToWorld will be modified after AttachTo()
-				FVector NewRelativeScale3D = RootComponent->RelativeScale3D;
+				FVector NewRelativeScale3D = RootComponent->GetRelativeScale3D();
 				if (!RootComponent->bAbsoluteScale)
 				{
 					FTransform ParentToWorld = NewParentComponent->GetSocketTransform(AttachSocket);
@@ -1054,7 +1054,7 @@ void AUTCarriedObject::OnRep_AttachmentReplication()
 				RootComponent->AttachToComponent(NewParentComponent,  FAttachmentTransformRules::KeepRelativeTransform, AttachSocket);
 				RootComponent->SetRelativeLocation(GetAttachmentReplication().LocationOffset);
 				RootComponent->SetRelativeRotation_Direct(GetAttachmentReplication().RotationOffset);
-				RootComponent->RelativeScale3D = NewRelativeScale3D;
+				RootComponent->SetRelativeScale3D_Direct(NewRelativeScale3D);
 
 				RootComponent->UpdateComponentToWorld();
 				ClientUpdateAttachment(Cast<APawn>(GetAttachmentReplication().AttachParent) != nullptr);
@@ -1095,9 +1095,9 @@ void AUTCarriedObject::GatherCurrentMovement()
 	// leaving the flag floating at the enemy flag base on clients
 	if (RootComponent != NULL && RootComponent->GetAttachParent() != NULL)
 	{
-		GetReplicatedMovement().Location = RootComponent->GetComponentLocation();
-		GetReplicatedMovement().Rotation = RootComponent->GetComponentRotation();
-		GetReplicatedMovement().bRepPhysics = false;
+		GetReplicatedMovement_Mutable().Location = RootComponent->GetComponentLocation();
+		GetReplicatedMovement_Mutable().Rotation = RootComponent->GetComponentRotation();
+		GetReplicatedMovement_Mutable().bRepPhysics = false;
 	}
 }
 

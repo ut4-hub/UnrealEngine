@@ -62,7 +62,7 @@ void AUTAfterImageEffect::SetMeshProperties(USkeletalMeshComponent* DestComp)
 		{
 			DestComp->SetRelativeLocation(TemplateComp->GetRelativeLocation());
 			DestComp->SetRelativeRotation(TemplateComp->GetRelativeRotation());
-			DestComp->SetRelativeScale3D(TemplateComp->RelativeScale3D);
+			DestComp->SetRelativeScale3D(TemplateComp->GetRelativeScale3D());
 			DestComp->SetAnimInstanceClass(TemplateComp->AnimClass);
 
 			// force mesh update, then freeze it

@@ -21,7 +21,7 @@
 #include "UTPickupAmmo.h"
 #include "UTPlayerStart.h"
 #include "UTLineUpHelper.h"
-#include "Engine/PawnIterator.h"
+#include "UTPawnIterator.h"
 
 AUTShowdownGame::AUTShowdownGame(const FObjectInitializer& OI)
 : Super(OI)
@@ -353,7 +353,7 @@ AInfo* AUTShowdownGame::GetTiebreakWinner(FName* WinReason) const
 	int32 BestTotalHealth = 0;
 	bool bTied = false;
 	bool bStartingHealth = false;
-	for (FConstPawnIterator It(GetWorld()); It; ++It)
+	for (FUTConstPawnIterator It(GetWorld()); It; ++It)
 	{
 		AUTCharacter* UTC = Cast<AUTCharacter>(It->Get());
 		if (UTC != NULL && !UTC->IsDead())
@@ -392,7 +392,7 @@ void AUTShowdownGame::ScoreExpiredRoundTime()
 		if (WinReason != FName(TEXT("NoAction")))
 		{
 			// both players score a point
-			for (FConstPawnIterator It(GetWorld()); It; ++It)
+			for (FUTConstPawnIterator It(GetWorld()); It; ++It)
 			{
 				AUTCharacter* UTC = Cast<AUTCharacter>(It->Get());
 				if (UTC != NULL && !UTC->IsDead())
@@ -400,7 +400,7 @@ void AUTShowdownGame::ScoreExpiredRoundTime()
 					AUTPlayerState* PS = Cast<AUTPlayerState>(UTC->GetPlayerState<APlayerState>());
 					if (PS != NULL)
 					{
-						PS->GetScore() += 1.0f;
+						PS->SetScore(PS->GetScore() + 1.0f);
 						if (PS->Team != NULL)
 						{
 							PS->Team->Score += 1.0f;
@@ -414,7 +414,7 @@ void AUTShowdownGame::ScoreExpiredRoundTime()
 	}
 	else
 	{
-		RoundWinner->GetScore() += 1.0f;
+		RoundWinner->SetScore(RoundWinner->GetScore() + 1.0f);
 		if (RoundWinner->Team != NULL)
 		{
 			RoundWinner->Team->Score += 1.0f;

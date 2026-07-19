@@ -28,8 +28,8 @@
 #include "UTTeamDeco.h"
 #include "UTProj_WeaponScreen.h"
 #include "Kismet/KismetMaterialLibrary.h"
-#include "Engine/PawnIterator.h"
 #include "Engine/OverlapResult.h"
+#include "UTPawnIterator.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogUTWeapon, Log, All);
 
@@ -1017,7 +1017,7 @@ void AUTWeapon::UpdateWeaponHand()
 			USkeletalMeshComponent* DefaultHands = UTOwner->GetClass()->GetDefaultObject<AUTCharacter>()->FirstPersonMesh;
 			UTOwner->FirstPersonMesh->SetRelativeLocation(DefaultHands->GetRelativeLocation());
 			UTOwner->FirstPersonMesh->SetRelativeRotation_Direct(DefaultHands->GetRelativeRotation());
-			UTOwner->FirstPersonMesh->RelativeScale3D = DefaultHands->RelativeScale3D;
+			UTOwner->FirstPersonMesh->SetRelativeScale3D_Direct(DefaultHands->GetRelativeScale3D());
 			UTOwner->FirstPersonMesh->UpdateComponentToWorld();
 		}
 
@@ -1819,7 +1819,7 @@ void AUTWeapon::HitScanTrace(const FVector& StartLocation, const FVector& EndTra
 		FVector BestPoint(0.f);
 		FVector BestCapsulePoint(0.f);
 		float BestCollisionRadius = 0.f;
-		for (FConstPawnIterator Iterator(GetWorld()); Iterator; ++Iterator)
+		for (FUTConstPawnIterator Iterator(GetWorld()); Iterator; ++Iterator)
 		{
 			AUTCharacter* Target = Cast<AUTCharacter>(*Iterator);
 			if (Target && (Target != UTOwner) && (bTeammatesBlockHitscan || !GS || GS->bTeamProjHits || !GS->OnSameTeam(UTOwner, Target)))
@@ -2295,7 +2295,7 @@ void AUTWeapon::FireCone()
 		}
 	}
 	// do characters separately to handle forward prediction
-	for (FConstPawnIterator Iterator(GetWorld()); Iterator; ++Iterator)
+	for (FUTConstPawnIterator Iterator(GetWorld()); Iterator; ++Iterator)
 	{
 		AUTCharacter* Target = Cast<AUTCharacter>(*Iterator);
 		if (Target && (Target != UTOwner) && (bTeammatesBlockHitscan || !GS || !GS->OnSameTeam(UTOwner, Target)))

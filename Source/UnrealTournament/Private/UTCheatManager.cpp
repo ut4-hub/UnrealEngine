@@ -50,7 +50,7 @@
 #if WITH_PROFILE
 #include "OnlineSubsystemMcp.h"
 #include "GameServiceMcp.h"
-#include "Engine/PawnIterator.h"
+#include "UTPawnIterator.h"
 #endif
 
 UUTCheatManager::UUTCheatManager(const class FObjectInitializer& ObjectInitializer)
@@ -123,7 +123,7 @@ void UUTCheatManager::Ann(int32 Switch)
 
 void UUTCheatManager::NoOutline()
 {
-	for (FConstPawnIterator It(GetOuterAPlayerController()->GetWorld()); It; ++It)
+	for (FUTConstPawnIterator It(GetOuterAPlayerController()->GetWorld()); It; ++It)
 	{
 		AUTCharacter* Char = Cast<AUTCharacter>(*It);
 		if (Char)

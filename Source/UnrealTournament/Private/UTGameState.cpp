@@ -34,7 +34,7 @@
 #include "UTDemoRecSpectator.h"
 #include "UTGameVolume.h"
 #include "UserActivityTracking.h"
-#include "Engine/PawnIterator.h"
+#include "UTPawnIterator.h"
 
 AUTGameState::AUTGameState(const class FObjectInitializer& ObjectInitializer)
 : Super(ObjectInitializer)
@@ -459,7 +459,7 @@ void AUTGameState::AddOverlayEffect(const FOverlayEffect& NewOverlay, const FOve
 
 void AUTGameState::OnRep_OverlayEffects()
 {
-	for (FConstPawnIterator It(GetWorld()); It; ++It)
+	for (FUTConstPawnIterator It(GetWorld()); It; ++It)
 	{
 		AUTCharacter* UTC = Cast<AUTCharacter>(It->Get());
 		if (UTC != NULL)
@@ -1398,7 +1398,7 @@ void AUTGameState::OnRep_MatchState()
 	{
 		// destroy torn off pawns
 		TArray<APawn*> PawnsToDestroy;
-		for (FConstPawnIterator It(GetWorld()); It; ++It)
+		for (FUTConstPawnIterator It(GetWorld()); It; ++It)
 		{
 			if (It->Get() != nullptr && !Cast<ASpectatorPawn>((*It).Get()))
 			{
@@ -2549,7 +2549,7 @@ bool AUTGameState::IsMapVoteListReplicationCompleted()
 
 void AUTGameState::PrepareForIntermission()
 {
-	for (FConstPawnIterator It(GetWorld()); It; ++It)
+	for (FUTConstPawnIterator It(GetWorld()); It; ++It)
 	{
 		if (Cast<AUTRemoteRedeemer>(It->Get()))
 		{

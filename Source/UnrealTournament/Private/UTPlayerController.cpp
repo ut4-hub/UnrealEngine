@@ -62,7 +62,7 @@
 #include "UTVoiceChatTokenFeature.h"
 #include "UTPerTeamHiddenActor.h"
 #include "Engine/DamageEvents.h"
-#include "Engine/PawnIterator.h"
+#include "UTPawnIterator.h"
 
 static TAutoConsoleVariable<float> CVarUTKillcamStartDelay(
 	TEXT("UT.KillcamStartDelay"),
@@ -1410,7 +1410,7 @@ void AUTPlayerController::ViewClosestVisiblePlayer()
 {
 	AUTPlayerState* BestChar = NULL;
 	float BestDist = 200000.f;
-	for (FConstPawnIterator It(GetWorld()); It; ++It)
+	for (FUTConstPawnIterator It(GetWorld()); It; ++It)
 	{
 		AUTCharacter *UTChar = Cast<AUTCharacter>(*It);
 		if (UTChar && (UTChar->Health > 0) && Cast<AUTPlayerState>(UTChar->GetPlayerState<APlayerState>()) && (GetWorld()->GetTimeSeconds() - UTChar->GetLastRenderTime() < 0.1f))
@@ -1504,7 +1504,7 @@ void AUTPlayerController::ViewProjectile()
 		if (Cast<AUTProjectile>(GetViewTarget()) && LastSpectatedPlayerId >= 0)
 		{
 			// toggle away from projectile cam
-			for (FConstPawnIterator Iterator(GetWorld()); Iterator; ++Iterator)
+			for (FUTConstPawnIterator Iterator(GetWorld()); Iterator; ++Iterator)
 			{
 				APawn* PawnIter = Iterator->Get();
 				if (PawnIter != nullptr)
@@ -2406,7 +2406,7 @@ void AUTPlayerController::UpdateHiddenComponents(const FVector& ViewLocation, TS
 
 	// hide other pawns' first person hands/weapons
 	// hide outline if visible but not to my team
-	for (FConstPawnIterator It(GetWorld()); It; ++It)
+	for (FUTConstPawnIterator It(GetWorld()); It; ++It)
 	{
 		if (It->Get() != nullptr && It->Get() != GetViewTarget() && It->Get() != GetPawn())
 		{
@@ -2452,7 +2452,7 @@ void AUTPlayerController::UpdateHiddenComponents(const FVector& ViewLocation, TS
 			}
 		}
 
-		for (FConstPawnIterator It(GetWorld()); It; ++It)
+		for (FUTConstPawnIterator It(GetWorld()); It; ++It)
 		{
 			AUTCharacter* UTChar = Cast<AUTCharacter>(*It);
 			if (UTChar)
@@ -2841,7 +2841,7 @@ void AUTPlayerController::UpdateTacComOverlays()
 {
 	if (GetNetMode() != NM_DedicatedServer)
 	{
-		for (FConstPawnIterator It(GetWorld()); It; ++It)
+		for (FUTConstPawnIterator It(GetWorld()); It; ++It)
 		{
 			AUTCharacter *UTChar = Cast<AUTCharacter>(*It);
 			if (UTChar != NULL)
@@ -3325,7 +3325,7 @@ void AUTPlayerController::PlayerTick( float DeltaTime )
 		ViewTargetCharacter = Cast<AUTCharacter>(ViewTargetPawn);
 		if (!ViewTargetPawn || ViewTargetPawn->IsPendingKillPending() || (ViewTargetCharacter && ViewTargetCharacter->IsDead() && !ViewTargetCharacter->IsRecentlyDead()))
 		{
-			for (FConstPawnIterator Iterator(GetWorld()); Iterator; ++Iterator)
+			for (FUTConstPawnIterator Iterator(GetWorld()); Iterator; ++Iterator)
 			{
 				APawn* PawnIter = Iterator->Get();
 				if (PawnIter != nullptr)
@@ -3483,7 +3483,7 @@ void AUTPlayerController::ChooseBestCamera()
 	AUTGameState* GS = GetWorld()->GetGameState<AUTGameState>();
 	if (UTCam)
 	{
-		for (FConstPawnIterator Iterator(GetWorld()); Iterator; ++Iterator)
+		for (FUTConstPawnIterator Iterator(GetWorld()); Iterator; ++Iterator)
 		{
 			AUTCharacter* CamPawn = Cast<AUTCharacter>(*Iterator);
 			AUTPlayerState* NextPlayerState = (CamPawn && (CamPawn->Health > 0)) ? Cast<AUTPlayerState>(CamPawn->PlayerState) : NULL;
@@ -4341,7 +4341,7 @@ FString AUTPlayerController::FixedupKeyname(FString KeyName)
 void AUTPlayerController::TurnOffPawns()
 {
 	// freeze all Pawns locally
-	for (FConstPawnIterator It(GetWorld()); It; ++It)
+	for (FUTConstPawnIterator It(GetWorld()); It; ++It)
 	{
 		if (It->Get() != nullptr && !Cast<ASpectatorPawn>(It->Get()))
 		{

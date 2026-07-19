@@ -7,7 +7,7 @@
 #include "UTHUD_InstantReplay.h"
 #include "UTLocalMessage.h"
 #include "Engine/DamageEvents.h"
-#include "Engine/PawnIterator.h"
+#include "UTPawnIterator.h"
 
 DEFINE_LOG_CATEGORY(LogUTDemoRecSpectator);
 
@@ -108,7 +108,7 @@ void AUTDemoRecSpectator::ViewQueuedGuid()
 void AUTDemoRecSpectator::ViewPlayerState(APlayerState* PS)
 {
 	// we have to redirect back to the Pawn because engine hardcoded FTViewTarget code will reject a PlayerState with NULL owner
-	for (FConstPawnIterator It(GetWorld()); It; ++It)
+	for (FUTConstPawnIterator It(GetWorld()); It; ++It)
 	{
 		if (It->Get() != nullptr && It->Get()->GetPlayerState<APlayerState>() == PS)
 		{
@@ -216,7 +216,7 @@ APlayerState* AUTDemoRecSpectator::GetNextViewablePlayer(int32 dir)
 		APlayerState* const PlayerStateIter = GameState->PlayerArray[NewIndex];
 		if (PlayerStateIter != NULL && !PlayerStateIter->IsOnlyASpectator())
 		{
-			for (FConstPawnIterator It(GetWorld()); It; ++It)
+			for (FUTConstPawnIterator It(GetWorld()); It; ++It)
 			{
 				if (It->Get() != nullptr && It->Get()->GetPlayerState<APlayerState>() == PlayerStateIter)
 				{
@@ -233,7 +233,7 @@ APlayerState* AUTDemoRecSpectator::GetNextViewablePlayer(int32 dir)
 		APlayerState* const PlayerStateIter = GameState->PlayerArray[NewIndex];
 		if (PlayerStateIter != NULL && !PlayerStateIter->IsOnlyASpectator())
 		{
-			for (FConstPawnIterator It(GetWorld()); It; ++It)
+			for (FUTConstPawnIterator It(GetWorld()); It; ++It)
 			{
 				if (It->Get() != nullptr && It->Get()->GetPlayerState<APlayerState>() == PlayerStateIter)
 				{

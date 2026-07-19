@@ -1,7 +1,7 @@
 // Copyright 1998-2016 Epic Games, Inc. All Rights Reserved.
 #include "UTWeaponStateZooming.h"
 #include "UnrealTournament.h"
-#include "Engine/PawnIterator.h"
+#include "UTPawnIterator.h"
 
 UUTWeaponStateZooming::UUTWeaponStateZooming(const FObjectInitializer& ObjectInitializer)
 : Super(ObjectInitializer)
@@ -94,7 +94,7 @@ bool UUTWeaponStateZooming::DrawHUD(UUTHUDWidget* WeaponHudWidget)
 				APlayerState* OwnerState = GetUTOwner()->GetPlayerState<APlayerState>();
 				float WorldTime = GetWorld()->TimeSeconds;
 				FVector FireStart = GetOuterAUTWeapon()->GetFireStartLoc();
-				for (FConstPawnIterator It(GetWorld()); It; ++It)
+				for (FUTConstPawnIterator It(GetWorld()); It; ++It)
 				{
 					AUTCharacter* EnemyChar = Cast<AUTCharacter>(*It);
 					if (EnemyChar != NULL && !EnemyChar->IsDead() && !EnemyChar->IsInvisible() && !EnemyChar->IsFeigningDeath() && (EnemyChar->GetMesh()->GetLastRenderTime() > WorldTime - 0.25f) && EnemyChar != GetUTOwner() && (GS == NULL || !GS->OnSameTeam(EnemyChar, GetUTOwner())))

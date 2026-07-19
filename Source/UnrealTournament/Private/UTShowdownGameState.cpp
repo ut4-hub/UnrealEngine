@@ -5,7 +5,7 @@
 #include "UTTeamPlayerStart.h"
 #include "UTTimerMessage.h"
 #include "UTShowdownGame.h"
-#include "Engine/PawnIterator.h"
+#include "UTPawnIterator.h"
 
 AUTShowdownGameState::AUTShowdownGameState(const FObjectInitializer& OI)
 : Super(OI)
@@ -80,7 +80,7 @@ void AUTShowdownGameState::OnRep_XRayVision()
 {
 	if (bActivateXRayVision)
 	{
-		for (FConstPawnIterator It(GetWorld()); It; ++It)
+		for (FUTConstPawnIterator It(GetWorld()); It; ++It)
 		{
 			AUTCharacter* UTC = Cast<AUTCharacter>(It->Get());
 			if (UTC != NULL && !UTC->GetTearOff() && (!UTC->IsLocallyControlled() || Cast<APlayerController>(UTC->Controller) == NULL))
@@ -105,7 +105,7 @@ void AUTShowdownGameState::OnRep_MatchState()
 				UTPS->RoundKills = 0;
 			}
 		}
-		for (FConstPawnIterator It(GetWorld()); It; ++It)
+		for (FUTConstPawnIterator It(GetWorld()); It; ++It)
 		{
 			AUTCharacter* UTC = Cast<AUTCharacter>(It->Get());
 			if (UTC != NULL && UTC->IsDead())
@@ -116,7 +116,7 @@ void AUTShowdownGameState::OnRep_MatchState()
 	}
 	else if (MatchState == MatchState::MatchIntermission)
 	{
-		for (FConstPawnIterator It(GetWorld()); It; ++It)
+		for (FUTConstPawnIterator It(GetWorld()); It; ++It)
 		{
 			AUTCharacter* UTC = Cast<AUTCharacter>(It->Get());
 			if (UTC != NULL && !UTC->IsDead())

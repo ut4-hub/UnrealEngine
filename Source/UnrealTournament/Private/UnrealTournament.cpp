@@ -200,7 +200,7 @@ UMeshComponent* CreateCustomDepthOutlineMesh(UMeshComponent* Archetype, AActor* 
 	CustomDepthMesh->AttachToComponent(Archetype, FAttachmentTransformRules::SnapToTargetNotIncludingScale);
 	CustomDepthMesh->RelativeLocation = FVector::ZeroVector;
 	CustomDepthMesh->RelativeRotation = FRotator::ZeroRotator;
-	CustomDepthMesh->RelativeScale3D = FVector(1.0f, 1.0f, 1.0f);
+	CustomDepthMesh->SetRelativeScale3D_Direct(FVector(1.0f, 1.0f, 1.0f));
 	return CustomDepthMesh;
 }
 

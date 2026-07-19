@@ -57,7 +57,7 @@
 #include "UTLineUpHelper.h"
 #include "UTRewardMessage.h"
 #include "UTVoiceChatTokenFeature.h"
-#include "Engine/PawnIterator.h"
+#include "UTPawnIterator.h"
 
 DEFINE_LOG_CATEGORY(LogUTGame);
 
@@ -2062,7 +2062,7 @@ void AUTGameMode::RemoveAllPawns()
 	}
 
 	TArray<APawn*> PawnsToDestroy;
-	for (FConstPawnIterator It(GetWorld()); It; ++It)
+	for (FUTConstPawnIterator It(GetWorld()); It; ++It)
 	{
 		if (It->Get() != nullptr && !Cast<ASpectatorPawn>((*It).Get()))
 		{

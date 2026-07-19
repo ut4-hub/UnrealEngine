@@ -5,8 +5,8 @@
 #include "PhysicsEngine/PhysicsSettings.h"
 #include "UTAnalytics.h"
 #include "Engine/DamageEvents.h"
-#include "Engine/PawnIterator.h"
 #include "Engine/OverlapResult.h"
+#include "UTPawnIterator.h"
 
 void UUTGameplayStatics::UTPlaySound(UWorld* TheWorld, USoundBase* TheSound, AActor* SourceActor, ESoundReplicationType RepType, bool bStopWhenOwnerDestroyed, const FVector& SoundLoc, AUTPlayerController* AmpedListener, APawn* Instigator, bool bNotifyAI, ESoundAmplificationType AmpType)
 {
@@ -349,7 +349,7 @@ APawn* UUTGameplayStatics::ChooseBestAimTarget(AController* AskingC, FVector Sta
 		APawn* BestTarget = NULL;
 		FCollisionQueryParams TraceParams(FName(TEXT("ChooseBestAimTarget")), false);
 		UWorld* TheWorld = AskingC->GetWorld();
-		for (FConstPawnIterator It(TheWorld); It; ++It)
+		for (FUTConstPawnIterator It(TheWorld); It; ++It)
 		{
 			AUTCharacter* P = Cast<AUTCharacter>(It->Get());
 			if (P != NULL && !P->IsDead() && (It->Get() != AskingC->GetPawn()) && P->GetClass()->IsChildOf(TargetClass))

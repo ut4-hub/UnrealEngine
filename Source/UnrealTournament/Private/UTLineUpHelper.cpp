@@ -19,7 +19,7 @@
 #include "UTWeap_Translocator.h"
 #include "UTBlitzFlag.h"
 #include "UTDemoRecSpectator.h"
-#include "Engine/PawnIterator.h"
+#include "UTPawnIterator.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogUTLineUp, Log, All);
 
@@ -487,7 +487,7 @@ void AUTLineUpHelper::NotifyClientsOfLineUp()
 
 void AUTLineUpHelper::SetupCharactersForLineUp()
 {
-	for (FConstPawnIterator It(GetWorld()); It; ++It)
+	for (FUTConstPawnIterator It(GetWorld()); It; ++It)
 	{
 		if (It->Get() != nullptr && !Cast<ASpectatorPawn>(It->Get()))
 		{

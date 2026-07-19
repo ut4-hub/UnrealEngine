@@ -19,7 +19,7 @@
 #include "UTShowdownStatusMessage.h"
 #include "UTFirstBloodMessage.h"
 #include "UTMutator.h"
-#include "Engine/PawnIterator.h"
+#include "UTPawnIterator.h"
 
 AUTTeamShowdownGame::AUTTeamShowdownGame(const FObjectInitializer& OI)
 	: Super(OI)
@@ -318,7 +318,7 @@ AInfo* AUTTeamShowdownGame::GetTiebreakWinner(FName* WinReason) const
 	// end round; team with most players alive wins
 	// if equal, most total health wins
 	// if that's equal too, both teams get a point
-	for (FConstPawnIterator It(GetWorld()); It; ++It)
+	for (FUTConstPawnIterator It(GetWorld()); It; ++It)
 	{
 		AUTCharacter* UTC = Cast<AUTCharacter>(It->Get());
 		if (UTC != NULL && !UTC->IsDead())

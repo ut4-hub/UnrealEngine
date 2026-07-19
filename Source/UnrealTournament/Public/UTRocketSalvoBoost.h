@@ -6,7 +6,7 @@
 #include "UTTimedPowerup.h"
 #include "UTWeap_RocketLauncher.h"
 
-#include "Engine/PawnIterator.h"
+#include "UTPawnIterator.h"
 #include "UTRocketSalvoBoost.generated.h"
 
 UCLASS()
@@ -62,7 +62,7 @@ public:
 		AUTGameState* GS = User->GetWorld()->GetGameState<AUTGameState>();
 		const FVector MyLoc = User->GetActorLocation();
 		TArray<APawn*> Targets;
-		for (FConstPawnIterator It(User->GetWorld()); It; ++It)
+		for (FUTConstPawnIterator It(User->GetWorld()); It; ++It)
 		{
 			if (It->Get() != nullptr &&
 				It->Get() != User &&

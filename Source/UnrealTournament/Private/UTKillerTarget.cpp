@@ -74,7 +74,7 @@ void AUTKillerTarget::InitFor(AUTCharacter* KillerPawn, AUTPlayerController* InW
 		Mesh->bHiddenInGame = false;
 		Mesh->SetRelativeLocation(KillerPawn->GetMesh()->GetRelativeLocation());
 		Mesh->SetRelativeRotation(KillerPawn->GetMesh()->GetRelativeRotation());
-		Mesh->SetRelativeScale3D(KillerPawn->GetMesh()->RelativeScale3D);
+		Mesh->SetRelativeScale3D(KillerPawn->GetMesh()->GetRelativeScale3D());
 
 		if (KillerPawn->GhostMaterial)
 		{

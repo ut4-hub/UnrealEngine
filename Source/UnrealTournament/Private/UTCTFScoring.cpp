@@ -58,7 +58,7 @@ void AUTCTFScoring::FlagHeldTimer()
 			if (CTFGameState->FlagBases.IsValidIndex(HolderTeam) && CTFGameState->FlagBases[HolderTeam] && CTFGameState->FlagBases[HolderTeam]->GetCarriedObjectHolder() != NULL)
 			{
 				// score holder for keeping flag out, preventing capture.
-				Flag->Holder->GetScore() += FlagHolderPointsPerSecond;
+				Flag->Holder->SetScore(Holder->GetScore() + FlagHolderPointsPerSecond);
 				Flag->Holder->ModifyStatsValue(NAME_FlagHeldDeny, FlagHolderPointsPerSecond);
 				Flag->Holder->ModifyStatsValue(NAME_AttackerScore, FlagHolderPointsPerSecond);
 				Flag->Holder->ModifyStatsValue(NAME_FlagHeldDenyTime, 1.f);

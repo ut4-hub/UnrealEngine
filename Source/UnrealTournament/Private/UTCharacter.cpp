@@ -51,8 +51,8 @@
 #include "UTJumpBoots.h"
 #include "UTBotCharacter.h"
 #include "Engine/DamageEvents.h"
-#include "Engine/PawnIterator.h"
 #include "Engine/OverlapResult.h"
+#include "UTPawnIterator.h"
 
 static FName NAME_HatSocket(TEXT("HatSocket"));
 
@@ -1890,7 +1890,7 @@ void AUTCharacter::StopRagdoll()
 		FixedRotation.Yaw = Controller->GetControlRotation().Yaw;
 	}
 	GetCapsuleComponent()->SetRelativeRotation(FixedRotation);
-	GetCapsuleComponent()->SetRelativeScale3D(GetClass()->GetDefaultObject<AUTCharacter>()->GetCapsuleComponent()->RelativeScale3D);
+	GetCapsuleComponent()->SetRelativeScale3D(GetClass()->GetDefaultObject<AUTCharacter>()->GetCapsuleComponent()->GetRelativeScale3D());
 	if ((GetLocalRole() == ROLE_Authority) || IsLocallyControlled())
 	{
 		GetCapsuleComponent()->SetCapsuleSize(GetCapsuleComponent()->GetUnscaledCapsuleRadius(), GetCharacterMovement()->CrouchedHalfHeight);
@@ -1935,7 +1935,7 @@ void AUTCharacter::StopRagdoll()
 			}
 
 			const USkeletalMeshComponent* DefaultMesh = GetClass()->GetDefaultObject<AUTCharacter>()->GetMesh();
-			FTransform RelativeTransform(DefaultMesh->GetRelativeRotation(), DefaultMesh->GetRelativeLocation(), DefaultMesh->RelativeScale3D);
+			FTransform RelativeTransform(DefaultMesh->GetRelativeRotation(), DefaultMesh->GetRelativeLocation(), DefaultMesh->GetRelativeScale3D());
 			GetMesh()->SetWorldTransform(RelativeTransform * GetCapsuleComponent()->GetComponentTransform(), false, nullptr, ETeleportType::TeleportPhysics);
 
 			if (RagdollRecoveryMontage)
@@ -4799,7 +4799,7 @@ void AUTCharacter::Tick(float DeltaTime)
 			GetMesh()->AttachToComponent(GetCapsuleComponent(), FAttachmentTransformRules::SnapToTargetIncludingScale);
 			GetMesh()->SetRelativeLocation(GetClass()->GetDefaultObject<AUTCharacter>()->GetMesh()->RelativeLocation);
 			GetMesh()->SetRelativeRotation(GetClass()->GetDefaultObject<AUTCharacter>()->GetMesh()->RelativeRotation);
-			GetMesh()->SetRelativeScale3D(GetClass()->GetDefaultObject<AUTCharacter>()->GetMesh()->RelativeScale3D);
+			GetMesh()->SetRelativeScale3D(GetClass()->GetDefaultObject<AUTCharacter>()->GetMesh()->GetRelativeScale3D());
 
 			if (!GS || !GS->IsMatchIntermission() || !GS->HasMatchEnded())
 			{
@@ -5311,7 +5311,7 @@ void AUTCharacter::ApplyCharacterData(TSubclassOf<AUTCharacterContent> CharType)
 			}
 		}
 		FirstPersonMesh->PhysicsAssetOverride = Data->PhysicsAssetOverride1p;
-		FirstPersonMesh->RelativeScale3D = GetClass()->GetDefaultObject<AUTCharacter>()->FirstPersonMesh->RelativeScale3D * Data->RelativeScale1p;
+		FirstPersonMesh->SetRelativeScale3D_Direct(GetClass()->GetDefaultObject<AUTCharacter>()->FirstPersonMesh->GetRelativeScale3D() * Data->RelativeScale1p);
 		if (FirstPersonMesh != GetRootComponent())
 		{
 			FirstPersonMesh->RelativeRotation = Data->RelativeRotation1p;
@@ -5351,7 +5351,7 @@ void AUTCharacter::ApplyCharacterData(TSubclassOf<AUTCharacterContent> CharType)
 			}
 		}
 		GetMesh()->PhysicsAssetOverride = Data->Mesh->PhysicsAssetOverride;
-		GetMesh()->RelativeScale3D = GetClass()->GetDefaultObject<AUTCharacter>()->GetMesh()->RelativeScale3D * Data->Mesh->RelativeScale3D;
+		GetMesh()->RelativeScale3D = GetClass()->GetDefaultObject<AUTCharacter>()->GetMesh()->GetRelativeScale3D() * Data->Mesh->GetRelativeScale3D();
 		if (GetMesh() != GetRootComponent())
 		{
 			GetMesh()->RelativeRotation = Data->Mesh->RelativeRotation;
@@ -6119,7 +6119,7 @@ void AUTCharacter::SetHatClass(TSubclassOf<AUTHat> HatClass)
 			HatAttachRules.bWeldSimulatedBodies = true;
 			Hat->AttachToComponent(GetMesh(), HatAttachRules, NAME_HatSocket);
 			// SnapToTarget doesn't actually snap scale, so do that manually
-			Hat->GetRootComponent()->SetWorldScale3D(Cast<USceneComponent>(Hat->GetRootComponent()->GetArchetype())->RelativeScale3D * GetMesh()->GetSocketTransform(NAME_HatSocket).GetScale3D());
+			Hat->GetRootComponent()->SetWorldScale3D(Cast<USceneComponent>(Hat->GetRootComponent()->GetArchetype())->GetRelativeScale3D() * GetMesh()->GetSocketTransform(NAME_HatSocket).GetScale3D());
 			Hat->OnVariantSelected(HatVariant);
 
 			// We may already be invisible
@@ -6166,7 +6166,7 @@ void AUTCharacter::SetEyewearClass(TSubclassOf<AUTEyewear> EyewearClass)
 			EyewearAttachRules.bWeldSimulatedBodies = true;
 			Eyewear->AttachToComponent(GetMesh(), EyewearAttachRules, NAME_GlassesSocket);
 			// SnapToTarget doesn't actually snap scale, so do that manually
-			Eyewear->GetRootComponent()->SetWorldScale3D(Cast<USceneComponent>(Eyewear->GetRootComponent()->GetArchetype())->RelativeScale3D * GetMesh()->GetSocketTransform(NAME_GlassesSocket).GetScale3D());
+			Eyewear->GetRootComponent()->SetWorldScale3D(Cast<USceneComponent>(Eyewear->GetRootComponent()->GetArchetype())->GetRelativeScale3D() * GetMesh()->GetSocketTransform(NAME_GlassesSocket).GetScale3D());
 			Eyewear->OnVariantSelected(EyewearVariant);
 			// We may already be invisible
 			Eyewear->SetActorHiddenInGame(bInvisible);
@@ -6295,7 +6295,7 @@ void AUTCharacter::CascadeGroupTaunt()
 	int32 CurrentPawnIdx = INDEX_NONE;
 	int32 NextPawnIdx = INDEX_NONE;
 	bool bStartingPawnFound = false;
-	for (FConstPawnIterator It(GetWorld()); It; ++It)
+	for (FUTConstPawnIterator It(GetWorld()); It; ++It)
 	{
 		if (IsValid(It->Get()))
 		{
@@ -7043,7 +7043,7 @@ void AUTCharacter::LeaderHatStatusChanged_Implementation()
 			{
 				LeaderHat->AttachToComponent(GetMesh(), FAttachmentTransformRules::SnapToTargetIncludingScale, NAME_HatSocket);
 				// SnapToTarget doesn't actually snap scale, so do that manually
-				LeaderHat->GetRootComponent()->SetWorldScale3D(Cast<USceneComponent>(LeaderHat->GetRootComponent()->GetArchetype())->RelativeScale3D * GetMesh()->GetSocketTransform(NAME_HatSocket).GetScale3D());
+				LeaderHat->GetRootComponent()->SetWorldScale3D(Cast<USceneComponent>(LeaderHat->GetRootComponent()->GetArchetype())->GetRelativeScale3D() * GetMesh()->GetSocketTransform(NAME_HatSocket).GetScale3D());
 				LeaderHat->OnVariantSelected(HatVariant);
 
 				// We may already be invisible

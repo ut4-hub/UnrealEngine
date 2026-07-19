@@ -13,7 +13,7 @@
 #include "UTDemoNetDriver.h"
 #include "UTDemoRecSpectator.h"
 #include "Engine/DamageEvents.h"
-#include "Engine/PawnIterator.h"
+#include "UTPawnIterator.h"
 
 AUTRemoteRedeemer::AUTRemoteRedeemer(const class FObjectInitializer& ObjectInitializer)
 : Super(ObjectInitializer)
@@ -875,7 +875,7 @@ void AUTRemoteRedeemer::PostRender(AUTHUD* HUD, UCanvas* C)
 	if (TargetIndicator != NULL)
 	{
 		AUTGameState* GS = GetWorld()->GetGameState<AUTGameState>();
-		for (FConstPawnIterator It(GetWorld()); It; ++It)
+		for (FUTConstPawnIterator It(GetWorld()); It; ++It)
 		{
 			AUTCharacter* EnemyChar = Cast<AUTCharacter>(*It);
 			if (EnemyChar != NULL && !EnemyChar->IsDead() && !EnemyChar->IsInvisible() && (EnemyChar->DrivenVehicle != this) && !EnemyChar->IsFeigningDeath() && (EnemyChar->GetMesh()->GetLastRenderTime() > GetWorld()->TimeSeconds - 0.15f) && (GS == NULL || !GS->OnSameTeam(EnemyChar, this)))

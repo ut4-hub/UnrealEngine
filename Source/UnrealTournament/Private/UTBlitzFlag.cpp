@@ -8,7 +8,7 @@
 #include "UTBlitzDeliveryPoint.h"
 #include "UTCTFRewardMessage.h"
 #include "UTFlagRunGameMessage.h"
-#include "Engine/PawnIterator.h"
+#include "UTPawnIterator.h"
 
 static FName NAME_Wipe(TEXT("Wipe"));
 
@@ -33,7 +33,7 @@ void AUTBlitzFlag::SendHomeWithNotify()
 	{
 		// if team member nearby, wait a bit longer
 		AUTFlagRunGameState* GameState = GetWorld()->GetGameState<AUTFlagRunGameState>();
-		for (FConstPawnIterator It(GetWorld()); It; ++It)
+		for (FUTConstPawnIterator It(GetWorld()); It; ++It)
 		{
 			AUTCharacter* TeamChar = Cast<AUTCharacter>(*It);
 			if (TeamChar && !TeamChar->IsDead() && GameState && GameState->OnSameTeam(TeamChar, this) && IsNearTeammate(TeamChar))

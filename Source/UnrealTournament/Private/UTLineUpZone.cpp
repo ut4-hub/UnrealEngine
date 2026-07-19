@@ -56,7 +56,7 @@ AUTLineUpZone::AUTLineUpZone(const FObjectInitializer& ObjectInitializer)
 		SpriteComponent->SpriteInfo.DisplayName = FText(NSLOCTEXT("SpriteCategory", "Notes", "Notes"));
 	
 		SpriteComponent->AttachToComponent(RootComponent,FAttachmentTransformRules::KeepRelativeTransform);
-		SpriteComponent->RelativeScale3D = FVector(0.5f, 0.5f, 0.5f);
+		SpriteComponent->SetRelativeScale3D_Direct(FVector(0.5f, 0.5f, 0.5f));
 		SpriteComponent->Mobility = EComponentMobility::Movable;
 	}
 #endif //WITH_EDITORONLY_DATA

@@ -10,8 +10,8 @@
 #include "StatNames.h"
 #include "PhysicsEngine/PhysicsSettings.h"
 #include "UTCustomMovementTypes.h"
-#include "Engine/PawnIterator.h"
 #include "Engine/OverlapResult.h"
+#include "UTPawnIterator.h"
 
 const float MAX_STEP_SIDE_Z = 0.08f;	// maximum z value for the normal on the vertical side of steps
 
@@ -545,7 +545,7 @@ void UUTCharacterMovement::TickComponent(float DeltaTime, enum ELevelTick TickTy
 	AUTGameState* GS = GetWorld()->GetGameState<AUTGameState>();
 	if (GS && !GS->bTeamCollision && !bForceTeamCollision && UTOwner && Cast<UPrimitiveComponent>(UpdatedComponent))
 	{
-		for (FConstPawnIterator It(GetWorld()); It; ++It)
+		for (FUTConstPawnIterator It(GetWorld()); It; ++It)
 		{
 			AUTCharacter* Char = It->Get() != nullptr ? Cast<AUTCharacter>((*It).Get()) : nullptr;
 			if (Char)

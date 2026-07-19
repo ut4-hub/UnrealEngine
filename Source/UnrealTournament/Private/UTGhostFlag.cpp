@@ -36,7 +36,7 @@ AUTGhostFlag::AUTGhostFlag(const FObjectInitializer& ObjectInitializer)
 		TimerEffect->SetHiddenInGame(true);
 		TimerEffect->SetupAttachment(RootComponent);
 		TimerEffect->LDMaxDrawDistance = 4000.0f;
-		TimerEffect->GetRelativeLocation().Z = 40.0f;
+		{ FVector _L = TimerEffect->GetRelativeLocation(); _L.Z = 40.0f; TimerEffect->SetRelativeLocation(_L); }
 		TimerEffect->Mobility = EComponentMobility::Movable;
 		TimerEffect->SetCastShadow(false);
 	}

@@ -26,7 +26,7 @@ AUTWeaponLocker::AUTWeaponLocker(const FObjectInitializer& ObjectInitializer)
 		TimerEffect->SetHiddenInGame(true);
 		TimerEffect->SetupAttachment(RootComponent);
 		TimerEffect->LDMaxDrawDistance = 1024.0f;
-		TimerEffect->GetRelativeLocation().Z = 40.0f;
+		{ FVector _L = TimerEffect->GetRelativeLocation(); _L.Z = 40.0f; TimerEffect->SetRelativeLocation(_L); }
 		TimerEffect->Mobility = EComponentMobility::Static;
 		TimerEffect->SetCastShadow(false);
 	}
@@ -35,7 +35,7 @@ AUTWeaponLocker::AUTWeaponLocker(const FObjectInitializer& ObjectInitializer)
 	{
 		BaseEffect->SetupAttachment(RootComponent);
 		BaseEffect->LDMaxDrawDistance = 2048.0f;
-		BaseEffect->GetRelativeLocation().Z = -58.0f;
+		{ FVector _L = BaseEffect->GetRelativeLocation(); _L.Z = -58.0f; BaseEffect->SetRelativeLocation(_L); }
 		BaseEffect->Mobility = EComponentMobility::Static;
 	}
 }
