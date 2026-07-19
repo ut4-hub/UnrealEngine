@@ -4735,12 +4735,22 @@ void UUTLocalPlayer::AwardAchievement(FName AchievementName)
 			const FString* ReqAchievement = ReqAchievementRef.IsSet() ? &ReqAchievementStr : nullptr;
 			if (ReqAchievement != NULL && FName(**ReqAchievement) == AchievementName)
 			{
+				FString DisplayNameStr;
+				const FString* DisplayName = nullptr;
 				const FAssetTagValueRef DisplayNameRef = Item.TagsAndValues.FindTag(NAME_DisplayName);
-				const FString DisplayNameStr = DisplayNameRef.IsSet() ? DisplayNameRef.AsString() : FString();
-				const FString* DisplayName = DisplayNameRef.IsSet() ? &DisplayNameStr : nullptr;
-				if (DisplayName == NULL)
+				if (DisplayNameRef.IsSet())
 				{
-					DisplayName = Item.TagsAndValues.Find(NAME_CosmeticName);
+					DisplayNameStr = DisplayNameRef.AsString();
+					DisplayName = &DisplayNameStr;
+				}
+				else
+				{
+					const FAssetTagValueRef CosmeticRef = Item.TagsAndValues.FindTag(NAME_CosmeticName);
+					if (CosmeticRef.IsSet())
+					{
+						DisplayNameStr = CosmeticRef.AsString();
+						DisplayName = &DisplayNameStr;
+					}
 				}
 				if (DisplayName != NULL)
 				{

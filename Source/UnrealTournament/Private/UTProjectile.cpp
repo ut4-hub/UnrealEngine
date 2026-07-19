@@ -526,14 +526,24 @@ void AUTProjectile::GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>& 
 	// These AActor properties are private in 5.8; DOREPLIFETIME needs member access and
 	// DOREPLIFETIME_WITH_PARAMS_FAST needs decltype(c::v). DOREPLIFETIME_DIFFNAMES
 	// (UnrealNetwork.h:262) registers by FName via GetReplicatedProperty - no access needed.
-	DOREPLIFETIME_DIFFNAMES(AActor, bHidden, FName(TEXT("bHidden")));
-	DOREPLIFETIME_DIFFNAMES(AActor, bTearOff, FName(TEXT("bTearOff")));
-	DOREPLIFETIME_DIFFNAMES(AActor, bCanBeDamaged, FName(TEXT("bCanBeDamaged")));
+	// DOREPLIFETIME_DIFFNAMES itself no longer compiles (its TWeakFieldPtr assignment
+	// rejects the const FProperty*). Registration by FName, hand-rolled:
+	auto RegisterPrivateActorProperty = [&OutLifetimeProps](const FName PropName)
+	{
+		FProperty* Prop = GetReplicatedProperty(AUTProjectile::StaticClass(), AActor::StaticClass(), PropName);
+		for (int32 Dim = 0; Dim < Prop->ArrayDim; Dim++)
+		{
+			OutLifetimeProps.AddUnique(FLifetimeProperty(Prop->RepIndex + Dim));
+		}
+	};
+	RegisterPrivateActorProperty(FName(TEXT("bHidden")));
+	RegisterPrivateActorProperty(FName(TEXT("bTearOff")));
+	RegisterPrivateActorProperty(FName(TEXT("bCanBeDamaged")));
 
 	// POLGE TODO: Fix the issues with this being private
 	//DOREPLIFETIME(AActor, AttachmentReplication);
 
-	DOREPLIFETIME_DIFFNAMES(AActor, Instigator, FName(TEXT("Instigator"))); // was mangled to GetInstigator() by an accessor sweep
+	RegisterPrivateActorProperty(FName(TEXT("Instigator"))); // 4.15 had DOREPLIFETIME(AActor, Instigator)
 	DOREPLIFETIME_CONDITION(AUTProjectile, UTProjReplicatedMovement, COND_SimulatedOrPhysics);
 	DOREPLIFETIME(AUTProjectile, Slomo);
 }

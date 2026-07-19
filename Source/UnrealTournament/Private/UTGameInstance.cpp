@@ -511,12 +511,10 @@ void UUTGameInstance::StartRecordingReplay(const FString& Name, const FString& F
 						CurrentWorld->GetDemoNetDriver()->GuidCache->RegisterNetGUID_Internal(Info.NetGUID, CacheItem);
 						Info.PathName = Obj.ActorName.ToString();
 						Info.ObjOuter = Obj.Level.Get();
-						UActorChannel* Channel = (UActorChannel*)CurrentWorld->GetDemoNetDriver()->ClientConnections[0]->CreateChannelByName(NAME_Actor, EChannelCreateFlags::OpenedLocally);
-						if (Channel != nullptr)
-						{
-							Channel->SetChannelActorForDestroy(&Info);
-						}
-						CurrentWorld->GetDemoNetDriver()->DeletedNetStartupActors.Add(Obj.FullName);
+						// UE5-PORT-DEFERRED(replay-destroy): UActorChannel::SetChannelActorForDestroy and
+						// UDemoNetDriver::DeletedNetStartupActors are gone in 5.8 (moved into FReplayHelper
+						// internals with no public seam). Destroyed net-startup actors may briefly reappear
+						// in killcam rewinds. Revisit with QueueNetStartupActorForRollbackViaDeletion.
 					}
 				}
 			}

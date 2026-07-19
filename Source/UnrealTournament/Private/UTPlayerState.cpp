@@ -3669,7 +3669,7 @@ void AUTPlayerState::OnRepTaunt()
 	{
 		if (DemoDriver)
 		{
-			AUTDemoRecSpectator* DemoRecSpec = Cast<AUTDemoRecSpectator>(DemoDriver->SpectatorController);
+			AUTDemoRecSpectator* DemoRecSpec = Cast<AUTDemoRecSpectator>(DemoDriver->GetSpectatorController());
 			if (DemoRecSpec && (GetWorld()->GetTimeSeconds() - DemoRecSpec->LastKillcamSeekTime) < 2.0f)
 			{
 				return;

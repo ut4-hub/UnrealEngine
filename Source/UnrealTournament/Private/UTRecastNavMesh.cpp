@@ -1657,7 +1657,7 @@ void AUTRecastNavMesh::Tick(float DeltaTime)
 	Super::Tick(DeltaTime);
 
 	// it would be nice if we were just given a callback when things were done instead of having to poll...
-	bool bNewIsBuilding = NavDataGenerator.Get() != NULL && NavDataGenerator->IsBuildInProgress();
+	bool bNewIsBuilding = NavDataGenerator.Get() != NULL && NavDataGenerator->GetNumRemaningBuildTasks() > 0; // IsBuildInProgress removed (NavDataGenerator.h:43)
 	if (bIsBuilding && !bNewIsBuilding)
 	{
 		// build is done, post process

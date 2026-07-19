@@ -102,7 +102,7 @@ void AUTWeaponLocker::SetWeaponList(TArray<FWeaponLockerItem> InList)
 		}
 	}
 	// clamp max possible weapon types so we can't break replication with bad arrays
-	WeaponList.SetNum(FMath::Min<int32>(WeaponList.Num(), 15), true);
+	WeaponList.SetNum(FMath::Min<int32>(WeaponList.Num(), 15), EAllowShrinking::Yes);
 
 	if (GetNetMode() != NM_DedicatedServer)
 	{

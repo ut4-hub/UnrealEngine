@@ -1905,7 +1905,7 @@ void AUTPlayerController::HearSound(USoundBase* InSoundCue, AActor* SoundPlayer,
 void AUTPlayerController::ClientHearSound_Implementation(USoundBase* TheSound, AActor* SoundPlayer, FVector_NetQuantize SoundLocation, bool bStopWhenOwnerDestroyed, bool bAmplifyVolume, ESoundAmplificationType AmpType)
 {
 	// Don't play RPC sounds during fast forward
-	UDemoNetDriver* DemoDriver = GetWorld()->DemoNetDriver;
+	UDemoNetDriver* DemoDriver = GetWorld()->GetDemoNetDriver();
 	if (DemoDriver && DemoDriver->IsFastForwarding())
 	{
 		return;
@@ -5282,10 +5282,10 @@ void AUTPlayerController::ClientReceiveLocalizedMessage_Implementation(TSubclass
 	// Forward the local message over to the demo spectator
 	if (GetWorld()->IsRecordingClientReplay())
 	{
-		UDemoNetDriver* DemoDriver = GetWorld()->DemoNetDriver;
+		UDemoNetDriver* DemoDriver = GetWorld()->GetDemoNetDriver();
 		if (DemoDriver)
 		{
-			AUTDemoRecSpectator* DemoRecSpec = Cast<AUTDemoRecSpectator>(DemoDriver->SpectatorController);
+			AUTDemoRecSpectator* DemoRecSpec = Cast<AUTDemoRecSpectator>(DemoDriver->GetSpectatorController());
 			if (DemoRecSpec)
 			{
 				DemoRecSpec->MulticastReceiveLocalizedMessage(Message, Switch, RelatedPlayerState_1, RelatedPlayerState_2, OptionalObject);

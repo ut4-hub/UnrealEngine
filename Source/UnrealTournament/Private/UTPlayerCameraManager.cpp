@@ -120,7 +120,7 @@ void AUTPlayerCameraManager::UpdateCamera(float DeltaTime)
 {
 	if (GetNetMode() == NM_DedicatedServer)
 	{
-		CameraStyle = NAME_CamDefault;
+		CameraStyle = NAME_Default; // engine global; the renamed local static is in a different function
 		LastThirdPersonCameraLoc = FVector::ZeroVector;
 		ViewTarget.CheckViewTarget(PCOwner);
 		// our camera is now viewing there

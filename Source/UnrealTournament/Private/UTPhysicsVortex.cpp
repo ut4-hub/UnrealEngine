@@ -29,7 +29,7 @@ void AUTPhysicsVortex::Tick(float DeltaTime)
 
 	for (const FOverlapResult& TestHit : Hits)
 	{
-		if (TestHit.HasValidHitObjectHandle())
+		if (TestHit.OverlapObjectHandle.IsValid()) // FOverlapResult member (OverlapResult.h:17)
 		{
 			AUTCharacter* P = Cast<AUTCharacter>(TestHit.GetActor());
 			if (P != NULL && P->IsRagdoll() && P->IsDead())

@@ -130,7 +130,7 @@ void AUTProj_BioGrenade::PlayFuseBeep()
 					FLinearColor LinearTeamColor = UTChar->GetTeamColor();
 					TeamColor = FVector(LinearTeamColor.R, LinearTeamColor.G, LinearTeamColor.B);
 				}
-				FusePSC->SetColorParameter(NAME_TeamColor, TeamColor);
+				FusePSC->SetColorParameter(NAME_TeamColor, FLinearColor(TeamColor.X, TeamColor.Y, TeamColor.Z));
 			}
 		}
 		// if there's enough fuse time left queue another beep
