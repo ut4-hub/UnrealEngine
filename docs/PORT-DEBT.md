@@ -1,5 +1,8 @@
 # Port debt ledger
 
+**MILESTONE 2026-07-19: UnrealTournamentServer compiles (0 errors) and LINKS.**
+Census log: census32.log. Editor target build in progress.
+
 Grep tag: `UE5-PORT-DEFERRED`. Anything that COMPILES but is wrong at runtime
 goes here. The census loop cannot see these — that is the whole point.
 
