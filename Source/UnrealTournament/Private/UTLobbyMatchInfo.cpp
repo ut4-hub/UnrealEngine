@@ -150,7 +150,7 @@ void AUTLobbyMatchInfo::InitializeMatch(AUTLobbyPlayerState* Creator, const FStr
 
 
 
-void AUTLobbyMatchInfo::AddPlayer(AUTLobbyPlayerState* PlayerToAdd, bool bIsOwner, bool IsSpectator())
+void AUTLobbyMatchInfo::AddPlayer(AUTLobbyPlayerState* PlayerToAdd, bool bIsOwner, bool bIsSpectator)
 {
 	if (bIsOwner && !OwnerId.IsValid())
 	{
@@ -205,7 +205,7 @@ void AUTLobbyMatchInfo::AddPlayer(AUTLobbyPlayerState* PlayerToAdd, bool bIsOwne
 		}
 	}
 
-	if (IsSpectator())
+	if (bIsSpectator)
 	{
 		PlayerToAdd->DesiredTeamNum = 255;
 	}
@@ -585,7 +585,7 @@ int32 AUTLobbyMatchInfo::NumPlayersInMatch()
 		int32 Cnt = ActualPlayerCount;
 		for (int32 i=0; i < PlayersInMatchInstance.Num(); i++)
 		{
-			if (!PlayersInMatchInstance[i].IsSpectator())
+			if (!PlayersInMatchInstance[i].bIsSpectator)
 			{
 				Cnt++;
 			}
@@ -613,7 +613,7 @@ int32 AUTLobbyMatchInfo::NumSpectatorsInMatch()
 		int32 Cnt = Players.Num();
 		for (int32 i=0; i < PlayersInMatchInstance.Num(); i++)
 		{
-			if (PlayersInMatchInstance[i].IsSpectator())
+			if (PlayersInMatchInstance[i].bIsSpectator)
 			{
 				Cnt++;
 			}
@@ -717,7 +717,7 @@ void AUTLobbyMatchInfo::FillPlayerColumnsForDisplay(TArray<FMatchPlayerListStruc
 
 		for (int32 i=0; i < PlayersInMatchInstance.Num(); i++)
 		{
-			if (PlayersInMatchInstance[i].IsSpectator()) 
+			if (PlayersInMatchInstance[i].bIsSpectator) 
 			{
 				Spectators = Spectators.IsEmpty() ? PlayersInMatchInstance[i].PlayerName : FString::Printf(TEXT("%s, %s"), *Spectators , *PlayersInMatchInstance[i].PlayerName);
 			}

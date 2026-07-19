@@ -43,7 +43,7 @@ void SUTInGameMenu::BuildLeftMenuBar()
 		AUTPlayerState* PS = PlayerOwner->PlayerController ? Cast<AUTPlayerState>(PlayerOwner->PlayerController->PlayerState) : NULL;
 		bool bIsSpectator = PS && PS->IsOnlyASpectator();
 
-		if (GS && GS->GetMatchState() != MatchState::WaitingToStart && GS->bTeamGame && !IsSpectator() && GS->bAllowTeamSwitches)
+		if (GS && GS->GetMatchState() != MatchState::WaitingToStart && GS->bTeamGame && !bIsSpectator && GS->bAllowTeamSwitches)
 		{
 		
 			LeftMenuBar->AddSlot()

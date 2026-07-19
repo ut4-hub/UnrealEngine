@@ -52,7 +52,7 @@ struct FPlayerCompare
 			AValue = (A->bIsInMatch ? 10 : 150) + (A->bInInstance ? 2000 : 0) + (A->bIsHost ? -5 : 0);
 			AValue += (A->TeamNum == 0) ? 0 : 1;
 
-			if (A->IsSpectator()) AValue += 51;
+			if (A->bIsSpectator) AValue += 51;
 		}
 
 
@@ -78,7 +78,7 @@ struct FPlayerCompare
 			BValue = (B->bIsInMatch ? 10 : 150) + (B->bInInstance ? 2000 : 0) + (B->bIsHost ? -5 : 0);
 			BValue += (B->TeamNum == 0) ? 0 : 1;
 
-			if (B->IsSpectator()) BValue += 51;
+			if (B->bIsSpectator) BValue += 51;
 
 		}
 /*
@@ -536,7 +536,7 @@ void SUTPlayerListPanel::Tick( const FGeometry& AllottedGeometry, const double I
 						// This player lives to see another day
 						TrackedPlayers[Idx]->bPendingKill = false;
 
-						if (TrackedPlayers[Idx]->IsSpectator() != bIsSpec)
+						if (TrackedPlayers[Idx]->bIsSpectator != bIsSpec)
 						{
 							TrackedPlayers[Idx]->bIsSpectator = bIsSpec;
 							bListNeedsUpdate = true;

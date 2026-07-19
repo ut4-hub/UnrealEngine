@@ -76,7 +76,7 @@ bool UUTProjectileMovementComponent::MoveUpdatedComponentImpl(const FVector& Del
 			FRotator RelativeRotation;
 
 			FNewableScopedMovementUpdate(USceneComponent* Component, EScopedUpdate::Type ScopeBehavior = EScopedUpdate::DeferredUpdates)
-				: FScopedMovementUpdate(Component, ScopeBehavior), GetRelativeLocation()(Component->GetRelativeLocation()), RelativeRotation(Component->RelativeRotation)
+				: FScopedMovementUpdate(Component, ScopeBehavior), RelativeLocation(Component->GetRelativeLocation()), RelativeRotation(Component->GetRelativeRotation())
 			{}
 
 			// allow new and delete on FScopedMovementUpdate so we can use a dynamic number of elements
