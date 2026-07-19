@@ -522,14 +522,17 @@ void AUTProjectile::GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>& 
 		BPClass->GetLifetimeBlueprintReplicationList(OutLifetimeProps);
 	}
 
-	DOREPLIFETIME(AActor, bHidden);
-	DOREPLIFETIME_WITH_PARAMS_FAST(AActor, bTearOff, FDoRepLifetimeParams());
-	DOREPLIFETIME(AActor, bCanBeDamaged);
+	// These AActor properties are private in 5.8; DOREPLIFETIME needs member access and
+	// DOREPLIFETIME_WITH_PARAMS_FAST needs decltype(c::v). DOREPLIFETIME_DIFFNAMES
+	// (UnrealNetwork.h:262) registers by FName via GetReplicatedProperty - no access needed.
+	DOREPLIFETIME_DIFFNAMES(AActor, bHidden, FName(TEXT("bHidden")));
+	DOREPLIFETIME_DIFFNAMES(AActor, bTearOff, FName(TEXT("bTearOff")));
+	DOREPLIFETIME_DIFFNAMES(AActor, bCanBeDamaged, FName(TEXT("bCanBeDamaged")));
 
 	// POLGE TODO: Fix the issues with this being private
 	//DOREPLIFETIME(AActor, AttachmentReplication);
 
-	DOREPLIFETIME(AActor, GetInstigator());
+	DOREPLIFETIME_DIFFNAMES(AActor, Instigator, FName(TEXT("Instigator"))); // was mangled to GetInstigator() by an accessor sweep
 	DOREPLIFETIME_CONDITION(AUTProjectile, UTProjReplicatedMovement, COND_SimulatedOrPhysics);
 	DOREPLIFETIME(AUTProjectile, Slomo);
 }

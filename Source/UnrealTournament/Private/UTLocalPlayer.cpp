@@ -1639,12 +1639,12 @@ UUTProfileSettings* UUTLocalPlayer::CreateProfileSettingsObject(const TArray<uin
 	{
 		int32 CloudProfileUE4Ver;
 		Ar << CloudProfileUE4Ver;
-		Ar.SetUE4Ver(CloudProfileUE4Ver);
+		Ar.SetUEVer(FPackageFileVersion::CreateUE4Version(CloudProfileUE4Ver));
 	}
 	else
 	{
 		// Very likely this is from an unversioned cloud profile, set it to the last released serialization version
-		Ar.SetUE4Ver(CloudProfileUE4VerForUnversionedProfile);
+		Ar.SetUEVer(FPackageFileVersion::CreateUE4Version(CloudProfileUE4VerForUnversionedProfile));
 		// Rewind to the beginning as the magic number was not in the archive
 		Ar.Seek(0);
 	}
@@ -1804,7 +1804,7 @@ void UUTLocalPlayer::OnReadProgressionComplete(bool bWasSuccessful, const FUniqu
 			{
 				int32 CloudProfileUE4Ver;
 				Ar << CloudProfileUE4Ver;
-				if (Ar.UE4Ver() < CloudProfileUE4Ver)
+				if (Ar.UEVer().FileVersionUE4 < CloudProfileUE4Ver)
 				{
 #if !UE_SERVER
 					ShowMessage(NSLOCTEXT("UTLocalPlayer", "ProfileTooNewTitle", "Profile Version Unsupported"), 
@@ -1815,12 +1815,12 @@ void UUTLocalPlayer::OnReadProgressionComplete(bool bWasSuccessful, const FUniqu
 					return;
 				}
 
-				Ar.SetUE4Ver(CloudProfileUE4Ver);
+				Ar.SetUEVer(FPackageFileVersion::CreateUE4Version(CloudProfileUE4Ver));
 			}
 			else
 			{
 				// Very likely this is from an unversioned cloud file, set it to the last released serialization version
-				Ar.SetUE4Ver(CloudProfileUE4VerForUnversionedProfile);
+				Ar.SetUEVer(FPackageFileVersion::CreateUE4Version(CloudProfileUE4VerForUnversionedProfile));
 				// Rewind to the beginning as the magic number was not in the archive
 				Ar.Seek(0);
 			}
@@ -1932,7 +1932,7 @@ void UUTLocalPlayer::SaveProfileSettings()
 			FMemoryWriter MemoryWriter(FileContents, true);
 			FObjectAndNameAsStringProxyArchive Ar(MemoryWriter, false);
 			Ar << CloudProfileMagicNumberVersion1;
-			int32 UE4Ver = Ar.UE4Ver();
+			int32 UE4Ver = Ar.UEVer().FileVersionUE4;
 			Ar << UE4Ver;
 
 			CurrentProfileSettings->Serialize(Ar);
@@ -1987,7 +1987,7 @@ void UUTLocalPlayer::SaveProgression()
 			FMemoryWriter MemoryWriter(FileContents, true);
 			FObjectAndNameAsStringProxyArchive Ar(MemoryWriter, false);
 			Ar << CloudProfileMagicNumberVersion1;
-			int32 UE4Ver = Ar.UE4Ver();
+			int32 UE4Ver = Ar.UEVer().FileVersionUE4;
 			Ar << UE4Ver;
 			CurrentProgression->Serialize(Ar);
 
@@ -5827,12 +5827,12 @@ void UUTLocalPlayer::LoadLocalProfileSettings()
 			{
 				int32 CloudProfileUE4Ver;
 				Ar << CloudProfileUE4Ver;
-				Ar.SetUE4Ver(CloudProfileUE4Ver);
+				Ar.SetUEVer(FPackageFileVersion::CreateUE4Version(CloudProfileUE4Ver));
 			}
 			else
 			{
 				// Very likely this is from an unversioned cloud profile, set it to the last released serialization version
-				Ar.SetUE4Ver(CloudProfileUE4VerForUnversionedProfile);
+				Ar.SetUEVer(FPackageFileVersion::CreateUE4Version(CloudProfileUE4VerForUnversionedProfile));
 				// Rewind to the beginning as the magic number was not in the archive
 				Ar.Seek(0);
 			}
@@ -5856,7 +5856,7 @@ void UUTLocalPlayer::SaveLocalProfileSettings()
 	FMemoryWriter MemoryWriter(FileContents, true);
 	FObjectAndNameAsStringProxyArchive Ar(MemoryWriter, false);
 	Ar << CloudProfileMagicNumberVersion1;
-	int32 UE4Ver = Ar.UE4Ver();
+	int32 UE4Ver = Ar.UEVer().FileVersionUE4;
 	Ar << UE4Ver;
 
 	CurrentProfileSettings->Serialize(Ar);

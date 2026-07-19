@@ -6631,18 +6631,18 @@ void AUTCharacter::PreReplication(IRepChangedPropertyTracker & ChangedPropertyTr
 		if (GatherUTMovement())
 		{
 			DOREPLIFETIME_ACTIVE_OVERRIDE(AUTCharacter, UTReplicatedMovement, IsReplicatingMovement());
-			DOREPLIFETIME_ACTIVE_OVERRIDE(AActor, ReplicatedMovement, false);
+			DOREPLIFETIME_ACTIVE_OVERRIDE_FAST(AActor, ReplicatedMovement, false); // private member: _FAST uses public ENetFields_Private only
 		}
 		else
 		{
 			GatherCurrentMovement();
 			DOREPLIFETIME_ACTIVE_OVERRIDE(AUTCharacter, UTReplicatedMovement, false);
-			DOREPLIFETIME_ACTIVE_OVERRIDE(AActor, ReplicatedMovement, IsReplicatingMovement());
+			DOREPLIFETIME_ACTIVE_OVERRIDE_FAST(AActor, ReplicatedMovement, IsReplicatingMovement());
 		}
 	}
 	else
 	{
-		DOREPLIFETIME_ACTIVE_OVERRIDE(AActor, ReplicatedMovement, false);
+		DOREPLIFETIME_ACTIVE_OVERRIDE_FAST(AActor, ReplicatedMovement, false); // private member: _FAST uses public ENetFields_Private only
 		DOREPLIFETIME_ACTIVE_OVERRIDE(AUTCharacter, UTReplicatedMovement, false);
 	}
 	const FAnimMontageInstance * RootMotionMontageInstance = GetRootMotionAnimMontageInstance();
@@ -6659,12 +6659,12 @@ void AUTCharacter::PreReplication(IRepChangedPropertyTracker & ChangedPropertyTr
 		RepRootMotion.AnimMontage = RootMotionMontageInstance->Montage;
 		RepRootMotion.Position = RootMotionMontageInstance->GetPosition();
 
-		DOREPLIFETIME_ACTIVE_OVERRIDE(ACharacter, RepRootMotion, true);
+		DOREPLIFETIME_ACTIVE_OVERRIDE_FAST(ACharacter, RepRootMotion, true);
 	}
 	else
 	{
 		RepRootMotion.Clear();
-		DOREPLIFETIME_ACTIVE_OVERRIDE(ACharacter, RepRootMotion, false);
+		DOREPLIFETIME_ACTIVE_OVERRIDE_FAST(ACharacter, RepRootMotion, false);
 	}
 
 	ReplicatedMovementMode = GetCharacterMovement()->PackNetworkMovementMode();
