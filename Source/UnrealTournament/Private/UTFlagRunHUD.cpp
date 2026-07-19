@@ -84,7 +84,7 @@ void AUTFlagRunHUD::GetPlayerListForIcons(TArray<AUTPlayerState*>& SortedPlayers
 	for (APlayerState* PS : GS->PlayerArray)
 	{
 		AUTPlayerState* UTPS = Cast<AUTPlayerState>(PS);
-		if (UTPS != NULL && UTPS->Team != NULL && !UTPS->IsOnlyASpectator() && !UTPS->bIsInactive)
+		if (UTPS != NULL && UTPS->Team != NULL && !UTPS->IsOnlyASpectator() && !UTPS->IsInactive())
 		{
 			UTPS->SelectionOrder = (UTPS == HUDPS) ? -1 : UTPS->SpectatingIDTeam;
 			SortedPlayers.Add(UTPS);

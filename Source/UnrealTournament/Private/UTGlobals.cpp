@@ -136,7 +136,7 @@ void UUTGlobals::GetItemData(EUtItemType ItemType, TArray<FAssetData>& AssetList
 	}
 }
 
-int32 UUTGlobals::GetSimpleAssetData(EUTObjectLibrary::Type LibraryType, TArray<class FAssetData> &AssetList, bool bInHasBlueprintClasses)
+int32 UUTGlobals::GetSimpleAssetData(EUTObjectLibrary::Type LibraryType, TArray<struct FAssetData> &AssetList, bool bInHasBlueprintClasses)
 {
 	UObjectLibrary*& ObjectLibrary = ObjectLibraries[LibraryType].Library;
 

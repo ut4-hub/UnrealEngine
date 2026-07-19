@@ -108,9 +108,9 @@ void AUTDemoRecSpectator::ViewQueuedGuid()
 void AUTDemoRecSpectator::ViewPlayerState(APlayerState* PS)
 {
 	// we have to redirect back to the Pawn because engine hardcoded FTViewTarget code will reject a PlayerState with NULL owner
-	for (FConstPawnIterator It = GetWorld()->GetPawnIterator(); It; ++It)
+	for (FConstPawnIterator It(GetWorld()); It; ++It)
 	{
-		if (It->Get() != nullptr && It->Get()->PlayerState == PS)
+		if (It->Get() != nullptr && It->Get()->GetPlayerState<APlayerState>() == PS)
 		{
 			if (GetViewTarget() != It->Get())
 			{
@@ -216,9 +216,9 @@ APlayerState* AUTDemoRecSpectator::GetNextViewablePlayer(int32 dir)
 		APlayerState* const PlayerStateIter = GameState->PlayerArray[NewIndex];
 		if (PlayerStateIter != NULL && !PlayerStateIter->IsOnlyASpectator())
 		{
-			for (FConstPawnIterator It = GetWorld()->GetPawnIterator(); It; ++It)
+			for (FConstPawnIterator It(GetWorld()); It; ++It)
 			{
-				if (It->Get() != nullptr && It->Get()->PlayerState == PlayerStateIter)
+				if (It->Get() != nullptr && It->Get()->GetPlayerState<APlayerState>() == PlayerStateIter)
 				{
 					return PlayerStateIter;
 				}
@@ -233,9 +233,9 @@ APlayerState* AUTDemoRecSpectator::GetNextViewablePlayer(int32 dir)
 		APlayerState* const PlayerStateIter = GameState->PlayerArray[NewIndex];
 		if (PlayerStateIter != NULL && !PlayerStateIter->IsOnlyASpectator())
 		{
-			for (FConstPawnIterator It = GetWorld()->GetPawnIterator(); It; ++It)
+			for (FConstPawnIterator It(GetWorld()); It; ++It)
 			{
-				if (It->Get() != nullptr && It->Get()->PlayerState == PlayerStateIter)
+				if (It->Get() != nullptr && It->Get()->GetPlayerState<APlayerState>() == PlayerStateIter)
 				{
 					return PlayerStateIter;
 				}

@@ -123,7 +123,7 @@ void UUTCheatManager::Ann(int32 Switch)
 
 void UUTCheatManager::NoOutline()
 {
-	for (FConstPawnIterator It = GetOuterAPlayerController()->GetWorld()->GetPawnIterator(); It; ++It)
+	for (FConstPawnIterator It(GetOuterAPlayerController()->GetWorld()); It; ++It)
 	{
 		AUTCharacter* Char = Cast<AUTCharacter>(*It);
 		if (Char)

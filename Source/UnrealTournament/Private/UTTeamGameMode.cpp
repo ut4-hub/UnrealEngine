@@ -264,7 +264,7 @@ bool AUTTeamGameMode::ChangeTeam(AController* Player, uint8 NewTeam, bool bBroad
 						MovePlayerToTeam(NextPlayer, SwitchingPS, 1 - NewTeam);
 						SwitchingPS->HandleTeamChanged(NextPlayer);
 						MovePlayerToTeam(Player, PS, NewTeam);
-						if (Cast<APlayerController>(Player) && GetWorldSettings()->Pauser)
+						if (Cast<APlayerController>(Player) && GetWorldSettings()->GetPauserPlayerState())
 						{
 							CheckBotTeams();
 						}
@@ -293,7 +293,7 @@ bool AUTTeamGameMode::ChangeTeam(AController* Player, uint8 NewTeam, bool bBroad
 			if (MovePlayerToTeam(Player, PS, NewTeam))
 			{
 				AUTPlayerController* PC = Cast<AUTPlayerController>(Player);
-				if (Cast<APlayerController>(Player) && GetWorldSettings()->Pauser)
+				if (Cast<APlayerController>(Player) && GetWorldSettings()->GetPauserPlayerState())
 				{
 					CheckBotTeams();
 				}

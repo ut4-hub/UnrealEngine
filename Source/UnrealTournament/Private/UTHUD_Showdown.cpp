@@ -277,7 +277,7 @@ void AUTHUD_Showdown::DrawHUD()
 				for (APlayerState* PS : GS->PlayerArray)
 				{
 					AUTPlayerState* UTPS = Cast<AUTPlayerState>(PS);
-					if (UTPS != NULL && UTPS->Team != NULL && !UTPS->IsOnlyASpectator() && !UTPS->bOutOfLives && !UTPS->bIsInactive)
+					if (UTPS != NULL && UTPS->Team != NULL && !UTPS->IsOnlyASpectator() && !UTPS->bOutOfLives && !UTPS->IsInactive())
 					{
 						if (UTPS->Team->TeamIndex == 0)
 						{

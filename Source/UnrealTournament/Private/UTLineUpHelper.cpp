@@ -487,7 +487,7 @@ void AUTLineUpHelper::NotifyClientsOfLineUp()
 
 void AUTLineUpHelper::SetupCharactersForLineUp()
 {
-	for (FConstPawnIterator It = GetWorld()->GetPawnIterator(); It; ++It)
+	for (FConstPawnIterator It(GetWorld()); It; ++It)
 	{
 		if (It->Get() != nullptr && !Cast<ASpectatorPawn>(It->Get()))
 		{

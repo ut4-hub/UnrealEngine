@@ -461,9 +461,9 @@ void SUTReplayWindow::OnSetTimeSlider(float NewValue)
 		{
 			AWorldSettings* const WorldSettings = UTPC->GetWorldSettings();
 
-			if (WorldSettings->Pauser != nullptr)
+			if (WorldSettings->GetPauserPlayerState() != nullptr)
 			{
-				WorldSettings->Pauser = nullptr;
+				WorldSettings->SetPauserPlayerState(nullptr);
 			}
 		}
 
@@ -507,7 +507,7 @@ TOptional<float> SUTReplayWindow::GetSpeedSlider() const
 
 const FSlateBrush* SUTReplayWindow::GetPlayButtonBrush() const
 {
-	return PlayerOwner->GetWorld()->GetWorldSettings()->Pauser ? SUWindowsStyle::Get().GetBrush("UT.Replay.Button.Play") : SUWindowsStyle::Get().GetBrush("UT.Replay.Button.Pause");
+	return PlayerOwner->GetWorld()->GetWorldSettings()->GetPauserPlayerState() ? SUWindowsStyle::Get().GetBrush("UT.Replay.Button.Play") : SUWindowsStyle::Get().GetBrush("UT.Replay.Button.Pause");
 }
 
 FReply SUTReplayWindow::OnPlayPauseButtonClicked()
@@ -779,7 +779,7 @@ FReply SUTReplayWindow::OnRecordButtonClicked()
 		if (RecordTimeStart > 0 && RecordTimeStop > 0)
 		{
 			AWorldSettings* const WorldSettings = PlayerOwner->GetWorld()->GetWorldSettings();
-			WorldSettings->Pauser = nullptr;
+			WorldSettings->SetPauserPlayerState(nullptr);
 
 			PlayerOwner->GetWorld()->GetWorldSettings()->DemoPlayTimeDilation = 1.0f;
 			DemoNetDriver->GotoTimeInSeconds(RecordTimeStart, FOnGotoTimeDelegate::CreateSP(this, &SUTReplayWindow::RecordSeekCompleted));

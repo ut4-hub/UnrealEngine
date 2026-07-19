@@ -94,7 +94,7 @@ bool UUTWeaponStateZooming::DrawHUD(UUTHUDWidget* WeaponHudWidget)
 				APlayerState* OwnerState = GetUTOwner()->GetPlayerState<APlayerState>();
 				float WorldTime = GetWorld()->TimeSeconds;
 				FVector FireStart = GetOuterAUTWeapon()->GetFireStartLoc();
-				for (FConstPawnIterator It = GetWorld()->GetPawnIterator(); It; ++It)
+				for (FConstPawnIterator It(GetWorld()); It; ++It)
 				{
 					AUTCharacter* EnemyChar = Cast<AUTCharacter>(*It);
 					if (EnemyChar != NULL && !EnemyChar->IsDead() && !EnemyChar->IsInvisible() && !EnemyChar->IsFeigningDeath() && (EnemyChar->GetMesh()->GetLastRenderTime() > WorldTime - 0.25f) && EnemyChar != GetUTOwner() && (GS == NULL || !GS->OnSameTeam(EnemyChar, GetUTOwner())))

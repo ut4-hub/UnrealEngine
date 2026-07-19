@@ -43,7 +43,7 @@ void UUTHUDWidget_ReplayTimeSlider::Draw_Implementation(float DeltaTime)
 		float CurrentTime = DemoDriver->DemoCurrentTime;
 		float TotalTime = DemoDriver->DemoTotalTime;
 		float TimeDilation = UTHUDOwner->UTPlayerOwner->GetWorldSettings()->DemoPlayTimeDilation;
-		bool bPaused = (UTHUDOwner->UTPlayerOwner->GetWorldSettings()->Pauser != nullptr);
+		bool bPaused = (UTHUDOwner->UTPlayerOwner->GetWorldSettings()->GetPauserPlayerState() != nullptr);
 
 		// Not great style, but canvas is only valid during render
 		CachedSliderLength = Canvas->SizeX - 80;

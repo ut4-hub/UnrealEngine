@@ -65,7 +65,7 @@ public:
 		if (!IsPendingKill())
 		{
 			AUTGameState* GS = GetWorld()->GetGameState<AUTGameState>();
-			for (FConstPawnIterator It = GetWorld()->GetPawnIterator(); It; ++It)
+			for (FConstPawnIterator It(GetWorld()); It; ++It)
 			{
 				if (It->Get() != nullptr)
 				{

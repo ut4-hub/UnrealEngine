@@ -869,7 +869,7 @@ void AUTBaseGameMode::ForceClearUnpauseDelegates(AActor* PauseActor)
 
 		APlayerController* PC = Cast<APlayerController>(PauseActor);
 		AWorldSettings * WorldSettings = GetWorldSettings();
-		if (PC != nullptr && PC->PlayerState != nullptr && WorldSettings != nullptr && WorldSettings->Pauser == PC->PlayerState)
+		if (PC != nullptr && PC->PlayerState != nullptr && WorldSettings != nullptr && WorldSettings->GetPauserPlayerState() == PC->PlayerState)
 		{
 			bClearPause = true;
 		}

@@ -349,7 +349,7 @@ APawn* UUTGameplayStatics::ChooseBestAimTarget(AController* AskingC, FVector Sta
 		APawn* BestTarget = NULL;
 		FCollisionQueryParams TraceParams(FName(TEXT("ChooseBestAimTarget")), false);
 		UWorld* TheWorld = AskingC->GetWorld();
-		for (FConstPawnIterator It = TheWorld->GetPawnIterator(); It; ++It)
+		for (FConstPawnIterator It(TheWorld); It; ++It)
 		{
 			AUTCharacter* P = Cast<AUTCharacter>(It->Get());
 			if (P != NULL && !P->IsDead() && (It->Get() != AskingC->GetPawn()) && P->GetClass()->IsChildOf(TargetClass))

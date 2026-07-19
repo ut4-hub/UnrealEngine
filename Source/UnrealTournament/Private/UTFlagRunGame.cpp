@@ -1438,7 +1438,7 @@ void AUTFlagRunGame::HandleTeamChange(AUTPlayerState* PS, AUTTeamInfo* OldTeam)
 	for (int32 i = 0; i < UTGameState->PlayerArray.Num(); i++)
 	{
 		AUTPlayerState* OtherPS = Cast<AUTPlayerState>(UTGameState->PlayerArray[i]);
-		if (OtherPS && !OtherPS->bOutOfLives && !OtherPS->bIsInactive)
+		if (OtherPS && !OtherPS->bOutOfLives && !OtherPS->IsInactive())
 		{
 			if (OldTeam && (OtherPS->Team == OldTeam))
 			{
@@ -1473,7 +1473,7 @@ AActor* AUTFlagRunGame::SetIntermissionCameras(uint32 TeamToWatch)
 			for (int32 i = 0; i < UTGameState->PlayerArray.Num(); i++)
 			{
 				AUTPlayerState* TeamPS = Cast<AUTPlayerState>(UTGameState->PlayerArray[i]);
-				if (TeamPS && TeamPS->Team && (TeamPS->Team->TeamIndex != TeamToWatch) && !TeamPS->bOutOfLives && !TeamPS->bIsInactive)
+				if (TeamPS && TeamPS->Team && (TeamPS->Team->TeamIndex != TeamToWatch) && !TeamPS->bOutOfLives && !TeamPS->IsInactive())
 				{
 					bFoundDefender = true;
 					break;
@@ -2084,7 +2084,7 @@ void AUTFlagRunGame::ScoreKill_Implementation(AController* Killer, AController* 
 			for (int32 i = 0; i < UTGameState->PlayerArray.Num(); i++)
 			{
 				AUTPlayerState* TeamPS = Cast<AUTPlayerState>(UTGameState->PlayerArray[i]);
-				if (TeamPS && (OtherPS->Team == TeamPS->Team) && !TeamPS->bOutOfLives && !TeamPS->bIsInactive)
+				if (TeamPS && (OtherPS->Team == TeamPS->Team) && !TeamPS->bOutOfLives && !TeamPS->IsInactive())
 				{
 					// found a live teammate, so round isn't over - notify about termination though
 					if (IsMatchInProgress() && (GetMatchState() != MatchState::MatchIntermission))
@@ -2120,7 +2120,7 @@ void AUTFlagRunGame::ScoreKill_Implementation(AController* Killer, AController* 
 			for (int32 i = 0; i < UTGameState->PlayerArray.Num(); i++)
 			{
 				AUTPlayerState* TeamPS = Cast<AUTPlayerState>(UTGameState->PlayerArray[i]);
-				if (TeamPS && (OtherPS->Team == TeamPS->Team) && !TeamPS->bOutOfLives && !TeamPS->bIsInactive)
+				if (TeamPS && (OtherPS->Team == TeamPS->Team) && !TeamPS->bOutOfLives && !TeamPS->IsInactive())
 				{
 					TeamCount++;
 					if (TeamPS->GetUTCharacter() && !TeamPS->GetUTCharacter()->IsDead())
@@ -2146,7 +2146,7 @@ void AUTFlagRunGame::ScoreKill_Implementation(AController* Killer, AController* 
 		for (int32 i = 0; i < UTGameState->PlayerArray.Num(); i++)
 		{
 			AUTPlayerState* PS = Cast<AUTPlayerState>(UTGameState->PlayerArray[i]);
-			if (PS && (OtherPS->Team == PS->Team) && !PS->bOutOfLives && !PS->bIsInactive)
+			if (PS && (OtherPS->Team == PS->Team) && !PS->bOutOfLives && !PS->IsInactive())
 			{
 				RemainingDefenders++;
 				RemainingLives += PS->RemainingLives;
@@ -2174,7 +2174,7 @@ void AUTFlagRunGame::ScoreKill_Implementation(AController* Killer, AController* 
 			for (int32 i = 0; i < UTGameState->PlayerArray.Num(); i++)
 			{
 				AUTPlayerState* TeamPS = Cast<AUTPlayerState>(UTGameState->PlayerArray[i]);
-				if (TeamPS && TeamPS->Team && (OtherPS->Team != TeamPS->Team) && !TeamPS->bOutOfLives && !TeamPS->bIsInactive)
+				if (TeamPS && TeamPS->Team && (OtherPS->Team != TeamPS->Team) && !TeamPS->bOutOfLives && !TeamPS->IsInactive())
 				{
 					Speaker = TeamPS;
 					break;

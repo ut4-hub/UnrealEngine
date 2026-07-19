@@ -45,7 +45,7 @@ FORCEINLINE TSharedPtr<DataType, ModeType> NewShared( TS&&... Arguments )
 }
 
 template <typename T>
-FORCEINLINE CONSTEXPR typename TEnableIf<TIsEnum<T>::Value, __underlying_type(T)>::Type TEnumValue(T Value)
+FORCEINLINE constexpr typename TEnableIf<TIsEnum<T>::Value, __underlying_type(T)>::Type TEnumValue(T Value)
 {
 	return static_cast<__underlying_type(T)>(Value);
 }
@@ -104,7 +104,7 @@ class UNREALTOURNAMENT_API UUTGlobals : public UObject
 	class UUTWidgetData* GetWidgetData();
 
 	/** This function handles simple assetdata-only dictionaries, and will reload the library if required. Returns number loaded */
-	int32 GetSimpleAssetData(EUTObjectLibrary::Type LibraryType, TArray<class FAssetData>& AssetList, bool bInHasBlueprintClasses = false);
+	int32 GetSimpleAssetData(EUTObjectLibrary::Type LibraryType, TArray<struct FAssetData>& AssetList, bool bInHasBlueprintClasses = false);
 
 	/** Gets the list of MCP Items depending on type */
 	void GetItemData(EUtItemType ItemType, TArray<FAssetData> &AssetList);

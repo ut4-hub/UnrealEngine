@@ -545,7 +545,7 @@ void UUTCharacterMovement::TickComponent(float DeltaTime, enum ELevelTick TickTy
 	AUTGameState* GS = GetWorld()->GetGameState<AUTGameState>();
 	if (GS && !GS->bTeamCollision && !bForceTeamCollision && UTOwner && Cast<UPrimitiveComponent>(UpdatedComponent))
 	{
-		for (FConstPawnIterator It = GetWorld()->GetPawnIterator(); It; ++It)
+		for (FConstPawnIterator It(GetWorld()); It; ++It)
 		{
 			AUTCharacter* Char = It->Get() != nullptr ? Cast<AUTCharacter>((*It).Get()) : nullptr;
 			if (Char)

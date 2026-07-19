@@ -459,7 +459,7 @@ void AUTGameState::AddOverlayEffect(const FOverlayEffect& NewOverlay, const FOve
 
 void AUTGameState::OnRep_OverlayEffects()
 {
-	for (FConstPawnIterator It = GetWorld()->GetPawnIterator(); It; ++It)
+	for (FConstPawnIterator It(GetWorld()); It; ++It)
 	{
 		AUTCharacter* UTC = Cast<AUTCharacter>(It->Get());
 		if (UTC != NULL)
@@ -1398,7 +1398,7 @@ void AUTGameState::OnRep_MatchState()
 	{
 		// destroy torn off pawns
 		TArray<APawn*> PawnsToDestroy;
-		for (FConstPawnIterator It = GetWorld()->GetPawnIterator(); It; ++It)
+		for (FConstPawnIterator It(GetWorld()); It; ++It)
 		{
 			if (It->Get() != nullptr && !Cast<ASpectatorPawn>((*It).Get()))
 			{
@@ -1894,7 +1894,7 @@ bool AUTGameState::AreAllPlayersReady()
 		for (int32 i = 0; i < PlayerArray.Num(); i++)
 		{
 			AUTPlayerState* PS = Cast<AUTPlayerState>(PlayerArray[i]);
-			if (PS != NULL && !PS->IsOnlyASpectator() && !PS->bIsWarmingUp && !PS->bIsInactive && !PS->IsABot())
+			if (PS != NULL && !PS->IsOnlyASpectator() && !PS->bIsWarmingUp && !PS->IsInactive() && !PS->IsABot())
 			{
 				return false;
 			}
@@ -2040,8 +2040,8 @@ void AUTGameState::UpdateHighlights_Implementation()
 		BestKDPS->AddMatchHighlight(HighlightNames::BestKD, (BestKDPS->Deaths > 0) ? float(BestKDPS->Kills) / float(BestKDPS->Deaths) : BestKDPS->Kills);
 	}
 
-	float TopScoreRed = TopScorer[0] ? TopScorer[0]->Score : 1;
-	float TopScoreBlue = TopScorer[1] ? TopScorer[1]->Score : 1;
+	float TopScoreRed = TopScorer[0] ? TopScorer[0]->GetScore() : 1;
+	float TopScoreBlue = TopScorer[1] ? TopScorer[1]->GetScore() : 1;
 	float TopScoreOverall = FMath::Max(TopScoreRed, TopScoreBlue);
 	for (TActorIterator<AUTPlayerState> It(GetWorld()); It; ++It)
 	{
@@ -2052,7 +2052,7 @@ void AUTGameState::UpdateHighlights_Implementation()
 			if (Game && (Game->NumPlayers + Game->NumBots) >= 3)
 			{
 				// don't show top scorer highlight if 2 or fewer players
-				if (PS->Score >= TopScoreOverall)
+				if (PS->GetScore() >= TopScoreOverall)
 				{
 					PS->AddMatchHighlight(HighlightNames::TopScorer, int32(PS->Score));
 				}
@@ -2549,7 +2549,7 @@ bool AUTGameState::IsMapVoteListReplicationCompleted()
 
 void AUTGameState::PrepareForIntermission()
 {
-	for (FConstPawnIterator It = GetWorld()->GetPawnIterator(); It; ++It)
+	for (FConstPawnIterator It(GetWorld()); It; ++It)
 	{
 		if (Cast<AUTRemoteRedeemer>(It->Get()))
 		{

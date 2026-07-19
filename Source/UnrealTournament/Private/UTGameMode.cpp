@@ -2062,7 +2062,7 @@ void AUTGameMode::RemoveAllPawns()
 	}
 
 	TArray<APawn*> PawnsToDestroy;
-	for (FConstPawnIterator It = GetWorld()->GetPawnIterator(); It; ++It)
+	for (FConstPawnIterator It(GetWorld()); It; ++It)
 	{
 		if (It->Get() != nullptr && !Cast<ASpectatorPawn>((*It).Get()))
 		{
@@ -2306,7 +2306,7 @@ void AUTGameMode::SendEndOfGameStats(FName Reason)
 
 float AUTGameMode::GetScoreForXP(AUTPlayerState* PS)
 {
-	return PS->Score;
+	return PS->GetScore();
 }
 
 void AUTGameMode::AwardXP()
@@ -2365,7 +2365,7 @@ bool AUTGameMode::PlayerWonChallenge()
 	{
 		AController* Controller = Iterator->Get();
 		AUTPlayerState* CPS = Cast<AUTPlayerState>(Controller->PlayerState);
-		if (CPS && ((Winner == NULL) || (CPS->Score >= Winner->Score)))
+		if (CPS && ((Winner == NULL) || (CPS->GetScore() >= Winner->GetScore())))
 		{
 			Winner = CPS;
 		}
@@ -2387,7 +2387,7 @@ void AUTGameMode::EndGame(AUTPlayerState* Winner, FName Reason )
 			AUTPlayerState* CPS = Cast<AUTPlayerState>(Controller->PlayerState);
 			if ( CPS && !CPS->IsOnlyASpectator() )
 			{
-				if ((Winner == NULL) || (CPS->Score >= Winner->Score))
+				if ((Winner == NULL) || (CPS->GetScore() >= Winner->GetScore()))
 				{
 					Winner = CPS;
 				}
@@ -3416,7 +3416,7 @@ bool AUTGameMode::ReadyToStartMatch_Implementation()
 			for (int32 i = 0; i < UTGameState->PlayerArray.Num(); i++)
 			{
 				AUTPlayerState* PS = Cast<AUTPlayerState>(UTGameState->PlayerArray[i]);
-				if (PS != NULL && !PS->bIsInactive && HostIdString.Equals(PS->GetUniqueId().ToString(), ESearchCase::IgnoreCase))
+				if (PS != NULL && !PS->IsInactive() && HostIdString.Equals(PS->GetUniqueId().ToString(), ESearchCase::IgnoreCase))
 				{
 					UTGameState->bHaveMatchHost = true;
 					bHostIsReady = bCasterReady && (!bRequireFull || (UTGameState->PlayersNeeded == 0));
@@ -3451,7 +3451,7 @@ bool AUTGameMode::ReadyToStartMatch_Implementation()
 				for (int32 i = 0; i < UTGameState->PlayerArray.Num(); i++)
 				{
 					AUTPlayerState* PS = Cast<AUTPlayerState>(UTGameState->PlayerArray[i]);
-					if (PS != NULL && !PS->IsOnlyASpectator() && !PS->bIsInactive)
+					if (PS != NULL && !PS->IsOnlyASpectator() && !PS->IsInactive())
 					{
 						if (PS->bIsWarmingUp || PS->bIsABot)
 						{
@@ -3511,7 +3511,7 @@ bool AUTGameMode::HasMatchEnded() const
 
 bool AUTGameMode::IsPlayerIdle(AUTPlayerState* PS)
 {
-	return PS && !PS->bIsABot && !PS->IsOnlyASpectator() && !PS->bOutOfLives && !PS->bIsInactive && (GetWorld()->GetTimeSeconds() - PS->LastActiveTime > IDLE_TIMEOUT_TIME) && HasMatchStarted();
+	return PS && !PS->bIsABot && !PS->IsOnlyASpectator() && !PS->bOutOfLives && !PS->IsInactive() && (GetWorld()->GetTimeSeconds() - PS->LastActiveTime > IDLE_TIMEOUT_TIME) && HasMatchStarted();
 }
 
 /**	I needed to rework the ordering of SetMatchState until it can be corrected in the engine. **/
@@ -5176,8 +5176,8 @@ void AUTGameMode::TallyMapVotes()
 
 void AUTGameMode::SetPlayerStateInactive(APlayerState* NewPlayerState)
 {
-	// bIsInactive needs to be set now as we are replicating right away
-	NewPlayerState->bIsInactive = true;
+	// IsInactive() needs to be set now as we are replicating right away
+	NewPlayerState->SetIsInactive(true);
 }
 
 //Same as AGameMode except we replicate the new inactive PS
@@ -5258,7 +5258,7 @@ bool AUTGameMode::FindInactivePlayer(APlayerController* PC)
 			// found it!
 			APlayerState* OldPlayerState = PC->PlayerState;
 
-			//AUTGameMode begin - Since bIsInactive is COND_InitialOnly we need to create a new PS
+			//AUTGameMode begin - Since IsInactive() is COND_InitialOnly we need to create a new PS
 			PC->PlayerState = CurrentPlayerState->Duplicate();
 			CurrentPlayerState->Destroy();
 			//AUTGameMode end
@@ -5267,7 +5267,7 @@ bool AUTGameMode::FindInactivePlayer(APlayerController* PC)
 			OverridePlayerState(PC, OldPlayerState);
 			GameState->AddPlayerState(PC->PlayerState);
 			InactivePlayerArray.RemoveAt(i, 1);
-			OldPlayerState->bIsInactive = true;
+			OldPlayerState->SetIsInactive(true);
 			// Set the uniqueId to NULL so it will not kill the player's registration 
 			// in UnregisterPlayerWithSession()
 			OldPlayerState->SetUniqueId(NULL);

@@ -913,7 +913,7 @@ void AUTCarriedObject::SendNeedFlagAnnouncement()
 		for (int32 i = 0; i < UTGameState->PlayerArray.Num(); i++)
 		{
 			AUTPlayerState* TeamPS = Cast<AUTPlayerState>(UTGameState->PlayerArray[i]);
-			if (TeamPS && (TeamPS->Team == Team) && !TeamPS->bIsInactive)
+			if (TeamPS && (TeamPS->Team == Team) && !TeamPS->IsInactive())
 			{
 				Speaker = TeamPS;
 				break;

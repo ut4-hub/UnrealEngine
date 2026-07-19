@@ -988,7 +988,7 @@ void AUTHUD::DrawHUD()
 		}
 		CachedProfileSettings = nullptr;
 
-		if ((GetNetMode() != NM_Standalone) && GetWorldSettings() && GetWorldSettings()->Pauser != nullptr)
+		if ((GetNetMode() != NM_Standalone) && GetWorldSettings() && GetWorldSettings()->GetPauserPlayerState() != nullptr)
 		{
 			DrawString(NSLOCTEXT("Generic","Paused","GAME IS PAUSED"), Canvas->ClipX * 0.5f, Canvas->ClipY * 0.15f, ETextHorzPos::Center,ETextVertPos::Top, LargeFont, FLinearColor::Yellow, 1.0, true);
 		}
@@ -1764,7 +1764,7 @@ void AUTHUD::DrawMinimapSpectatorIcons()
 	{
 		const FVector2D PlayerIconScale = 32.f*RenderScale*FVector2D(1.f, 1.f);
 		bool bOnlyShowTeammates = !UTPlayerOwner || !UTPlayerOwner->UTPlayerState || !UTPlayerOwner->UTPlayerState->IsOnlyASpectator();
-		for (FConstPawnIterator Iterator = GetWorld()->GetPawnIterator(); Iterator; ++Iterator)
+		for (FConstPawnIterator Iterator(GetWorld()); Iterator; ++Iterator)
 		{
 			AUTCharacter* UTChar = Cast<AUTCharacter>(*Iterator);
 			if (UTChar)

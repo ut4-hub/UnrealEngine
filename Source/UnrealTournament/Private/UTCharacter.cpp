@@ -6295,7 +6295,7 @@ void AUTCharacter::CascadeGroupTaunt()
 	int32 CurrentPawnIdx = INDEX_NONE;
 	int32 NextPawnIdx = INDEX_NONE;
 	bool bStartingPawnFound = false;
-	for (FConstPawnIterator It = GetWorld()->GetPawnIterator(); It; ++It)
+	for (FConstPawnIterator It(GetWorld()); It; ++It)
 	{
 		if (IsValid(It->Get()))
 		{

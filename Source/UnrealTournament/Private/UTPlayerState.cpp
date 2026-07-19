@@ -420,7 +420,7 @@ void AUTPlayerState::AnnounceLocation(AUTGameVolume* LocationVolume, int32 Switc
 
 bool AUTPlayerState::ShouldBroadCastWelcomeMessage(bool bExiting)
 {
-	return !bIsInactive && ((GetNetMode() == NM_Standalone) || (GetNetMode() == NM_Client));
+	return !IsInactive() && ((GetNetMode() == NM_Standalone) || (GetNetMode() == NM_Client));
 }
 
 void AUTPlayerState::NotifyTeamChanged_Implementation()
@@ -936,7 +936,7 @@ AUTCharacter* AUTPlayerState::GetUTCharacter()
 	// note: this is set up to use the old character as long as possible after death, until the player respawns
 	if (CachedCharacter == NULL || CachedCharacter->IsDead() || CachedCharacter->GetPlayerState<APlayerState>() != this)
 	{
-		for (FConstPawnIterator Iterator = GetWorld()->GetPawnIterator(); Iterator; ++Iterator)
+		for (FConstPawnIterator Iterator(GetWorld()); Iterator; ++Iterator)
 		{
 			AUTCharacter* UTChar = Cast<AUTCharacter>(*Iterator);
 			if (UTChar != NULL && UTChar->GetPlayerState<APlayerState>() == this && !UTChar->IsDead())
@@ -1424,7 +1424,7 @@ uint8 AUTPlayerState::GetTeamNum() const
 
 void AUTPlayerState::EndPlay(const EEndPlayReason::Type Reason)
 {
-	if (!bIsInactive && Team != NULL && GetOwner() != NULL)
+	if (!IsInactive() && Team != NULL && GetOwner() != NULL)
 	{
 		Team->RemoveFromTeam(Cast<AController>(GetOwner()));
 	}
@@ -3735,7 +3735,7 @@ void AUTPlayerState::OnRep_ActiveGroupTaunt()
 	AUTGameState* GS = GetWorld()->GetGameState<AUTGameState>();
 	if (GS && GS->ActiveLineUpHelper && GS->ActiveLineUpHelper->CanInitiateGroupTaunt(this) && ActiveGroupTaunt != nullptr)
 	{
-		for (FConstPawnIterator It = GetWorld()->GetPawnIterator(); It; ++It)
+		for (FConstPawnIterator It(GetWorld()); It; ++It)
 		{
 			AUTCharacter *UTChar = Cast<AUTCharacter>(*It);
 			if (UTChar != NULL)

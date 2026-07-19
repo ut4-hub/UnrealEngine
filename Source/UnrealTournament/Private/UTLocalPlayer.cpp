@@ -4170,9 +4170,9 @@ void UUTLocalPlayer::RecordingReplayComplete()
 
 	// Pause the replay streamer
 	AWorldSettings* const WorldSettings = GetWorld()->GetWorldSettings();
-	if (WorldSettings->Pauser == nullptr)
+	if (WorldSettings->GetPauserPlayerState() == nullptr)
 	{
-		WorldSettings->Pauser = (PlayerController != nullptr) ? PlayerController->PlayerState : nullptr;
+		WorldSettings->SetPauserPlayerState((PlayerController != nullptr) ? PlayerController->PlayerState : nullptr);
 	}
 
 	// Show a dialog asking player if they want to compress

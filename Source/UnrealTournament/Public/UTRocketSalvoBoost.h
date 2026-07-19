@@ -62,7 +62,7 @@ public:
 		AUTGameState* GS = User->GetWorld()->GetGameState<AUTGameState>();
 		const FVector MyLoc = User->GetActorLocation();
 		TArray<APawn*> Targets;
-		for (FConstPawnIterator It = User->GetWorld()->GetPawnIterator(); It; ++It)
+		for (FConstPawnIterator It(User->GetWorld()); It; ++It)
 		{
 			if (It->Get() != nullptr &&
 				It->Get() != User &&

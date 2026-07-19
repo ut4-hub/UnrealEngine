@@ -1819,7 +1819,7 @@ void AUTWeapon::HitScanTrace(const FVector& StartLocation, const FVector& EndTra
 		FVector BestPoint(0.f);
 		FVector BestCapsulePoint(0.f);
 		float BestCollisionRadius = 0.f;
-		for (FConstPawnIterator Iterator = GetWorld()->GetPawnIterator(); Iterator; ++Iterator)
+		for (FConstPawnIterator Iterator(GetWorld()); Iterator; ++Iterator)
 		{
 			AUTCharacter* Target = Cast<AUTCharacter>(*Iterator);
 			if (Target && (Target != UTOwner) && (bTeammatesBlockHitscan || !GS || GS->bTeamProjHits || !GS->OnSameTeam(UTOwner, Target)))
@@ -2295,7 +2295,7 @@ void AUTWeapon::FireCone()
 		}
 	}
 	// do characters separately to handle forward prediction
-	for (FConstPawnIterator Iterator = GetWorld()->GetPawnIterator(); Iterator; ++Iterator)
+	for (FConstPawnIterator Iterator(GetWorld()); Iterator; ++Iterator)
 	{
 		AUTCharacter* Target = Cast<AUTCharacter>(*Iterator);
 		if (Target && (Target != UTOwner) && (bTeammatesBlockHitscan || !GS || !GS->OnSameTeam(UTOwner, Target)))

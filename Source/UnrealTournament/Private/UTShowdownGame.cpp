@@ -119,7 +119,7 @@ void AUTShowdownGame::StartMatch()
 	for (int32 i = 0; i < UTGameState->PlayerArray.Num(); i++)
 	{
 		AUTPlayerState* PS = Cast<AUTPlayerState>(UTGameState->PlayerArray[i]);
-		if (PS && !PS->bIsInactive && !PS->IsOnlyASpectator())
+		if (PS && !PS->IsInactive() && !PS->IsOnlyASpectator())
 		{
 			PS->SetOutOfLives(false);
 		}
@@ -157,7 +157,7 @@ void AUTShowdownGame::StartNewRound()
 	for (int32 i = 0; i < UTGameState->PlayerArray.Num(); i++)
 	{
 		AUTPlayerState* PS = Cast<AUTPlayerState>(UTGameState->PlayerArray[i]);
-		if (PS && !PS->bIsInactive && !PS->IsOnlyASpectator())
+		if (PS && !PS->IsInactive() && !PS->IsOnlyASpectator())
 		{
 			PS->SetOutOfLives(false);
 		}
@@ -353,7 +353,7 @@ AInfo* AUTShowdownGame::GetTiebreakWinner(FName* WinReason) const
 	int32 BestTotalHealth = 0;
 	bool bTied = false;
 	bool bStartingHealth = false;
-	for (FConstPawnIterator It = GetWorld()->GetPawnIterator(); It; ++It)
+	for (FConstPawnIterator It(GetWorld()); It; ++It)
 	{
 		AUTCharacter* UTC = Cast<AUTCharacter>(It->Get());
 		if (UTC != NULL && !UTC->IsDead())
@@ -392,7 +392,7 @@ void AUTShowdownGame::ScoreExpiredRoundTime()
 		if (WinReason != FName(TEXT("NoAction")))
 		{
 			// both players score a point
-			for (FConstPawnIterator It = GetWorld()->GetPawnIterator(); It; ++It)
+			for (FConstPawnIterator It(GetWorld()); It; ++It)
 			{
 				AUTCharacter* UTC = Cast<AUTCharacter>(It->Get());
 				if (UTC != NULL && !UTC->IsDead())

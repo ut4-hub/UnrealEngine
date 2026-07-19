@@ -179,7 +179,7 @@ bool UUTCharacterMovement::ClientUpdatePositionAfterServerUpdate()
 
 void UUTCharacterMovement::SimulateMovement(float DeltaSeconds)
 {
-	if (CharacterOwner->GetWorldSettings()->Pauser != NULL)
+	if (CharacterOwner->GetWorldSettings()->GetPauserPlayerState() != NULL)
 	{
 		return;
 	}
@@ -839,7 +839,7 @@ void UUTCharacterMovement::ProcessServerMove(float TimeStamp, FVector InAccel, F
 	}
 
 	// Perform actual movement
-	if ((CharacterOwner->GetWorldSettings()->Pauser == NULL) && (DeltaTime > 0.f))
+	if ((CharacterOwner->GetWorldSettings()->GetPauserPlayerState() == NULL) && (DeltaTime > 0.f))
 	{
 		if (PC)
 		{
@@ -1000,7 +1000,7 @@ void UUTCharacterMovement::ProcessQuickServerMove(float TimeStamp, FVector InAcc
 	}
 
 	// Perform actual movement
-	if ((CharacterOwner->GetWorldSettings()->Pauser == NULL) && (DeltaTime > 0.f))
+	if ((CharacterOwner->GetWorldSettings()->GetPauserPlayerState() == NULL) && (DeltaTime > 0.f))
 	{
 		MoveAutonomous(TimeStamp, DeltaTime, MoveFlags, Accel);
 	}
@@ -1048,7 +1048,7 @@ void UUTCharacterMovement::ProcessSavedServerMove(float TimeStamp, FVector InAcc
 	}
 
 	// Perform actual movement
-	if ((CharacterOwner->GetWorldSettings()->Pauser == NULL) && (DeltaTime > 0.f))
+	if ((CharacterOwner->GetWorldSettings()->GetPauserPlayerState() == NULL) && (DeltaTime > 0.f))
 	{
 		if (PC)
 		{
