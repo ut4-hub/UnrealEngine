@@ -25,7 +25,10 @@ AUTWorldSettings::AUTWorldSettings(const FObjectInitializer& ObjectInitializer)
 AUTWorldSettings* AUTWorldSettings::GetWorldSettings(UObject* WorldContextObject)
 {
 	UWorld* World = (WorldContextObject != NULL) ? WorldContextObject->GetWorld() : NULL;
-	return (World != NULL) ? Cast<AUTWorldSettings>(World->GetWorldSettings()) : NULL;
+	// UE5-PORT: bChecked defaults to true and asserts PersistentLevel != nullptr
+	// (World.cpp:6928). This helper is called from startup paths where the world has no
+	// persistent level yet, so use the unchecked form - callers already handle NULL.
+	return (World != NULL) ? Cast<AUTWorldSettings>(World->GetWorldSettings(false, false)) : NULL;
 }
 
 // we need the object name to be reliable so we can pull it out by itself in the menus without loading the whole map
