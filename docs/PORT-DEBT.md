@@ -267,3 +267,51 @@ the next session: `wtype` and `xdotool` installed via nix profile;
 `hyprctl dispatch focuswindow/fullscreen` works for window management. Slate
 windows ignore WM close requests - move them offscreen with
 `hyprctl dispatch movewindowpixel` instead.
+
+### `occlusion-query-deadlock` update, same day - CVar applied properly, stall moved
+
+Setting `r.AllowOcclusionQueries=0` in `[SystemSettings]` (not `-ExecCmds`, which
+lands after engine init and so leaves queries live through the whole load) is a
+clear improvement and is now committed to DefaultEngine.ini:
+
+- Confirmed applied: `LogConfig: Set CVar [[r.AllowOcclusionQueries:0]]`.
+- The editor then ran **continuously for minutes** with the map loaded - frame
+  counter advancing in the log, successive screenshots differing.
+- **DM-Outpost23 renders fully**: red/blue team characters with correct PBR
+  materials, level signage and decals, the UT lineup marker, FlakAmmoPickup /
+  LinkAmmoPickup actors listed in the Outliner, 5832 actors, "All Saved".
+  This is the M3 screenshot.
+
+It still eventually stalls, but in a **different place**. gdb (symbolized) on the
+stalled process:
+
+    RHIThread
+      FVulkanContextCommon::FlushCommands        VulkanContext.cpp:153
+      FBaseGraphTask::Wait                       TaskGraphInterfaces.h:576
+      FTaskBase::WaitWithNamedThreadsSupport     TaskPrivate.cpp:242   <- parked
+
+So the wait moved from "occlusion query result" to "command buffer flush" - both
+are waits on GPU completion. Render thread and main thread park behind it.
+
+**Do not call this a deadlock yet.** Evidence against:
+- `journalctl -k` shows **no amdgpu resets, ring timeouts or GPU faults** over
+  the whole session. A wedged GPU would normally log one.
+- The viewport HUD at the last live frame read "LIGHTING NEEDS TO BE REBUILT
+  (10309 unbuilt objects)" alongside thousands of assets still compiling, on a
+  Radeon 680M iGPU with a cold DDC. Enormous genuine GPU work is in flight.
+
+The honest reading is one of: (a) a real fence/submission deadlock in the 5.8
+Vulkan RHI on RADV, or (b) the iGPU is simply saturated and progress is
+pathological rather than stopped. Separating them is the first job next session.
+Cheapest discriminators, in order:
+1. Let one run sit for an hour untouched and diff frame counters - slowness
+   shows progress, deadlock does not.
+2. Warm the DDC first (`-run=DerivedDataCache -fill`) so the load is not
+   competing with the compile.
+3. Build lighting, or load a smaller map (DM-Chill) to cut GPU load, and see if
+   the stall point moves with scene complexity - it should if this is (b).
+4. Only then suspect the RHI.
+
+**M4 (PIE a match) still not reached** - PIE could not be started while the
+editor was in a stalled window. Both `xdotool key alt+p` and a direct click on
+the toolbar Play button were delivered (X focus confirmed) with no effect.
