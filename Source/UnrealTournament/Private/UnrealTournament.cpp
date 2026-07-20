@@ -56,7 +56,9 @@ const FString ITEM_STAT_PREFIX = TEXT("ITEM_");
 static void AddLevelSummaryAssetTags(const UWorld* InWorld, FAssetRegistryTagsContext Context)
 {
 	// add level summary data to the asset registry as part of the world
-	AUTWorldSettings* Settings = Cast<AUTWorldSettings>(InWorld->GetWorldSettings());
+	// Unchecked GetWorldSettings: the content browser tag cache invokes this delegate on the
+	// UWorld CDO (/Script/Engine.Default__World), which has no PersistentLevel (worldsettings-checked).
+	AUTWorldSettings* Settings = Cast<AUTWorldSettings>(InWorld->GetWorldSettings(false, false));
 	if (Settings != NULL && Settings->GetLevelSummary() != NULL)
 	{
 		Settings->GetLevelSummary()->GetAssetRegistryTags(Context); // context-based API (World.h:4620)

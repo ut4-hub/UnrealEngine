@@ -154,16 +154,31 @@ Code fixes:
 - UT_LOADMAP_DEFINITION and AUTWorldSettings::GetWorldSettings now use the
   unchecked `GetWorldSettings(false, false)`.
 
-### OPEN: `worldsettings-checked` - remaining editor-startup assert
+### `worldsettings-checked` - editor-startup assert. **RESOLVED 2026-07-20.**
 
-`checkf(PersistentLevel != nullptr)` (World.cpp:6928) still fires during editor
-startup from a `GetWorldSettings()` call site not yet identified. UT has **77**
-checked call sites; most are gameplay-time and correct as-is, so a blanket sweep
-is the wrong fix (that pattern caused seven regressions earlier in this port).
+The new ue58-editor:mesa image produced a full symbolized callstack without gdb:
+the offender was `AddLevelSummaryAssetTags` (UnrealTournament.cpp:59), the
+FWorldDelegates::GetAssetTagsWithContext static delegate. The Content Browser
+tag cache (FAssetPropertyTagCache::TryCacheClass, AssetPropertyTagCache.cpp:98)
+invokes GetAssetRegistryTags on the UWorld **CDO** (/Script/Engine.Default__World),
+which has no PersistentLevel. In 4.15 the delegate never saw CDOs. Fixed that one
+caller with unchecked `GetWorldSettings(false, false)` + the existing null check.
+The other 76 checked call sites remain untouched by design. No sweep.
 
-Next step, precisely: run under gdb
-(`-ex "handle SIGTRAP nostop noprint nopass"`), let the assert fire, and read the
-frame above World.cpp:6928 to identify the single offending caller. Do not sweep.
+### M2 caveat retired 2026-07-20 - editor opens WITHOUT gdb
+
+Root cause of the whole driver saga: the old container image was Ubuntu 22.04
+with Mesa/RADV 23.2.1 - the HOST driver (Mesa 25.2.3) was never the problem.
+New image `ue58-editor:mesa` (Ubuntu 24.04 + kisak-mesa PPA) ships
+mesa-vulkan-drivers 26.1.5. On it, with the worldsettings fix above, the editor
+starts clean in ~15s: no gdb, no crash, no driver prompt.
+
+Both driver workarounds retired from DefaultEngine.ini [SystemSettings]:
+- `r.WarnOfBadDrivers=0` - RADV 26.1.5 passes the denylist check honestly.
+- `r.Vulkan.AllowDynamicRendering=0` - was never applying anyway (deferred dummy
+  CVar); the successful runs used dynamic rendering on the new driver.
+Also renamed 4x `r.TranslucencyVolumeBlur` -> `r.TranslucencyLightingVolume.Blur`
+in DefaultScalability.ini (5.7 rename; was a handled ensure on every startup).
 
 ## Unverified-edit categories (no compiler has read these)
 
