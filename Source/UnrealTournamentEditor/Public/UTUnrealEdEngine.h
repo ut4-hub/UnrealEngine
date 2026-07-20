@@ -27,7 +27,22 @@ class UNREALTOURNAMENTEDITOR_API UUTUnrealEdEngine : public UUnrealEdEngine
 		Super::Init(InEngineLoop);
 
 		// remove the priority of "ConsoleVariables.ini" from console variables because it prevents the UI from working
-		IConsoleManager::Get().ForEachConsoleObjectThatStartsWith(FConsoleObjectVisitor::CreateLambda([](const TCHAR*, IConsoleObject* Obj) { IConsoleVariable* Var = Obj->AsVariable(); if (Var != NULL) { Var->ClearFlags(ECVF_SetByConsoleVariablesIni); } }), TEXT(""));
+		// UE5-PORT: 5.8 keeps deprecated CVars alive as "shadow" console objects. Calling
+		// AsVariable()/ClearFlags() on one binds it for usage (ConsoleManager.cpp:4905), which
+		// fires a deprecation ensure and can hand back an unbound variable - a null deref during
+		// editor startup. IConsoleObject::IsShadowObject()/IsDeprecated() (IConsoleManager.h:539/553)
+		// exist precisely so all-object sweeps can skip these; they did not exist in 4.15.
+		IConsoleManager::Get().ForEachConsoleObjectThatStartsWith(FConsoleObjectVisitor::CreateLambda([](const TCHAR*, IConsoleObject* Obj)
+		{
+			if (Obj == nullptr || Obj->IsShadowObject() || Obj->IsDeprecated())
+			{
+				return;
+			}
+			if (IConsoleVariable* Var = Obj->AsVariable())
+			{
+				Var->ClearFlags(ECVF_SetByConsoleVariablesIni);
+			}
+		}), TEXT(""));
 
 		FModuleManager::Get().LoadModule("BlueprintContext");
 		FModuleManager::Get().LoadModule("BlueprintContextEditor");
