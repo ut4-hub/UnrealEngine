@@ -38,14 +38,7 @@ public class UnrealTournament : ModuleRules
             "UnrealTournament/Private/Slate/Widgets",
             "UnrealTournament/Private/Slate/UIWindows",
             "UnrealTournament/Private/Online",
-            "UnrealTournament/ThirdParty/sqlite",
         });
-
-        if (Target.Platform == UnrealTargetPlatform.Win64)
-        {
-            PublicAdditionalLibraries.Add("sqlite3.lib");
-            PublicAdditionalLibraries.Add("bcrypt.lib");
-        }
 
         // UE5-PORT-DEFERRED(modular-export): UTReplayStreamer subclasses
         // FHttpNetworkReplayStreamer, which HttpNetworkReplayStreaming.h:215 declares
@@ -103,6 +96,9 @@ public class UnrealTournament : ModuleRules
         });
 
         PrivateDependencyModuleNames.AddRange(new string[] {
+                // UE5 port: use the engine SQLite instead of UT4's vendored copy —
+                // both defined sqlite3_* and collided in the monolithic client link.
+                "SQLiteCore",
             "Slate",
             "SlateCore",
             "Sockets",

@@ -31,7 +31,7 @@
 #define USE_SQLITE 0
 
 #if USE_SQLITE
-#include "ThirdParty/sqlite/sqlite3.h"
+#include "IncludeSQLite.h"
 #endif
 
 /* Delays for various timers during matchmaking */
