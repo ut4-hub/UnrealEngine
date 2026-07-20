@@ -69,6 +69,24 @@ DemoNetDriver.cpp:1776) with no delegate or virtual seam. Engine cadence
 hitches at checkpoint time mid-fight in replays; no gameplay impact. Revisit only
 if replay UX matters.
 
+## Build-infra incident 2026-07-19: 5h15m clang wedge on Module.UnrealTournamentEditor.gen.cpp
+
+clang 20.1.8 spun at 99.7% CPU, flat 0.8GB RSS, for 5h15m on the 7-line unity
+gen blob for UnrealTournamentEditor. Killed; hand-recompiled from its .rsp
+afterwards: **7.4 seconds** (then a stale-generated-header error, separately
+explained). Not reproducible with current inputs.
+
+Root-cause hypothesis (high confidence): source files were being rewritten
+in-place (truncate+write) by port scripts WHILE the build ran; other TUs in the
+same window emitted "null character ignored" on files that are byte-clean on
+disk now - i.e. compilers read zero pages of torn files. A torn header feeding
+the lexer garbage fits tiny-input/flat-memory/unbounded-time exactly.
+
+Mitigations: (1) never edit sources while a build is running (now policy),
+(2) port scripts should write-to-temp+rename if concurrent editing is ever
+needed again. Unity stays ON for the module; revisit only if a wedge recurs on
+a quiescent tree.
+
 ## Unverified-edit categories (no compiler has read these)
 
 - ~18 files under `#if !UE_SERVER` edited by sweep, never compiled — the client
