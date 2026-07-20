@@ -19,7 +19,6 @@
 #include "Misc/UObjectToken.h"
 #include "Engine/OverlapResult.h"
 #if WITH_EDITOR
-#include "EditorBuildUtils.h"
 #include "Misc/MapErrors.h"
 #include "Navigation/NavLinkProxy.h"
 #include "NavModifierVolume.h"
@@ -1646,7 +1645,10 @@ void AUTRecastNavMesh::RebuildAll()
 {
 	bIsBuilding = true;
 #if UE_EDITOR
-	bUserRequestedBuild |= FEditorBuildUtils::IsBuildingNavigationFromUserRequest();
+	// UE5-PORT(modular-export): FEditorBuildUtils::bBuildingNavigationFromUserRequest is an
+	// unexported static read by an inline getter; unavailable to modular game modules. In-editor
+	// RebuildAll comes from the Build menu / map build in practice, so treat it as user-requested.
+	bUserRequestedBuild |= GIsEditor;
 #endif
 	DeletePaths();
 	Super::RebuildAll();
@@ -1666,9 +1668,8 @@ void AUTRecastNavMesh::Tick(float DeltaTime)
 	}
 	else if (bNewIsBuilding)
 	{
-#if WITH_EDITOR
-		bUserRequestedBuild |= FEditorBuildUtils::IsBuildingNavigationFromUserRequest();
-#endif
+		// UE5-PORT(modular-export): see RebuildAll - automatic dirty-rebuilds detected here are
+		// no longer flagged as user-requested (the unexported editor flag was the only signal).
 		if (PathNodes.Num() > 0)
 		{
 			// clear data right away since it refers to poly IDs that are being rebuilt

@@ -294,7 +294,7 @@ void AUTBasePlayerController::ServerSay_Implementation(const FString& inMessage,
 				if (!bTeamMessage || UTPC->GetTeamNum() == GetTeamNum())
 				{
 					TSharedPtr<const FUniqueNetId> Id = PlayerState->GetUniqueId().GetUniqueNetId();
-					bool bIsMuted = Id.IsValid() && UTPC->MuteList.IsPlayerMuted(*Id); // VoiceMuteList is private; accessor PlayerMuteList.h:133
+					bool bIsMuted = Id.IsValid() && UTPC->IsPlayerMuted(*Id); // exported APlayerController wrapper; FPlayerMuteList::IsPlayerMuted itself is not (modular-export)
 
 					// Dont send spectator chat to players
 					if (UTPC->PlayerState != nullptr && (!bSpectatorMsg || UTPC->PlayerState->IsOnlyASpectator()) && !bIsMuted)

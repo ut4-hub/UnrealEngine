@@ -25,6 +25,14 @@ public:
 		OnNonUObjectRenderTargetUpdate.ExecuteIfBound(Canvas, Width, Height);
 	}
 
+	// UE5-PORT(modular-export): the inherited UTextureRenderTarget2D::CalcTextureMemorySizeEnum
+	// is not exported, so this class's vtable cannot resolve it across the .so boundary in
+	// modular builds. Stat/streaming display only; approximate at 4 bytes/pixel, single mip.
+	virtual uint32 CalcTextureMemorySizeEnum(ETextureMipCount Enum) const override
+	{
+		return (uint32)(SizeX * SizeY * 4);
+	}
+
 	/** allows non-UObject based consumers (e.g. Slate widgets) to use a CanvasRenderTarget */
 	FOnNonUOnjectRenderTargetUpdate OnNonUObjectRenderTargetUpdate;
 };

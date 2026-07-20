@@ -101,6 +101,24 @@ cannot cross the boundary. Two instances so far:
   targets. Proper fix: reimplement on INetworkReplayStreamer (exported) instead
   of the concrete HTTP streamer.
 
+### modular-export round 2 (editor link, census11)
+
+Six undefined symbols at editor link, all UT uses of engine symbols that
+monolithic targets resolved for free. Zero engine files patched:
+- FUniqueNetIdWrapper::ToString / FNetPropertyConditionManager::* were exported
+  all along (COREONLINE_API/NETCORE_API) - the module just never linked
+  CoreOnline/NetCore. Added as dependencies.
+- FPlayerMuteList::IsPlayerMuted is unexported; routed through the exported
+  APlayerController::IsPlayerMuted wrapper (PlayerController.h:1008).
+- FEditorBuildUtils::bBuildingNavigationFromUserRequest is an unexported static
+  read via an inline getter (EditorBuildUtils.h:202). The 4.27 port patched the
+  engine for this; 5.8 stays clean: editor RebuildAll now assumes
+  user-requested (GIsEditor), automatic dirty-rebuild detection in Tick loses
+  the user-request distinction (minor editor-only behavior).
+- UTextureRenderTarget2D::CalcTextureMemorySizeEnum is unexported but needed by
+  UUTCanvasRenderTarget2D's vtable; replaced with a 4-bytes/pixel approximation
+  (stat display only).
+
 ## Unverified-edit categories (no compiler has read these)
 
 - ~18 files under `#if !UE_SERVER` edited by sweep, never compiled — the client

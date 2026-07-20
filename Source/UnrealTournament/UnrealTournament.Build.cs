@@ -67,6 +67,8 @@ public class UnrealTournament : ModuleRules
         PublicDependencyModuleNames.AddRange(new string[] {
             "Core",
             "CoreUObject",
+            "CoreOnline",  // FUniqueNetIdWrapper::ToString (COREONLINE_API) - modular link
+            "NetCore",     // FNetPropertyConditionManager (NETCORE_API) - modular link
             "Engine",
             "InputCore",
             "GameplayTasks",
