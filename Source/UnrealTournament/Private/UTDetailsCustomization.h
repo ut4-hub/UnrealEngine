@@ -6,7 +6,7 @@
 
 class UFactory;
 
-#include "EditorStyleSet.h"
+#include "Styling/AppStyle.h" // EditorStyleSet.h removed
 #include "Toolkits/BaseToolkit.h"
 #include "Toolkits/AssetEditorToolkit.h"
 #include "Editor/PropertyEditor/Public/PropertyEditorModule.h"

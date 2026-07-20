@@ -926,7 +926,7 @@ void UUTGameInstance::BeginLevelLoading(const FString& LevelName)
 				const FString* VignetteArrayAsString = VignetteArrayAsStringRef.IsSet() ? &VignetteArrayAsStringStr : nullptr;
 				if (VignetteArrayAsString != nullptr)
 				{
-					FindFProperty<FProperty>(UUTLevelSummary::StaticClass(), NAME_Vignettes)->ImportText(**VignetteArrayAsString, &MapVignettes, 0, nullptr);
+					FindFProperty<FProperty>(UUTLevelSummary::StaticClass(), NAME_Vignettes)->ImportText_Direct(**VignetteArrayAsString, &MapVignettes, nullptr, 0); // ImportText -> ImportText_Direct
 				}
 			}
 		}

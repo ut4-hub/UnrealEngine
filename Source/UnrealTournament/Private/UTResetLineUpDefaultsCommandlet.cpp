@@ -10,6 +10,7 @@
 #include "SourceControlOperations.h"
 #include "SourceControlHelpers.h"
 #include "UnrealEd.h"
+#include "UObject/SavePackage.h"
 #endif
 
 DEFINE_LOG_CATEGORY_STATIC(LogResetLineUpDefaultsCommandlet, Log, All);
@@ -149,7 +150,10 @@ int32 UUTResetLineUpDefaultsCommandlet::Main(const FString& Params)
 				}
 
 				UE_LOG(LogResetLineUpDefaultsCommandlet, Warning, TEXT("Saving %s..."), *MapName);
-				GEditor->SavePackage(Package, World, RF_NoFlags, *MapName, GWarn);
+				FSavePackageArgs SaveArgs;
+				SaveArgs.TopLevelFlags = RF_NoFlags;
+				SaveArgs.Error = GWarn;
+				GEditor->SavePackage(Package, World, *MapName, SaveArgs); // 5.x FSavePackageArgs signature
 			}
 
 			// clear GWorld by removing it from the root set and replacing it with a new one

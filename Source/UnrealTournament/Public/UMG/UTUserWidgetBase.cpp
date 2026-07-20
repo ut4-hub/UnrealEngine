@@ -29,7 +29,7 @@ UUTUserWidgetBase::UUTUserWidgetBase(const FObjectInitializer& ObjectInitializer
 void UUTUserWidgetBase::PreEditChange(FProperty* PropertyAboutToChange)
 {
 	// Prevent a crash in the editor due to PreConstruct
-	if (HasAnyFlags(RF_ClassDefaultObject) && !IsPendingKill())
+	if (HasAnyFlags(RF_ClassDefaultObject) && IsValidChecked(this))
 	{
 		Super::PreEditChange(PropertyAboutToChange);
 	}

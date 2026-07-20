@@ -769,63 +769,9 @@ void UUTCheatManager::UnlockTutorials()
 
 void UUTCheatManager::TestAMDAllocation()
 {
-#if WITH_EDITOR
-	FTextureRHIRef ReadbackTextures[2];
-	int32 VideoWidth = 1920;
-	int32 VideoHeight = 1080;
-	ENQUEUE_RENDER_COMMAND(FWebMRecordCreateBufers)(
-		[VideoWidth, VideoHeight, &ReadbackTextures](FRHICommandListImmediate& RHICmdList)
-		{
-			for (int32 TextureIndex = 0; TextureIndex < 2; ++TextureIndex)
-			{
-				FRHIResourceCreateInfo CreateInfo;
-				ReadbackTextures[TextureIndex] = RHICreateTexture2D(
-					VideoWidth,
-					VideoHeight,
-					PF_B8G8R8A8,
-					1,
-					1,
-					TexCreate_CPUReadback,
-					CreateInfo
-					);
-			}
-		});
-	FlushRenderingCommands();
-
-	UE_LOG(UT, Warning, TEXT("Allocated readback textures"));
-
-	FIntPoint ResizeTo(1920, 1080);
-	static const FName RendererModuleName("Renderer");
-	IRendererModule& RendererModuleRef = FModuleManager::GetModuleChecked<IRendererModule>(RendererModuleName);
-	IRendererModule* RendererModule = &RendererModuleRef;
-
-	ENQUEUE_RENDER_COMMAND(ReadSurfaceCommand)(
-		[&ReadbackTextures, ResizeTo](FRHICommandListImmediate& RHICmdList)
-		{
-			FPooledRenderTargetDesc OutputDesc(FPooledRenderTargetDesc::Create2DDesc(ResizeTo, PF_B8G8R8A8, FClearValueBinding::None, TexCreate_None, TexCreate_RenderTargetable, false));
-
-			TRefCountPtr<IPooledRenderTarget> ResampleTexturePooledRenderTarget;
-			GRenderTargetPool.FindFreeElement(RHICmdList, OutputDesc, ResampleTexturePooledRenderTarget, TEXT("ResampleTexture"));
-			check(ResampleTexturePooledRenderTarget);
-
-			const FSceneRenderTargetItem& DestRenderTarget = ResampleTexturePooledRenderTarget->GetRenderTargetItem();
-
-			// Asynchronously copy render target from GPU to CPU
-			RHICmdList.CopyToResolveTarget(
-				DestRenderTarget.TargetableTexture,
-				ReadbackTextures[0],
-				FResolveParams());
-		});
-	FlushRenderingCommands();
-	UE_LOG(UT, Warning, TEXT("Copied a frame GPU to CPU"));
-
-	ENQUEUE_RENDER_COMMAND(ReadbackFromStagingBuffer)(
-		[&ReadbackTextures](FRHICommandListImmediate& RHICmdList)
-		{
-			RHICmdList.UnmapStagingSurface(ReadbackTextures[0]);
-			RHICmdList.UnmapStagingSurface(ReadbackTextures[1]);
-		});
-	FlushRenderingCommands();
-	UE_LOG(UT, Warning, TEXT("Unmapped readback textures"));
-#endif
+	// UE5-PORT-DEFERRED(webm-capture): this debug capture path used 4.x RHI APIs that were
+	// reworked or removed in 5.x (FRHIResourceCreateInfo shape, RHICreateTexture2D,
+	// IPooledRenderTarget::GetRenderTargetItem, CopyToResolveTarget/FResolveParams).
+	// Dev-only cheat; disabled rather than ported. See docs/PORT-DEBT.md.
+	UE_LOG(UT, Warning, TEXT("TestAMDAllocation is disabled in the UE5 port (RHI API rework)"));
 }
