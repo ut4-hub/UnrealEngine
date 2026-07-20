@@ -40,19 +40,19 @@ void UK2Node_GetBlueprintContext::AllocateDefaultPins()
 	// If required add the world context pin
 	if ( GetBlueprint()->ParentClass->HasMetaDataHierarchical( FBlueprintMetadata::MD_ShowWorldContextPin ) )
 	{
-		CreatePin( EGPD_Input, K2Schema->PC_Object, TEXT( "" ), UObject::StaticClass(), false, false, TEXT( "WorldContext" ) );
+		CreatePin( EGPD_Input, UEdGraphSchema_K2::PC_Object, UObject::StaticClass(), TEXT( "WorldContext" ) ); // 5.x CreatePin(Direction, Category, SubCategoryObject, Name)
 	}
 
 	// Add blueprint pin
 	if ( !CustomClass )
 	{
 		UEdGraphPin* ClassPin =
-		    CreatePin( EGPD_Input, K2Schema->PC_Class, TEXT( "" ), UBlueprintContextBase::StaticClass(), false, false, TEXT( "Class" ) );
+		    CreatePin( EGPD_Input, UEdGraphSchema_K2::PC_Class, UBlueprintContextBase::StaticClass(), TEXT( "Class" ) );
 	}
 
 	// Result pin
-	UEdGraphPin* ResultPin = CreatePin( EGPD_Output, K2Schema->PC_Object, TEXT( "" ),
-	                                    CustomClass ? (UClass*)CustomClass : UBlueprintContextBase::StaticClass(), false, false, K2Schema->PN_ReturnValue );
+	UEdGraphPin* ResultPin = CreatePin( EGPD_Output, UEdGraphSchema_K2::PC_Object,
+	                                    CustomClass ? (UClass*)CustomClass : UBlueprintContextBase::StaticClass(), UEdGraphSchema_K2::PN_ReturnValue );
 
 	Super::AllocateDefaultPins();
 }

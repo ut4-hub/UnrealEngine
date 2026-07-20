@@ -12,6 +12,7 @@
 #include "GithubStubs.h"
 #endif
 
+#include "UObject/ObjectSaveContext.h" // FObjectPreSaveContext complete type
 #include "UTProfileItem.generated.h"
 
 USTRUCT(BlueprintType)

@@ -2,7 +2,7 @@
 
 #include "UpdateBackendContentCommandlet.h"
 #include "UnrealTournamentEditor.h"
-#include "AssetRegistryModule.h"
+#include "AssetRegistry/AssetRegistryModule.h"
 #include "Runtime/JsonUtilities/Public/JsonUtilities.h"
 #include "UTRewards.h"
 #if WITH_PROFILE
