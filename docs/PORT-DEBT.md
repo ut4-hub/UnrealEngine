@@ -119,6 +119,52 @@ monolithic targets resolved for free. Zero engine files patched:
   UUTCanvasRenderTarget2D's vtable; replaced with a 4-bytes/pixel approximation
   (stat display only).
 
+## Editor bring-up (M1/M2) - 2026-07-19
+
+**M1 DONE:** UnrealTournamentEditor compiles (every TU, including the ~48k-line
+Slate tail and both editor modules) and LINKS. Engine delta still ZERO.
+
+**M2 DONE (with caveat):** the editor opens - full UE 5.8 UI, UT project loaded,
+viewport rendering, PIE controls present. Screenshot captured. Caveat: this was
+under gdb; without a debugger startup still aborts on one assert (below).
+
+Environment fixes (config, not code):
+- `r.WarnOfBadDrivers=0` - RADV 23.2.1 is deny-listed and the modal prompt blocks
+  startup. This is the suppression the engine itself names (DynamicRHI.cpp:164).
+  `-unattended` is NOT equivalent: it also sets FApp::IsUnattended(), which makes
+  the same code path exit early - observed as the editor quitting instantly.
+- `r.Vulkan.AllowDynamicRendering=0` - RADV 23.2.1 does not provide
+  vkCmdBeginRendering; FVulkanCommandBuffer::BeginDynamicRendering
+  (VulkanCommandBuffer.cpp:181) jumps through a null pointer and kills the RHI
+  thread. NOTE: setting this in [SystemSettings] logs "deferred - dummy variable
+  created" because VulkanRHI registers the CVar later; it needs a mechanism that
+  applies after module load. Real fix is Mesa >= 25 on the box.
+- `HttpConnectionTimeout` 0 -> 30 - UT used 0 for "no timeout"; 5.8 hard-asserts
+  `check(HttpConnectionTimeout > 0)` (CurlHttp.cpp:1048), fatal on first request.
+- `r.TranslucencyLightingVolumeDim` -> `r.TranslucencyLightingVolume.Dim` (5.7
+  rename) - was firing a deprecation ensure on every startup.
+
+Code fixes:
+- UUTGameUserSettings: four `FindConsoleVariable` results were dereferenced
+  unchecked. `r.PostProcessAAQuality` does not resolve when UT applies settings
+  (renderer CVars register later) -> null deref, the first hard editor crash.
+- UUTUnrealEdEngine::Init console sweep now skips deprecated CVar shadow objects
+  via IsShadowObject()/IsDeprecated() (IConsoleManager.h:539/553) - APIs that did
+  not exist in 4.15.
+- UT_LOADMAP_DEFINITION and AUTWorldSettings::GetWorldSettings now use the
+  unchecked `GetWorldSettings(false, false)`.
+
+### OPEN: `worldsettings-checked` - remaining editor-startup assert
+
+`checkf(PersistentLevel != nullptr)` (World.cpp:6928) still fires during editor
+startup from a `GetWorldSettings()` call site not yet identified. UT has **77**
+checked call sites; most are gameplay-time and correct as-is, so a blanket sweep
+is the wrong fix (that pattern caused seven regressions earlier in this port).
+
+Next step, precisely: run under gdb
+(`-ex "handle SIGTRAP nostop noprint nopass"`), let the assert fire, and read the
+frame above World.cpp:6928 to identify the single offending caller. Do not sweep.
+
 ## Unverified-edit categories (no compiler has read these)
 
 - ~18 files under `#if !UE_SERVER` edited by sweep, never compiled — the client
