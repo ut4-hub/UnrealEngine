@@ -152,7 +152,7 @@ void SUTPlayerSettingsDialog::Construct(const FArguments& InArgs)
 					if (!TestClass->GetDefaultObject<AUTHat>()->bOverrideOnly)
 					{
 						HatList.Add(MakeShareable(new FString(TestClass->GetDefaultObject<AUTHat>()->CosmeticName)));
-						HatPathList.Add(Asset.ObjectPath.ToString() + TEXT("_C"));
+						HatPathList.Add(Asset.GetObjectPathString() + TEXT("_C"));
 					}
 				}
 			}
@@ -177,7 +177,7 @@ void SUTPlayerSettingsDialog::Construct(const FArguments& InArgs)
 				if (TestClass != NULL && !TestClass->HasAnyClassFlags(CLASS_Abstract) && TestClass->IsChildOf(AUTHatLeader::StaticClass()))
 				{
 					LeaderHatList.Add(MakeShareable(new FString(TestClass->GetDefaultObject<AUTHatLeader>()->CosmeticName)));
-					LeaderHatPathList.Add(Asset.ObjectPath.ToString() + TEXT("_C"));
+					LeaderHatPathList.Add(Asset.GetObjectPathString() + TEXT("_C"));
 				}
 			}
 		}
@@ -204,7 +204,7 @@ void SUTPlayerSettingsDialog::Construct(const FArguments& InArgs)
 				if (TestClass != NULL && !TestClass->HasAnyClassFlags(CLASS_Abstract) && TestClass->IsChildOf(AUTEyewear::StaticClass()))
 				{
 					EyewearList.Add(MakeShareable(new FString(TestClass->GetDefaultObject<AUTEyewear>()->CosmeticName)));
-					EyewearPathList.Add(Asset.ObjectPath.ToString() + TEXT("_C"));
+					EyewearPathList.Add(Asset.GetObjectPathString() + TEXT("_C"));
 				}
 			}
 		}
@@ -231,7 +231,7 @@ void SUTPlayerSettingsDialog::Construct(const FArguments& InArgs)
 					 !TestClass->GetDefaultObject<AUTCharacterContent>()->bHideInUI )
 				{
 					CharacterList.Add(MakeShareable(new FString(TestClass->GetDefaultObject<AUTCharacterContent>()->DisplayName.ToString())));
-					CharacterPathList.Add(Asset.ObjectPath.ToString() + TEXT("_C"));
+					CharacterPathList.Add(Asset.GetObjectPathString() + TEXT("_C"));
 				}
 			}
 		}
@@ -255,7 +255,7 @@ void SUTPlayerSettingsDialog::Construct(const FArguments& InArgs)
 				if (TestClass != NULL && !TestClass->HasAnyClassFlags(CLASS_Abstract) && TestClass->IsChildOf(AUTGroupTaunt::StaticClass()))
 				{
 					GroupTauntList.Add(MakeShareable(new FString(TestClass->GetDefaultObject<AUTGroupTaunt>()->DisplayName)));
-					GroupTauntPathList.Add(Asset.ObjectPath.ToString() + TEXT("_C"));
+					GroupTauntPathList.Add(Asset.GetObjectPathString() + TEXT("_C"));
 				}
 			}
 		}
@@ -279,7 +279,7 @@ void SUTPlayerSettingsDialog::Construct(const FArguments& InArgs)
 				if (TestClass != NULL && !TestClass->HasAnyClassFlags(CLASS_Abstract) && TestClass->IsChildOf(AUTTaunt::StaticClass()))
 				{
 					TauntList.Add(MakeShareable(new FString(TestClass->GetDefaultObject<AUTTaunt>()->DisplayName)));
-					TauntPathList.Add(Asset.ObjectPath.ToString() + TEXT("_C"));
+					TauntPathList.Add(Asset.GetObjectPathString() + TEXT("_C"));
 				}
 			}
 		}
