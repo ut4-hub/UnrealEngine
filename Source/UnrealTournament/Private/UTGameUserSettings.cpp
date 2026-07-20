@@ -198,24 +198,27 @@ int32 UUTGameUserSettings::GetAAMode()
 void UUTGameUserSettings::SetAAMode(int32 NewAAMode)
 {
 	AAMode = NewAAMode;
-	auto AAModeCVar = IConsoleManager::Get().FindConsoleVariable(TEXT("r.PostProcessAAQuality"));
-	AAModeCVar->ClearFlags(EConsoleVariableFlags::ECVF_SetBySystemSettingsIni);
-	AAModeCVar->Set(AAMode, ECVF_SetByGameSetting);
 
-
-	auto ContactShadowsCVar = IConsoleManager::Get().FindConsoleVariable(TEXT("r.ContactShadows"));
-	auto SharpenCVar = IConsoleManager::Get().FindConsoleVariable(TEXT("r.Tonemapper.Sharpen"));
-	SharpenCVar->ClearFlags(EConsoleVariableFlags::ECVF_SetBySystemSettingsIni);
-	ContactShadowsCVar->ClearFlags(EConsoleVariableFlags::ECVF_SetBySystemSettingsIni);
-	if (NewAAMode == 4)
+	// UE5-PORT: FindConsoleVariable returns null when the CVar does not exist or its owning
+	// module has not registered yet (renderer CVars register later than game settings apply).
+	// 4.15 dereferenced these unconditionally, which segfaults editor startup on 5.8.
+	if (IConsoleVariable* AAModeCVar = IConsoleManager::Get().FindConsoleVariable(TEXT("r.PostProcessAAQuality")))
 	{
-		SharpenCVar->Set(1, ECVF_SetByGameSetting);
-		ContactShadowsCVar->Set(1, ECVF_SetByGameSetting);
+		AAModeCVar->ClearFlags(EConsoleVariableFlags::ECVF_SetBySystemSettingsIni);
+		AAModeCVar->Set(AAMode, ECVF_SetByGameSetting);
 	}
-	else
+
+	IConsoleVariable* ContactShadowsCVar = IConsoleManager::Get().FindConsoleVariable(TEXT("r.ContactShadows"));
+	IConsoleVariable* SharpenCVar = IConsoleManager::Get().FindConsoleVariable(TEXT("r.Tonemapper.Sharpen"));
+	if (SharpenCVar)
 	{
-		SharpenCVar->Set(0, ECVF_SetByGameSetting);
-		ContactShadowsCVar->Set(0, ECVF_SetByGameSetting);
+		SharpenCVar->ClearFlags(EConsoleVariableFlags::ECVF_SetBySystemSettingsIni);
+		SharpenCVar->Set((NewAAMode == 4) ? 1 : 0, ECVF_SetByGameSetting);
+	}
+	if (ContactShadowsCVar)
+	{
+		ContactShadowsCVar->ClearFlags(EConsoleVariableFlags::ECVF_SetBySystemSettingsIni);
+		ContactShadowsCVar->Set((NewAAMode == 4) ? 1 : 0, ECVF_SetByGameSetting);
 	}
 }
 
@@ -235,8 +238,10 @@ int32 UUTGameUserSettings::GetScreenPercentage()
 void UUTGameUserSettings::SetScreenPercentage(int32 NewScreenPercentage)
 {
 	ScreenPercentage = NewScreenPercentage;
-	auto ScreenPercentageCVar = IConsoleManager::Get().FindConsoleVariable(TEXT("r.ScreenPercentage"));
-	ScreenPercentageCVar->Set(ScreenPercentage, ECVF_SetByGameSetting);
+	if (IConsoleVariable* ScreenPercentageCVar = IConsoleManager::Get().FindConsoleVariable(TEXT("r.ScreenPercentage")))
+	{
+		ScreenPercentageCVar->Set(ScreenPercentage, ECVF_SetByGameSetting);
+	}
 }
 
 EBotSpeechOption UUTGameUserSettings::GetBotSpeech() const
