@@ -100,7 +100,7 @@ struct FMuzzleFlashItem : public TSharedFromThis<FMuzzleFlashItem>
 				if (Weap->MuzzleFlash.IsValidIndex(Index))
 				{
 					Weap->MuzzleFlash[Index] = NewValue;
-					TextBlock->SetText(NewSelection->DisplayName);
+					TextBlock->SetText(FText::FromName(NewSelection->DisplayName));
 				}
 			}
 			else
@@ -109,7 +109,7 @@ struct FMuzzleFlashItem : public TSharedFromThis<FMuzzleFlashItem>
 				if (Attachment != NULL && Attachment->MuzzleFlash.IsValidIndex(Index))
 				{
 					Attachment->MuzzleFlash[Index] = NewValue;
-					TextBlock->SetText(NewSelection->DisplayName);
+					TextBlock->SetText(FText::FromName(NewSelection->DisplayName));
 				}
 			}
 		}
