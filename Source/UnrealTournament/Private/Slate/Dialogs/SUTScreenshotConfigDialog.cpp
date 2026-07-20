@@ -348,7 +348,7 @@ void SUTScreenshotConfigDialog::ScreenshotConfirm(TSharedPtr<SCompoundWidget> Di
 {
 	if (ButtonID == UTDIALOG_BUTTON_YES)
 	{
-		SelectedResolution->SetText(TempSelectedRes);
+		SelectedResolution->SetText(FText::FromString(TempSelectedRes));
 	}
 	else
 	{

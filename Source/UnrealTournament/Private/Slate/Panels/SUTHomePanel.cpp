@@ -658,7 +658,7 @@ TSharedRef<SWidget> SUTHomePanel::BuildHomePanel()
 				SNew(SHorizontalBox)
 				+SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Top)
 				[
-					SAssignNew(PartyInviteBox, SUTPartyInviteWidget, PlayerOwner->PlayerController)
+					SAssignNew(PartyInviteBox, SUTPartyInviteWidget, FLocalPlayerContext(ToRawPtr(PlayerOwner->PlayerController)))
 				]
 			]
 		];

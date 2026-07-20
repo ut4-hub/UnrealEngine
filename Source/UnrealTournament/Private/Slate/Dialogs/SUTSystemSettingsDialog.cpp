@@ -1335,7 +1335,7 @@ FString SUTSystemSettingsDialog::GetScreenPercentageLabelText(float SliderValue)
 
 void SUTSystemSettingsDialog::OnScreenPercentageChange(float NewValue)
 {
-	ScreenPercentageLabel->SetText(GetScreenPercentageLabelText(NewValue));
+	ScreenPercentageLabel->SetText(FText::FromString(GetScreenPercentageLabelText(NewValue)));
 }
 
 FString SUTSystemSettingsDialog::GetDecalLifetimeLabelText(float SliderValue)
@@ -1351,7 +1351,7 @@ FString SUTSystemSettingsDialog::GetDecalLifetimeLabelText(float SliderValue)
 
 void SUTSystemSettingsDialog::OnDecalLifetimeChange(float NewValue)
 {
-	DecalLifetimeLabel->SetText(GetDecalLifetimeLabelText(NewValue));
+	DecalLifetimeLabel->SetText(FText::FromString(GetDecalLifetimeLabelText(NewValue)));
 }
 
 void SUTSystemSettingsDialog::OnSettingsAutodetected(const Scalability::FQualityLevels& DetectedQuality)

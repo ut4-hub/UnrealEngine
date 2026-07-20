@@ -609,7 +609,7 @@ void SUTCreateGamePanel::OnGameSelected(UClass* NewSelection, ESelectInfo::Type 
 
 		SelectedGameClass = NewSelection;
 		SelectedGameClass.GetDefaultObject()->CreateConfigWidgets(GameConfigPanel, false, GameConfigProps, MinimumPlayers);
-		SelectedGameName->SetText(SelectedGameClass.GetDefaultObject()->DisplayName.ToString());
+		SelectedGameName->SetText(SelectedGameClass.GetDefaultObject()->DisplayName); // already FText; keep localization
 
 		// generate map list
 		AUTGameMode* GameDefaults = SelectedGameClass.GetDefaultObject();
