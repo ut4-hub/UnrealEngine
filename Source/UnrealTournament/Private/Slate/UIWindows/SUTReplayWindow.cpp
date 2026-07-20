@@ -358,7 +358,7 @@ void SUTReplayWindow::EnumerateEvents()
 {
 	if (DemoNetDriver.IsValid())
 	{
-		if (DemoNetDriver->ReplayStreamer.IsValid() && DemoNetDriver->ReplayStreamer->IsLive())
+		if (DemoNetDriver->GetReplayStreamer().IsValid() && DemoNetDriver->GetReplayStreamer()->IsLive())
 		{
 			FTimerHandle ThrowawayHandle;
 			PlayerOwner->GetWorld()->GetTimerManager().SetTimer(ThrowawayHandle, FTimerDelegate::CreateSP(this, &SUTReplayWindow::EnumerateEvents), 30.0f, false);
@@ -444,8 +444,8 @@ FText SUTReplayWindow::GetTimeText() const
 	if (DemoNetDriver.IsValid())
 	{
 		FFormatNamedArguments Args;
-		Args.Add("TotalTime", FText::AsTimespan(FTimespan(0, 0, static_cast<int32>(DemoNetDriver->DemoTotalTime))));
-		Args.Add("CurrentTime", FText::AsTimespan(FTimespan(0, 0, static_cast<int32>(DemoNetDriver->DemoCurrentTime))));
+		Args.Add("TotalTime", FText::AsTimespan(FTimespan(0, 0, static_cast<int32>(DemoNetDriver->GetDemoTotalTime()))));
+		Args.Add("CurrentTime", FText::AsTimespan(FTimespan(0, 0, static_cast<int32>(DemoNetDriver->GetDemoCurrentTime()))));
 		return FText::Format(FText::FromString(TEXT("{CurrentTime} / {TotalTime}")), Args);
 	}
 	return FText();
@@ -467,25 +467,25 @@ void SUTReplayWindow::OnSetTimeSlider(float NewValue)
 			}
 		}
 
-		UTPC->DemoGoTo(DemoNetDriver->DemoTotalTime * NewValue);
+		UTPC->DemoGoTo(DemoNetDriver->GetDemoTotalTime() * NewValue);
 	}
 }
 
 float SUTReplayWindow::GetTimeSlider() const
 {
 	float SliderPos = 0.f;
-	if (DemoNetDriver.IsValid() && DemoNetDriver->DemoTotalTime > 0.0f)
+	if (DemoNetDriver.IsValid() && DemoNetDriver->GetDemoTotalTime() > 0.0f)
 	{
-		SliderPos = DemoNetDriver->DemoCurrentTime / DemoNetDriver->DemoTotalTime;
+		SliderPos = DemoNetDriver->GetDemoCurrentTime() / DemoNetDriver->GetDemoTotalTime();
 	}
 	return SliderPos;
 }
 
 float SUTReplayWindow::GetTimeSliderLength() const
 {
-	if (DemoNetDriver.IsValid() && DemoNetDriver->DemoTotalTime > 0.0f)
+	if (DemoNetDriver.IsValid() && DemoNetDriver->GetDemoTotalTime() > 0.0f)
 	{
-		return DemoNetDriver->DemoTotalTime;
+		return DemoNetDriver->GetDemoTotalTime();
 	}
 
 	return 1.0f;
@@ -693,14 +693,14 @@ FReply SUTReplayWindow::OnMouseMove(const FGeometry& MyGeometry, const FPointerE
 			float Alpha = TimeSlider->PositionToValue(TimeSliderGeometry, MouseEvent.GetScreenSpacePosition());
 			if (DemoNetDriver.IsValid())
 			{
-				TooltipTime = DemoNetDriver->DemoTotalTime * Alpha;
+				TooltipTime = DemoNetDriver->GetDemoTotalTime() * Alpha;
 			}
 
 			float BestBookmarkDist = 1.0f;
 			FString BestBookmarkID;
 			for (int32 BookmarkIdx = 0; BookmarkIdx < CurrentBookmarks.Num(); BookmarkIdx++)
 			{
-				float BookmarkDist = FMath::Abs(Alpha - (CurrentBookmarks[BookmarkIdx].Time / DemoNetDriver->DemoTotalTime));
+				float BookmarkDist = FMath::Abs(Alpha - (CurrentBookmarks[BookmarkIdx].Time / DemoNetDriver->GetDemoTotalTime()));
 				if (BookmarkDist < 0.01)
 				{
 					if (!EventDataInfo.Contains(CurrentBookmarks[BookmarkIdx].ID))
@@ -744,7 +744,7 @@ FReply SUTReplayWindow::OnMarkRecordStartClicked()
 {
 	if (DemoNetDriver.IsValid())
 	{
-		RecordTimeStart = DemoNetDriver->DemoCurrentTime;
+		RecordTimeStart = DemoNetDriver->GetDemoCurrentTime();
 		TimeSlider->SetMarkStart(TimeSlider->GetValue());
 		// Verify that time stop is in a valid spot
 		if (RecordTimeStop > 0 && RecordTimeStop < RecordTimeStart)
@@ -762,9 +762,9 @@ FReply SUTReplayWindow::OnMarkRecordStopClicked()
 	if (DemoNetDriver.IsValid())
 	{
 		// Don't allow demo clips longer than 90 seconds right now, video temp files get really close to 4 gigs at that size
-		if (RecordTimeStart > 0 && DemoNetDriver->DemoCurrentTime > RecordTimeStart && DemoNetDriver->DemoCurrentTime - RecordTimeStart < 90)
+		if (RecordTimeStart > 0 && DemoNetDriver->GetDemoCurrentTime() > RecordTimeStart && DemoNetDriver->GetDemoCurrentTime() - RecordTimeStart < 90)
 		{
-			RecordTimeStop = DemoNetDriver->DemoCurrentTime;
+			RecordTimeStop = DemoNetDriver->GetDemoCurrentTime();
 			TimeSlider->SetMarkEnd(TimeSlider->GetValue());
 		}
 	}
@@ -1355,7 +1355,7 @@ void SUTReplayWindow::BookmarkDataReady(const FRequestEventDataResult& Result, F
 
 TSharedRef<SWidget> SUTReplayWindow::MakeMarkRecordStartButton()
 {
-	if (DemoNetDriver.IsValid() && DemoNetDriver->ReplayStreamer.IsValid() && DemoNetDriver->ReplayStreamer->IsLive())
+	if (DemoNetDriver.IsValid() && DemoNetDriver->GetReplayStreamer().IsValid() && DemoNetDriver->GetReplayStreamer()->IsLive())
 	{
 		return SNew(SVerticalBox);
 	}
@@ -1383,7 +1383,7 @@ TSharedRef<SWidget> SUTReplayWindow::MakeMarkRecordStartButton()
 
 TSharedRef<SWidget> SUTReplayWindow::MakeMarkRecordStopButton()
 {
-	if (DemoNetDriver.IsValid() && DemoNetDriver->ReplayStreamer.IsValid() && DemoNetDriver->ReplayStreamer->IsLive())
+	if (DemoNetDriver.IsValid() && DemoNetDriver->GetReplayStreamer().IsValid() && DemoNetDriver->GetReplayStreamer()->IsLive())
 	{
 		return SNew(SVerticalBox);
 	}
@@ -1411,7 +1411,7 @@ TSharedRef<SWidget> SUTReplayWindow::MakeMarkRecordStopButton()
 
 TSharedRef<SWidget> SUTReplayWindow::MakeRecordButton()
 {
-	if (DemoNetDriver.IsValid() && DemoNetDriver->ReplayStreamer.IsValid() && DemoNetDriver->ReplayStreamer->IsLive())
+	if (DemoNetDriver.IsValid() && DemoNetDriver->GetReplayStreamer().IsValid() && DemoNetDriver->GetReplayStreamer()->IsLive())
 	{
 		return SNew(SVerticalBox);
 	}

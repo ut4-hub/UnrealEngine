@@ -379,7 +379,7 @@ int32 SUTTextChatPanel::FilterPlayer(AUTPlayerState* PlayerState, FUniqueNetIdRe
 		{
 			for (int32 i = 0; i < MyPlayerState->CurrentMatch->Players.Num(); i++)
 			{
-				if (MyPlayerState->CurrentMatch->Players[i]->UniqueId == PlayerIdToCheck) return true;
+				if (MyPlayerState->CurrentMatch->Players[i]->GetUniqueId() == PlayerIdToCheck) return true;
 			}
 
 			return false;

@@ -11,6 +11,7 @@
 
 #if WITH_SOCIAL
 #include "Social.h"
+#include "Algo/Sort.h"
 #endif
 
 #if !UE_SERVER
@@ -518,7 +519,7 @@ void SUTReplayBrowserPanel::OnEnumerateStreamsComplete(const TArray<FNetworkRepl
 		}
 	};
 
-	Sort(ReplayList.GetData(), ReplayList.Num(), FCompareDateTime());
+	Algo::Sort(ReplayList, FCompareDateTime()); // legacy global Sort() removed
 
 	ReplayListView->RequestListRefresh();
 }

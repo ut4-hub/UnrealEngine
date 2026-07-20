@@ -24,6 +24,7 @@
 
 #if !UE_SERVER
 #include "Widgets/SUTColorPicker.h"
+#include "MaterialDomain.h" // MD_Surface
 
 const float CAMERA_RETURN_WAIT_TIME=5.0f;
 const float CAMERA_SPEED = 128.0f;
@@ -522,7 +523,7 @@ void SUTWeaponConfigDialog::ConstructPreviewWorld(FVector2D ViewportSize)
 	PreviewWorld->bShouldSimulatePhysics = true;
 	GEngine->CreateNewWorldContext(EWorldType::GamePreview).SetCurrentWorld(PreviewWorld);
 	PreviewWorld->InitializeActorsForPlay(FURL(), true);
-	PreviewViewState.Allocate();
+	PreviewViewState.Allocate(GMaxRHIFeatureLevel); // FeatureLevel arg required in 5.x
 	{
 		UClass* PreviewEnvironmentClass = LoadObject<UClass>(nullptr, TEXT("/Game/RestrictedAssets/UI/PlayerPreviewEnvironment.PlayerPreviewEnvironment_C"));
 		PreviewEnvironment = PreviewWorld->SpawnActor<AActor>(PreviewEnvironmentClass, FVector(500.f, 50.f, 0.f), FRotator(0, 0, 0));

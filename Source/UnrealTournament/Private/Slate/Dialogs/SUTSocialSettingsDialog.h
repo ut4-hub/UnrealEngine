@@ -31,7 +31,7 @@ public:
 
 	void Construct(const FArguments& InArgs);
 protected:
-	SVerticalBox::FSlot& AddSliderWidget(TSharedPtr<STextBlock>& LabelWidget, TSharedPtr<SSlider>& SliderWidget, float StartingValue);
+	SVerticalBox::FSlot::FSlotArguments AddSliderWidget(TSharedPtr<STextBlock>& LabelWidget, TSharedPtr<SSlider>& SliderWidget, float StartingValue);
 
 	TSharedPtr<SCheckBox> SuppressToastsInGame;
 

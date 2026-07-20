@@ -63,10 +63,10 @@ int32 SUTSlider::OnPaint( const FPaintArgs& Args, const FGeometry& AllottedGeome
 	// calculate slider geometry as if it's a horizontal slider (we'll rotate it later if it's vertical)
 	const FVector2D HandleSize = Style->NormalThumbImage.ImageSize;
 	const FVector2D HalfHandleSize = 0.5f * HandleSize;
-	const float Indentation = IndentHandle.Get() ? HandleSize.X : 0.0f;
+	const float Indentation = GetIndentHandleAttribute().Get() ? HandleSize.X : 0.0f;
 
 	const float SliderLength = AllottedWidth - Indentation;
-	const float SliderPercent = ValueAttribute.Get();
+	const float SliderPercent = GetValueAttribute().Get();
 	const float SliderHandleOffset = SliderPercent * SliderLength;
 	const float SliderY = 0.5f * AllottedHeight;
 
@@ -111,10 +111,10 @@ int32 SUTSlider::OnPaint( const FPaintArgs& Args, const FGeometry& AllottedGeome
 		OutDrawElements,
 		LayerId,
 		SliderGeometry.ToPaintGeometry(BarTopLeft, BarSize),
-		LockedAttribute.Get() ? &Style->DisabledBarImage : &Style->NormalBarImage,
+		GetLockedAttribute().Get() ? &Style->DisabledBarImage : &Style->NormalBarImage,
 
 		DrawEffects,
-		SliderBarColor.Get().GetColor(InWidgetStyle) * InWidgetStyle.GetColorAndOpacityTint()
+		GetSliderBarColorAttribute().Get().GetColor(InWidgetStyle) * InWidgetStyle.GetColorAndOpacityTint()
 		);
 
 	if (SnapCount.Get() > 1)
@@ -135,10 +135,10 @@ int32 SUTSlider::OnPaint( const FPaintArgs& Args, const FGeometry& AllottedGeome
 				OutDrawElements,
 				LayerId,
 				SliderGeometry.ToPaintGeometry(TickTopLeft, TickSize),
-				LockedAttribute.Get() ? &Style->DisabledBarImage : &Style->NormalBarImage,
+				GetLockedAttribute().Get() ? &Style->DisabledBarImage : &Style->NormalBarImage,
 		
 				DrawEffects,
-				SliderBarColor.Get().GetColor(InWidgetStyle) * InWidgetStyle.GetColorAndOpacityTint()
+				GetSliderBarColorAttribute().Get().GetColor(InWidgetStyle) * InWidgetStyle.GetColorAndOpacityTint()
 				);
 
 			TickPosition.X += TickSpace;
@@ -152,10 +152,10 @@ int32 SUTSlider::OnPaint( const FPaintArgs& Args, const FGeometry& AllottedGeome
 		OutDrawElements,
 		LayerId,
 		SliderGeometry.ToPaintGeometry(HandleTopLeftPoint, Style->NormalThumbImage.ImageSize),
-		LockedAttribute.Get() ? &Style->DisabledThumbImage : &Style->NormalThumbImage,
+		GetLockedAttribute().Get() ? &Style->DisabledThumbImage : &Style->NormalThumbImage,
 
 		DrawEffects,
-		SliderHandleColor.Get().GetColor(InWidgetStyle) * InWidgetStyle.GetColorAndOpacityTint()
+		GetSliderHandleColorAttribute().Get().GetColor(InWidgetStyle) * InWidgetStyle.GetColorAndOpacityTint()
 	);
 
 	return LayerId;

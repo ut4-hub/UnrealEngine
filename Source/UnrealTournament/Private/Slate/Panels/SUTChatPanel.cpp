@@ -343,7 +343,7 @@ void SUTChatPanel::Tick( const FGeometry& AllottedGeometry, const double InCurre
 	FVector2D ViewportSize;
 	PlayerOwner->ViewportClient->GetViewportSize(ViewportSize);
 	float SlotSize;
-	SlotSize = Splitter->SlotAt(1).SizeValue.Get();
+	SlotSize = Splitter->SlotAt(1).GetSizeValue();
 	if (SlotSize < (75 / ViewportSize.X))
 	{
 		if (!bUserListVisible)
@@ -492,14 +492,14 @@ FReply SUTChatPanel::UserListToggle()
 	FVector2D ViewportSize;
 	PlayerOwner->ViewportClient->GetViewportSize(ViewportSize);
 	float SlotSize;
-	SlotSize = Splitter->SlotAt(1).SizeValue.Get();
+	SlotSize = Splitter->SlotAt(1).GetSizeValue();
 	if (SlotSize < (75 / ViewportSize.X))
 	{
-		Splitter->SlotAt(1).Value(150 / ViewportSize.X);
+		Splitter->SlotAt(1).SetSizeValue(150 / ViewportSize.X);
 	}
 	else
 	{
-		Splitter->SlotAt(1).Value(20 / ViewportSize.X);
+		Splitter->SlotAt(1).SetSizeValue(20 / ViewportSize.X);
 	}
 
 	return FReply::Handled();

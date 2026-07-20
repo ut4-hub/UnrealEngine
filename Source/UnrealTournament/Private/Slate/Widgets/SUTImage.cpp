@@ -21,7 +21,7 @@ void SUTImage::Construct( const FArguments& InArgs )
 FVector2D SUTImage::ComputeDesiredSize( float ) const
 {
 	FVector2D FinalSize = FVector2D::ZeroVector;
-	const FSlateBrush* ImageBrush = Image.Get();
+	const FSlateBrush* ImageBrush = GetImageAttribute().Get(); // SImage::ImageAttribute is private (SImage.h:110)
 	if (ImageBrush != nullptr)
 	{
 		FinalSize = ImageBrush->ImageSize;

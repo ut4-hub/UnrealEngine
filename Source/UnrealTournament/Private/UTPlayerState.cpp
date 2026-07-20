@@ -3028,7 +3028,7 @@ void AUTPlayerState::BuildPlayerInfo(TSharedPtr<SUTTabWidget> TabWidget, TArray<
 		}
 	}
 
-	if (IsABot() || UniqueId.ToString().Equals(TEXT("INVALID"),ESearchCase::IgnoreCase) ||FParse::Param(FCommandLine::Get(), TEXT("oldplayercard")))
+	if (IsABot() || GetUniqueId().ToString().Equals(TEXT("INVALID"),ESearchCase::IgnoreCase) ||FParse::Param(FCommandLine::Get(), TEXT("oldplayercard")))
 	{
 
 		FText EpicAccountNameText = FText::GetEmpty();
@@ -3167,7 +3167,7 @@ void AUTPlayerState::BuildPlayerInfo(TSharedPtr<SUTTabWidget> TabWidget, TArray<
 		// Add code here to grab a different URL based on the epicapp id.  
 		FString PlayerInfoURL = TEXT("https://epicgames-gamedev.ol.epicgames.net/unrealtournament/playerCard?playerId=");
 		
-		PlayerInfoURL += UniqueId.ToString();
+		PlayerInfoURL += GetUniqueId().ToString();
 												   		
 		TabWidget->AddTab(NSLOCTEXT("AUTPlayerState", "PlayerInfo", "Player Info"),
 			SAssignNew(PlayerCardBox,SVerticalBox)

@@ -215,7 +215,7 @@ void SUTMenuBase::ActivatePanel(TSharedPtr<class SUTPanelBase> PanelToActivate)
 		ZOrderIndex = (ZOrderIndex + 1) % 5000;
 
 		// Add the new one.
-		SOverlay::FOverlaySlot& Slot = Desktop->AddSlot(ZOrderIndex)
+		Desktop->AddSlot(ZOrderIndex) // 5.8: AddSlot returns FScopedWidgetSlotArguments; slot ref binding removed (was unused)
 		[
 			PanelToActivate.ToSharedRef()
 		];

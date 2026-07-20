@@ -48,6 +48,6 @@ public:
 	
 	void YoutubeResumableSessionRequestComplete(FHttpRequestPtr HttpRequest, FHttpResponsePtr HttpResponse, bool bSucceeded);
 	void YoutubeFileUploadRequestComplete(FHttpRequestPtr HttpRequest, FHttpResponsePtr HttpResponse, bool bSucceeded);
-	void YoutubeFileUploadProgress(FHttpRequestPtr InHttpRequest, int32 NumBytesSent, int32 NumBytesRecv);
+	void YoutubeFileUploadProgress(FHttpRequestPtr InHttpRequest, uint64 NumBytesSent, uint64 NumBytesRecv);
 };
 #endif

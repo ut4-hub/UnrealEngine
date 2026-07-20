@@ -150,6 +150,10 @@ protected:
 
 	FUTButtonClick OnButtonClick;
 	bool bIsToggleButton;
+	// 5.8: SButton made ClickMethod/OnClicked/bIsPressed private. UT keeps its own copies of
+	// the two config values (set in Construct) and uses Press()/Release()/IsPressed() (protected/public).
+	TEnumAsByte<EButtonClickMethod::Type> UTClickMethod;
+	FOnClicked UTOnClicked;
 
 	FUTMouseOver UTOnMouseOver;
 	FUTMouseExit UTOnMouseExit;

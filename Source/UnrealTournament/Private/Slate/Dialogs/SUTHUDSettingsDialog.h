@@ -188,9 +188,9 @@ public:
 	void Construct(const FArguments& InArgs);
 	TSharedRef<class SWidget> BuildCustomButtonBar();
 protected:
-	SVerticalBox::FSlot& AddFloatOption(FName OptionTag, FText CaptionText, FText ToolTip, FText Prefix, float InitialValue, float Min, float Max);
-	SVerticalBox::FSlot& AddIntOption(FName OptionTag, FText CaptionText, FText ToolTip, FText Prefix, int InitialValue, int32 Min, int32 Max);
-	SVerticalBox::FSlot& AddBoolOption(FName OptionTag, FText CaptionText, FText ToolTip, bool bInitialValue);
+	SVerticalBox::FSlot::FSlotArguments AddFloatOption(FName OptionTag, FText CaptionText, FText ToolTip, FText Prefix, float InitialValue, float Min, float Max);
+	SVerticalBox::FSlot::FSlotArguments AddIntOption(FName OptionTag, FText CaptionText, FText ToolTip, FText Prefix, int InitialValue, int32 Min, int32 Max);
+	SVerticalBox::FSlot::FSlotArguments AddBoolOption(FName OptionTag, FText CaptionText, FText ToolTip, bool bInitialValue);
 
 	TMap<FName, TSharedPtr<SHUDSettingInfo>> SettingsInfos;
 

@@ -229,7 +229,7 @@ TSharedRef<class SWidget> SUTHUDSettingsDialog::BuildCustomButtonBar()
 }
 
 
-SVerticalBox::FSlot& SUTHUDSettingsDialog::AddFloatOption(FName OptionTag, FText CaptionText, FText InToolTip, FText Prefix, float InitialValue, float Min, float Max)
+SVerticalBox::FSlot::FSlotArguments SUTHUDSettingsDialog::AddFloatOption(FName OptionTag, FText CaptionText, FText InToolTip, FText Prefix, float InitialValue, float Min, float Max)
 {
 	// Create the entry..
 
@@ -265,7 +265,8 @@ SVerticalBox::FSlot& SUTHUDSettingsDialog::AddFloatOption(FName OptionTag, FText
 
 	Info->Set_float(InitialValue);
 
-	return SVerticalBox::Slot()
+	SVerticalBox::FSlot::FSlotArguments NewSlot = SVerticalBox::Slot();
+	NewSlot
 		.HAlign(HAlign_Fill)
 		.AutoHeight()
 		.Padding(FMargin(40.0f, 15.0f, 10.0f, 5.0f))
@@ -289,8 +290,9 @@ SVerticalBox::FSlot& SUTHUDSettingsDialog::AddFloatOption(FName OptionTag, FText
 				Slider.ToSharedRef()
 			]
 		];
+	return MoveTemp(NewSlot); // FSlotArguments is move-only
 }
-SVerticalBox::FSlot& SUTHUDSettingsDialog::AddIntOption(FName OptionTag, FText CaptionText, FText InToolTip, FText Prefix, int InitialValue, int32 Min, int32 Max)
+SVerticalBox::FSlot::FSlotArguments SUTHUDSettingsDialog::AddIntOption(FName OptionTag, FText CaptionText, FText InToolTip, FText Prefix, int InitialValue, int32 Min, int32 Max)
 {
 	// Create the entry..
 
@@ -327,7 +329,8 @@ SVerticalBox::FSlot& SUTHUDSettingsDialog::AddIntOption(FName OptionTag, FText C
 
 	Info->Set_int32(InitialValue);
 
-	return SVerticalBox::Slot()
+	SVerticalBox::FSlot::FSlotArguments NewSlot = SVerticalBox::Slot();
+	NewSlot
 		.HAlign(HAlign_Fill)
 		.AutoHeight()
 		.Padding(FMargin(40.0f, 15.0f, 10.0f, 5.0f))
@@ -352,9 +355,10 @@ SVerticalBox::FSlot& SUTHUDSettingsDialog::AddIntOption(FName OptionTag, FText C
 			]
 		];
 
+	return MoveTemp(NewSlot); // FSlotArguments is move-only
 }
 
-SVerticalBox::FSlot& SUTHUDSettingsDialog::AddBoolOption(FName OptionTag, FText CaptionText, FText InToolTip, bool bInitialValue)
+SVerticalBox::FSlot::FSlotArguments SUTHUDSettingsDialog::AddBoolOption(FName OptionTag, FText CaptionText, FText InToolTip, bool bInitialValue)
 {
 	// Create the entry..
 
@@ -381,7 +385,8 @@ SVerticalBox::FSlot& SUTHUDSettingsDialog::AddBoolOption(FName OptionTag, FText 
 
 	Info->CheckBox->SetIsChecked(bInitialValue ? ECheckBoxState::Checked : ECheckBoxState::Unchecked);
 
-	return SVerticalBox::Slot()
+	SVerticalBox::FSlot::FSlotArguments NewSlot = SVerticalBox::Slot();
+	NewSlot
 		.HAlign(HAlign_Fill)
 		.AutoHeight()
 		.Padding(FMargin(40.0f, 15.0f, 10.0f, 5.0f))
@@ -406,6 +411,7 @@ SVerticalBox::FSlot& SUTHUDSettingsDialog::AddBoolOption(FName OptionTag, FText 
 			]
 		];
 
+	return MoveTemp(NewSlot); // FSlotArguments is move-only
 }
 
 

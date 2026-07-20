@@ -13,9 +13,10 @@
 
 #if !UE_SERVER
 
-SVerticalBox::FSlot& SUTSystemSettingsDialog::AddSectionHeader(const FText& SectionDesc)
+SVerticalBox::FSlot::FSlotArguments SUTSystemSettingsDialog::AddSectionHeader(const FText& SectionDesc)
 {
-	return SVerticalBox::Slot()
+	SVerticalBox::FSlot::FSlotArguments NewSlot = SVerticalBox::Slot();
+	NewSlot
 		.HAlign(HAlign_Center)
 		.AutoHeight()
 		.Padding(FMargin(0.0f, 15.0f, 0.0f, 15.0f))
@@ -25,11 +26,13 @@ SVerticalBox::FSlot& SUTSystemSettingsDialog::AddSectionHeader(const FText& Sect
 			.TextStyle(SUWindowsStyle::Get(),"UT.Common.BoldText")
 		];
 
+	return MoveTemp(NewSlot); // FSlotArguments is move-only
 }
 
-SVerticalBox::FSlot& SUTSystemSettingsDialog::AddGeneralScalabilityWidget(const FString& Desc, TSharedPtr< SComboBox< TSharedPtr<FString> > >& ComboBox, TSharedPtr<STextBlock>& SelectedItemWidget, void (SUTSystemSettingsDialog::*SelectionFunc)(TSharedPtr<FString>, ESelectInfo::Type), int32 SettingValue, const TAttribute<FText>& TooltipText)
+SVerticalBox::FSlot::FSlotArguments SUTSystemSettingsDialog::AddGeneralScalabilityWidget(const FString& Desc, TSharedPtr< SComboBox< TSharedPtr<FString> > >& ComboBox, TSharedPtr<STextBlock>& SelectedItemWidget, void (SUTSystemSettingsDialog::*SelectionFunc)(TSharedPtr<FString>, ESelectInfo::Type), int32 SettingValue, const TAttribute<FText>& TooltipText)
 {
-	return SVerticalBox::Slot()
+	SVerticalBox::FSlot::FSlotArguments NewSlot = SVerticalBox::Slot();
+	NewSlot
 		.HAlign(HAlign_Fill)
 		.AutoHeight()
 		.Padding(FMargin(10.0f, 15.0f, 10.0f, 5.0f))
@@ -70,13 +73,15 @@ SVerticalBox::FSlot& SUTSystemSettingsDialog::AddGeneralScalabilityWidget(const 
 				]
 			]
 		];
+	return MoveTemp(NewSlot); // FSlotArguments is move-only
 }
 
-SVerticalBox::FSlot& SUTSystemSettingsDialog::AddConsoleVarSliderWidget(TSharedRef<SSlateConsoleVarDelegate> CVar, const FText& Label)
+SVerticalBox::FSlot::FSlotArguments SUTSystemSettingsDialog::AddConsoleVarSliderWidget(TSharedRef<SSlateConsoleVarDelegate> CVar, const FText& Label)
 {
 	CVarDelegates.Add(CVar);
 
-	return SVerticalBox::Slot()
+	SVerticalBox::FSlot::FSlotArguments NewSlot = SVerticalBox::Slot();
+	NewSlot
 		.HAlign(HAlign_Fill)
 		.AutoHeight()
 		.Padding(FMargin(40.0f, 15.0f, 10.0f, 5.0f))
@@ -110,13 +115,15 @@ SVerticalBox::FSlot& SUTSystemSettingsDialog::AddConsoleVarSliderWidget(TSharedR
 				]
 			]
 		];
+	return MoveTemp(NewSlot); // FSlotArguments is move-only
 }
-SVerticalBox::FSlot& SUTSystemSettingsDialog::AddTopLevelConsoleVarCheckboxWidget(TSharedRef<SSlateConsoleVarDelegate> CVar, const FText& Label)
+SVerticalBox::FSlot::FSlotArguments SUTSystemSettingsDialog::AddTopLevelConsoleVarCheckboxWidget(TSharedRef<SSlateConsoleVarDelegate> CVar, const FText& Label)
 {
 
 	CVarDelegates.Add(CVar);
 
-	return SVerticalBox::Slot()
+	SVerticalBox::FSlot::FSlotArguments NewSlot = SVerticalBox::Slot();
+	NewSlot
 		.HAlign(HAlign_Fill)
 		.AutoHeight()
 		.Padding(FMargin(10.0f, 15.0f, 10.0f, 5.0f))
@@ -149,13 +156,15 @@ SVerticalBox::FSlot& SUTSystemSettingsDialog::AddTopLevelConsoleVarCheckboxWidge
 				]
 			]
 		];
+	return MoveTemp(NewSlot); // FSlotArguments is move-only
 }
 
-SVerticalBox::FSlot& SUTSystemSettingsDialog::AddConsoleVarCheckboxWidget(TSharedRef<SSlateConsoleVarDelegate> CVar, const FText& Label)
+SVerticalBox::FSlot::FSlotArguments SUTSystemSettingsDialog::AddConsoleVarCheckboxWidget(TSharedRef<SSlateConsoleVarDelegate> CVar, const FText& Label)
 {
 	CVarDelegates.Add(CVar);
 
-	return SVerticalBox::Slot()
+	SVerticalBox::FSlot::FSlotArguments NewSlot = SVerticalBox::Slot();
+	NewSlot
 		.HAlign(HAlign_Fill)
 		.AutoHeight()
 		.Padding(FMargin(40.0f, 15.0f, 10.0f, 5.0f))
@@ -188,11 +197,13 @@ SVerticalBox::FSlot& SUTSystemSettingsDialog::AddConsoleVarCheckboxWidget(TShare
 					]
 				]
 		];
+	return MoveTemp(NewSlot); // FSlotArguments is move-only
 }
 
-SVerticalBox::FSlot& SUTSystemSettingsDialog::AddAAModeWidget(const FString& Desc, TSharedPtr< SComboBox< TSharedPtr<FString> > >& ComboBox, TSharedPtr<STextBlock>& SelectedItemWidget, void (SUTSystemSettingsDialog::*SelectionFunc)(TSharedPtr<FString>, ESelectInfo::Type), int32 SettingValue, const TAttribute<FText>& TooltipText)
+SVerticalBox::FSlot::FSlotArguments SUTSystemSettingsDialog::AddAAModeWidget(const FString& Desc, TSharedPtr< SComboBox< TSharedPtr<FString> > >& ComboBox, TSharedPtr<STextBlock>& SelectedItemWidget, void (SUTSystemSettingsDialog::*SelectionFunc)(TSharedPtr<FString>, ESelectInfo::Type), int32 SettingValue, const TAttribute<FText>& TooltipText)
 {
-	return SVerticalBox::Slot()
+	SVerticalBox::FSlot::FSlotArguments NewSlot = SVerticalBox::Slot();
+	NewSlot
 		.HAlign(HAlign_Fill)
 		.AutoHeight()
 		.Padding(FMargin(10.0f, 15.0f, 10.0f, 5.0f))
@@ -233,11 +244,13 @@ SVerticalBox::FSlot& SUTSystemSettingsDialog::AddAAModeWidget(const FString& Des
 				]
 			]
 		];
+	return MoveTemp(NewSlot); // FSlotArguments is move-only
 }
 
-SVerticalBox::FSlot& SUTSystemSettingsDialog::AddGeneralSliderWidget(const FString& Desc, TSharedPtr<SSlider>& SliderWidget, float SettingValue, const TAttribute<FText>& TooltipText)
+SVerticalBox::FSlot::FSlotArguments SUTSystemSettingsDialog::AddGeneralSliderWidget(const FString& Desc, TSharedPtr<SSlider>& SliderWidget, float SettingValue, const TAttribute<FText>& TooltipText)
 {
-	return SVerticalBox::Slot()
+	SVerticalBox::FSlot::FSlotArguments NewSlot = SVerticalBox::Slot();
+	NewSlot
 	.AutoHeight()
 	.Padding(FMargin(10.0f, 10.0f, 10.0f, 0.0f))
 	[
@@ -270,11 +283,13 @@ SVerticalBox::FSlot& SUTSystemSettingsDialog::AddGeneralSliderWidget(const FStri
 			]
 		]
 	];
+	return MoveTemp(NewSlot); // FSlotArguments is move-only
 }
 
-SVerticalBox::FSlot& SUTSystemSettingsDialog::AddGeneralSliderWithLabelWidget(TSharedPtr<SSlider>& SliderWidget, TSharedPtr<STextBlock>& LabelWidget, void(SUTSystemSettingsDialog::*SelectionFunc)(float), const FString& InitialLabel, float SettingValue, const TAttribute<FText>& TooltipText)
+SVerticalBox::FSlot::FSlotArguments SUTSystemSettingsDialog::AddGeneralSliderWithLabelWidget(TSharedPtr<SSlider>& SliderWidget, TSharedPtr<STextBlock>& LabelWidget, void(SUTSystemSettingsDialog::*SelectionFunc)(float), const FString& InitialLabel, float SettingValue, const TAttribute<FText>& TooltipText)
 {
-	return SVerticalBox::Slot()
+	SVerticalBox::FSlot::FSlotArguments NewSlot = SVerticalBox::Slot();
+	NewSlot
 	.AutoHeight()
 	.Padding(FMargin(10.0f, 10.0f, 10.0f, 0.0f))
 	[
@@ -308,6 +323,7 @@ SVerticalBox::FSlot& SUTSystemSettingsDialog::AddGeneralSliderWithLabelWidget(TS
 			]
 		]
 	];
+	return MoveTemp(NewSlot); // FSlotArguments is move-only
 }
 
 void SUTSystemSettingsDialog::Construct(const FArguments& InArgs)

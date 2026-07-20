@@ -28,6 +28,8 @@ void SUTButton::Construct(const FArguments& InArgs)
 	PressedTextColor = InArgs._TextPressedColor.Get();
 	DisabledTextColor = InArgs._TextDisabledColor.Get();
 	bSpringButton = InArgs._bSpringButton;
+	UTClickMethod = InArgs._ClickMethod;
+	UTOnClicked = InArgs._OnClicked;
 
 	if (InArgs._Text.IsSet())
 	{
@@ -105,7 +107,7 @@ void SUTButton::Construct(const FArguments& InArgs)
 FSlateColor SUTButton::GetLabelColor() const
 {
 	if (IsHovered()) return HoverTextColor;
-	if (bIsPressed) return PressedTextColor;
+	if (IsPressed()) return PressedTextColor;
 	if (!IsEnabled()) return DisabledTextColor;
 	if (HasAnyUserFocus()) return FocusTextColor;
 	return NormalTextColor;;
@@ -119,7 +121,7 @@ FReply SUTButton::Pressed(int32 MouseButtonIndex)
 		BePressed();
 		PlayPressedSound();
 		
-		if( ClickMethod == EButtonClickMethod::MouseDown )
+		if( UTClickMethod == EButtonClickMethod::MouseDown )
 		{
 			//get the reply from the execute function
 
@@ -127,9 +129,9 @@ FReply SUTButton::Pressed(int32 MouseButtonIndex)
 			{
 				return OnButtonClick.Execute(MouseButtonIndex);
 			}
-			else if ( OnClicked.IsBound() )
+			else if ( UTOnClicked.IsBound() )
 			{
-				return OnClicked.Execute();
+				return UTOnClicked.Execute();
 			}
 
 			return bIsToggleButton ? FReply::Handled().ReleaseMouseCapture() : FReply::Handled().CaptureMouse( AsShared() );
@@ -149,11 +151,11 @@ FReply SUTButton::Released(int32 MouseButtonIndex, bool bIsUnderCusor)
 	if ( IsEnabled() )
 	{
 		// SButton now requires that bIsPressed be true
-		if( ClickMethod != EButtonClickMethod::MouseDown )
+		if( UTClickMethod != EButtonClickMethod::MouseDown )
 		{
 			if( bIsUnderCusor )
 			{
-				const bool bTriggerForMouseEvent = ( ClickMethod == EButtonClickMethod::MouseUp || HasMouseCapture() );
+				const bool bTriggerForMouseEvent = ( UTClickMethod == EButtonClickMethod::MouseUp || HasMouseCapture() );
 
 				if( HasMouseCapture() && OnButtonClick.IsBound() )
 				{
@@ -222,12 +224,12 @@ FReply SUTButton::OnMouseButtonUp( const FGeometry& MyGeometry, const FPointerEv
 
 void SUTButton::UnPressed()
 {
-	bIsPressed = false;
+	Release(); // SButton::bIsPressed is private; protected Release() clears it (SButton.h:272)
 }
 
 void SUTButton::BePressed()
 {
-	bIsPressed = true;
+	Press(); // SButton.h:269
 }
 
 

@@ -148,7 +148,7 @@ void SUTYoutubeUploadDialog::YoutubeResumableSessionRequestComplete(FHttpRequest
 			YoutubeUploadRequest->SetVerb(TEXT("PUT"));
 			YoutubeUploadRequest->SetURL(UploadUrl);
 			YoutubeUploadRequest->OnProcessRequestComplete().BindRaw(this, &SUTYoutubeUploadDialog::YoutubeFileUploadRequestComplete);
-			HttpRequest->OnRequestProgress().BindRaw(this, &SUTYoutubeUploadDialog::YoutubeFileUploadProgress);
+			HttpRequest->OnRequestProgress64().BindRaw(this, &SUTYoutubeUploadDialog::YoutubeFileUploadProgress);
 			YoutubeUploadRequest->SetHeader(TEXT("Authorization"), TEXT("Bearer ") + AccessToken);
 			YoutubeUploadRequest->SetHeader(TEXT("Content-Length"), FString::FromInt(YoutubeUploadBinaryData.Num()));
 			YoutubeUploadRequest->SetHeader(TEXT("Content-Type"), TEXT("video/webm"));
@@ -172,7 +172,7 @@ void SUTYoutubeUploadDialog::YoutubeResumableSessionRequestComplete(FHttpRequest
 	}
 }
 
-void SUTYoutubeUploadDialog::YoutubeFileUploadProgress(FHttpRequestPtr InHttpRequest, int32 NumBytesSent, int32 NumBytesRecv)
+void SUTYoutubeUploadDialog::YoutubeFileUploadProgress(FHttpRequestPtr InHttpRequest, uint64 NumBytesSent, uint64 NumBytesRecv)
 {
 	BytesUploaded = NumBytesSent;
 }

@@ -32,6 +32,7 @@ const float SUTPlayerSettingsDialog::BOB_SCALING_FACTOR = 1.f;
 
 #include "Widgets/Layout/SScaleBox.h"
 #include "Widgets/SDragImage.h"
+#include "MaterialDomain.h" // MD_Surface
 
 #define LOCTEXT_NAMESPACE "SUTPlayerSettingsDialog"
 
@@ -99,7 +100,7 @@ void SUTPlayerSettingsDialog::Construct(const FArguments& InArgs)
 	PlayerPreviewWorld->bShouldSimulatePhysics = true;
 	GEngine->CreateNewWorldContext(EWorldType::GamePreview).SetCurrentWorld(PlayerPreviewWorld);
 	PlayerPreviewWorld->InitializeActorsForPlay(FURL(), true);
-	ViewState.Allocate();
+	ViewState.Allocate(GMaxRHIFeatureLevel); // FeatureLevel arg required in 5.x
 	{
 		UClass* EnvironmentClass = LoadObject<UClass>(nullptr, TEXT("/Game/RestrictedAssets/UI/PlayerPreviewEnvironment.PlayerPreviewEnvironment_C"));
 		PreviewEnvironment = PlayerPreviewWorld->SpawnActor<AActor>(EnvironmentClass, FVector(500.f, 50.f, 0.f), FRotator(0, 0, 0));

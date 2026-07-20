@@ -194,7 +194,7 @@ public:
 			}
 			else
 			{
-				FText::FromString(MatchData->RulesTitle);
+				return FText::FromString(MatchData->RulesTitle); // 4.15 dropped this value (missing return); obvious intent restored
 			}
 		}
 

@@ -24,6 +24,7 @@
 #include "BlueprintContextLibrary.h"
 #include "PartyContext.h"
 #include "UTAnalytics.h"
+#include "Online/OnlineSessionNames.h" // SETTING_* macros
 
 #if !UE_SERVER
 /** List Sort helpers */
@@ -437,14 +438,14 @@ void SUTServerBrowserPanel::ConstructPanel(FVector2D ViewportSize)
 
 		if (GS->GetServerBrowserSplitterPositions(0) > 0.0)
 		{
-			VertSplitter->SlotAt(0).SizeValue.Set(GS->GetServerBrowserSplitterPositions(0));
-			VertSplitter->SlotAt(1).SizeValue.Set(GS->GetServerBrowserSplitterPositions(1));
+			VertSplitter->SlotAt(0).SetSizeValue(GS->GetServerBrowserSplitterPositions(0));
+			VertSplitter->SlotAt(1).SetSizeValue(GS->GetServerBrowserSplitterPositions(1));
 		}
 
 		if (GS->GetServerBrowserSplitterPositions(2) > 0.0)
 		{
-			HorzSplitter->SlotAt(0).SizeValue.Set(GS->GetServerBrowserSplitterPositions(2));
-			HorzSplitter->SlotAt(1).SizeValue.Set(GS->GetServerBrowserSplitterPositions(3));
+			HorzSplitter->SlotAt(0).SetSizeValue(GS->GetServerBrowserSplitterPositions(2));
+			HorzSplitter->SlotAt(1).SetSizeValue(GS->GetServerBrowserSplitterPositions(3));
 		}
 	}	
 
@@ -2017,7 +2018,7 @@ void SUTServerBrowserPanel::VertSplitterResized()
 		for (int32 SlotIndex = 0; SlotIndex < SplitterChildren->Num(); ++SlotIndex)
 		{
 			SSplitter::FSlot const& SplitterSlot = VertSplitter->SlotAt(SlotIndex);
-			GS->SetServerBrowserSplitterPositions(0+SlotIndex, SplitterSlot.SizeValue.Get());
+			GS->SetServerBrowserSplitterPositions(0+SlotIndex, SplitterSlot.GetSizeValue());
 		}
 		GS->SaveConfig();
 		bRequireSave = false;
@@ -2034,7 +2035,7 @@ void SUTServerBrowserPanel::HorzSplitterResized()
 		for (int32 SlotIndex = 0; SlotIndex < SplitterChildren->Num(); ++SlotIndex)
 		{
 			SSplitter::FSlot const& SplitterSlot = HorzSplitter->SlotAt(SlotIndex);
-			GS->SetServerBrowserSplitterPositions(0+SlotIndex, SplitterSlot.SizeValue.Get());
+			GS->SetServerBrowserSplitterPositions(0+SlotIndex, SplitterSlot.GetSizeValue());
 		}
 		GS->SaveConfig();
 		bRequireSave = false;

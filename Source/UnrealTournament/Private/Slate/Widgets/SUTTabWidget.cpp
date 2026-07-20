@@ -14,7 +14,7 @@ void SUTTabWidget::Construct(const FArguments& InArgs)
 	TabTextStyle = InArgs._TabTextStyle;
 
 	TabsContainer = SNew(SWrapBox)
-		.UseAllottedWidth(true);
+		.UseAllottedSize(true); // renamed in 5.x (SWrapBox.h:164)
 
 	TabSwitcher = SNew(SWidgetSwitcher);
 

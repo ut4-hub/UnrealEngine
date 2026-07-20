@@ -22,6 +22,7 @@
 #include "SlateExtras.h"
 #include "Widgets/Layout/SScaleBox.h"
 #include "Widgets/SDragImage.h"
+#include "MaterialDomain.h" // MD_Surface
 
 void SUTPlayerInfoDialog::Construct(const FArguments& InArgs)
 {
@@ -56,7 +57,7 @@ void SUTPlayerInfoDialog::Construct(const FArguments& InArgs)
 	PlayerPreviewWorld->bShouldSimulatePhysics = true;
 	GEngine->CreateNewWorldContext(EWorldType::GamePreview).SetCurrentWorld(PlayerPreviewWorld);
 	PlayerPreviewWorld->InitializeActorsForPlay(FURL(), true);
-	ViewState.Allocate();
+	ViewState.Allocate(GMaxRHIFeatureLevel); // FeatureLevel arg required in 5.x
 	{
 		UClass* EnvironmentClass = LoadObject<UClass>(nullptr, TEXT("/Game/RestrictedAssets/UI/PlayerPreviewEnvironment.PlayerPreviewEnvironment_C"));
 		PreviewEnvironment = PlayerPreviewWorld->SpawnActor<AActor>(EnvironmentClass, FVector(500.f, 50.f, 0.f), FRotator(0, 0, 0));
@@ -232,9 +233,8 @@ void SUTPlayerInfoDialog::OnUniqueIdChanged()
 		{
 			OnReadUserFileCompleteDelegate = OnlineSubsystem->GetUserCloudInterface()->AddOnReadUserFileCompleteDelegate_Handle(FOnReadUserFileCompleteDelegate::CreateSP(this, &SUTPlayerInfoDialog::OnReadUserFileComplete));
 
-			FUniqueNetId* Id = FUniqueNetIdString::Create(TargetUniqueId, NAME_Unset);
+			const FUniqueNetIdStringRef Id = FUniqueNetIdString::Create(TargetUniqueId, NAME_Unset); // Create returns a shared ref now
 			OnlineSubsystem->GetUserCloudInterface()->ReadUserFile(*Id, PlayerOwner->GetProfileFilename());
-			delete Id;
 		}
 	}
 

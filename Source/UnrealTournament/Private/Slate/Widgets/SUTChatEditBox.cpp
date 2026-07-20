@@ -24,7 +24,7 @@ void SUTChatEditBox::Construct(const FArguments& InArgs, TWeakObjectPtr<UUTLocal
 	ForegroundColorOverride = InArgs._ForegroundColor;
 	BackgroundColorOverride = InArgs._BackgroundColor;
 	TAttribute<FMargin> Padding = InArgs._Style->Padding;
-	TAttribute<FSlateFontInfo> Font = FontOverride.IsSet() ? FontOverride : InArgs._Style->Font;
+	TAttribute<FSlateFontInfo> Font = FontOverride.IsSet() ? FontOverride : InArgs._Style->TextStyle.Font; // FEditableTextBoxStyle::Font -> TextStyle.Font
 	TAttribute<FSlateColor> BorderForegroundColor = ForegroundColorOverride.IsSet() ? ForegroundColorOverride : InArgs._Style->ForegroundColor;
 	TAttribute<FSlateColor> BackgroundColor = BackgroundColorOverride.IsSet() ? BackgroundColorOverride : InArgs._Style->BackgroundColor;
 	SetReadOnlyForegroundColor(InArgs._Style->ReadOnlyForegroundColor);
