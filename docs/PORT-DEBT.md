@@ -211,3 +211,59 @@ the 4.15 original. Verdicts:
 force `bRepPhysics = false` through `GetReplicatedMovement_Mutable()`. If either actor ever
 gains a physics-simulating root, the replicate-physics custom condition will go stale on the
 server. Tagged at both sites.
+
+## M3 attempt 2026-07-20 - DM-Outpost23 loads and renders; editor then freezes
+
+**What works.** With the content tree bind-mounted, the editor loads
+`/Game/RestrictedAssets/Maps/DM-Outpost23` from the command line: **5832 actors**
+in the Outliner, level geometry, lighting, character meshes and team colors all
+render in the perspective viewport. Screenshots captured. Zero asserts, zero
+fatals, no crash. The 4.15 package format is read by the 5.8 editor without a
+conversion pass. Example_Map loads the same way.
+
+Load errors are few and benign so far:
+- Example_Map: 16 load errors, all `CreateExport: Failed to load Outer` for
+  `MatineeActor_0` / `InterpData_0` - the expected Matinee casualty. The map
+  loads without them.
+- DM-Outpost23: **3** load errors (M_86D_Robot_* materials referencing
+  /Game/EpicInternal/ textures that were never shipped in the extracted content).
+
+### OPEN: `occlusion-query-deadlock` - render thread hangs on RADV
+
+After the map loads, the editor stops advancing: log stops, viewport stops
+repainting, main thread parks in a futex. gdb (attach with symbols) shows the
+render thread deadlocked:
+
+    RenderThread 0
+      FGPUOcclusionSerial::AddPrimitives          SceneVisibility.cpp:3507
+      FGPUOcclusionPacket::OcclusionCullPrimitive
+      RHIGetRenderQueryResult(..., bWait=true)    DynamicRHI.h:1210
+      FVulkanDynamicRHI::RHIGetRenderQueryResult  VulkanQuery.cpp:262
+      FTaskBase::WaitWithNamedThreadsSupport      TaskPrivate.cpp:242   <- never returns
+
+A blocking wait on a Vulkan occlusion query result that never completes on RADV
+26.1.5 / Radeon 680M. Not a UT code path - this is engine renderer code, and
+`r.HZBOcclusion=0` (which forces the hardware-query path over HZB) is the
+**engine's own default** in BaseDeviceProfiles.ini:352, not a UT deviation. So
+this is an engine/driver interaction, not port debt in the strict sense, but it
+blocks M4.
+
+Launching with `-ExecCmds="r.AllowOcclusionQueries 0"` gets visibly further -
+materials resolve, characters render correctly team-colored red/blue, the
+"Sky Light waiting on Shaders" banner clears, and the window still repaints on
+resize minutes after the log goes quiet - but it still stalls. Note the ExecCmd
+applies only after engine init, so occlusion queries are live during load;
+setting it in [SystemSettings] instead is the next thing to try, then
+`r.HZBOcclusion=1`.
+
+Confounder to rule out first: this box is compiling ~23k assets for the first
+time (last HUD read "Preparing Textures (710) / Animation Sequences (852) /
+Static Meshes (111)") on a 6800U iGPU with no shared DDC. Some of the apparent
+freeze is genuine work. The occlusion backtrace is real and independent of that,
+but the two need separating before concluding.
+
+**M4 (PIE a match) not reached.** Input automation now available on the box for
+the next session: `wtype` and `xdotool` installed via nix profile;
+`hyprctl dispatch focuswindow/fullscreen` works for window management. Slate
+windows ignore WM close requests - move them offscreen with
+`hyprctl dispatch movewindowpixel` instead.
