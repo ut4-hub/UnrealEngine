@@ -1370,7 +1370,7 @@ void SUTSystemSettingsDialog::OnSettingsAutodetected(const Scalability::FQuality
 	ScreenPercentage = int32(FMath::Clamp(float(ScreenPercentage), ScreenPercentageRange.X, ScreenPercentageRange.Y));
 	float ScreenPercentageSliderSetting = (float(ScreenPercentage) - ScreenPercentageRange.X) / (ScreenPercentageRange.Y - ScreenPercentageRange.X);
 	ScreenPercentageSlider->SetValue(ScreenPercentageSliderSetting);
-	ScreenPercentageLabel->SetText(GetScreenPercentageLabelText(ScreenPercentageSliderSetting));
+	ScreenPercentageLabel->SetText(FText::FromString(GetScreenPercentageLabelText(ScreenPercentageSliderSetting)));
 }
 
 FReply SUTSystemSettingsDialog::OnAutodetectClick()
