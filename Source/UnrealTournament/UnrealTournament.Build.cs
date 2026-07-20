@@ -47,11 +47,22 @@ public class UnrealTournament : ModuleRules
             PublicAdditionalLibraries.Add("bcrypt.lib");
         }
 
-        DynamicallyLoadedModuleNames.AddRange(
-            new string[] {
-                "UTReplayStreamer",
-            }
-        );
+        // UE5-PORT-DEFERRED(modular-export): UTReplayStreamer subclasses
+        // FHttpNetworkReplayStreamer, which HttpNetworkReplayStreaming.h:215 declares
+        // WITHOUT an export macro. Monolithic targets (game/server) link fine; the
+        // MODULAR editor target cannot import the vtable/methods across the .so
+        // boundary. Excluded from editor builds until UTReplayStreamer is
+        // reimplemented directly on INetworkReplayStreamer. Same mechanism as the
+        // PARTY_API issue fixed in Compat/Party*.h - any UT subclass of a
+        // non-exported engine class will only fail in modular builds.
+        if (Target.Type != TargetType.Editor)
+        {
+            DynamicallyLoadedModuleNames.AddRange(
+                new string[] {
+                    "UTReplayStreamer",
+                }
+            );
+        }
 
         PublicDependencyModuleNames.AddRange(new string[] {
             "Core",

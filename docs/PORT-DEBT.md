@@ -87,6 +87,20 @@ Mitigations: (1) never edit sources while a build is running (now policy),
 needed again. Unity stays ON for the module; revisit only if a wedge recurs on
 a quiescent tree.
 
+## `modular-export` — UT subclasses of non-exported engine classes. Editor-only failures.
+
+Monolithic targets (game/server) compile every module into one binary, so a
+missing `*_API` export macro on an engine base class costs nothing. The MODULAR
+editor target links each module as a .so, and symbols of non-exported bases
+cannot cross the boundary. Two instances so far:
+- Compat/Party*.h stubs declared PARTY_API (macro from a deleted module) — fixed,
+  now UNREALTOURNAMENT_API.
+- UTReplayStreamer subclasses FHttpNetworkReplayStreamer
+  (HttpNetworkReplayStreaming.h:215, no export macro). **Excluded from editor
+  builds** in UnrealTournament.Build.cs; replays still work in game/server
+  targets. Proper fix: reimplement on INetworkReplayStreamer (exported) instead
+  of the concrete HTTP streamer.
+
 ## Unverified-edit categories (no compiler has read these)
 
 - ~18 files under `#if !UE_SERVER` edited by sweep, never compiled — the client
