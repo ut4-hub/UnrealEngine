@@ -180,6 +180,7 @@ protected:
 	virtual void ZoomPlayerPreview(float WheelDelta);
 	virtual void RecreatePlayerPreview();
 	virtual void UpdatePlayerRender(UCanvas* C, int32 Width, int32 Height);
+	virtual FString GetReferencerName() const override { return TEXT("SUTPlayerInfoDialog"); } // FGCObject pure virtual in UE5
 	virtual void AddReferencedObjects(FReferenceCollector& Collector) override;
 
 	// Friends...

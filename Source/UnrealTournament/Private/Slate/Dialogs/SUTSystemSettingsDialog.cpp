@@ -1223,7 +1223,7 @@ TSharedRef<SWidget> SUTSystemSettingsDialog::BuildAudioTab()
 
 void SUTSystemSettingsDialog::OnBotSpeechSelected(TSharedPtr<FString> NewSelection, ESelectInfo::Type SelectInfo)
 {
-	SelectedBotSpeech->SetText(*NewSelection.Get());
+	SelectedBotSpeech->SetText(FText::FromString(*NewSelection.Get()));
 }
 
 void SUTSystemSettingsDialog::OnSoundVolumeChangedMaster(float NewValue)
@@ -1532,7 +1532,7 @@ void SUTSystemSettingsDialog::OnMatchmakingRegionSelected(TSharedPtr<FString> Ne
 {
 	if (NewSelection.IsValid())
 	{
-		SelectedMatchmakingRegion->SetText(*NewSelection.Get());
+		SelectedMatchmakingRegion->SetText(FText::FromString(*NewSelection.Get()));
 		bChangedMatchmakingRegion = true;
 	}
 }
@@ -1540,14 +1540,14 @@ void SUTSystemSettingsDialog::OnResolutionSelected(TSharedPtr<FString> NewSelect
 {
 	if (NewSelection.IsValid())
 	{
-		SelectedRes->SetText(*NewSelection.Get());
+		SelectedRes->SetText(FText::FromString(*NewSelection.Get()));
 	}
 }
 void SUTSystemSettingsDialog::OnDisplayModeSelected(TSharedPtr<FString> NewSelection, ESelectInfo::Type SelectInfo)
 {
 	if (NewSelection.IsValid())
 	{
-		SelectedDisplayMode->SetText(*NewSelection.Get());
+		SelectedDisplayMode->SetText(FText::FromString(*NewSelection.Get()));
 	}
 }
 void SUTSystemSettingsDialog::OnTextureResolutionSelected(TSharedPtr<FString> NewSelection, ESelectInfo::Type SelectInfo)
@@ -1557,7 +1557,7 @@ void SUTSystemSettingsDialog::OnTextureResolutionSelected(TSharedPtr<FString> Ne
 		Scalability::FQualityLevels ScalabilityQuality = Scalability::GetQualityLevels();
 		ScalabilityQuality.TextureQuality = GeneralScalabilityList.Find(TextureRes->GetSelectedItem());
 		Scalability::SetQualityLevels(ScalabilityQuality);
-		SelectedTextureRes->SetText(*NewSelection.Get());
+		SelectedTextureRes->SetText(FText::FromString(*NewSelection.Get()));
 	}
 }
 void SUTSystemSettingsDialog::OnViewDistanceSelected(TSharedPtr<FString> NewSelection, ESelectInfo::Type SelectInfo)
@@ -1567,7 +1567,7 @@ void SUTSystemSettingsDialog::OnViewDistanceSelected(TSharedPtr<FString> NewSele
 		Scalability::FQualityLevels ScalabilityQuality = Scalability::GetQualityLevels();
 		ScalabilityQuality.ViewDistanceQuality = GeneralScalabilityList.Find(ViewDistance->GetSelectedItem());
 		Scalability::SetQualityLevels(ScalabilityQuality);
-		SelectedViewDistance->SetText(*NewSelection.Get());
+		SelectedViewDistance->SetText(FText::FromString(*NewSelection.Get()));
 	}
 }
 void SUTSystemSettingsDialog::OnShadowQualitySelected(TSharedPtr<FString> NewSelection, ESelectInfo::Type SelectInfo)
@@ -1577,7 +1577,7 @@ void SUTSystemSettingsDialog::OnShadowQualitySelected(TSharedPtr<FString> NewSel
 		Scalability::FQualityLevels ScalabilityQuality = Scalability::GetQualityLevels();
 		ScalabilityQuality.ShadowQuality = GeneralScalabilityList.Find(ShadowQuality->GetSelectedItem());
 		Scalability::SetQualityLevels(ScalabilityQuality);
-		SelectedShadowQuality->SetText(*NewSelection.Get());
+		SelectedShadowQuality->SetText(FText::FromString(*NewSelection.Get()));
 	}
 }
 void SUTSystemSettingsDialog::OnPPQualitySelected(TSharedPtr<FString> NewSelection, ESelectInfo::Type SelectInfo)
@@ -1587,7 +1587,7 @@ void SUTSystemSettingsDialog::OnPPQualitySelected(TSharedPtr<FString> NewSelecti
 		Scalability::FQualityLevels ScalabilityQuality = Scalability::GetQualityLevels();
 		ScalabilityQuality.PostProcessQuality = GeneralScalabilityList.Find(PPQuality->GetSelectedItem());
 		Scalability::SetQualityLevels(ScalabilityQuality);
-		SelectedPPQuality->SetText(*NewSelection.Get());
+		SelectedPPQuality->SetText(FText::FromString(*NewSelection.Get()));
 	}
 }
 void SUTSystemSettingsDialog::OnEffectQualitySelected(TSharedPtr<FString> NewSelection, ESelectInfo::Type SelectInfo)
@@ -1597,14 +1597,14 @@ void SUTSystemSettingsDialog::OnEffectQualitySelected(TSharedPtr<FString> NewSel
 		Scalability::FQualityLevels ScalabilityQuality = Scalability::GetQualityLevels();
 		ScalabilityQuality.EffectsQuality = GeneralScalabilityList.Find(EffectQuality->GetSelectedItem());
 		Scalability::SetQualityLevels(ScalabilityQuality);
-		SelectedEffectQuality->SetText(*NewSelection.Get());
+		SelectedEffectQuality->SetText(FText::FromString(*NewSelection.Get()));
 	}
 }
 void SUTSystemSettingsDialog::OnAAModeSelected(TSharedPtr<FString> NewSelection, ESelectInfo::Type SelectInfo)
 {
 	if (NewSelection.IsValid())
 	{
-		SelectedAAMode->SetText(*NewSelection.Get());
+		SelectedAAMode->SetText(FText::FromString(*NewSelection.Get()));
 	}
 }
 
@@ -1667,7 +1667,7 @@ void SUTSystemSettingsDialog::OnVOIPChanged(TSharedPtr<FString> NewSelection, ES
 {
 	if (NewSelection.IsValid())
 	{
-		VOIPOptionsText->SetText(*NewSelection.Get());
+		VOIPOptionsText->SetText(FText::FromString(*NewSelection.Get()));
 	}
 }
 
@@ -1675,7 +1675,7 @@ void SUTSystemSettingsDialog::OnVOIPInputChanged(TSharedPtr<FString> NewSelectio
 {
 	if (NewSelection.IsValid())
 	{
-		VOIPInputOptionsText->SetText(*NewSelection.Get());
+		VOIPInputOptionsText->SetText(FText::FromString(*NewSelection.Get()));
 	}
 }
 
@@ -1688,7 +1688,7 @@ void SUTSystemSettingsDialog::OnComFilterSelected(TSharedPtr<FString> NewSelecti
 {
 	if (NewSelection.IsValid())
 	{
-		SelectedComFilter->SetText(*NewSelection.Get());
+		SelectedComFilter->SetText(FText::FromString(*NewSelection.Get()));
 	}
 }
 

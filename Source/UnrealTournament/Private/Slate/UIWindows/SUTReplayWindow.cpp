@@ -1444,7 +1444,7 @@ FReply SUTReplayWindow::OnKeyUp(const FGeometry& MyGeometry, const FKeyEvent& In
 		PlayerOwner->ShowMenu(TEXT(""));
 		return FReply::Handled();
 	}
-	else if (PlayerOwner.IsValid() && PlayerOwner->PlayerController && PlayerOwner->PlayerController->InputKey(InKeyEvent.GetKey(), EInputEvent::IE_Released, 1.f, false))
+	else if (PlayerOwner.IsValid() && PlayerOwner->PlayerController && PlayerOwner->PlayerController->InputKey(FInputKeyEventArgs(nullptr, FInputDeviceId::CreateFromInternalId(0), InKeyEvent.GetKey(), EInputEvent::IE_Released, 1.f, false, FPlatformTime::Cycles64())))
 	{
 		return FReply::Handled();
 	}
@@ -1453,7 +1453,7 @@ FReply SUTReplayWindow::OnKeyUp(const FGeometry& MyGeometry, const FKeyEvent& In
 
 FReply SUTReplayWindow::OnKeyDown(const FGeometry& MyGeometry, const FKeyEvent& InKeyEvent)
 {
-	if (PlayerOwner.IsValid() && PlayerOwner->PlayerController && PlayerOwner->PlayerController->InputKey(InKeyEvent.GetKey(), EInputEvent::IE_Pressed, 1.f, false))
+	if (PlayerOwner.IsValid() && PlayerOwner->PlayerController && PlayerOwner->PlayerController->InputKey(FInputKeyEventArgs(nullptr, FInputDeviceId::CreateFromInternalId(0), InKeyEvent.GetKey(), EInputEvent::IE_Pressed, 1.f, false, FPlatformTime::Cycles64())))
 	{
 		return FReply::Handled();
 	}

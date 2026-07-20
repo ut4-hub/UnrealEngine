@@ -237,6 +237,7 @@ protected:
 	// Will be true if this dialog was opened while connected to a hub.
 	bool bHubMenu;
 
+	virtual FString GetReferencerName() const override { return TEXT("SUTGameSetupDialog"); } // FGCObject pure virtual in UE5
 	virtual void AddReferencedObjects(FReferenceCollector& Collector) override
 	{
 		for (int32 i = 0; i < MapPlayList.Num(); i++)

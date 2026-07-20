@@ -496,7 +496,7 @@ void SUTCreateGamePanel::OnMapSelected(TWeakObjectPtr<AUTReplicatedMapInfo> NewS
 	
 		MapAuthor->SetText(FText::Format(NSLOCTEXT("SUTCreateGamePanel", "Author", "Author: {0}"), FText::FromString(NewSelection->Author)));
 		MapRecommendedPlayers->SetText(FText::Format(NSLOCTEXT("SUTCreateGamePanel", "OptimalPlayers", "Recommended Players: {0}"), FText::AsNumber(OptimalPlayerCount)));
-		MapDesc->SetText(NewSelection->Description);
+		MapDesc->SetText(FText::FromString(NewSelection->Description));
 
 		if (NewSelection->MapScreenshotReference.IsEmpty())
 		{

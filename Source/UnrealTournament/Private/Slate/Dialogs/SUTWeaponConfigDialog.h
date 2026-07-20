@@ -64,6 +64,7 @@ public:
 
 	virtual ~SUTWeaponConfigDialog();
 	void Construct(const FArguments& InArgs);
+	virtual FString GetReferencerName() const override { return TEXT("SUTWeaponConfigDialog"); } // FGCObject pure virtual in UE5
 	virtual void AddReferencedObjects(FReferenceCollector& Collector) override;
 	virtual void Tick(const FGeometry& AllottedGeometry, const double InCurrentTime, const float InDeltaTime) override;
 

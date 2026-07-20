@@ -340,7 +340,7 @@ void SUTScreenshotConfigDialog::OnResolutionSelected(TSharedPtr<FString> NewSele
 	}
 	else
 	{
-		SelectedResolution->SetText(*NewSelection.Get());
+		SelectedResolution->SetText(FText::FromString(*NewSelection.Get()));
 	}
 }
 

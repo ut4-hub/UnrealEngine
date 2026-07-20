@@ -710,12 +710,12 @@ FReply SUTHUDSettingsDialog::OnButtonClick(uint16 ButtonID)
 
 void SUTHUDSettingsDialog::OnLayoutChanged(TSharedPtr<FString> NewSelection, ESelectInfo::Type SelectInfo)
 {
-	SelectedLayout->SetText(*NewSelection.Get());
+	SelectedLayout->SetText(FText::FromString(*NewSelection.Get()));
 }
 
 void SUTHUDSettingsDialog::OnWeaponBarOrientationChanged(TSharedPtr<FString> NewSelection, ESelectInfo::Type SelectInfo)
 {
-	SelectedWeaponBarOrientation->SetText(*NewSelection.Get());
+	SelectedWeaponBarOrientation->SetText(FText::FromString(*NewSelection.Get()));
 }
 
 #endif

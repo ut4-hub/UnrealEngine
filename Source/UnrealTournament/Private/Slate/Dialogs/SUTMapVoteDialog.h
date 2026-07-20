@@ -116,6 +116,7 @@ protected:
 
 	bool MapVoteSortCompare(AUTReplicatedMapInfo* A, AUTReplicatedMapInfo* B);
 
+	virtual FString GetReferencerName() const override { return TEXT("SUTMapVoteDialog"); } // FGCObject pure virtual in UE5
 	virtual void AddReferencedObjects(FReferenceCollector& Collector) override
 	{
 		for (int32 i = 0; i < VoteButtons.Num(); i++)

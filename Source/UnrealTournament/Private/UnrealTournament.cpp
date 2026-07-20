@@ -53,13 +53,13 @@ const FString ITEM_STAT_PREFIX = TEXT("ITEM_");
 #include "SlateBasics.h"
 #include "UTDetailsCustomization.h"
 
-static void AddLevelSummaryAssetTags(const UWorld* InWorld, TArray<UObject::FAssetRegistryTag>& OutTags)
+static void AddLevelSummaryAssetTags(const UWorld* InWorld, FAssetRegistryTagsContext Context)
 {
 	// add level summary data to the asset registry as part of the world
 	AUTWorldSettings* Settings = Cast<AUTWorldSettings>(InWorld->GetWorldSettings());
 	if (Settings != NULL && Settings->GetLevelSummary() != NULL)
 	{
-		Settings->GetLevelSummary()->GetAssetRegistryTags(OutTags);
+		Settings->GetLevelSummary()->GetAssetRegistryTags(Context); // context-based API (World.h:4620)
 	}
 }
 
@@ -73,7 +73,7 @@ void FUTModule::StartupModule()
 
 	PropertyModule.NotifyCustomizationModuleChanged();
 
-	FWorldDelegates::GetAssetTags.AddStatic(&AddLevelSummaryAssetTags);
+	FWorldDelegates::GetAssetTagsWithContext.AddStatic(&AddLevelSummaryAssetTags);
 
 	// set up our handler for network versioning
 	FNetworkVersion::GetLocalNetworkVersionOverride.BindStatic(&UTGetNetworkVersion);

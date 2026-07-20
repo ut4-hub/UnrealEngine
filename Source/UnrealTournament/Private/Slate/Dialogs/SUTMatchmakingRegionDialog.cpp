@@ -77,7 +77,7 @@ void SUTMatchmakingRegionDialog::Construct(const FArguments& InArgs)
 
 void SUTMatchmakingRegionDialog::OnMatchmakingRegionSelected(TSharedPtr<FString> NewSelection, ESelectInfo::Type SelectInfo)
 {
-	SelectedMatchmakingRegion->SetText(*NewSelection.Get());
+	SelectedMatchmakingRegion->SetText(FText::FromString(*NewSelection.Get()));
 }
 
 FReply SUTMatchmakingRegionDialog::OnButtonClick(uint16 ButtonID)

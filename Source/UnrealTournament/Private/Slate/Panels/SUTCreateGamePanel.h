@@ -82,6 +82,7 @@ protected:
 
 	TWeakObjectPtr<AUTReplicatedMapInfo> SelectedMapInfo;
 
+	virtual FString GetReferencerName() const override { return TEXT("SUTCreateGamePanel"); } // FGCObject pure virtual in UE5
 	virtual void AddReferencedObjects(FReferenceCollector& Collector) override
 	{
 		Collector.AddReferencedObjects(AllGametypes);

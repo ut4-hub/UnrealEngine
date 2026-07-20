@@ -61,6 +61,7 @@ protected:
 
 	void  AddChallengeButton(FName ChallengeTag, const FUTChallengeInfo& Challenge);
 
+	virtual FString GetReferencerName() const override { return TEXT("SUTChallengePanel"); } // FGCObject pure virtual in UE5
 	virtual void AddReferencedObjects(FReferenceCollector& Collector) override
 	{
 		Collector.AddReferencedObject(LevelShot);

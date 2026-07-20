@@ -1229,7 +1229,7 @@ TSharedRef<SWidget> SUTWeaponConfigDialog::GenerateHandListWidget(TSharedPtr<FTe
 
 void SUTWeaponConfigDialog::OnHandSelected(TSharedPtr<FText> NewSelection, ESelectInfo::Type SelectInfo)
 {
-	SelectedWeaponHand->SetText(*NewSelection.Get());
+	SelectedWeaponHand->SetText(FText::FromString(*NewSelection.Get()));
 }
 
 

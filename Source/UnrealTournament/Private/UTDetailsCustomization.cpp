@@ -150,7 +150,7 @@ public:
 			MFEntries[ChildIndex] = NewEntry;
 			
 			TSharedRef<IPropertyHandle> ElementHandle = MyArrayProperty->GetElement(ChildIndex);
-			ChildrenBuilder.AddChildContent(FText::FromString(TEXT("MuzzleFlash")))
+			ChildrenBuilder.AddCustomRow(FText::FromString(TEXT("MuzzleFlash"))) // AddChildContent renamed
 			.NameContent()
 			[
 				ElementHandle->CreatePropertyNameWidget()
@@ -196,7 +196,7 @@ void FUTDetailsCustomization::CustomizeDetails(IDetailLayoutBuilder& DetailLayou
 			TArray<UObject*> Children;
 			for (UClass* TestClass = Objects[0].Get()->GetClass(); TestClass != NULL; TestClass = TestClass->GetSuperClass())
 			{
-				GetObjectsWithOuter(TestClass, Children, true, RF_NoFlags, EInternalObjectFlags::PendingKill);
+				GetObjectsWithOuter(TestClass, Children, true, RF_NoFlags, EInternalObjectFlags::Garbage);
 			}
 			for (int32 i = 0; i < Children.Num(); i++)
 			{

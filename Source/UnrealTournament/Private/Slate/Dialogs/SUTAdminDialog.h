@@ -361,6 +361,7 @@ class UNREALTOURNAMENT_API SUTAdminDialog : public SUTDialogBase , public FGCObj
 	void Tick( const FGeometry& AllottedGeometry, const double InCurrentTime, const float InDeltaTime );
 	virtual void OnDialogClosed() override;
 
+	virtual FString GetReferencerName() const override { return TEXT("SUTAdminDialog"); } // FGCObject pure virtual in UE5
 	virtual void AddReferencedObjects(FReferenceCollector& Collector) override;
 
 protected:

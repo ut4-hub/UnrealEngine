@@ -1114,7 +1114,7 @@ FString SUTPlayerSettingsDialog::GetFOVLabelText(float SliderValue)
 
 void SUTPlayerSettingsDialog::OnFOVChange(float NewValue)
 {
-	FOVLabel->SetText(GetFOVLabelText(NewValue));
+	FOVLabel->SetText(FText::FromString(GetFOVLabelText(NewValue)));
 }
 
 void SUTPlayerSettingsDialog::OnNameTextChanged(const FText& NewText)
@@ -1268,7 +1268,7 @@ void SUTPlayerSettingsDialog::OnHatSelected(TSharedPtr<FString> NewSelection, ES
 	if (NewSelection.IsValid())
 	{
 		bLeaderHatSelectedLast = false;
-		SelectedHat->SetText(*NewSelection.Get());
+		SelectedHat->SetText(FText::FromString(*NewSelection.Get()));
 		PopulateHatVariants();
 		RecreatePlayerPreview();
 	}
@@ -1287,7 +1287,7 @@ void SUTPlayerSettingsDialog::OnLeaderHatSelected(TSharedPtr<FString> NewSelecti
 			bLeaderHatSelectedLast = true;
 		}
 
-		SelectedLeaderHat->SetText(*NewSelection.Get());
+		SelectedLeaderHat->SetText(FText::FromString(*NewSelection.Get()));
 		RecreatePlayerPreview();
 	}
 }
@@ -1318,7 +1318,7 @@ void SUTPlayerSettingsDialog::OnHatVariantSelected(TSharedPtr<FString> NewSelect
 		}
 		if (!bForcedNewSelection)
 		{
-			SelectedHatVariant->SetText(*NewSelection.Get());
+			SelectedHatVariant->SetText(FText::FromString(*NewSelection.Get()));
 			RecreatePlayerPreview();
 		}
 	}
@@ -1328,7 +1328,7 @@ void SUTPlayerSettingsDialog::OnEyewearSelected(TSharedPtr<FString> NewSelection
 {
 	if (NewSelection.IsValid())
 	{
-		SelectedEyewear->SetText(*NewSelection.Get());
+		SelectedEyewear->SetText(FText::FromString(*NewSelection.Get()));
 		PopulateEyewearVariants();
 		RecreatePlayerPreview();
 	}
@@ -1360,7 +1360,7 @@ void SUTPlayerSettingsDialog::OnEyewearVariantSelected(TSharedPtr<FString> NewSe
 		}
 		if (!bForcedNewSelection)
 		{
-			SelectedEyewearVariant->SetText(*NewSelection.Get());
+			SelectedEyewearVariant->SetText(FText::FromString(*NewSelection.Get()));
 			RecreatePlayerPreview();
 		}
 	}
@@ -1370,7 +1370,7 @@ void SUTPlayerSettingsDialog::OnCharacterSelected(TSharedPtr<FString> NewSelecti
 {
 	if (NewSelection.IsValid())
 	{
-		SelectedCharacter->SetText(*NewSelection.Get());
+		SelectedCharacter->SetText(FText::FromString(*NewSelection.Get()));
 		RecreatePlayerPreview();
 	}
 }
@@ -1379,7 +1379,7 @@ void SUTPlayerSettingsDialog::OnGroupTauntSelected(TSharedPtr<FString> NewSelect
 {
 	if (NewSelection.IsValid())
 	{
-		SelectedGroupTaunt->SetText(*NewSelection.Get());
+		SelectedGroupTaunt->SetText(FText::FromString(*NewSelection.Get()));
 		if (GroupTauntAudio.IsValid())
 		{
 			GroupTauntAudio->Stop();
@@ -1406,7 +1406,7 @@ void SUTPlayerSettingsDialog::OnTauntSelected(TSharedPtr<FString> NewSelection, 
 {
 	if (NewSelection.IsValid())
 	{
-		SelectedTaunt->SetText(*NewSelection.Get());
+		SelectedTaunt->SetText(FText::FromString(*NewSelection.Get()));
 
 		if (PlayerPreviewMesh != nullptr)
 		{
@@ -1425,7 +1425,7 @@ void SUTPlayerSettingsDialog::OnTaunt2Selected(TSharedPtr<FString> NewSelection,
 {
 	if (NewSelection.IsValid())
 	{
-		SelectedTaunt2->SetText(*NewSelection.Get());
+		SelectedTaunt2->SetText(FText::FromString(*NewSelection.Get()));
 		if (PlayerPreviewMesh != nullptr)
 		{
 			int32 TauntIndex = TauntList.Find(NewSelection);
@@ -1443,7 +1443,7 @@ void SUTPlayerSettingsDialog::OnIntroSelected(TSharedPtr<FString> NewSelection, 
 {
 	if (NewSelection.IsValid())
 	{
-		SelectedIntro->SetText(*NewSelection.Get());
+		SelectedIntro->SetText(FText::FromString(*NewSelection.Get()));
 	}
 }
 

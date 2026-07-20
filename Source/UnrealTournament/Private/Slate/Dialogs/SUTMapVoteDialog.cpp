@@ -433,7 +433,7 @@ void SUTMapVoteDialog::UpdateTopVotes()
 						LeadingVoteButtons[i].MapImage->SetImage(MapBrush);
 					}
 
-					LeadingVoteButtons[i].MapTitle->SetText(MapVoteInfo->Title);
+					LeadingVoteButtons[i].MapTitle->SetText(FText::FromString(MapVoteInfo->Title));
 					LeadingVoteButtons[i].MapTitle->SetVisibility(EVisibility::Visible);
 
 					LeadingVoteButtons[i].VoteCountText->SetText(FText::AsNumber(MapVoteInfo->VoteCount));
