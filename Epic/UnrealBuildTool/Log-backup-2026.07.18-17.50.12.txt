@@ -1,0 +1,69 @@
+Log started at 07/18/2026 17:50:09 (2026-07-18T17:50:09Z)
+Resolved project argument /ue/UnrealTournament/UnrealTournament.uproject to /ue/UnrealTournament/UnrealTournament.uproject
+No config file at /usr/share/Unreal Engine/UnrealBuildTool/BuildConfiguration.xml
+Configuration will be read from:
+Reading configuration file from: /ue/UnrealTournament/Saved/UnrealBuildTool/BuildConfiguration.xml
+Reading configuration file from: /ue/Epic/UnrealEngine/Intermediate/Build/UnrealBuildTool.Env.BuildConfiguration.xml
+Setting temp directory to '/tmp/UnrealBuildTool/6a1854e5'
+    Registering build platform: UnrealBuildTool.AndroidPlatformFactory
+Unable to find valid SDK(s) for Android:
+  Found Sdk Version, MinRequired=r27c, MaxRequired=r29.
+  Found AutoSdk Version, Required=r27c.
+        Registering build platform: Android - buildable: False
+    Registering build platform: UnrealBuildTool.IOSPlatformFactory
+    Registering build platform: UnrealBuildTool.LinuxPlatformFactory
+Linux Installed SDK(s): Version_Sdk=v26_clang-20.1.8-rockylinux8, CurrentVersion_Sdk=v26_clang-20.1.8-rockylinux8, Version_AutoSdk=v26_clang-20.1.8-rockylinux8, CurrentVersion_AutoSdk=
+        Registering build platform: Linux - buildable: True
+LinuxArm64 Installed SDK(s): Version_Sdk=v26_clang-20.1.8-rockylinux8, CurrentVersion_Sdk=v26_clang-20.1.8-rockylinux8, Version_AutoSdk=v26_clang-20.1.8-rockylinux8, CurrentVersion_AutoSdk=
+        Registering build platform: LinuxArm64 - buildable: True
+    Registering build platform: UnrealBuildTool.MacPlatformFactory
+    Registering build platform: UnrealBuildTool.TVOSPlatformFactory
+    Registering build platform: UnrealBuildTool.WindowsPlatformFactory
+    Registering build platform: UnrealBuildTool.VisionOSPlatformFactory
+Command line: /ue/Engine/Binaries/DotNET/UnrealBuildTool/UnrealBuildTool.dll UnrealTournamentServer Linux Development -project=/ue/UnrealTournament/UnrealTournament.uproject -MaxParallelActions=12 -NoHotReload
+Log file: /ue/Epic/UnrealBuildTool/Log.txt
+
+Executing up to 12 actions based on MaxProcessorCount override
+Using 'git status' to determine working set for adaptive non-unity build (/ue/UnrealTournament).
+Creating makefile for UnrealTournamentServer (no existing makefile)
+Cloud - HttpConnection: getprotobyname returned null for tcp
+Cloud - HttpConnection: getprotobyname returned null for tcp
+UbaServer - Listening on 0.0.0.0:1345
+Skipping /ue/Engine/Intermediate/Build/BuildRules/UE5Rules.dll: File is installed
+Skipping /ue/Engine/Intermediate/Build/BuildRules/UE5ProgramRules.dll: File is installed
+Compiling /ue/UnrealTournament/Intermediate/Build/BuildRules/UnrealTournamentModuleRules.dll: /ue/UnrealTournament/Source/UnrealTournament.Target.cs is newer
+/ue/UnrealTournament/Source/UnrealTournament/UnrealTournament.Build.cs(18,9): warning CS0618: 'ModuleRules.UnsafeTypeCastWarningLevel' is obsolete: 'Deprecated in UE5.6 - Replace with ModuleRules.CppCompileWarningSettings.UnsafeTypeCastWarningLevel'
+/ue/UnrealTournament/Source/UnrealTournament/UnrealTournament.Build.cs(19,9): warning CS0618: 'ModuleRules.bEnableUndefinedIdentifierWarnings' is obsolete: 'Deprecated in UE5.5 - Replace with ModuleRules.UndefinedIdentifierWarningLevel'
+UbaStorageServer - Database saved in <1ms (0 file entries, 0 cas entries. deleted 0 dropped cas files)
+Server targets are not currently supported from this engine distribution.
+BuildException: Server targets are not currently supported from this engine distribution.
+   at UnrealBuildTool.UEBuildTarget.CreateRulesObject(TargetDescriptor Descriptor, Boolean bSkipRulesCompile, Boolean bForceRulesCompile, Boolean bUsePrecompiled, UnrealIntermediateEnvironment IntermediateEnvironment, ILogger Logger) in /mnt/horde/++UE5/Sync/Engine/Source/Programs/UnrealBuildTool/Configuration/UEBuildTarget.cs:line 1403
+   at UnrealBuildTool.BuildMode.<>c__DisplayClass25_1.<CreateMakefiles>b__1(Int32 index) in /mnt/horde/++UE5/Sync/Engine/Source/Programs/UnrealBuildTool/Modes/BuildMode.cs:line 1185
+   at UnrealBuildBase.Parallel2.For(Int32 from, Int32 to, Action`1 body, Int32 helperCount, Boolean useTasks) in /mnt/horde/++UE5/Sync/Engine/Source/Programs/Shared/EpicGames.Build/System/Parallel2.cs:line 136
+   at UnrealBuildTool.BuildMode.CreateMakefiles(BuildConfiguration buildConfiguration, List`1 descriptors, ISourceFileWorkingSet workingSet, ILogger logger, Boolean runInitScripts, Boolean skipPreBuildTargets, List`1 outTasks, CppDependencyCache cppDependencyCache, FileHashCache fileHashCache) in /mnt/horde/++UE5/Sync/Engine/Source/Programs/UnrealBuildTool/Modes/BuildMode.cs:line 1174
+   at UnrealBuildTool.BuildMode.ExecuteAsync(CommandLineArguments Arguments, ILogger Logger) in /mnt/horde/++UE5/Sync/Engine/Source/Programs/UnrealBuildTool/Modes/BuildMode.cs:line 266
+   at UnrealBuildTool.BuildMode.ExecuteAsync(CommandLineArguments Arguments, ILogger Logger) in /mnt/horde/++UE5/Sync/Engine/Source/Programs/UnrealBuildTool/Modes/BuildMode.cs:line 303
+   at UnrealBuildTool.UnrealBuildTool.Main(String[] ArgumentsArray) in /mnt/horde/++UE5/Sync/Engine/Source/Programs/UnrealBuildTool/UnrealBuildTool.cs:line 483
+WriteFileIfChanged() wrote 0 changed files of 1 requested writes.
+
+Timeline:
+[  0.000]  +0.696 Main
+   0.009          [  0.009]  +0.095 Apply XmlConfig
+   0.106          [  0.106]  +0.198 AddTelemetry
+   0.346          [  0.346]  +0.350 RegisterPlatforms
+[  0.710]  +0.017 ParseCommandLine
+[  0.789]  +0.040 EngineRulesPlugins
+[  0.832]  +0.051 EngineRulesFetchDirs
+[  0.891]  +0.014 EngineRulesAssembly
+[  0.906]  +0.000 ProgramRulesAssembly
+[  0.906]  +1.878 ProjectRulesAssembly
+[  2.785]  +0.079 CreateTargetRules
+[  2.870]  +0.000 GitWait
+[  2.871]  +0.000 DisconnectCache
+[  2.872]  +0.000 SaveCasTable
+[  2.874]  +0.006 Saving caches
+[  2.890]  +0.003 TelemetryService.FlushEvents
+[  2.894]
+
+Result: Failed (OtherCompilationError)
+Total execution time: 2.89 seconds

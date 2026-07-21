@@ -1,10 +1,13 @@
-Binaries/
-Intermediate/
-Saved/
-DerivedDataCache/
-Build/Receipts/
-*.tmp
-*.o
+# UE 5.8 Linux Installed Build base — not tracked.
+# Engine patch files are force-added explicitly (git add -f).
+/Engine/
+/FeaturePacks/
+/Templates/
+/zen-manifest.json
 
-# 33GB uncooked content is bind-mounted from ~/workspace/ut4editor/extracted, never committed
-Content/
+# Generated project data (UnrealTournament/.gitignore covers the rest)
+/UnrealTournament/Build/
+StagedBuilds/
+*.pak
+*.ucas
+*.utoc

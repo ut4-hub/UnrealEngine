@@ -1,0 +1,20 @@
+<Project>
+  <!-- Change the output paths when running via UAT script build.
+    This is because e.g. VS cannot be made to use the correct MSBuild install -
+    it always uses its own bundled version rather than our Engine copy, which
+    leads to overbuilding when switching between building via VS and UAT.
+    Making UAT script build write to a different output location for all projects
+    fixes this issue.
+    
+    These properties should be set before Microsoft.Common.props is imported,
+    hence why they're in Directory.Build.props
+    https://learn.microsoft.com/en-us/visualstudio/msbuild/customize-by-directory -->
+  <Choose>
+    <When Condition="'$(EpicGamesMsBuild)' == 'true'">
+      <PropertyGroup>
+          <BaseIntermediateOutputPath>uatobj\</BaseIntermediateOutputPath>
+          <BaseOutputPath>uatbin\</BaseOutputPath>
+      </PropertyGroup>
+    </When>
+  </Choose>
+</Project>

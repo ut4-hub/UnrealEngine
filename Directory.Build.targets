@@ -1,0 +1,34 @@
+<Project>
+  <!-- Change the intermediate path when running via UAT script build.
+    This is because e.g. VS cannot be made to use the correct MSBuild install -
+    it always uses its own bundled version rather than our Engine copy, which
+    leads to overbuilding when switching between building via VS and UAT.
+    Making UAT script build write to a different output location for all projects
+    fixes this issue.
+    
+    These items should be set after the project has been processed, hence
+    why they're in Directory.Build.targets.
+    https://learn.microsoft.com/en-us/visualstudio/msbuild/customize-by-directory -->
+  <Choose>
+    <When Condition="'$(EpicGamesMsBuild)' == 'true'">
+      <ItemGroup>
+        <Compile Remove="obj\**" />
+        <EmbeddedResource Remove="obj\**" />
+        <None Remove="obj\**" />
+        <Compile Remove="bin\**" />
+        <EmbeddedResource Remove="bin\**" />
+        <None Remove="bin\**" />
+      </ItemGroup>
+    </When>
+    <Otherwise>
+      <ItemGroup>
+        <Compile Remove="uatobj\**" />
+        <EmbeddedResource Remove="uatobj\**" />
+        <None Remove="uatobj\**" />
+        <Compile Remove="uatbin\**" />
+        <EmbeddedResource Remove="uatbin\**" />
+        <None Remove="uatbin\**" />
+      </ItemGroup>
+    </Otherwise>
+  </Choose>
+</Project>
