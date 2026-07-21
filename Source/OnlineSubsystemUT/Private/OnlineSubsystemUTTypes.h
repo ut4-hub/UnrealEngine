@@ -1,0 +1,80 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#pragma once
+
+#include "OnlineSubsystemTypes.h"
+#include "IPAddress.h"
+#include "OnlineSubsystemPackage.h"
+
+class FOnlineSubsystemUT;
+
+// from OnlineSubsystemTypes.h
+TEMP_UNIQUENETIDSTRING_SUBCLASS(FUniqueNetIdUT, NULL_SUBSYSTEM);
+
+/** 
+ * Implementation of session information
+ */
+class FOnlineSessionInfoUT : public FOnlineSessionInfo
+{
+	/** Hidden on purpose */
+	FOnlineSessionInfoUT(const FOnlineSessionInfoUT& Src) = delete;
+	FOnlineSessionInfoUT& operator=(const FOnlineSessionInfoUT& Src) = delete;
+
+PACKAGE_SCOPE:
+
+	/** Constructor */
+	FOnlineSessionInfoUT();
+
+	/** 
+	 * Initialize a UT session info with the address of this machine
+	 * and an id for the session
+	 */
+	void Init(const FOnlineSubsystemUT& Subsystem);
+
+	/** The ip & port that the host is listening on (valid for LAN/GameServer) */
+	TSharedPtr<class FInternetAddr> HostAddr;
+	/** Unique Id for this session */
+	FUniqueNetIdUTRef SessionId;
+
+public:
+
+	virtual ~FOnlineSessionInfoUT() = default;
+
+ 	bool operator==(const FOnlineSessionInfoUT& Other) const
+ 	{
+ 		return false;
+ 	}
+
+	virtual const uint8* GetBytes() const override
+	{
+		return NULL;
+	}
+
+	virtual int32 GetSize() const override
+	{
+		return sizeof(uint64) + sizeof(TSharedPtr<class FInternetAddr>);
+	}
+
+	virtual bool IsValid() const override
+	{
+		// LAN case
+		return HostAddr.IsValid() && HostAddr->IsValid();
+	}
+
+	virtual FString ToString() const override
+	{
+		return SessionId->ToString();
+	}
+
+	virtual FString ToDebugString() const override
+	{
+		return FString::Printf(TEXT("HostIP: %s SessionId: %s"), 
+			HostAddr.IsValid() ? *HostAddr->ToString(true) : TEXT("INVALID"), 
+			*SessionId->ToDebugString());
+	}
+
+	virtual const FUniqueNetId& GetSessionId() const override
+	{
+		return *SessionId;
+	}
+};

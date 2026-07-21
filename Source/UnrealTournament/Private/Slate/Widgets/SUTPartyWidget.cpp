@@ -70,6 +70,13 @@ void SUTPartyWidget::SetupPartyMemberBox()
 	
 	UPartyContext* PartyContext = Cast<UPartyContext>(UBlueprintContextLibrary::GetContext(Ctx.GetWorld(), UPartyContext::StaticClass()));
 
+	// UE5 port: the party context is null when the online party system is not
+	// initialized (minimal OSS without full party support). Guard the deref.
+	if (PartyContext == nullptr)
+	{
+		return;
+	}
+
 	const int32 PartySize = PartyContext->GetPartySize();
 	if (PartySize < 1)
 	{

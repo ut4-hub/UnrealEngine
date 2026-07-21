@@ -1422,6 +1422,10 @@ void SUWindowsStyle::Reload()
 
 const ISlateStyle& SUWindowsStyle::Get()
 {
+	// UE5 port: dialogs can now be constructed before whatever previously
+	// guaranteed Initialize() had run (e.g. the first-run benchmark message box
+	// during DeferredStartGameInstance). Initialize() guards on IsValid().
+	Initialize();
 	return * UWindowsStyleInstance;
 }
 #endif

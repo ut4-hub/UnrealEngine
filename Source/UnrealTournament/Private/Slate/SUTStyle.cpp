@@ -948,6 +948,11 @@ void SUTStyle::Reload()
 
 const ISlateStyle& SUTStyle::Get()
 {
+	// UE5 port: PreLoadMap (and therefore BeginLevelLoading ->
+	// CreateLoadingMovieOverlay) can fire before UUTLocalPlayer is constructed,
+	// which used to be the only thing that called Initialize(). Initialize()
+	// guards on IsValid(), so making Get() self-initializing is idempotent.
+	Initialize();
 	return * UWindowsStyleInstance;
 }
 

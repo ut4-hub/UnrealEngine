@@ -2,6 +2,7 @@
 
 #include "SUTPlayerInfoDialog.h"
 #include "UnrealTournament.h"
+#include "LegacyScreenPercentageDriver.h"
 #include "../SUWindowsStyle.h"
 #include "../Widgets/SUTTabWidget.h"
 #include "UTCanvasRenderTarget2D.h"
@@ -468,6 +469,9 @@ void SUTPlayerInfoDialog::UpdatePlayerRender(UCanvas* C, int32 Width, int32 Heig
 
 	// workaround for hacky renderer code that uses GFrameNumber to decide whether to resize render targets
 	--GFrameNumber;
+	// UE5: a custom FSceneViewFamily must have a screen-percentage interface or
+	// FSceneRenderer asserts (SceneRendering.cpp). Legacy driver at 100%.
+	ViewFamily.SetScreenPercentageInterface(new FLegacyScreenPercentageDriver(ViewFamily, 1.0f));
 	GetRendererModule().BeginRenderingViewFamily(C->Canvas, &ViewFamily);
 }
 

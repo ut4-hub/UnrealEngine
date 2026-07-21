@@ -1,6 +1,8 @@
 // Copyright 1998-2016 Epic Games, Inc. All Rights Reserved.
 
 #include "UTGameInstance.h"
+#include "Containers/Ticker.h"
+#include "UTLocalPlayer.h"
 #include "UnrealTournament.h"
 #include "Net/UnrealNetwork.h"
 #include "UTDemoNetDriver.h"
@@ -54,6 +56,29 @@ void UUTGameInstance::Init()
 {
 	Super::Init();
 	InitPerfCounters();
+
+	// UE5 port test hook: non-interactive login from -AUTH_LOGIN/-AUTH_PASSWORD.
+	// Polls until a local player exists, then signs in (LoginOnline self-acquires
+	// the identity interface). Lets us verify client<->master-server auth without UI.
+	{
+		FString CmdUser, CmdPass;
+		if (FParse::Value(FCommandLine::Get(), TEXT("AUTH_LOGIN="), CmdUser) &&
+			FParse::Value(FCommandLine::Get(), TEXT("AUTH_PASSWORD="), CmdPass))
+		{
+			FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda(
+				[this, CmdUser, CmdPass](float) -> bool
+				{
+					UUTLocalPlayer* LP = Cast<UUTLocalPlayer>(GetFirstGamePlayer());
+					if (LP != nullptr)
+					{
+						UE_LOG(LogOnline, Warning, TEXT("UTGameInstance: firing auto-login for %s"), *CmdUser);
+						LP->LoginOnline(CmdUser, CmdPass, false, false);
+						return false;
+					}
+					return true;
+				}), 3.0f);
+		}
+	}
 
 	IPerfCounters* PerfCounters = IPerfCountersModule::Get().GetPerformanceCounters();
 	if (PerfCounters)
@@ -1006,6 +1031,18 @@ void UUTGameInstance::EndLevelLoading()
 					FullScreenMovieModule->WaitForMovieToFinished();
 				}
 			}
+			else
+			{
+				// Make sure no stale movie/overlay is left covering the viewport.
+				StopMovie();
+				// UE5 port: if no loading movie ever played, nothing would ever invoke
+				// OnMoviePlaybackFinished -> AUTBaseGameMode::OnLoadingMovieEnd, and
+				// AUTMenuGameMode::ShowMenu has no other caller -- so UT-Entry would sit
+				// on an empty map with menu music and no main menu. Fire the completion
+				// path directly, mirroring what UUTGameEngine already does for the EULA
+				// prompt when the movie "has already ended or was never played".
+				OnMoviePlaybackFinished();
+			}
 		}
 	}
 #endif
@@ -1183,6 +1220,12 @@ void UUTGameInstance::CreateLoadingMovieOverlay()
 
 void UUTGameInstance::PlayLoadingMovies(bool bStopWhenLoadingIsComnpleted) 
 {
+	// UE5 port: no loading movie can actually play here, and the overlay this
+	// installs is only removed when a movie FINISHES -- so it stayed up forever,
+	// invisible but swallowing all mouse input (START MATCH etc. unclickable).
+	// Skip it entirely rather than install an overlay nothing will tear down.
+	return;
+
 	CreateLoadingMovieOverlay();
 	if (LoadingMovieOverlay.IsValid())
 	{						 

@@ -96,6 +96,9 @@ public class UnrealTournament : ModuleRules
         });
 
         PrivateDependencyModuleNames.AddRange(new string[] {
+                // UE5 port: our clean-room OSS shim vs UT4MasterServer. Hard
+                // dependency so its module (and platform-service factory) always loads.
+                "OnlineSubsystemUT",
                 // UE5 port: use the engine SQLite instead of UT4's vendored copy —
                 // both defined sqlite3_* and collided in the monolithic client link.
                 "SQLiteCore",

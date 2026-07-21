@@ -315,3 +315,539 @@ Cheapest discriminators, in order:
 **M4 (PIE a match) still not reached** - PIE could not be started while the
 editor was in a stalled window. Both `xdotool key alt+p` and a direct click on
 the toolbar Play button were delivered (X focus confirmed) with no effect.
+
+## landscape-splines — DM-Underland excluded from cook
+
+**Status:** DEFERRED (2026-07-20)
+
+`ULandscapeSplineSegment::ForeignWorlds` (a SoftObjectProperty) cannot be
+deserialized from 4.15-era packages by the 5.8 loader:
+
+    LogClass: Error: Failed loading tagged SoftObjectProperty
+      /Script/Landscape.LandscapeSplineSegment:ForeignWorlds.ForeignWorlds.
+      Read 4B, expected 0B. Package: /Game/RestrictedAssets/Maps/DM-Underland
+
+This trips `check(Tag.Size == Loaded)` at CoreUObject/Private/UObject/Class.cpp:1930
+and SIGSEGVs the cook commandlet. It is an ENGINE property, not UT4 code — the
+property was deprecated between 4.15 and 5.8 and 5.8 ships no upgrade path for
+the old on-disk form.
+
+**Scope:** 4 maps contain LandscapeSplineSegment — DM-Underland (shipping) plus
+WIP/FR-Fort, WIP/FR-Loh, Test/FR-Loh_asdf (not shipping). Every other map is clean.
+
+**Workaround in place:** cook an explicit `-Map=` list of the 5 clean playable maps
+plus UT-Entry, rather than `-CookAll`. One bad property in one map was aborting the
+entire cook.
+
+**Proper fix (untried, in rough order of preference):**
+ 1. Load DM-Underland in the editor and resave it — the editors deprecation path
+## landscape-splines — DM-Underland excluded from cook
+
+**Status:** DEFERRED (2026-07-20)
+
+`ULandscapeSplineSegment::ForeignWorlds` (a SoftObjectProperty) cannot be
+deserialized from 4.15-era packages by the 5.8 loader:
+
+    LogClass: Error: Failed loading tagged SoftObjectProperty
+      /Script/Landscape.LandscapeSplineSegment:ForeignWorlds.ForeignWorlds.
+      Read 4B, expected 0B. Package: /Game/RestrictedAssets/Maps/DM-Underland
+
+This trips `check(Tag.Size == Loaded)` at CoreUObject/Private/UObject/Class.cpp:1930
+and SIGSEGVs the cook commandlet. It is an ENGINE property, not UT4 code — the
+property was deprecated between 4.15 and 5.8 and 5.8 ships no upgrade path for
+the old on-disk form.
+
+**Scope:** 4 maps contain LandscapeSplineSegment — DM-Underland (shipping) plus
+WIP/FR-Fort, WIP/FR-Loh, Test/FR-Loh_asdf (not shipping). Every other map is clean.
+
+**Workaround in place:** cook an explicit `-Map=` list of the 5 clean playable maps
+plus UT-Entry, rather than `-CookAll`. One bad property in one map was aborting the
+entire cook.
+
+**Proper fix (untried, in rough order of preference):**
+ 1. Load DM-Underland in the editor and resave it — the editor deprecation path
+    may differ from the one the cooker takes. Cheapest to test; verify, do not assume.
+ 2. Add a CoreRedirect to drop the property on load.
+ 3. Patch the Landscape load path to tolerate the legacy size.
+
+Do NOT "fix" this by relaxing the Class.cpp assert globally — that assert guards
+every tagged property in the engine, and trading it away to recover one map would
+convert future serialization mismatches into silent data corruption.
+
+## gameplayabilities-plugin — module linked, plugin never enabled (RESOLVED)
+
+**Status:** RESOLVED (2026-07-20)
+
+The staged client SIGSEGVd during `FEngineLoop::PreInitPostStartupScreen`, long
+before any rendering. gdb backtrace:
+
+    #0 FNativeGameplayTag::ValidateTagRegistration()      <- SIGSEGV
+    #1   this = StaticTag_GameplayCue    (native tag owned by GameplayAbilities)
+    #2 FNativeGameplayTag::GetGameplayTagTableRow
+    #3 UGameplayTagsManager::ConstructGameplayTagTree   (GameplayTagsManager.cpp:645)
+    #4 UGameplayTagsManager::InitializeManager          (line 1211)
+    #5 UGameplayTagsManager::Get()
+    #6 FGameplayTag::ImportTextItem     <- importing a tag out of INI config
+    ...
+    #24 UClass::CreateDefaultObject
+
+`Source/BlueprintContext/BlueprintContext.Build.cs:48` depends on the
+GameplayAbilities MODULE, but the plugin was never listed in
+`UnrealTournament.uproject` (only 6 plugins were, none of them this one).
+
+UE 4.15 tolerated depending on a plugin module without enabling the plugin. In a
+MONOLITHIC build the linker resolves `StaticTag_GameplayCue` regardless, so it
+builds and links clean — but UE5 validates the module->plugin mapping when
+registering native gameplay tags, finds no descriptor, and dereferences null.
+
+The preceding handled ensure said so explicitly and was the tell:
+
+    Unable to find information about module 'GameplayAbilities' in plugin
+    'GameplayAbilities'   [NativeGameplayTags.cpp:122]
+
+**Fix:** added `{"Name": "GameplayAbilities", "Enabled": true}` to the .uproject
+Plugins array. Client relinked clean in 103s.
+
+**Lesson worth keeping:** the crash log showed 63x "Loading a material resource
+None with an invalid ShaderMap!" and 75 materials failing to compile immediately
+before the SIGSEGV, which made materials look like the obvious culprit. They were
+not — they are a real but SEPARATE bug (see below). The proximate log noise was
+not the cause. Getting an actual symbolicated backtrace took ~10 minutes and
+saved hours of editing materials that would not have fixed the crash. Do not
+infer a crash cause from whatever was logged last.
+
+## content-mount — the cook was cooking an empty folder (RESOLVED)
+
+**Status:** RESOLVED (2026-07-20)
+
+`UnrealTournament/Content` is a SYMLINK on the host to the extracted community
+content. The container bind-mounted the symlink TARGET path, but the symlink
+still dangled inside the container, so `Content/` appeared empty. The cook
+"succeeded" while cooking nothing but engine fonts, and every downstream
+"missing asset" error was a symptom of this, not of absent content.
+
+**Fix:** mount the content directly ONTO the Content path rather than relying on
+symlink resolution:
+    -v $CONTENT:/ue/UnrealTournament/Content:ro
+Result: 23,224 uassets / 139 umaps visible; cook went 0 -> 10,039 packages.
+
+**Lesson:** verify what the CONTAINER sees, not what the host has. `find` without
+`-L` also under-reports through symlinks.
+
+## arfilter-classnames — FARFilter::ClassNames vs ClassPaths (RESOLVED)
+
+**Status:** RESOLVED (2026-07-20)
+
+UE5 replaced `FARFilter::ClassNames` (TArray<FName>) with `ClassPaths`
+(TArray<FTopLevelAssetPath>). The old field STILL EXISTS on the struct, so UT4
+compiled clean -- but `FAssetRegistryImpl::CompileFilter` ensures
+`ClassNames.Num() == 0` and then null-derefs, crashing the client inside
+`UUTGameInstance::BeginLevelLoading`.
+
+**Fix:** UnrealTournament.cpp -- both filter sites now use ClassPaths /
+GetClassPathName(), with redirects via FindPreviousPathNamesForClass (which
+returns TArray<FString> in 5.8, not TArray<FName>).
+
+This is the archetype of the dangerous port bug: a deprecated-but-present API
+that compiles and links, then fails at runtime.
+
+## slate-style-singletons — null style instance on first use (RESOLVED)
+
+**Status:** RESOLVED (2026-07-20)
+
+`SUTStyle::Get()` and `SUWindowsStyle::Get()` both did `return *StyleInstance;`
+with no initialization check. Initialize() was called ONLY from
+UTLocalPlayer.cpp:352. In UE5 both are now reached before that:
+  - SUTStyle: PreLoadMap -> BeginLevelLoading -> CreateLoadingMovieOverlay
+  - SUWindowsStyle: DeferredStartGameInstance -> BenchmarkDetailSettings ->
+    ShowMessage -> SUTMessageBoxDialog::Construct
+
+**Fix:** both Get() methods now call Initialize() first. Initialize() already
+guards on IsValid(), so it is idempotent and existing callers are unaffected.
+These are the only two style singletons of this shape in the project.
+
+## ppblend-orders — third parallel array added in UE5 (RESOLVED)
+
+**Status:** RESOLVED (2026-07-20)
+
+4.15's APlayerCameraManager had two parallel arrays (PostProcessBlendCache,
+PostProcessBlendCacheWeights). UE5 added a third: PostProcessBlendCacheOrders.
+AUTPlayerCameraManager::ApplyCameraModifiers wrote the first two directly at 4
+sites and never the third, so ULocalPlayer::CalcSceneView looped over
+Weights->Num() and indexed an EMPTY Orders array -> RangeCheck(0) every frame.
+
+**Fix:** all 4 sites mirror the operation onto PostProcessBlendCacheOrders with
+VTBlendOrder_Base (the engine default, and the value that reproduces 4.15
+semantics where cached blends applied before the main camera). Two sites use
+Insert(...,0) to control precedence, so the mirror uses Insert rather than
+AddCachedPPBlend, which only appends.
+
+## rhi-thread-deadlock — FVulkanContextCommon::FlushCommands (OPEN)
+
+**Status:** OPEN -- worked around with -onethread
+
+The client dies with "GameThread timed out waiting for RenderThread after 60.00
+secs" (RenderingThread.cpp:1106). A full thread dump (gdb attach, all threads)
+shows this is NOT the render thread:
+
+  RenderThread 0  -- IDLE in FNamedTaskThread::ProcessTasksNamedThread(bAllowStall=true)
+  RHIThread       -- BLOCKED in FVulkanContextCommon::FlushCommands
+                     (VulkanContext.cpp:153) -> FBaseGraphTask::Wait
+                     -> FTaskBase::WaitImpl, waiting on a task that never completes
+
+So the RHI thread deadlocks in FlushCommands; the render thread has no work; the
+game thread's fence never signals. This is the same FlushCommands stall flagged
+earlier in the port -- now PROVEN with a thread dump rather than suspected.
+
+**Tried:**
+  - `-norhithread`   -> still times out
+  - lavapipe (software Vulkan) -> fails earlier at VulkanUtil.cpp:488 (lacks
+    features UE5 requires), so it cannot be used to isolate the driver
+  - `-onethread`     -> NO deadlock; runs 6+ minutes stably. This is the current
+    workaround, not a fix.
+
+**Important counter-evidence against a plain driver bug:** the EDITOR rendered
+DM-Outpost23 successfully in this same container and driver (Mesa 26.1.5 / RADV,
+Radeon 680M). So Vulkan is not fundamentally broken here.
+
+**Current symptom with -onethread:** client launches, loads UT-Entry AND
+DM-Outpost23 (audio device registers against both), plays menu music, window is
+created and can be made fullscreen -- but the scene renders uniform grey. On-screen
+engine text ("REFLECTION CAPTURES NEED TO BE REBUILT (1 unbuilt)") DOES draw,
+so canvas/Slate text works while the 3D scene does not.
+
+**Next candidates:** compare against the host Mesa (25.2.3) instead of the
+container's 26.1.5; check whether the main menu widget is actually being created;
+determine whether the grey is "scene rendered empty" or "scene never submitted".
+
+## epicinternal-content — 103 assets never publicly distributed (OPEN)
+
+**Status:** OPEN -- cosmetic impact only
+
+`/Game/EpicInternal/` is absent from the community content download but
+referenced 194 times during the cook. 103 distinct assets: Halloween cosmetics,
+BP_Beanie/BP_SkullMask, the 86D_Robot character textures, HDR reflection probes,
+wind/smoke effect meshes.
+
+This is the direct cause of ~70 of the 75 material compile failures (all in
+Weapons/Weapon_Effects), which report "Requires valid texture" / "Missing input
+texture" and fall back to the Default Material. The remaining few are real
+content bugs (MF_Mud|MatLayerBlend_Standard passes float3 into a float4 in 5.8;
+some sampler-type mismatches).
+
+Not a launch blocker -- the engine falls back gracefully. Weapon effects will
+look wrong until these are either sourced elsewhere or repointed at substitutes.
+
+## slate-input — mouse-button events not reaching Slate (OPEN)
+
+**Status:** OPEN — blocks all client UI interaction
+
+Symptoms (user-reported, both XWayland and native Wayland, Mesa 25.2.8):
+ - Cursor moves; menu items "sort of" highlight on hover (motion events arrive)
+ - Clicks do NOT register on any Slate button/dropdown
+ - "START MATCH" / "JOIN WARMUP" are NOT Slate buttons — they are HUD spectator
+   messages (UTHUDWidget_Spectator.cpp:183/187, Canvas DrawSimpleMessage). You
+   ready up by PRESSING FIRE: UTPlayerController.cpp:493 binds StartFire ->
+   OnFire() (1618) -> ServerRestartPlayer() (1631). So "can't start match" is the
+   same root cause as "can't click menus": mouse-button input isn't reaching the
+   game/Slate.
+
+Confirmed NOT the cause: XWayland pointer focus (fails on native Wayland too),
+mouse capture (MouseCaptureMode=NoCapture), the loading-movie overlay (removed).
+
+Open leads, untested/inconclusive:
+ - UE5 SDL3 (SDL 3.4.4) mouse-BUTTON event delivery under Hyprland — motion
+   flows, buttons may not. SDL_EVENT_LOGGING=2 test was inconclusive (injected
+   xdotool events didn't land, so 0 events proved nothing).
+ - Enhanced Input mismatch: DefaultInput.ini:92-93 forces EnhancedPlayerInput /
+   EnhancedInputComponent, but UT4 creates legacy UUTPlayerInput
+   (UTPlayerController.cpp:551) and binds actions in CODE (BindAction), not
+   config. Warning at startup: "UEnhancedInputLocalPlayerSubsystem ... does not
+   have a valid PlayerInput object". Try setting DefaultInputComponentClass back
+   to /Script/Engine.InputComponent and DefaultPlayerInputClass to
+   /Script/Engine.PlayerInput.
+ - Window/resolution: Hyprland resizes the window (req 1280/1600 -> tile
+   1906x1025). Coordinate mismatch is a weaker hypothesis (Slate+SDL both work in
+   window space) but not ruled out.
+
+Next: enable SlateDebugger input logging (SlateDebugger.Event.Enable /
+Slate.LogInputEvents) to see whether Slate receives the mouse-down at all, then
+bisect above.
+
+## mcp-online — no MCP source; must write clean-room OSS shim (DECISION)
+
+**Status:** DECISION RECORDED — this is the path to online/master-server play
+
+Two independent research passes (verified against Epic's actual private repo and
+the UT4UU repos) concluded:
+
+ - OnlineSubsystemMcp SOURCE was never public. UnrealTournament.Build.cs gates it
+   behind !IsLicenseeBuild(); the public tree ships a `GithubStubs` module of
+   empty shells so it compiles WITHOUT MCP. It lived only in Epic's Perforce.
+   The only local copy is a UE4.15 Win64 DLL — unusable for Linux/UE5.
+ - UT4UU is NOT a shortcut: its plugin C++ is closed-source (only a C# installer
+   + compiled binaries are public), and its architecture is Funchook inline
+   detours against the fixed 2017 UE4.15 binary layout — fundamentally
+   non-portable to a from-source UE5.8 build.
+
+THE PLAN: write a clean-room `OnlineSubsystemUT` module compiled into UE5.8 that
+speaks UT4MasterServer's REST API. Everything needed is OPEN and in-hand:
+ - UT4MasterServer (running locally: API :5000, web :5001, mongo :27015). Routes:
+   account/api/create/account, account/api/oauth/token (grant_type=password),
+   account/api/oauth/exchange, ut/api/matchmaking/session*, friends/api/public/*,
+   ut/api/game/v2/{profile,ratings}/*, wait_times/*.
+ - UT4MasterServer/Files/Engine.ini — the service->domain->ServiceName map the
+   shim reads for base URLs (BaseServiceMcp=entitlement, GameServiceMcp=ut,
+   AccountServiceMcp=account, OnlineFriendsMcp=friends, +Persona/Image/etc).
+ - The game's own open-source UTMcpUtils.h/cpp — the client-side consumer. Its
+   only coupling to the closed plugin: Online::GetSubsystem(World, MCP_SUBSYSTEM)
+   and McpSubsystem->GetMcpGameService()->GetBaseUrl().
+
+Auth handshake to implement in IOnlineIdentity:
+ 1. POST account/api/oauth/token (grant_type=password, Basic client id:secret) -> access_token
+ 2. GET  account/api/oauth/exchange (Bearer access_token) -> code
+ 3. engine consumes -AUTH_LOGIN=unused -AUTH_PASSWORD=<code> -AUTH_TYPE=exchangecode
+Test account already created: testuser / TestPass123! (password sent as SHA512 hex).
+
+Scope order: (1) module skeleton + factory so Online::GetSubsystem resolves;
+(2) base-URL config parsing so GetBaseUrl() works; (3) IOnlineIdentity auth;
+(4) IOnlineSession matchmaking. Keep WITH_PROFILE=0 (GithubStubs) initially.
+Note the hardcoded datarouter.ol.epicgames.com telemetry endpoint — change the
+constant directly in a from-source build (UT4UU only needed a binary hack for it).
+
+## slate-input — RESOLVED via Vulkan swapchain min-image fix + vsync off
+
+**Status:** RESOLVED (2026-07-20)
+
+Root cause was NOT input routing — it was the app going unresponsive to the
+compositor. Engine VulkanRHI/Private/VulkanSwapChain.cpp:524 used the requested
+backbuffer count (3) verbatim when maxImageCount==0 (unlimited, which Wayland /
+RADV reports as [4,0]), ignoring minImageCount (4). The undersized swapchain
+starved present/acquire; in -onethread mode the single thread blocked in present,
+stopped pumping the window event loop, and Hyprland showed "Application Not
+Responding" and withheld ALL input. Symptom looked like hover-works-clicks-dont.
+
+Fix: clamp to Max(requested, minImageCount) even when maxImageCount==0. Plus run
+with r.VSync=0 so present never blocks the single thread (CPU 8% -> 98%, i.e.
+blocked -> busy-rendering). Verified: user typed a username into the login form
+and clicked buttons.
+
+Note: "Sign In" still hangs the single thread on a network timeout — that is the
+MISSING AUTH BACKEND (see mcp-online), not input. The OSS shim async Login
+resolves it. Multi-threaded rendering still deadlocks separately in
+FVulkanContextCommon::FlushCommands (unrelated; -onethread remains required).
+
+## gpu-hang-match-start — RESOLVED: profile PlayerFOV=0 collapsed camera (not a GPU hang)
+
+**Status:** RESOLVED (2026-07-21)
+
+The "GPU hang at match start" (flat grey/tan screen + red LIGHTING NEEDS TO BE
+REBUILT banner, log stops, HUDDIAG never fires, backtraces landing in
+drmSyncobjTimelineWait) was NOT a RADV/driver bug and NOT a hang at all. gdb of
+the "hung" client showed the game thread alive: ticking the world, submitting
+AMDGPU_CS at ~70% CPU, GPU 100% busy at uncapped fps. ToggleDebugCamera rendered
+DM-Chill flawlessly from the same spot. showdebug camera revealed the real bug:
+CamLoc valid, ViewTarget correct, **FOV: 0.000000**. A zero FOV collapses the
+projection so every pixel samples one surface -> full-screen flat color. The
+drmSyncobjTimelineWait frames were ordinary end-of-frame fence waits.
+
+Root cause chain: auto-login testuser -> UT4MasterServer returns a profile blob
+whose floats deserialize as 0 (saved by a mismatched build / missing fields) ->
+UUTProfileSettings::ApplySettings does PlayerController->ConfigDefaultFOV =
+PlayerFOV (= 0) -> camera manager DefaultFOV = 0. Separately the HUD spawned
+with bShowUTHUD/bShowHUD false, so AHUD::PostRender never called DrawHUD
+(HUDDIAG=0 even in working views). "Intermittent" == whether profile apply won
+the race against spawn.
+
+Fixes (all client code, binary swap only, no recook):
+- UTProfileSettings.cpp VersionFixup(): sanitize PlayerFOV (non-finite or outside
+  [FOV_CONFIG_MIN,FOV_CONFIG_MAX] -> 100) on every profile load.
+- UTProfileSettings.cpp ApplySettings(): clamp the ConfigDefaultFOV assignment.
+- UTPlayerController.cpp SpawnPlayerCameraManager(): sanitize ConfigDefaultFOV
+  before applying to the camera manager (belt & suspenders for non-profile paths).
+- UTHUD.cpp BeginPlay(): force bShowUTHUD/bShowHUD true on spawn (console
+  'showhud' still toggles); logs prior values as PORTFIX line.
+
+Verified: fresh boot logs "PORTFIX: profile PlayerFOV 0.000000 invalid, resetting
+to 100", HUDDIAG=5 at warmup, and after clicking START MATCH (Slate button at
+~(919,1040) in 1920x1080 fullscreen) the match renders first-person with weapon,
+HUD and live bots.
+
+LEAD (probably explains in-game fire/keys dead): ApplySettings also rebuilds ALL
+PlayerInput ActionMappings/AxisMappings from profile GameActions — a zeroed
+profile wipes in-game bindings. Same sanitization approach applies.
+
+Debugging notes: NixOS captures cores (coredumpctl list/dump). gdb vs this binary:
+attach with the staged UnrealTournament.debug copied next to the swapped binary;
+NEVER 'set $pc = ...' in gdb (overwrites the program counter -> instant SIGSEGV
+on detach; two such self-inflicted crashes during this investigation); large UE
+type graphs (AController, APlayerCameraManager) OOM-kill gdb (exit 137) — query
+small types or use the in-game console (grave key opens it; xdotool type works).
+
+================================================================================
+dedicated-server-crash-match-start (replay recording NetGUID collision)
+================================================================================
+SYMPTOM: Client connects to a dedicated server fine (auth, travel to server map,
+replicated pre-game scoreboard with real pings), but the moment the match starts
+("Match is about to start" -> InProgress) the SERVER SIGSEGVs and the client falls
+back to the main menu with "Network Error: Connection to server timed out!". Only
+the dedicated server crashes; standalone/listen DM/CTF/Blitz never do.
+
+ROOT CAUSE: AUTGameMode::HandleMatchHasStarted (UTGameMode.cpp:2122) auto-starts
+demo/replay recording: GetGameInstance()->StartRecordingReplay(...). In
+UUTGameInstance::StartRecordingReplay (UTGameInstance.cpp:~536) the port manually
+assigns a NetGUID for each destroyed level actor
+(Info.NetGUID.ObjectId = (++GuidCache->UniqueNetIDs[1] << 1) | 1) then calls
+GuidCache->RegisterNetGUID_Internal(). On a dedicated server the demo net driver
+shares GUID space with the LIVE game net driver, so the manually-computed GUID
+collides with one already registered -> check(!ObjectLookup.Contains(NetGUID))
+fires at PackageMapClient.cpp:3339 (fatal). Standalone has no live net driver, so
+no collision -> that path was never exercised until real multiplayer.
+
+Backtrace: RegisterNetGUID_Internal <- StartRecordingReplay(UTGameInstance:536)
+<- HandleMatchHasStarted(UTGameMode:2122) <- SetMatchState(InProgress) <- BeginGame.
+
+AGGRAVATING FACTOR: AUTGameMode::UTIsHandlingReplays() had a
+  #if !(UE_BUILD_SHIPPING)
+      return GetNetMode() == NM_DedicatedServer;   // ignores bRecordReplays!
+  #endif
+so Development/dedicated builds ALWAYS recorded replays regardless of config -- a
+command-line -ini override of bRecordReplays could not disable it.
+
+FIX (UTGameMode.cpp:2556 UTIsHandlingReplays): removed the non-shipping force-on
+branch; now returns  bRecordReplays && GetNetMode() == NM_DedicatedServer .
+bRecordReplays defaults false (no ctor init, not in any .ini) -> replay recording
+off on the server -> StartRecordingReplay is never called at match start -> crash
+gone. All match-start StartRecordingReplay callers (UTGameMode:2122,
+UTShowdownGame:251, UTFlagRunGame:2000) are gated by UTIsHandlingReplays(); the
+only other caller is the on-kill killcam (UTGameState:1321), a separate path.
+
+ALSO FIXED (surfaced by the first server build): UTLocalPlayer.cpp:5983
+FinalizeLogin() called CloseAuth() unguarded, but CloseAuth is declared
+"#if !UE_SERVER" (UTLocalPlayer.h:485). Broke the server target only (client built
+fine). Wrapped the call in "#if !UE_SERVER".
+
+DEFERRED: server-side replays stay disabled. To re-enable, fix the destroyed-actor
+NetGUID assignment in UUTGameInstance::StartRecordingReplay to allocate through the
+demo driver own GUID space without colliding with the live driver (or skip
+already-registered GUIDs) -- see the "copied from AssignNewNetGUID_Server()" block.
+
+VERIFIED 2026-07-21: rebuilt UnrealTournamentServer target, swapped binary+debug
+into StagedBuilds/LinuxServer. Client connects to 127.0.0.1:7777, joins warmup,
+spawns first-person with HUD/weapon, scoreboard shows real network pings (Alanna
+52ms, Gaargod 52ms, Othello 56ms). Server survives the FULL match lifecycle warmup->InProgress->time-limit->Overtime (Up 22 min, 0 new cores); old binary
+crashed within seconds of match start). Repro/launch: ~/workspace/run-server.sh +
+~/workspace/run-connect.sh.
+
+================================================================================
+dedicated-server-bots-passive (bots spawn but never fight on a dedicated server)
+================================================================================
+RESOLVED 2026-07-21 — bots now path + fight on the dedicated server (verified in a
+networked DM on DM-Outpost23: scoreboard Pagan 3/3, Raven 2/2, Leeb 1/2, bot
+killed the human; screenshot ~/workspace/logs/scoreboard.png).
+
+SYMPTOM (was): BotFill bots spawned (names/pings/pawns fine) but never moved or
+fought; whole scoreboard stayed 0/0 after minutes of InProgress.
+
+TWO ROOT CAUSES, both UE5-port artifacts:
+
+1) NO USABLE UT NAVMESH ON THE SERVER (bots fully passive, no squads/enemies).
+   Config/DefaultEngine.ini still used the 4.15-era section names
+   [/Script/Engine.NavigationSystem] and [/Script/Engine.RecastNavMesh]. In
+   UE5 the classes live in the NavigationSystem module, so the sections were
+   silently IGNORED: SupportedAgents stayed empty -> engine fell back to a
+   single "Default" agent with plain RecastNavMesh. Consequences:
+   - The 2026-07-21 nav "bake" (done with the same broken config) destroyed the
+     maps' AUTRecastNavMesh and saved a plain engine RecastNavMesh-Default
+     instead — no UT path node graph at all.
+   - At server runtime GetUTNavData() (UTRecastNavMesh.h:715) does
+     Cast<AUTRecastNavMesh>(GetDefaultNavDataInstance()) -> NULL, and
+     AUTBot::Tick gates its ENTIRE decision loop on NavData != NULL, silently.
+   FIX (config): renamed sections to [/Script/NavigationSystem.NavigationSystemV1]
+   and [/Script/NavigationSystem.RecastNavMesh]; in SupportedAgents replaced the
+   removed FNavDataConfig key NavigationDataClassName= with
+   NavDataClass=/Script/UnrealTournament.UTRecastNavMesh (+ PreferredNavData=);
+   added DefaultAgentName=UT; dropped RequiredNavigationDataClassNames (property
+   gone in 5.8). Standalone note: pre-bake standalone bots only worked because
+   the old 4.15 maps' nav data was version-invalid -> runtime rebuild in a
+   TICKING game world -> AUTRecastNavMesh::Tick built the node network on the
+   fly. Baked/static navmesh never ticks a rebuild, so a correct BAKED
+   AUTRecastNavMesh (tiles + PathNodes) is required.
+
+2) ALL DETOUR PATH QUERIES FAILED (bots then found routes/squads/enemies and
+   SHOT at visible targets, but never moved: GetMovePoints failed 100%).
+   The UE5 port filled the NEW costLimit parameter of
+   dtNavMeshQuery::findPath(start, end, spos, epos, costLimit, filter, ...)
+   with 0.0f at all three UT call sites in Private/UTRecastNavMesh.cpp
+   (lines ~509 CalcPolyDistance, ~905 island linking during node build,
+   ~2462 FindPolyPath). Detour skips any node whose total cost exceeds
+   costLimit (DetourNavMeshQuery.cpp:1820 "if (total > costLimit)"), so a
+   0.0 limit rejects EVERY expansion -> every findPath returns fail/partial ->
+   FindPolyPath/DoStringPulling and FUTPathLink::GetMovePoints fail ->
+   AUTBot clears MoveTarget each frame and stands still.
+   FIX (code): pass TNumericLimits<dtReal>::Max() (engine's own unlimited value,
+   see PImplRecastNavMesh.cpp:1420) at all three call sites.
+
+REBAKE TOOLING: plain ResavePackages -BuildNavigationData can NOT bake UT maps —
+UT's node network/special links are built from AUTRecastNavMesh::Tick polling,
+which never runs in a commandlet, so tiles get saved with 0 PathNodes. Added
+UUTNavBakeCommandlet (Source/UnrealTournament/{Public,Private}/UTNavBakeCommandlet.*):
+loads each map, deletes stale non-UT nav data actors, runs a synchronous
+FNavigationSystem::Build, then explicitly calls BuildNodeNetwork() +
+BuildSpecialLinks(MAX_int32) and saves. Usage (editor image, content mounted rw):
+  UnrealTournamentEditor-Cmd UnrealTournament.uproject -run=UTNavBake \
+    -MAP=DM-Outpost23+DM-Chill+DM-BioTower+CTF-Face+CTF-TitanPass -unattended
+Baked 2026-07-21 (node counts: Outpost23 112, Chill 149, BioTower 132, Face 174,
+TitanPass 244 — counts with WORKING pathfinding; an earlier bake before fix (2)
+produced inflated counts from failed island links). FR-* maps in Maps/WIP are
+NOT yet re-baked with the fixed config/code — run UTNavBake on them before
+shipping Blitz on a dedicated server. The Linux CLIENT stage also predates the
+config fix (its pak has the dead ini section + plain navmesh maps) — restage the
+client for correct standalone/offline bot play.
+
+Deploy: rebuilt UnrealTournamentServer, re-ran UTNavBake, recooked+staged
+LinuxServer. Repro/verify: run-server.sh + run-connect.sh, JOIN WARM UP,
+wait for InProgress, hold Tab — frags/deaths climb within a minute.
+
+================================================================================
+missing-font-glyph-fallback (Blitz stars + any non-Latin glyph render blank)
+================================================================================
+SYMPTOM: In Blitz (FlagRun) the scoring stars (the U+2605 BLACK STAR glyph) never
+render on the HUD -- the in-round attacker bonus under the clock showed "60"
+instead of "* * * 60", and the round-end DrawScoreAnnouncement stars were blank.
+Scoring LOGIC was fine (team score updated). Generalizes to ANY codepoint not in
+UT's shipped fonts.
+
+ROOT CAUSE (UE 4.15 -> UE5 Slate regression): UT's fonts (fntScoreboard_*, fnt_Chat,
+etc.) are Runtime composite fonts embedding only Rajdhani/Exo2, which have no
+U+2605, and their CompositeFont.FallbackTypeface is EMPTY. In 4.15, Slate served a
+missing codepoint from a global "localized fallback" font (DroidSansFallback.ttf,
+which contains U+2605). UE5 removed that global per-codepoint fallback:
+FCompositeFontCache::GetFontDataForCodepoint (SlateCore/Private/Fonts/
+FontCacheCompositeFont.cpp) now only consults the composite font's own
+FallbackTypeface, and the last-resort font is disabled in cooked builds
+(!FPlatformProperties::RequiresCookedData() gate in LegacySlateFontInfoCache.cpp:51).
+Net: glyph index 0 -> face reset -> nothing drawn, everywhere the glyph is used.
+
+FIX (code-only, no content re-import, no re-cook): UTHUD.cpp
+- Added static helper EnsureFallbackGlyphFont(UFont*): if a Runtime font's
+  CompositeFont.FallbackTypeface has no entries, append
+  Engine/Content/Slate/Fonts/DroidSansFallback.ttf ("Regular", Default hinting,
+  LazyLoad) as the fallback typeface (same font the engine uses for its own legacy
+  default). DroidSansFallback.ttf already ships inside the pak (verified in
+  Manifest_UFSFiles_Linux.txt).
+- Called it for ChatFont/TinyFont/SmallFont/MediumFont/LargeFont/HugeFont/NumberFont
+  after the FObjectFinders in the AUTHUD constructor. Patches the shared UFont CDOs
+  in memory before any Slate caching, so every draw site is covered with no per-site
+  edits: in-round bonus (GetRoundStatusText), round-end DrawScoreAnnouncement
+  (pound/woosh animation untouched), scoring-plays rows, win conditions.
+
+VERIFIED 2026-07-21: live Blitz on FR-Fort shows "* * * 60" gold rendering under the
+round timer (~/workspace/logs/stars.png, stars-reopen.png) and stars at round end
+(user-confirmed). Client rebuilt Development/Linux and the stage binary is md5-
+identical to Binaries/Linux (no re-stage needed since content/paks were untouched).
+
+CAVEAT: any UFont NOT loaded through AUTHUD (e.g. a widget referencing
+fntScoreboard_Score directly) still lacks the fallback. Nothing star-related does;
+if another missing-glyph case surfaces, add the same one-line helper call for that
+font. Only UTHUD.cpp was modified; nav/replay/CloseAuth/FOV fixes untouched.

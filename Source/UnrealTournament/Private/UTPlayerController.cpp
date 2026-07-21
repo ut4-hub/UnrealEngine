@@ -641,6 +641,13 @@ void AUTPlayerController::SpawnPlayerCameraManager()
 	}
 	*/
 	Super::SpawnPlayerCameraManager();
+	// UE5 PORT FIX: guard against zeroed/corrupt config or profile FOV (FOV 0
+	// collapses the projection into a flat-color screen).
+	if (!FMath::IsFinite(ConfigDefaultFOV) || ConfigDefaultFOV < FOV_CONFIG_MIN || ConfigDefaultFOV > FOV_CONFIG_MAX)
+	{
+		UE_LOG(UT, Warning, TEXT("PORTFIX: ConfigDefaultFOV %f invalid, resetting to 100"), ConfigDefaultFOV);
+		ConfigDefaultFOV = 100.0f;
+	}
 	// init configured FOV angle
 	if (PlayerCameraManager != NULL)
 	{

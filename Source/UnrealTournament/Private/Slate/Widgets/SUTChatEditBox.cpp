@@ -18,7 +18,9 @@ void SUTChatEditBox::Construct(const FArguments& InArgs, TWeakObjectPtr<UUTLocal
 	ExternalOnTextCommitted = InArgs._OnTextCommitted;
 
 	check (InArgs._Style);
-	SetStyle(InArgs._Style);
+	// NOTE: SetStyle() is deliberately NOT called here. In UE5 it chains into
+	// EditableText->SetTextBlockStyle(), and EditableText is not created until
+	// SBorder::Construct() below. It is called after that instead.
 
 	FontOverride = InArgs._Font;
 	ForegroundColorOverride = InArgs._ForegroundColor;
@@ -78,6 +80,9 @@ void SUTChatEditBox::Construct(const FArguments& InArgs, TWeakObjectPtr<UUTLocal
 			]
 		]
 	);
+
+	// Now that EditableText exists, the style can be applied safely.
+	SetStyle(InArgs._Style);
 }
 
 void SUTChatEditBox::SetChangedDelegate(FOnTextChanged inOnTextChanged)

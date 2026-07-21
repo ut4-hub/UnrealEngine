@@ -543,6 +543,8 @@ void AUTPlayerCameraManager::ApplyCameraModifiers(float DeltaTime, FMinimalViewI
 	{
 		PostProcessBlendCache.Insert(DefaultPPSettings, 0);
 		PostProcessBlendCacheWeights.Insert(1.0f, 0);
+		// UE5 added a third parallel array; it must stay the same length as the other two.
+		PostProcessBlendCacheOrders.Insert(VTBlendOrder_Base, 0);
 	}
 
 	AUTPlayerController* UTPCOwner = Cast<AUTPlayerController>(PCOwner);
@@ -550,6 +552,7 @@ void AUTPlayerCameraManager::ApplyCameraModifiers(float DeltaTime, FMinimalViewI
 	{
 		PostProcessBlendCache.Insert(StylizedPPSettings[UTPCOwner->StylizedPPIndex], 0);
 		PostProcessBlendCacheWeights.Insert(1.0f, 0);
+		PostProcessBlendCacheOrders.Insert(VTBlendOrder_Base, 0);
 	}
 
 	if (!CVarBloomDirt.GetValueOnGameThread())
@@ -559,6 +562,7 @@ void AUTPlayerCameraManager::ApplyCameraModifiers(float DeltaTime, FMinimalViewI
 		OverrideSettings.BloomDirtMaskIntensity = 0.0f;
 		PostProcessBlendCache.Add(OverrideSettings);
 		PostProcessBlendCacheWeights.Add(1.0f);
+		PostProcessBlendCacheOrders.Add(VTBlendOrder_Base);
 	}
 
 	{
@@ -582,6 +586,7 @@ void AUTPlayerCameraManager::ApplyCameraModifiers(float DeltaTime, FMinimalViewI
 
 		PostProcessBlendCache.Add(BlendableOverrides);
 		PostProcessBlendCacheWeights.Add(1.0f);
+		PostProcessBlendCacheOrders.Add(VTBlendOrder_Base);
 	}
 }
 

@@ -58,7 +58,8 @@ class UNREALTOURNAMENT_API AUTNavBlockingVolume : public AVolume, public INavRel
 		if (!bBlockSpecialMoveTests)
 		{
 			UNavigationSystemV1* NavSys = FNavigationSystem::GetCurrent<UNavigationSystemV1>(GetWorld());
-			if (NavSys != NULL && NavSys->GetNavOctree() != NULL && NavSys->GetNavOctree()->GeometryExportDelegate.IsBound())
+			if (NavSys != NULL && NavSys->GetNavOctree() != NULL && NavSys->GetNavOctree()->GeometryExportDelegate.IsBound()
+				&& GetBrushComponent() != nullptr)
 			{
 				GetBrushComponent()->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
 				// 5.8: ComponentExportDelegate became FGeometryExportDelegate(const FNavigationElement&, ...) (NavigationOctree.h:144)
@@ -70,7 +71,11 @@ class UNREALTOURNAMENT_API AUTNavBlockingVolume : public AVolume, public INavRel
 
 	virtual FBox GetNavigationBounds() const override
 	{
-		return GetBrushComponent()->Bounds.GetBox();
+		// UE5: the nav system queries this during PostRegisterAllComponents, which
+		// runs before PreInitializeComponents destroys this volume in game worlds.
+		// The brush component can be absent in a cooked build at that point.
+		const UBrushComponent* const Brush = GetBrushComponent();
+		return Brush != nullptr ? Brush->Bounds.GetBox() : FBox(ForceInit);
 	}
 
 	// it would've been nice to have a component that just does the right thing but unfortunately UBrushComponent can't be subclassed by modules

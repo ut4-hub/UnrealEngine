@@ -2561,11 +2561,11 @@ bool AUTGameMode::UTIsHandlingReplays()
 		return false;
 	}
 	
-#if !(UE_BUILD_SHIPPING)
-	//Ignore bRecordReplays for non-shipping builds and always record replays on servers.
-	return GetNetMode() == ENetMode::NM_DedicatedServer;
-#endif
-
+	// UE5-PORT(replays): replay recording crashes the dedicated server at match start --
+	// UUTGameInstance::StartRecordingReplay manually assigns a destroyed-actor NetGUID that collides
+	// with the live net driver GUID cache, tripping check(!ObjectLookup.Contains(NetGUID)) in
+	// PackageMapClient.cpp:3339. Replays are non-essential for the port, so respect bRecordReplays
+	// (default false) instead of force-enabling on non-shipping dedicated servers.
 	return bRecordReplays && GetNetMode() == ENetMode::NM_DedicatedServer;
 }
 

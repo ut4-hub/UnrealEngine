@@ -506,7 +506,7 @@ int32 AUTRecastNavMesh::CalcPolyDistance(NavNodeRef StartPoly, NavNodeRef EndPol
 	{
 		// use pathing distance instead
 		dtQueryResult PathData;
-		dtStatus PathResult = InternalQuery.findPath(StartPoly, EndPoly, RecastStart, RecastEnd, 0.0f, GetDefaultDetourFilter(), PathData, &Distance);
+		dtStatus PathResult = InternalQuery.findPath(StartPoly, EndPoly, RecastStart, RecastEnd, TNumericLimits<dtReal>::Max(), GetDefaultDetourFilter(), PathData, &Distance);
 		if (!dtStatusSucceed(PathResult) || PathResult & DT_PARTIAL_RESULT)
 		{
 			// should never happen
@@ -902,7 +902,7 @@ void AUTRecastNavMesh::BuildNodeNetwork()
 							const FVector RecastStart = Unreal2RecastPoint(GetPolyCenter(PolyRef));
 							const FVector RecastEnd = Unreal2RecastPoint(GetPolyCenter(OtherIslandPoly));
 							dtQueryResult PathData;
-							dtStatus PathResult = InternalQuery.findPath(PolyRef, OtherIslandPoly, &RecastStart.X, &RecastEnd.X, 0.0f, GetDefaultDetourFilter(), PathData, nullptr);
+							dtStatus PathResult = InternalQuery.findPath(PolyRef, OtherIslandPoly, &RecastStart.X, &RecastEnd.X, TNumericLimits<dtReal>::Max(), GetDefaultDetourFilter(), PathData, nullptr);
 							if (dtStatusSucceed(PathResult) && !(PathResult & DT_PARTIAL_RESULT))
 							{
 								bAlreadyProcessed = true;
@@ -2459,7 +2459,7 @@ bool AUTRecastNavMesh::FindPolyPath(FVector StartLoc, const FNavAgentProperties&
 		FVector RecastEndVect = Unreal2RecastPoint(GetPolySurfaceCenter(Target.TargetPoly));
 		dtReal RecastEnd[3] = { RecastEndVect.X, RecastEndVect.Y, RecastEndVect.Z };
 		dtQueryResult PathData;
-		dtStatus Result = GetRecastNavMeshImpl()->SharedNavQuery.findPath(StartPoly, Target.TargetPoly, RecastStart, RecastEnd, 0.0f, GetDefaultDetourFilter(), PathData, NULL);
+		dtStatus Result = GetRecastNavMeshImpl()->SharedNavQuery.findPath(StartPoly, Target.TargetPoly, RecastStart, RecastEnd, TNumericLimits<dtReal>::Max(), GetDefaultDetourFilter(), PathData, NULL);
 		if (!dtStatusSucceed(Result) || (Result & DT_PARTIAL_RESULT))
 		{
 			return false;

@@ -424,10 +424,14 @@ void GetAllAssetData(UClass* BaseClass, TArray<FAssetData>& AssetList, bool bReq
 	FARFilter ARFilter;
 	if (BaseClass != NULL)
 	{
-		ARFilter.ClassNames.Add(BaseClass->GetFName());
-		// Add any old names to the list in case things haven't been resaved
-		TArray<FName> OldNames = FLinkerLoad::FindPreviousNamesForClass(BaseClass->GetPathName(), false);
-		ARFilter.ClassNames.Append(OldNames);
+		ARFilter.ClassPaths.Add(BaseClass->GetClassPathName());
+		// Add any old names to the list in case things haven't been resaved.
+		// UE5: the redirect lookup returns full path strings, not FNames.
+		TArray<FString> OldPaths = FLinkerLoad::FindPreviousPathNamesForClass(BaseClass->GetPathName(), false);
+		for (const FString& OldPath : OldPaths)
+		{
+			ARFilter.ClassPaths.Add(FTopLevelAssetPath(OldPath));
+		}
 	}
 	ARFilter.bRecursivePaths = true;
 	ARFilter.bIncludeOnlyOnDiskAssets = true;
@@ -497,7 +501,7 @@ void GetAllBlueprintAssetData(UClass* BaseClass, TArray<FAssetData>& AssetList, 
 #endif
 
 	FARFilter ARFilter;
-	ARFilter.ClassNames.Add(UBlueprint::StaticClass()->GetFName());
+	ARFilter.ClassPaths.Add(UBlueprint::StaticClass()->GetClassPathName());
 
 	/*for (int32 PathIndex = 0; PathIndex < RootPaths.Num(); PathIndex++)
 	{

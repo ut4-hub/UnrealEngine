@@ -47,6 +47,31 @@ void UUTProfileSettings::ResetProfile(EProfileResetType::Type SectionToReset)
 		FFAPlayerColor = FLinearColor(0.020845f, 0.335f, 0.0f, 1.0f);
 		PlayerFOV = 100.0f;
 	}
+	// PORTFIX: same zeroed-profile issue can zero mouse sensitivity/accel (breaks look).
+	if (!FMath::IsFinite(MouseSensitivity) || MouseSensitivity < 0.01f || MouseSensitivity > 10.0f)
+	{
+		UE_LOG(UT, Warning, TEXT("PORTFIX: profile MouseSensitivity %f invalid, resetting to 0.05"), MouseSensitivity);
+		MouseSensitivity = 0.05f;
+	}
+	if (!FMath::IsFinite(MouseAcceleration)) { MouseAcceleration = 0.0f; }
+	if (!FMath::IsFinite(MouseAccelerationPower)) { MouseAccelerationPower = 0.0f; }
+	if (!FMath::IsFinite(MouseAccelerationMax)) { MouseAccelerationMax = 1.0f; }
+	// PORTFIX: zeroed profile also zeros HUD opacity/scale -> HUD draws invisibly.
+	// Reset each to its default when non-finite or <= 0 (defaults are never 0).
+	if (!FMath::IsFinite(HUDWidgetOpacity) || HUDWidgetOpacity <= 0.f || HUDWidgetOpacity > 1.f)
+	{
+		UE_LOG(UT, Warning, TEXT("PORTFIX: profile HUDWidgetOpacity %f invalid, resetting to 1.0"), HUDWidgetOpacity);
+		HUDWidgetOpacity = 1.0f;
+	}
+	if (!FMath::IsFinite(HUDWidgetScaleOverride) || HUDWidgetScaleOverride <= 0.f || HUDWidgetScaleOverride > 5.f) { HUDWidgetScaleOverride = 1.0f; }
+	if (!FMath::IsFinite(HUDWidgetBorderOpacity) || HUDWidgetBorderOpacity <= 0.f || HUDWidgetBorderOpacity > 1.f) { HUDWidgetBorderOpacity = 1.0f; }
+	if (!FMath::IsFinite(HUDWidgetSlateOpacity) || HUDWidgetSlateOpacity <= 0.f || HUDWidgetSlateOpacity > 1.f) { HUDWidgetSlateOpacity = 0.5f; }
+	if (!FMath::IsFinite(HUDWidgetWeaponBarScaleOverride) || HUDWidgetWeaponBarScaleOverride <= 0.f || HUDWidgetWeaponBarScaleOverride > 5.f) { HUDWidgetWeaponBarScaleOverride = 1.0f; }
+	if (!FMath::IsFinite(HUDMessageScaleOverride) || HUDMessageScaleOverride <= 0.f || HUDMessageScaleOverride > 5.f) { HUDMessageScaleOverride = 1.0f; }
+	if (!FMath::IsFinite(QuickStatsScaleOverride) || QuickStatsScaleOverride <= 0.f || QuickStatsScaleOverride > 5.f) { QuickStatsScaleOverride = 0.75f; }
+	if (!FMath::IsFinite(HUDWidgetWeaponbarInactiveOpacity) || HUDWidgetWeaponbarInactiveOpacity < 0.f || HUDWidgetWeaponbarInactiveOpacity > 1.f) { HUDWidgetWeaponbarInactiveOpacity = 0.6f; }
+	if (!FMath::IsFinite(HUDWidgetWeaponBarInactiveIconOpacity) || HUDWidgetWeaponBarInactiveIconOpacity < 0.f || HUDWidgetWeaponBarInactiveIconOpacity > 1.f) { HUDWidgetWeaponBarInactiveIconOpacity = 0.6f; }
+	if (!FMath::IsFinite(HUDWidgetWeaponBarEmptyOpacity) || HUDWidgetWeaponBarEmptyOpacity < 0.f || HUDWidgetWeaponBarEmptyOpacity > 1.f) { HUDWidgetWeaponBarEmptyOpacity = 0.35f; }
 
 	if (SectionToReset == EProfileResetType::All || SectionToReset == EProfileResetType::Challenges)
 	{
@@ -514,6 +539,14 @@ bool UUTProfileSettings::ValidateGameActions()
 
 bool UUTProfileSettings::VersionFixup()
 {
+	// UE5 PORT FIX: profile blobs saved by mismatched builds can deserialize with
+	// zeroed floats. PlayerFOV==0 collapses the camera projection so the whole
+	// screen renders as a single flat color (was misdiagnosed as a GPU hang).
+	if (!FMath::IsFinite(PlayerFOV) || PlayerFOV < FOV_CONFIG_MIN || PlayerFOV > FOV_CONFIG_MAX)
+	{
+		UE_LOG(UT, Warning, TEXT("PORTFIX: profile PlayerFOV %f invalid, resetting to 100"), PlayerFOV);
+		PlayerFOV = 100.0f;
+	}
 	// HACK - We aren't supporting weapon skins right now since they are disabled in netplay in editor builds.  So force clear them here just in
 	// case there was stale data.
 	WeaponSkins.Empty();
@@ -924,7 +957,7 @@ void UUTProfileSettings::ApplyInputSettings(UUTLocalPlayer* ProfilePlayer)
 		PlayerController->EyeOffsetGlobalScaling = ViewBob;
 		PlayerController->SetWeaponHand(WeaponHand);
 		PlayerController->FFAPlayerColor = FFAPlayerColor;
-		PlayerController->ConfigDefaultFOV = PlayerFOV;
+		PlayerController->ConfigDefaultFOV = FMath::Clamp(PlayerFOV, FOV_CONFIG_MIN, FOV_CONFIG_MAX); // UE5 PORT FIX: never allow degenerate FOV
 
 		AUTCharacter* Character = Cast<AUTCharacter>(PlayerController->GetPawn());
 		if (Character != NULL)

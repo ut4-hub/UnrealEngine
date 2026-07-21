@@ -163,10 +163,34 @@ UUTLocalPlayer::~UUTLocalPlayer()
 
 void UUTLocalPlayer::InitializeOnlineSubsystem()
 {
-	OnlineSubsystem = IOnlineSubsystem::Get();
+	// UE5 port: request our master-server OSS ("UT") by name. The default platform
+	// service is resolved during OnlineSubsystem startup, before our compiled-in
+	// module registers its factory (monolithic load-order), so Get() (default) can
+	// miss it. By the time a local player exists the factory IS registered, so
+	// Get("UT") creates the UT subsystem directly. Falls back to the default if
+	// the UT subsystem is unavailable.
+	OnlineSubsystem = IOnlineSubsystem::Get(FName(TEXT("UT")));
+	if (OnlineSubsystem == nullptr)
+	{
+		OnlineSubsystem = IOnlineSubsystem::Get();
+	}
+	UE_LOG(LogOnline, Warning, TEXT("UTLocalPlayer::InitializeOnlineSubsystem: OnlineSubsystem=%s"), OnlineSubsystem ? *OnlineSubsystem->GetSubsystemName().ToString() : TEXT("NULL"));
 	if (OnlineSubsystem) 
 	{
 		OnlineIdentityInterface = OnlineSubsystem->GetIdentityInterface();
+		UE_LOG(LogOnline, Warning, TEXT("UTLocalPlayer: OnlineIdentityInterface valid=%d"), OnlineIdentityInterface.IsValid() ? 1 : 0);
+		// UE5 port: non-interactive login for testing. If -AUTH_LOGIN/-AUTH_PASSWORD
+		// are on the command line, log in automatically (same path as the Sign In UI).
+		{
+			FString CmdUser, CmdPass;
+			if (FParse::Value(FCommandLine::Get(), TEXT("AUTH_LOGIN="), CmdUser) &&
+				FParse::Value(FCommandLine::Get(), TEXT("AUTH_PASSWORD="), CmdPass) &&
+				OnlineIdentityInterface.IsValid())
+			{
+				UE_LOG(LogOnline, Warning, TEXT("UTLocalPlayer: auto-login from command line as %s"), *CmdUser);
+				LoginOnline(CmdUser, CmdPass, false, false);
+			}
+		}
 		OnlineUserCloudInterface = OnlineSubsystem->GetUserCloudInterface();
 		OnlineSessionInterface = OnlineSubsystem->GetSessionInterface();
 		OnlinePresenceInterface = OnlineSubsystem->GetPresenceInterface();
@@ -533,7 +557,13 @@ void UUTLocalPlayer::ShowMenu(const FString& Parameters)
 		}
 		if (DesktopSlateWidget.IsValid())
 		{
-			GEngine->GameViewport->AddViewportWidgetContent( SNew(SWeakWidget).PossiblyNullContent(DesktopSlateWidget.ToSharedRef()),2);
+			// UE5 port: add the menu directly instead of via SWeakWidget. The weak wrapper
+		// breaks the menu's parent chain, so UE5.8's focus check ("is the widget in
+		// the tree and visible") rejects it -> keyboard/click focus never lands on the
+		// menu (hover works, clicks/Tab do nothing). DesktopSlateWidget is a kept-alive
+		// member and is removed on close (RemoveViewportWidgetContent), so a direct
+		// (strong) add is safe.
+		GEngine->GameViewport->AddViewportWidgetContent( DesktopSlateWidget.ToSharedRef(), 2);
 		}
 
 		// Make it visible.
@@ -797,8 +827,13 @@ bool UUTLocalPlayer::AreMenusOpen()
 		}
 	}
 	
-	return DesktopSlateWidget.IsValid()
-		|| LoginDialog.IsValid()
+	// PORTFIX: HideMenu can bail during the loading movie and leave DesktopSlateWidget
+	// (main menu) valid after spawning into a match, so AreMenusOpen stays true and input
+	// is stuck in UIOnly (no mouse capture). Ignore the stale main menu once the player has
+	// a pawn (actively in gameplay). The ESC in-game menu uses OpenDialogs, not this widget.
+	const bool bSpawnedInMatch = (PlayerController != nullptr && PlayerController->GetPawn() != nullptr);
+	return (DesktopSlateWidget.IsValid() && !bSpawnedInMatch)
+		|| (LoginDialog.IsValid() && !IsLoggedIn())
 		|| QuickChatWindow.IsValid()
 		|| OpenDialogs.Num() > 0
 		|| UMGWidgetsPresent;
@@ -868,7 +903,18 @@ bool UUTLocalPlayer::IsLoggedIn() const
 
 void UUTLocalPlayer::LoginOnline(FString EpicID, FString Auth, bool bIsRememberToken, bool bSilentlyFail)
 {
-	if ( !OnlineIdentityInterface.IsValid() ) return;
+	// UE5 port: the identity interface can be unset if InitializeOnlineSubsystem
+	// has not run for this player yet (init ordering differs from 4.15). Acquire
+	// it on demand so Sign In works instead of silently returning.
+	if ( !OnlineIdentityInterface.IsValid() )
+	{
+		InitializeOnlineSubsystem();
+	}
+	if ( !OnlineIdentityInterface.IsValid() )
+	{
+		UE_LOG(LogOnline, Warning, TEXT("LoginOnline: no identity interface available; cannot sign in"));
+		return;
+	}
 
 	FString Override;
 	if ( FParse::Value(FCommandLine::Get(),TEXT("-id="),Override))
@@ -1038,22 +1084,35 @@ void UUTLocalPlayer::OnLoginComplete(int32 LocalUserNum, bool bWasSuccessful, co
 		PendingLoginUserName = TEXT("");
 
 		RemoveCosmeticsFromDefaultURL();
+
+#if !WITH_PROFILE && !UE_SERVER
+		// UE5 port: the MCP profile/progression/MMR chain that normally advances
+		// LoginPhase to LoggedIn and closes the auth dialog is compiled out
+		// (WITH_PROFILE=0). Complete the login directly so we reach the main menu.
+		FinalizeLogin();
+		OnPlayerLoggedIn().Broadcast();
+		PlayerOnlineStatusChanged.Broadcast(this, ELoginStatus::LoggedIn, UniqueID);
+		CloseAuth();
+#endif
 	}
 	else
 	{
 
 		// We have enough credentials to auto-login.  So try it, but silently fail if we cant.
-		if (bInitialSignInAttempt)
+		if (bInitialSignInAttempt && LastEpicIDLogin != TEXT("") && LastEpicRememberMeToken != TEXT("") && !FParse::Param(FCommandLine::Get(), TEXT("skiplastid")))
 		{
-			if (LastEpicIDLogin != TEXT("") && LastEpicRememberMeToken != TEXT("") && !FParse::Param(FCommandLine::Get(), TEXT("skiplastid")))
-			{
-				bInitialSignInAttempt = false;
-				LoginOnline(LastEpicIDLogin, LastEpicRememberMeToken, true, true);
-			}
+			bInitialSignInAttempt = false;
+			LoginOnline(LastEpicIDLogin, LastEpicRememberMeToken, true, true);
 		}
-		// Otherwise if this is the first attempt, then silently fair
-		else 
+		// Otherwise report the failure and return to the dialog.
+		else
 		{
+			// UE5 port: previously, a failure while bInitialSignInAttempt was still
+			// true (and no stored remember-me creds existed) fell through without
+			// resetting LoginPhase, leaving the login dialog stuck spinning on
+			// ".. Looking up Account .." forever. Always run the failure handling.
+			bInitialSignInAttempt = false;
+
 			if (!bSilentLoginFail)
 			{
 				// Broadcast the failure to the UI.
@@ -1349,6 +1408,17 @@ void UUTLocalPlayer::OnLogoutComplete(int32 LocalUserNum, bool bWasSuccessful)
 	else
 	{
 		ShowToast(NSLOCTEXT("UTLocalPlayer","LoggedOutMsg","You have logged out!"));
+
+		// PORT FIX: the UT online shim's Logout never fires LoginStatusChanged, so
+		// nothing re-presented the login dialog after signing out - the logged-in
+		// menu just sat there until an unrelated timeout finally surfaced auth.
+		// Tear the menu down and show the login dialog right away (same flow as a
+		// fresh boot).
+		if (IsMenuGame())
+		{
+			HideMenu();
+			GetAuth();
+		}
 	}
 
 }
@@ -5922,6 +5992,11 @@ void UUTLocalPlayer::LoginProcessComplete()
 void UUTLocalPlayer::FinalizeLogin()
 {
 	LoginPhase = ELoginPhase::LoggedIn;
+	// UE5 port: close any login dialog that was shown before auto-login completed,
+	// otherwise AreMenusOpen() stays true and input is stuck in UIOnly (cursor, no HUD).
+#if !UE_SERVER
+	CloseAuth();
+#endif
 	if (bLaunchTutorialOnLogin) LaunchTutorial(ETutorialTags::TUTTAG_NewPlayerLaunchTutorial);
 }
 
@@ -7114,6 +7189,15 @@ TSharedPtr<SWidget> UUTLocalPlayer::GetBestWidgetToFocus()
 		{
 			Result = TopMost->GetBestWidgetToFocus();
 		}
+	}
+
+	// UE5 port: when the main menu (desktop) is up with no dialog on top, focus the
+	// menu widget itself rather than the game viewport. Focusing the viewport in
+	// UIOnly mode leaves keyboard/mouse routing on the game, so menu button clicks
+	// never activate (hover works, clicks do nothing).
+	if (!Result.IsValid() && DesktopSlateWidget.IsValid())
+	{
+		Result = DesktopSlateWidget;
 	}
 
 	return Result.IsValid() ? Result : ViewportClient->GetGameViewportWidget();

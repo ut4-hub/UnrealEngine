@@ -3,6 +3,7 @@
 		"/ue/UnrealTournament/Source/BlueprintContext/BlueprintContext.Build.cs",
 		"/ue/UnrealTournament/Source/BlueprintContextEditor/BlueprintContextEditor.Build.cs",
 		"/ue/UnrealTournament/Source/GithubStubs/GithubStubs.Build.cs",
+		"/ue/UnrealTournament/Source/OnlineSubsystemUT/OnlineSubsystemUT.Build.cs",
 		"/ue/UnrealTournament/Source/UnrealTournament/UnrealTournament.Build.cs",
 		"/ue/UnrealTournament/Source/UnrealTournamentEditor/UnrealTournamentEditor.Build.cs",
 		"/ue/UnrealTournament/Source/UnrealTournamentFullScreenMovie/UnrealTournamentFullScreenMovie.Build.cs",

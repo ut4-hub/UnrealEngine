@@ -1,6 +1,7 @@
 // Copyright 1998-2016 Epic Games, Inc. All Rights Reserved.
 #include "SUTWeaponConfigDialog.h"
 #include "UnrealTournament.h"
+#include "LegacyScreenPercentageDriver.h"
 #include "SUTWeaponPriorityDialog.h"
 #include "SUTWeaponWheelConfigDialog.h"
 #include "../SUWindowsStyle.h"
@@ -695,6 +696,9 @@ void SUTWeaponConfigDialog::UpdatePreviewRender(UCanvas* C, int32 Width, int32 H
 
 	// workaround for hacky renderer code that uses GFrameNumber to decide whether to resize render targets
 	--GFrameNumber;
+	// UE5: a custom FSceneViewFamily must have a screen-percentage interface or
+	// FSceneRenderer asserts (SceneRendering.cpp). Legacy driver at 100%.
+	ViewFamily.SetScreenPercentageInterface(new FLegacyScreenPercentageDriver(ViewFamily, 1.0f));
 	GetRendererModule().BeginRenderingViewFamily(C->Canvas, &ViewFamily);
 
 	if (bShowingCrosshairs && AllCrosshairs.IsValidIndex(CurrentCrosshairIndex))

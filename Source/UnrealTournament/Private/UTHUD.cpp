@@ -41,6 +41,26 @@
 
 static FName NAME_Intensity(TEXT("Intensity"));
 
+// UE5 removed the global "localized fallback" font that UE4 used to resolve glyphs missing
+// from a runtime font's own typeface (and the last-resort font is editor-only in cooked builds).
+// The UT fonts embed only Rajdhani/Exo2, which lack glyphs like the U+2605 star used by the
+// Blitz HUD, so give each font an explicit fallback typeface (DroidSansFallback ships in the
+// staged Engine/Content/Slate/Fonts and contains those glyphs).
+static void EnsureFallbackGlyphFont(UFont* InFont)
+{
+	if (InFont && InFont->FontCacheType == EFontCacheType::Runtime && InFont->CompositeFont.FallbackTypeface.Typeface.Fonts.Num() == 0)
+	{
+		InFont->CompositeFont.FallbackTypeface.Typeface.AppendFont(
+			TEXT("Regular"),
+			FPaths::EngineContentDir() / TEXT("Slate") / TEXT("Fonts") / TEXT("DroidSansFallback.ttf"),
+			EFontHinting::Default,
+			EFontLoadingPolicy::LazyLoad);
+#if WITH_EDITORONLY_DATA
+		InFont->CompositeFont.MakeDirty();
+#endif
+	}
+}
+
 AUTHUD::AUTHUD(const class FObjectInitializer& ObjectInitializer) : Super(ObjectInitializer)
 {
 	WidgetOpacity = 1.0f;
@@ -70,6 +90,14 @@ AUTHUD::AUTHUD(const class FObjectInitializer& ObjectInitializer) : Super(Object
 	// non-proportional FIXMESTEVE need better font and just numbers
 	static ConstructorHelpers::FObjectFinder<UFont> CFont(TEXT("Font'/Game/RestrictedAssets/UI/Fonts/fntScoreboard_Clock.fntScoreboard_Clock'"));
 	NumberFont = CFont.Object;
+
+	EnsureFallbackGlyphFont(ChatFont);
+	EnsureFallbackGlyphFont(TinyFont);
+	EnsureFallbackGlyphFont(SmallFont);
+	EnsureFallbackGlyphFont(MediumFont);
+	EnsureFallbackGlyphFont(LargeFont);
+	EnsureFallbackGlyphFont(HugeFont);
+	EnsureFallbackGlyphFont(NumberFont);
 
 	static ConstructorHelpers::FObjectFinder<UTexture2D> OldDamageIndicatorObj(TEXT("Texture2D'/Game/RestrictedAssets/Proto/UI/HUD/Elements/UI_HUD_DamageDir.UI_HUD_DamageDir'"));
 	DamageIndicatorTexture = OldDamageIndicatorObj.Object;
@@ -198,6 +226,13 @@ bool AUTHUD::VerifyProfileSettings()
 
 void AUTHUD::BeginPlay()
 {
+	// UE5 PORT FIX: HUD instances were observed spawning with bShowUTHUD/bShowHUD
+	// false (stale serialized defaults from legacy cooked content), leaving the
+	// game HUD permanently hidden. Force visible on spawn; console 'showhud'
+	// still toggles at runtime.
+	UE_LOG(UT, Log, TEXT("PORTFIX UTHUD BeginPlay: bShowUTHUD=%d bShowHUD=%d (forcing on)"), bShowUTHUD?1:0, bShowHUD?1:0);
+	bShowUTHUD = true;
+	bShowHUD = true;
 
 	bFirstPlay = true;
 	bFirstRender = true;

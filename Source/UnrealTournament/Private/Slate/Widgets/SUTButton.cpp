@@ -118,8 +118,7 @@ FReply SUTButton::Pressed(int32 MouseButtonIndex)
 {
 	if(IsEnabled())
 	{
-		BePressed();
-		PlayPressedSound();
+		BePressed(); // SButton::Press() sets bIsPressed and plays the pressed sound
 		
 		if( UTClickMethod == EButtonClickMethod::MouseDown )
 		{
@@ -224,12 +223,12 @@ FReply SUTButton::OnMouseButtonUp( const FGeometry& MyGeometry, const FPointerEv
 
 void SUTButton::UnPressed()
 {
-	Release(); // SButton::bIsPressed is private; protected Release() clears it (SButton.h:272)
+	SButton::Release(); // protected virtual; clears SButton::bIsPressed (SButton.h:272)
 }
 
 void SUTButton::BePressed()
 {
-	Press(); // SButton.h:269
+	SButton::Press(); // protected virtual; sets SButton::bIsPressed (SButton.h:269) - required for SButton::OnMouseButtonUp to fire OnClicked
 }
 
 

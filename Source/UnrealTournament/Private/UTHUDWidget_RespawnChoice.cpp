@@ -33,7 +33,8 @@ void UUTHUDWidget_RespawnChoice::InitializeWidget(AUTHUD* Hud)
 
 void UUTHUDWidget_RespawnChoice::Draw_Implementation(float DeltaTime)
 {
-	AUTPlayerState* UTPS = Cast<AUTPlayerState>(UTPlayerOwner->PlayerState);
+	// PORTFIX: UTPlayerOwner can be null during death/respawn transition -> crash on ->PlayerState cast.
+	AUTPlayerState* UTPS = UTPlayerOwner ? Cast<AUTPlayerState>(UTPlayerOwner->PlayerState) : nullptr;
 	if (UTPS != nullptr && UTPS->RespawnChoiceA && UTPS->RespawnChoiceB)
 	{
 		if (!bHasValidRespawnCapture)
