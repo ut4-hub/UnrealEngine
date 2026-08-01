@@ -72,14 +72,22 @@ void UEnhancedInputLocalPlayerSubsystem::PlayerControllerChanged(APlayerControll
 
 UEnhancedPlayerInput* UEnhancedInputLocalPlayerSubsystem::GetPlayerInput() const
 {
+	// During engine shutdown / final GC purge the owning World and PlayerController may
+	// already be destroyed; walking them here dereferences freed objects (crash in
+	// LocalPlayer/EnhancedInput subsystem teardown). Bail out once exit is underway.
+	if (IsEngineExitRequested())
+	{
+		return nullptr;
+	}
+
 	if (ULocalPlayer* LP = GetLocalPlayer())
 	{
 		if (APlayerController* PlayerController = LP->GetPlayerController(GetWorld()))
 		{
-			return Cast<UEnhancedPlayerInput>(PlayerController->PlayerInput);	
+			return Cast<UEnhancedPlayerInput>(PlayerController->PlayerInput);
 		}
 	}
-	
+
 	return nullptr;
 }
 
