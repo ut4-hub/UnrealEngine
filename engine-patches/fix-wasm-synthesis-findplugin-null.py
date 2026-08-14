@@ -1,19 +1,9 @@
 import io, sys
 F = "/mnt/vms/ss-build/UnrealEngine/Engine/Plugins/Runtime/Synthesis/Source/Synthesis/Private/UI/SynthSlateStyle.cpp"
 s = io.open(F, encoding="utf-8").read()
-old = ('''	if (!StyleInstance.IsValid())
-	{
-		StyleInstance = MakeShareable(new FSlateStyleSet("SynthesisStyle"));
-		StyleInstance->SetContentRoot(IPluginManager::Get().FindPlugin(TEXT("Synthesis"))->GetBaseDir() / TEXT("Resources"));
-
-		FSlateStyleRegistry::RegisterSlateStyle(*StyleInstance);
-	}''')
-new = ('''	if (!StyleInstance.IsValid())
-	{
-		// WebGPU bring-up: the plugin's code is statically linked (CDOs construct) but the
-		// plugin may not be registered with the manager at runtime, so FindPlugin returns
-		// null and ->GetBaseDir() null-derefs (out-of-bounds crash). Guard it.
-		TSharedPtr<IPlugin> SynthPlugin = IPluginManager::Get().FindPlugin(TEXT("Synthesis"));
+if "STILL create" in s:
+    print("already create+register variant"); sys.exit(0)
+old = ('''		TSharedPtr<IPlugin> SynthPlugin = IPluginManager::Get().FindPlugin(TEXT("Synthesis"));
 		if (!SynthPlugin.IsValid())
 		{
 			return;
@@ -21,11 +11,18 @@ new = ('''	if (!StyleInstance.IsValid())
 		StyleInstance = MakeShareable(new FSlateStyleSet("SynthesisStyle"));
 		StyleInstance->SetContentRoot(SynthPlugin->GetBaseDir() / TEXT("Resources"));
 
-		FSlateStyleRegistry::RegisterSlateStyle(*StyleInstance);
-	}''')
-if "WebGPU bring-up: the plugin's code is statically linked" in s:
-    print("already patched"); sys.exit(0)
+		FSlateStyleRegistry::RegisterSlateStyle(*StyleInstance);''')
+new = ('''		// WebGPU: plugin statically linked but not registered -> FindPlugin null. STILL create
+		// and register the (empty) set so GetWidgetStyle<> resolves to defaults; skip content root.
+		StyleInstance = MakeShareable(new FSlateStyleSet("SynthesisStyle"));
+		TSharedPtr<IPlugin> SynthPlugin = IPluginManager::Get().FindPlugin(TEXT("Synthesis"));
+		if (SynthPlugin.IsValid())
+		{
+			StyleInstance->SetContentRoot(SynthPlugin->GetBaseDir() / TEXT("Resources"));
+		}
+
+		FSlateStyleRegistry::RegisterSlateStyle(*StyleInstance);''')
 if old not in s:
     print("anchor not found", file=sys.stderr); sys.exit(1)
 io.open(F,"w",encoding="utf-8").write(s.replace(old,new,1))
-print("patched FSynthSlateStyleSet::Initialize: guard null FindPlugin")
+print("re-patched: create+register empty set")
