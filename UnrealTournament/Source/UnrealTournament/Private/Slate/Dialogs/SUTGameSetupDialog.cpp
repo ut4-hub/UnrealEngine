@@ -435,8 +435,8 @@ void SUTGameSetupDialog::TextureLoadComplete(const FName& InPackageName, UPackag
 				if (Tex)
 				{
 					MapPlayList[i].MapTexture = Tex;
-					MapPlayList[i].MapImage = new FSlateDynamicImageBrush(Tex, FVector2D(256.0, 128.0), NAME_None);
-					MapPlayList[i].ImageWidget->SetImage(MapPlayList[i].MapImage);
+					MapPlayList[i].MapImage = FDeferredCleanupSlateBrush::CreateBrush(Tex, FVector2D(256.0, 128.0));
+					MapPlayList[i].ImageWidget->SetImage(MapPlayList[i].MapImage->GetSlateBrush());
 				}
 			}
 		}
@@ -554,7 +554,7 @@ void SUTGameSetupDialog::BuildMapPanel()
 										+SOverlay::Slot()
 										[
 											SAssignNew(ImageWidget,SImage)
-											.Image(MapPlayList[i].MapImage)
+											.Image(FDeferredCleanupSlateBrush::TrySlateBrush(MapPlayList[i].MapImage))
 										]
 										+SOverlay::Slot()
 										[
@@ -646,18 +646,30 @@ void SUTGameSetupDialog::OnSubMenuSelect(int32 MenuCmdId, TSharedPtr<SUTComboBut
 
 void SUTGameSetupDialog::SelectMap(int32 MapIndex)
 {
-	int32 Cnt = 0;
-	if (MapIndex >= 0 && MapIndex <= MapPlayList.Num())
+	// PORTFIX (map-picker highlight): was "MapIndex <= MapPlayList.Num()", which indexes out of
+	// bounds when the list is empty (OnMapClick(0) is called unconditionally from BuildMapList).
+	if (MapPlayList.IsValidIndex(MapIndex))
 	{
 		for (int32 i = 0; i < MapPlayList.Num(); i++)
 		{
 			MapPlayList[i].bSelected = false;
 			MapPlayList[i].Button->UnPressed();
-
+			// PORTFIX (map-picker highlight): keep the checkmark overlay in sync with bSelected on
+			// click, matching what FMapPlayListInfo::SetWidgets renders on panel rebuild. Previously
+			// it was only set at build time, so the selected tile showed no checkmark until the
+			// panel happened to be rebuilt.
+			if (MapPlayList[i].CheckMark.IsValid())
+			{
+				MapPlayList[i].CheckMark->SetVisibility(EVisibility::Hidden);
+			}
 		}
 
 		MapPlayList[MapIndex].bSelected = true;
 		MapPlayList[MapIndex].Button->BePressed();
+		if (MapPlayList[MapIndex].CheckMark.IsValid())
+		{
+			MapPlayList[MapIndex].CheckMark->SetVisibility(EVisibility::Visible);
+		}
 	}
 }
 

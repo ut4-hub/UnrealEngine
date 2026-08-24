@@ -110,6 +110,7 @@ UUTLocalPlayer::UUTLocalPlayer(const class FObjectInitializer& ObjectInitializer
 	EarnedStars = 0;
 
 	CloudProfileMagicNumberVersion1 = 0xBEEF0001;
+	CloudProfileMagicNumberVersion2 = 0xBEEF0002;
 	CloudProfileUE4VerForUnversionedProfile = 452;
 	McpProfileManager = nullptr;
 	bShowingFriendsMenu = false;
@@ -126,7 +127,10 @@ UUTLocalPlayer::UUTLocalPlayer(const class FObjectInitializer& ObjectInitializer
 
 	KillcamPlayback = ObjectInitializer.CreateDefaultSubobject<UUTKillcamPlayback>(this, TEXT("KillcamPlayback"));
 	LoginPhase = ELoginPhase::NotLoggedIn;
-	bSuppressDownloadDialog = false;
+	// UE5-PORT(dlc): SUTDownloadAllDialog crashes on construction (invalid TSharedPtr).
+	// Suppress the progress dialog so the redirect download itself can run; re-enable
+	// once that widget is fixed.
+	bSuppressDownloadDialog = true;
 
 	bQuickmatchOnLevelChange = false;
 	RankedEloRange = 20;
@@ -369,6 +373,28 @@ FText UUTLocalPlayer::GetAccountSummary() const
 *
 * @Comments
 */
+// UE5-PORT(remember-me): credentials are stored per login-server endpoint so switching
+// master servers preserves each server's saved login. The endpoint identity is the
+// user-entered master URL ([OnlineSubsystemUT]MasterServerOverride in GameUserSettings.ini --
+// the same value FOnlineSubsystemUT::GetServiceBaseUrl resolves against). We sanitize it into
+// an ini-safe key suffix; an unset master URL maps to "default".
+static FString GetRememberMeEndpointKey()
+{
+	FString Ep;
+	GConfig->GetString(TEXT("OnlineSubsystemUT"), TEXT("MasterServerOverride"), Ep, GGameUserSettingsIni);
+	Ep.TrimStartAndEndInline();
+	if (Ep.IsEmpty())
+	{
+		Ep = TEXT("default");
+	}
+	FString Key;
+	for (const TCHAR C : Ep)
+	{
+		Key.AppendChar(FChar::IsAlnum(C) ? C : TEXT('_'));
+	}
+	return Key;
+}
+
 void UUTLocalPlayer::PlayerAdded(class UGameViewportClient* InViewportClient, int32 InControllerID)
 {
 #if !UE_SERVER
@@ -399,11 +425,37 @@ void UUTLocalPlayer::PlayerAdded(class UGameViewportClient* InViewportClient, in
 			// Initialize the Online Subsystem for this player
 			InitializeOnlineSubsystem();
 
+			// UE5-PORT(remember-me): SaveConfig() doesn't persist here, so we mirror the creds in
+			// GameUserSettings.ini. Load them for the current login-server endpoint (the master URL
+			// persists across launches), falling back to the global last-used keys so existing saves
+			// and first-run-after-upgrade still auto-login.
+			{
+				const FString EpKey = GetRememberMeEndpointKey();
+				GConfig->GetString(TEXT("UT.RememberMe"), *(FString(TEXT("Login_")) + EpKey), LastEpicIDLogin, GGameUserSettingsIni);
+				GConfig->GetString(TEXT("UT.RememberMe"), *(FString(TEXT("Token_")) + EpKey), LastEpicRememberMeToken, GGameUserSettingsIni);
+				if (LastEpicIDLogin.IsEmpty() || LastEpicRememberMeToken.IsEmpty())
+				{
+					GConfig->GetString(TEXT("UT.RememberMe"), TEXT("LastEpicIDLogin"), LastEpicIDLogin, GGameUserSettingsIni);
+					GConfig->GetString(TEXT("UT.RememberMe"), TEXT("LastEpicRememberMeToken"), LastEpicRememberMeToken, GGameUserSettingsIni);
+				}
+			}
+
 			if ( FParse::Param(FCommandLine::Get(), TEXT("playoffline")))
 			{
 				LoginPhase = ELoginPhase::Offline;
 				bPlayingOffline = true;
 				bInitialSignInAttempt = false;
+			}
+			// UE5-PORT(remember-me): if a refresh token was saved last session (cleared on explicit
+			// logout), silently sign back in to the last login. Takes priority over the generic
+			// command-line AutoLogin below. The identity interface is valid synchronously after
+			// InitializeOnlineSubsystem(), so this fires as soon as the menu is up.
+			else if (LastEpicIDLogin != TEXT("") && LastEpicRememberMeToken != TEXT("") && !FParse::Param(FCommandLine::Get(), TEXT("skiplastid")))
+			{
+				bInitialSignInAttempt = false;
+				LoginPhase = ELoginPhase::Auth;
+				UE_LOG(LogOnline, Log, TEXT("UTLocalPlayer: remember-me auto-login as %s"), *LastEpicIDLogin);
+				LoginOnline(LastEpicIDLogin, LastEpicRememberMeToken, true, true);
 			}
 			else if (OnlineIdentityInterface.IsValid())
 			{
@@ -412,7 +464,7 @@ void UUTLocalPlayer::PlayerAdded(class UGameViewportClient* InViewportClient, in
 				{
 					LoginPhase = ELoginPhase::Auth;
 				}
-				else
+else
 				{
 					bInitialSignInAttempt = false;
 				}
@@ -810,33 +862,79 @@ bool UUTLocalPlayer::AreMenusOpen()
 #if !UE_SERVER
 	// TODO: Ugly hack.  We don't have a good way right now to notify the player controller that UMG wants input.  So I hack it here for
 	// tutorial menu.  Need to add a better way next build.
-	TArray<UUserWidget*> UMGWidgets;
-	UWidgetBlueprintLibrary::GetAllWidgetsOfClass(GetWorld(), UMGWidgets, UUserWidget::StaticClass(), true);
-	bool UMGWidgetsPresent = false;
-	for (int32 i = 0; i < UMGWidgets.Num(); i++)
-	{
-		if (UMGWidgets[i]->GetName().Contains(TEXT("TutFinishScreenWidget_C"),ESearchCase::IgnoreCase))
-		{
-			UMGWidgetsPresent = true;
-			break;
-		}
-
-		if (UMGWidgets[i]->IsInteractable())
-		{
-			UMGWidgetsPresent = true;
-		}
-	}
-	
 	// PORTFIX: HideMenu can bail during the loading movie and leave DesktopSlateWidget
 	// (main menu) valid after spawning into a match, so AreMenusOpen stays true and input
 	// is stuck in UIOnly (no mouse capture). Ignore the stale main menu once the player has
 	// a pawn (actively in gameplay). The ESC in-game menu uses OpenDialogs, not this widget.
 	const bool bSpawnedInMatch = (PlayerController != nullptr && PlayerController->GetPawn() != nullptr);
-	return (DesktopSlateWidget.IsValid() && !bSpawnedInMatch)
+
+	// PORTFIX (mouse-look): a "Connecting..." dialog (SUTMessageBoxDialog) left over from a prior join
+	// attempt -- e.g. the user tried the hub first and its reservation beacon timed out -- stays in
+	// OpenDialogs and keeps input stuck in UIOnly (viewport NoCapture -> cursor unlocked -> dead
+	// mouse-look) even after we've spawned into the actual match. Once a pawn is possessed the connecting
+	// dialog is stale, so dismiss it (this also clears the dangling on-screen "Connecting..." box).
+	if (bSpawnedInMatch && ConnectingDialog.IsValid())
+	{
+		CloseConnectingDialog();
+	}
+
+	TArray<UUserWidget*> UMGWidgets;
+	UWidgetBlueprintLibrary::GetAllWidgetsOfClass(GetWorld(), UMGWidgets, UUserWidget::StaticClass(), true);
+	bool bTutFinishScreen = false;
+	bool bInteractableUMG = false;
+	for (int32 i = 0; i < UMGWidgets.Num(); i++)
+	{
+		if (UMGWidgets[i]->GetName().Contains(TEXT("TutFinishScreenWidget_C"),ESearchCase::IgnoreCase))
+		{
+			bTutFinishScreen = true;
+			break;
+		}
+
+		if (UMGWidgets[i]->IsInteractable())
+		{
+			bInteractableUMG = true;
+		}
+	}
+
+	// PORTFIX (mouse-look): once actively possessing a pawn in a match, a stray interactable HUD UMG
+	// widget must NOT count as an open menu. It did, which forced input to UIOnly -> viewport NoCapture
+	// -> the cursor unlocked -> no mouse-movement deltas -> dead mouse-look (WASD/fire, which are key
+	// events, were unaffected). Genuine menus (TutFinishScreen, OpenDialogs, LoginDialog, QuickChat,
+	// DesktopSlateWidget) are still honored -- this only drops the generic IsInteractable() false
+	// positive during live gameplay, mirroring the DesktopSlateWidget guard above.
+	const bool bUMGMenu = bTutFinishScreen || (bInteractableUMG && !bSpawnedInMatch);
+
+	const bool bMenusOpen = (DesktopSlateWidget.IsValid() && !bSpawnedInMatch)
 		|| (LoginDialog.IsValid() && !IsLoggedIn())
 		|| QuickChatWindow.IsValid()
 		|| OpenDialogs.Num() > 0
-		|| UMGWidgetsPresent;
+		|| bUMGMenu;
+
+	// PORTFIX diag (throttled ~0.5Hz): if we STILL report menus-open while actively possessing a pawn,
+	// log which condition forced it so a live match can pin any remaining mouse-look-dead cause.
+	if (bMenusOpen && bSpawnedInMatch && GetWorld() != nullptr)
+	{
+		static double LastMenuDiagTime = -100.0;
+		const double Now = GetWorld()->GetTimeSeconds();
+		if (Now - LastMenuDiagTime > 2.0)
+		{
+			LastMenuDiagTime = Now;
+			FString DlgTypes;
+			for (const TSharedPtr<SUTDialogBase>& D : OpenDialogs)
+			{
+				if (D.IsValid()) { DlgTypes += D->GetType().ToString() + TEXT(" "); }
+			}
+			UE_LOG(UT, Warning, TEXT("PORTFIX AreMenusOpen TRUE in-match: Desktop=%d Login=%d QuickChat=%d Dialogs=%d [%s] TutFinish=%d InteractUMG=%d"),
+				DesktopSlateWidget.IsValid() ? 1 : 0,
+				(LoginDialog.IsValid() && !IsLoggedIn()) ? 1 : 0,
+				QuickChatWindow.IsValid() ? 1 : 0,
+				OpenDialogs.Num(),
+				*DlgTypes,
+				bTutFinishScreen ? 1 : 0,
+				bInteractableUMG ? 1 : 0);
+		}
+	}
+	return bMenusOpen;
 #endif
 
 	return false;
@@ -984,6 +1082,19 @@ void UUTLocalPlayer::Logout()
 {
 	bIsPendingProfileLoadFromMCP = false;
 	bIsPendingProgressionLoadFromMCP = false;
+	// UE5-PORT(remember-me): an explicit logout must stop the next-launch auto-login, so clear the
+	// saved credentials -- both the global last-used keys and the current endpoint's per-server copy.
+	LastEpicIDLogin = TEXT("");
+	LastEpicRememberMeToken = TEXT("");
+	SaveConfig();
+	{
+		const FString EpKey = GetRememberMeEndpointKey();
+		GConfig->SetString(TEXT("UT.RememberMe"), TEXT("LastEpicIDLogin"), TEXT(""), GGameUserSettingsIni);
+		GConfig->SetString(TEXT("UT.RememberMe"), TEXT("LastEpicRememberMeToken"), TEXT(""), GGameUserSettingsIni);
+		GConfig->SetString(TEXT("UT.RememberMe"), *(FString(TEXT("Login_")) + EpKey), TEXT(""), GGameUserSettingsIni);
+		GConfig->SetString(TEXT("UT.RememberMe"), *(FString(TEXT("Token_")) + EpKey), TEXT(""), GGameUserSettingsIni);
+		GConfig->Flush(false, GGameUserSettingsIni);
+	}
 
 	if (IsLoggedIn() && OnlineIdentityInterface.IsValid())
 	{
@@ -1055,6 +1166,17 @@ void UUTLocalPlayer::OnLoginComplete(int32 LocalUserNum, bool bWasSuccessful, co
 			LastEpicIDLogin = PendingLoginUserName;
 			LastEpicRememberMeToken = RememberMeToken;
 			SaveConfig();
+			// UE5-PORT(remember-me): persist creds to GameUserSettings.ini (SaveConfig above doesn't stick).
+			// Write both the global "last used" keys (default auto-login) and a per-endpoint copy keyed
+			// by the login server, so switching master servers preserves each server's login.
+			{
+				const FString EpKey = GetRememberMeEndpointKey();
+				GConfig->SetString(TEXT("UT.RememberMe"), TEXT("LastEpicIDLogin"), *LastEpicIDLogin, GGameUserSettingsIni);
+				GConfig->SetString(TEXT("UT.RememberMe"), TEXT("LastEpicRememberMeToken"), *LastEpicRememberMeToken, GGameUserSettingsIni);
+				GConfig->SetString(TEXT("UT.RememberMe"), *(FString(TEXT("Login_")) + EpKey), *LastEpicIDLogin, GGameUserSettingsIni);
+				GConfig->SetString(TEXT("UT.RememberMe"), *(FString(TEXT("Token_")) + EpKey), *LastEpicRememberMeToken, GGameUserSettingsIni);
+				GConfig->Flush(false, GGameUserSettingsIni);
+			}
 
 			// Now download initial profiles.
 			TSharedPtr<const FUniqueNetId> UserId = UniqueID.AsShared(); // param is const FUniqueNetId&
@@ -1707,7 +1829,17 @@ UUTProfileSettings* UUTLocalPlayer::CreateProfileSettingsObject(const TArray<uin
 	// In 4.12, Serialization has been modified and we need the FArchive to use the right serialization path
 	uint32 PossibleMagicNumber;
 	Ar << PossibleMagicNumber;
-	if (CloudProfileMagicNumberVersion1 == PossibleMagicNumber)
+	if (CloudProfileMagicNumberVersion2 == PossibleMagicNumber)
+	{
+		// UE5-PORT: full version (UE4 + UE5). Without the UE5 component the tagged-property
+		// reader misparses UE5-written data and every field zeroes out.
+		int32 CloudProfileUE4Ver = 0;
+		int32 CloudProfileUE5Ver = 0;
+		Ar << CloudProfileUE4Ver;
+		Ar << CloudProfileUE5Ver;
+		Ar.SetUEVer(FPackageFileVersion(CloudProfileUE4Ver, (EUnrealEngineObjectUE5Version)CloudProfileUE5Ver));
+	}
+	else if (CloudProfileMagicNumberVersion1 == PossibleMagicNumber)
 	{
 		int32 CloudProfileUE4Ver;
 		Ar << CloudProfileUE4Ver;
@@ -1872,15 +2004,24 @@ void UUTLocalPlayer::OnReadProgressionComplete(bool bWasSuccessful, const FUniqu
 			// In 4.12, Serialization has been modified and we need the FArchive to use the right serialization path
 			uint32 PossibleMagicNumber;
 			Ar << PossibleMagicNumber;
-			if (CloudProfileMagicNumberVersion1 == PossibleMagicNumber)
+			if (CloudProfileMagicNumberVersion2 == PossibleMagicNumber)
+			{
+				// UE5-PORT: full version (UE4 + UE5) — see CreateProfileSettingsObject.
+				int32 CloudProfileUE4Ver = 0;
+				int32 CloudProfileUE5Ver = 0;
+				Ar << CloudProfileUE4Ver;
+				Ar << CloudProfileUE5Ver;
+				Ar.SetUEVer(FPackageFileVersion(CloudProfileUE4Ver, (EUnrealEngineObjectUE5Version)CloudProfileUE5Ver));
+			}
+			else if (CloudProfileMagicNumberVersion1 == PossibleMagicNumber)
 			{
 				int32 CloudProfileUE4Ver;
 				Ar << CloudProfileUE4Ver;
 				if (Ar.UEVer().FileVersionUE4 < CloudProfileUE4Ver)
 				{
 #if !UE_SERVER
-					ShowMessage(NSLOCTEXT("UTLocalPlayer", "ProfileTooNewTitle", "Profile Version Unsupported"), 
-						        NSLOCTEXT("UTLocalPlayer", "ProfileTooNew", "Your profile is from a newer version of Unreal Tournament, we could not load your progression data."), 
+					ShowMessage(NSLOCTEXT("UTLocalPlayer", "ProfileTooNewTitle", "Profile Version Unsupported"),
+						        NSLOCTEXT("UTLocalPlayer", "ProfileTooNew", "Your profile is from a newer version of Unreal Tournament, we could not load your progression data."),
 								UTDIALOG_BUTTON_OK, FDialogResultDelegate(), FVector2D(0.4, 0.25));
 #endif
 					InitializeSocial();
@@ -2003,9 +2144,12 @@ void UUTLocalPlayer::SaveProfileSettings()
 			TArray<uint8> FileContents;
 			FMemoryWriter MemoryWriter(FileContents, true);
 			FObjectAndNameAsStringProxyArchive Ar(MemoryWriter, false);
-			Ar << CloudProfileMagicNumberVersion1;
+			// UE5-PORT: V2 persists BOTH version components so the profile round-trips losslessly.
+			Ar << CloudProfileMagicNumberVersion2;
 			int32 UE4Ver = Ar.UEVer().FileVersionUE4;
+			int32 UE5Ver = (int32)Ar.UEVer().FileVersionUE5;
 			Ar << UE4Ver;
+			Ar << UE5Ver;
 
 			CurrentProfileSettings->Serialize(Ar);
 
@@ -2058,9 +2202,12 @@ void UUTLocalPlayer::SaveProgression()
 			TArray<uint8> FileContents;
 			FMemoryWriter MemoryWriter(FileContents, true);
 			FObjectAndNameAsStringProxyArchive Ar(MemoryWriter, false);
-			Ar << CloudProfileMagicNumberVersion1;
+			// UE5-PORT: V2 persists BOTH version components (see profile save above).
+			Ar << CloudProfileMagicNumberVersion2;
 			int32 UE4Ver = Ar.UEVer().FileVersionUE4;
+			int32 UE5Ver = (int32)Ar.UEVer().FileVersionUE5;
 			Ar << UE4Ver;
+			Ar << UE5Ver;
 			CurrentProgression->Serialize(Ar);
 
 			// Save the blob to the cloud
@@ -3882,9 +4029,34 @@ void UUTLocalPlayer::AcquireContent(TArray<FPackageRedirectReference>& Redirects
 	UUTGameViewportClient* UTGameViewport = Cast<UUTGameViewportClient>(ViewportClient);
 	if (UTGameViewport)
 	{
+		// UE5-PORT(dlc): map paks are per-platform (DM-Foo-LinuxNoEditor / -MacNoEditor /
+		// -WindowsNoEditor). A hub advertises a redirect for every platform, so without this
+		// filter a client downloads every platform's pak and only one is usable. Skip any
+		// redirect tagged for a different platform than the one we are running on.
+		const FString ThisPlatformTag = FString(FPlatformProperties::PlatformName()) + TEXT("NoEditor");
+		static const TCHAR* KnownPlatformTags[] = { TEXT("LinuxNoEditor"), TEXT("MacNoEditor"), TEXT("WindowsNoEditor"), TEXT("LinuxServer") };
 		for (int32 i = 0; i < Redirects.Num(); i++)
 		{
-			if (!Redirects[i].PackageName.IsEmpty() && !ContentExists(Redirects[i]))
+			if (Redirects[i].PackageName.IsEmpty())
+			{
+				continue;
+			}
+			bool bForeignPlatform = false;
+			for (const TCHAR* Tag : KnownPlatformTags)
+			{
+				if (Redirects[i].PackageName.Contains(Tag) && !Redirects[i].PackageName.Contains(ThisPlatformTag))
+				{
+					bForeignPlatform = true;
+					break;
+				}
+			}
+			if (bForeignPlatform)
+			{
+				UE_LOG(UT, Log, TEXT("AcquireContent: skipping %s (not for %s)"), *Redirects[i].PackageName, *ThisPlatformTag);
+				continue;
+			}
+			const bool bExists = ContentExists(Redirects[i]);
+			if (!bExists)
 			{
 				UTGameViewport->DownloadRedirect(Redirects[i]);
 			}
@@ -3899,6 +4071,13 @@ bool UUTLocalPlayer::RequiresDLCWarning()
 	if (OnlineSub)
 	{
 		IOnlineSessionPtr SessionInterface = OnlineSub->GetSessionInterface();
+		// UE5-PORT(dlc): IOnlineSessionPtr::operator-> runs check(IsValid()), so an absent
+		// session interface crashed the client outright when it asked whether the DLC
+		// warning was needed -- which is every time "Download All Content" is clicked.
+		if (!SessionInterface.IsValid())
+		{
+			return false;
+		}
 		FOnlineSessionSettings* Settings = SessionInterface->GetSessionSettings(TEXT("Game"));
 
 		if (Settings != nullptr)
@@ -5574,6 +5753,16 @@ bool UUTLocalPlayer::IsPartyLeader()
 				return true;
 			}
 
+			// UE5-PORT(party): with no Epic party/MCP service behind us, a persistent party
+			// exists but never gets a leader assigned, so this returned false and
+			// SUTMatchPanel::GetMatchButtonVis collapsed "START NEW MATCH" -- a hub could be
+			// joined but no match could ever be created. If nobody is leader, the local
+			// player leads their own party.
+			if (!PartyLeaderId.IsValid())
+			{
+				return true;
+			}
+
 			return false;
 		}
 	}
@@ -5904,7 +6093,16 @@ void UUTLocalPlayer::LoadLocalProfileSettings()
 			// In 4.12, Serialization has been modified and we need the FArchive to use the right serialization path
 			uint32 PossibleMagicNumber;
 			Ar << PossibleMagicNumber;
-			if (CloudProfileMagicNumberVersion1 == PossibleMagicNumber)
+			if (CloudProfileMagicNumberVersion2 == PossibleMagicNumber)
+			{
+				// UE5-PORT: full version (UE4 + UE5) — see CreateProfileSettingsObject.
+				int32 CloudProfileUE4Ver = 0;
+				int32 CloudProfileUE5Ver = 0;
+				Ar << CloudProfileUE4Ver;
+				Ar << CloudProfileUE5Ver;
+				Ar.SetUEVer(FPackageFileVersion(CloudProfileUE4Ver, (EUnrealEngineObjectUE5Version)CloudProfileUE5Ver));
+			}
+			else if (CloudProfileMagicNumberVersion1 == PossibleMagicNumber)
 			{
 				int32 CloudProfileUE4Ver;
 				Ar << CloudProfileUE4Ver;

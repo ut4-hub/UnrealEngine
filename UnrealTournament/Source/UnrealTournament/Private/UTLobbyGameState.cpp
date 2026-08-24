@@ -12,12 +12,15 @@
 #include "UTMutator.h"
 #include "UTAnalytics.h"
 #include "UTGameEngine.h"
+#include "UTGameSessionNonRanked.h"
 
 AUTLobbyGameState::AUTLobbyGameState(const class FObjectInitializer& ObjectInitializer)
 : Super(ObjectInitializer)
 {
 	AllMapsOnServerCount = -1;
 	AvailabelGameRulesetCount = -1;
+	bShareQueryBeaconPort = false;
+	ShareBeaconRetryCount = 0;
 
 	static ConstructorHelpers::FObjectFinder<USoundBase> MenuMusicObj(TEXT("/Game/RestrictedAssets/Audio/Music/Music_UTMuenu_New01.Music_UTMuenu_New01")); 
 	LobbyMusic = MenuMusicObj.Object;
@@ -73,7 +76,22 @@ void AUTLobbyGameState::RulesetsAreLoaded()
 	UUTGameInstance* UTGameInstance = Cast<UUTGameInstance>(GetWorld()->GetGameInstance());
 
 	// If we aren't authority, or if the GameEngine hasn't received it's title files yet, just exit out.
-	if (UTGameInstance == nullptr || GetLocalRole() != ROLE_Authority || !UTGameInstance->bReceivedTitleFiles) return;
+	//
+	// UE5-PORT(mcp): bReceivedTitleFiles only ever becomes true at the end of the MCP title
+	// file download, and OnlineSubsystemUT has no title file interface, so on this fork it
+	// stayed false forever and this returned on every tick. The hub therefore never built a
+	// single AUTReplicatedGameRuleset, AvailableGameRulesets stayed empty, and
+	// SUTLobbyInfoPanel::StartMatch silently did nothing when "START NEW MATCH" was clicked --
+	// no dialog, no error, nothing in the log.
+	//
+	// The Epic default rulesets are hardcoded in UUTEpicDefaultRulesets::GetEpicRulesets and
+	// are already in GameRulesets by this point, so once we have any rules at all there is
+	// nothing left to wait for.
+	const bool bHaveRules = (UTGameInstance != nullptr && UTGameInstance->GameRulesets.Num() > 0);
+	if (UTGameInstance == nullptr || GetLocalRole() != ROLE_Authority || (!UTGameInstance->bReceivedTitleFiles && !bHaveRules)) return;
+
+	UE_LOG(UT, Log, TEXT("RulesetsAreLoaded: building rulesets (titlefiles=%d, GameRulesets=%d)"),
+		UTGameInstance->bReceivedTitleFiles ? 1 : 0, UTGameInstance->GameRulesets.Num());
 
 	// Clear the timer that got us here
 	GetWorldTimerManager().ClearTimer(RuleWaitHandle);
@@ -404,6 +422,39 @@ void AUTLobbyGameState::SetupLobbyBeacons()
 {
 	UWorld* const World = GetWorld();
 
+	// UE5-PORT(ports): optionally share the query beacon's listener instead of opening a
+	// second UDP socket. AOnlineBeaconHost dispatches to any number of registered
+	// AOnlineBeaconHostObjects by beacon type, so the lobby beacon does not need a port of
+	// its own -- this collapses the hub from 3 listeners (game + query + lobby) to 2.
+	// Off by default: the query beacon is created asynchronously as part of online session
+	// registration, so it may not exist yet when the lobby comes up. When enabled we retry
+	// briefly and fall back to a dedicated listener rather than lose the hub<->instance link.
+	if (bShareQueryBeaconPort)
+	{
+		AUTGameSessionNonRanked* Session = Cast<AUTGameSessionNonRanked>(World->GetAuthGameMode() ? World->GetAuthGameMode()->GameSession : nullptr);
+		AOnlineBeaconHost* SharedListener = Session ? Session->GetBeaconHostListener() : nullptr;
+		if (SharedListener != nullptr)
+		{
+			LobbyBeacon_Object = World->SpawnActor<AUTServerBeaconLobbyHostObject>(AUTServerBeaconLobbyHostObject::StaticClass());
+			if (LobbyBeacon_Object)
+			{
+				SharedListener->RegisterHost(LobbyBeacon_Object);
+				GameInstanceListenPort = SharedListener->GetListenPort();
+				UE_LOG(UT, Log, TEXT("Lobby beacon sharing the query beacon port %i"), GameInstanceListenPort);
+				return;
+			}
+		}
+
+		if (++ShareBeaconRetryCount <= 20)
+		{
+			FTimerHandle Dummy;
+			World->GetTimerManager().SetTimer(Dummy, this, &AUTLobbyGameState::SetupLobbyBeacons, 0.5f, false);
+			return;
+		}
+
+		UE_LOG(UT, Warning, TEXT("Query beacon never came up; falling back to a dedicated lobby beacon port."));
+	}
+
 	// Always create a new beacon host
 	LobbyBeacon_Listener = World->SpawnActor<AUTServerBeaconLobbyHostListener>(AUTServerBeaconLobbyHostListener::StaticClass());
 
@@ -470,12 +521,49 @@ void AUTLobbyGameState::LaunchGameInstance(AUTLobbyMatchInfo* MatchOwner, FStrin
 
 		GameURL += FString::Printf(TEXT("?HubGUID=%s"), *LobbyGame->ServerInstanceGUID.ToString());
 
-		int32 InstancePort = LobbyGame->StartingInstancePort + (LobbyGame->InstancePortStep * GameInstances.Num());
+		// Pick the lowest instance slot whose port no live instance already holds.
+		// UE5-PORT(ports): this used GameInstances.Num(), which hands out a port that is
+		// still bound whenever an earlier entry in the list has died -- the new instance
+		// then fails to bind and the match never comes up.
+		int32 InstancePort = LobbyGame->StartingInstancePort;
+		{
+			const int32 MaxSlots = FMath::Max(LobbyGame->MaxInstances, GameInstances.Num() + 1);
+			for (int32 Slot = 0; Slot < MaxSlots; Slot++)
+			{
+				const int32 CandidatePort = LobbyGame->StartingInstancePort + (LobbyGame->InstancePortStep * Slot);
+				bool bTaken = false;
+				for (int32 i = 0; i < GameInstances.Num(); i++)
+				{
+					if (GameInstances[i].InstancePort == CandidatePort)
+					{
+						bTaken = true;
+						break;
+					}
+				}
+				if (!bTaken)
+				{
+					InstancePort = CandidatePort;
+					break;
+				}
+			}
+		}
 
 		FGuid LaunchGuid = FGuid::NewGuid();
 		FString InstanceLogFile = FString::Printf(TEXT("Instance_%s.log"), *LaunchGuid.ToString());
 
-		FString ExecPath = FPlatformProcess::GenerateApplicationPath(FApp::GetName(), FApp::GetBuildConfiguration());
+		// UE5-PORT(hub): GenerateApplicationPath builds an ENGINE-relative path
+		// (Engine/Binaries/<Platform>/UnrealTournamentServer), but a packaged game ships its
+		// server under UnrealTournament/Binaries/<Platform>/. Spawning therefore failed with
+		// "CreateProc: File does not exist" and the hub logged only "Could not start an
+		// instance (the ProcHandle is Invalid)" -- so every attempt to start a match died
+		// silently from the player's point of view.
+		// We are already the right executable, so launch another copy of ourselves.
+		FString ExecPath = FPlatformProcess::ExecutablePath();
+		if (ExecPath.IsEmpty() || !FPaths::FileExists(ExecPath))
+		{
+			ExecPath = FPlatformProcess::GenerateApplicationPath(FApp::GetName(), FApp::GetBuildConfiguration());
+		}
+		UE_LOG(UT, Log, TEXT("Launching instance using executable: %s"), *ExecPath);
 		FString Options = FString::Printf(TEXT("UnrealTournament %s -server -port=%i -log -log=%s"), *GameURL, InstancePort, *InstanceLogFile);
 		
 		// Add in additional command line params
@@ -496,20 +584,38 @@ void AUTLobbyGameState::LaunchGameInstance(AUTLobbyMatchInfo* MatchOwner, FStrin
 		FString StatsPort;
 		if (FParse::Value(FCommandLine::Get(), TEXT("StatsPort="), StatsPort))
 		{
-			int32 NewPort = FCString::Atoi(*StatsPort) + 1;
-			bool bFound = false;
-			for (int32 i=0; i < GameInstances.Num(); i++)
+			// UE5-PORT(ports): this only ever tried hubStatsPort+1 and silently gave the
+			// instance no stats port at all if that one was taken. Scan upward for the
+			// first free port instead.
+			const int32 HubStatsPort = FCString::Atoi(*StatsPort);
+			const int32 MaxStatsPortsToTry = FMath::Max(LobbyGame->MaxInstances, GameInstances.Num() + 1) + 1;
+			int32 NewPort = INDEX_NONE;
+			for (int32 Offset = 1; Offset <= MaxStatsPortsToTry; Offset++)
 			{
-				if (GameInstances[i].MatchInfo->StatsPort == NewPort)
+				const int32 CandidatePort = HubStatsPort + Offset;
+				bool bFound = false;
+				for (int32 i=0; i < GameInstances.Num(); i++)
 				{
-					bFound = true;
+					if (GameInstances[i].MatchInfo && GameInstances[i].MatchInfo->StatsPort == CandidatePort)
+					{
+						bFound = true;
+						break;
+					}
+				}
+				if (!bFound)
+				{
+					NewPort = CandidatePort;
 					break;
 				}
 			}
-			if (!bFound)
+			if (NewPort != INDEX_NONE)
 			{
 				MatchOwner->StatsPort = NewPort;
 				Options += FString::Printf(TEXT(" -statsport=%i"), NewPort);
+			}
+			else
+			{
+				UE_LOG(UT, Warning, TEXT("No free stats port found above %i; instance will run without one."), HubStatsPort);
 			}
 		}
 

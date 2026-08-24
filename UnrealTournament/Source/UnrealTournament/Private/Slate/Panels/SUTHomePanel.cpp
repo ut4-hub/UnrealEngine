@@ -301,8 +301,30 @@ void SUTHomePanel::PingLanServers()
 		UE_LOG(UT,Log,TEXT("PING"));
 		// Build the beacon
 		TSharedPtr<FServerData> ServerToPing = LanMatches[ServerIndex];
+
+		// PORTFIX (beacon leak): skip servers with no beacon address BEFORE spawning (the old code
+		// spawned the beacon actor first and orphaned it when BeaconIP was empty), and skip servers
+		// that already have an outstanding ping so repeated timer fires can't stack beacons.
+		if (ServerToPing->BeaconIP.IsEmpty())
+		{
+			continue;
+		}
+		bool bAlreadyPinging = false;
+		for (int32 TrackerIndex = 0; TrackerIndex < PingTrackers.Num(); TrackerIndex++)
+		{
+			if (PingTrackers[TrackerIndex].Server == ServerToPing)
+			{
+				bAlreadyPinging = true;
+				break;
+			}
+		}
+		if (bAlreadyPinging)
+		{
+			continue;
+		}
+
 		AUTServerBeaconClient* Beacon = PlayerOwner->GetWorld()->SpawnActor<AUTServerBeaconClient>(AUTServerBeaconClient::StaticClass());
-		if (Beacon && !ServerToPing->BeaconIP.IsEmpty())
+		if (Beacon)
 		{
 			Beacon->SetBeaconConnectionTimeout(1.5f);
 			Beacon->OnServerRequestResults = FServerRequestResultsDelegate::CreateSP(this, &SUTHomePanel::OnPingResult );
@@ -317,6 +339,15 @@ void SUTHomePanel::PingLanServers()
 
 void SUTHomePanel::OnPingResult(AUTServerBeaconClient* Sender, FServerBeaconInfo ServerInfo)
 {
+	// PORTFIX (beacon leak): a successful ping left the beacon actor (and its BeaconNetDriver +
+	// socket) alive forever - only removing the tracker entry. DestroyBeacon() is the engine's
+	// proper teardown (AOnlineBeacon::DestroyBeacon -> CleanupNetDriver + Destroy). This was
+	// leaking one net driver per ping (every 3.5s per LAN server) until app shutdown.
+	if (IsValid(Sender))
+	{
+		Sender->DestroyBeacon();
+	}
+
 	for (int32 i=0; i < PingTrackers.Num(); i++)
 	{
 		UE_LOG(UT,Log,TEXT("PONG"));
@@ -333,6 +364,14 @@ void SUTHomePanel::OnPingResult(AUTServerBeaconClient* Sender, FServerBeaconInfo
 
 void SUTHomePanel::OnPingFailure(AUTServerBeaconClient* Sender)
 {
+	// PORTFIX (beacon leak): the failure path cleaned the net driver (engine OnFailure) but never
+	// destroyed the beacon actor. DestroyBeacon() is idempotent here - CleanupNetDriver no-ops on
+	// a null driver - and removes the leaked, still-ticking actor.
+	if (IsValid(Sender))
+	{
+		Sender->DestroyBeacon();
+	}
+
 	bool bNeedsRefresh = false;
 	for (int32 i=0; i < PingTrackers.Num(); i++)
 	{
@@ -532,10 +571,10 @@ TSharedRef<SWidget> SUTHomePanel::BuildHomePanel()
 							]
 							+SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom).Padding(0.0f,0.0f,0.0f,10.0f)
 							[
-								SNew(SBox).WidthOverride(400).HAlign(HAlign_Right)
+								SNew(SBox).WidthOverride(700).HAlign(HAlign_Right)
 								[
 									SNew(STextBlock)
-									.Text(FText::Format(NSLOCTEXT("Common","VersionFormat","Build {0}"), FText::FromString(BuildVersion)))
+									.Text(FText::Format(NSLOCTEXT("Common","VersionFormat","Build {0}  •  UE5.8  •  {1}"), FText::FromString(BuildVersion), FText::FromString(ANSI_TO_TCHAR(__DATE__))))
 									.TextStyle(SUTStyle::Get(), "UT.Font.NormalText.Small.Bold")
 									.ColorAndOpacity(FLinearColor(1.0f, 0.412f, 0.027f, 1.0f))
 								]
@@ -859,9 +898,35 @@ EVisibility SUTHomePanel::ShowNewChallengeImage() const
 
 
 
+void SUTHomePanel::StopLanPings()
+{
+	// PORTFIX (beacon leak): OnShowPanel starts TWO repeating timers (CheckForLanServers @8s and
+	// PingLanServers @3.5s) but the old OnHidePanel only cleared LanTimerHandle, so the 3.5s
+	// PingLanServers timer kept firing for the lifetime of the world - including during live
+	// matches when the in-game menu had shown this panel. Each fire spawned one beacon (plus a
+	// BeaconNetDriver and socket) per visible LAN server that was never destroyed, ballooning
+	// memory by hundreds of net drivers per session. Clear BOTH timers and tear down any
+	// in-flight ping beacons with the engine's proper DestroyBeacon() path.
+	if (PlayerOwner.IsValid() && PlayerOwner->GetWorld() != nullptr)
+	{
+		PlayerOwner->GetWorld()->GetTimerManager().ClearTimer(LanTimerHandle);
+		PlayerOwner->GetWorld()->GetTimerManager().ClearTimer(LanPingHandle);
+	}
+
+	for (int32 i = 0; i < PingTrackers.Num(); i++)
+	{
+		if (PingTrackers[i].Beacon.IsValid())
+		{
+			PingTrackers[i].Beacon->DestroyBeacon();
+		}
+	}
+	PingTrackers.Empty();
+}
+
 void SUTHomePanel::OnHidePanel()
 {
-	PlayerOwner->GetWorld()->GetTimerManager().ClearTimer(LanTimerHandle);
+	// PORTFIX (beacon leak): was ClearTimer(LanTimerHandle) only - see StopLanPings().
+	StopLanPings();
 
 	AnnouncementBox->ClearChildren();
 	for (int32 i=0; i < AnnouncementBrowserList.Num(); i++)
@@ -889,6 +954,9 @@ void SUTHomePanel::OnHidePanel()
 
 void SUTHomePanel::PanelClosed()
 {
+	// PORTFIX (beacon leak): also stop the LAN ping timers on the close path (idempotent).
+	StopLanPings();
+
 	for (int32 i=0; i < AnnouncementBrowserList.Num(); i++)
 	{
 		if (AnnouncementBrowserList[i].IsValid())

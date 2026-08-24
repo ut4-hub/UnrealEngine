@@ -92,6 +92,15 @@ int LightmassMain(int argc, ANSICHAR* argv[])
 		CommandLine += TEXT(" -Messaging");
 	}
 
+	// Deterministic editor<->lightmass discovery: on hosts with many interfaces (docker bridges etc.)
+	// UDP multicast discovery is unreliable. Bind unicast to loopback and announce to the editor via a
+	// well-known static endpoint (the editor commandlet is launched with
+	// -UDPMESSAGING_TRANSPORT_UNICAST=127.0.0.1:16665). Multicast stays enabled as a fallback.
+	if (!CommandLine.Contains(TEXT("-UDPMESSAGING_TRANSPORT_STATIC=")))
+	{
+		CommandLine += TEXT(" -UDPMESSAGING_TRANSPORT_UNICAST=127.0.0.1:0 -UDPMESSAGING_TRANSPORT_STATIC=127.0.0.1:16665");
+	}
+
 	// Don't spew all log messages to console (unless user has specified "-stdout" on command line)
 	if (!FParse::Param(*CommandLine, TEXT("-stdout")))
 	{

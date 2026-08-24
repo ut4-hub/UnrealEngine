@@ -20,7 +20,41 @@
 #include "OnlineSubsystemUtils.h"
 #endif //WITH_ENGINE
 #include "SocketSubsystem.h"
+#include "Online/OnlineSessionNames.h"
 
+
+/**
+ * The UDP port our query beacon (AOnlineBeaconHost) listens on, as configured in
+ * DefaultEngine.ini. Used both when registering ourselves with the master server and,
+ * client-side, as the assumed beacon port for peers whose session record predates the
+ * master server carrying a beaconPort field.
+ */
+/**
+ * The address this server should be advertised under, from
+ * [OnlineSubsystemUT] ServerAddressOverride in DefaultEngine.ini (empty = let the master
+ * server decide).
+ *
+ * UT4MasterServer always overwrites the submitted serverAddress with the source IP of the
+ * registration request (MatchmakingController.CreateGameServer). When the game server and
+ * the master server share a host, that source IP is the docker bridge gateway (172.x), so
+ * every client in the browser is handed an address it cannot reach. The master server does
+ * honour a trusted proxy header though -- appsettings.json sets
+ * ProxyClientIPHeader=X-Forwarded-For -- so a server that knows its own reachable address
+ * can state it without any master-server change.
+ */
+static FString GetServerAddressOverride()
+{
+	FString Address;
+	GConfig->GetString(TEXT("OnlineSubsystemUT"), TEXT("ServerAddressOverride"), Address, GEngineIni);
+	return Address.TrimStartAndEnd();
+}
+
+static int32 GetConfiguredBeaconPort()
+{
+	int32 BeaconPort = 7787;
+	GConfig->GetInt(TEXT("/Script/OnlineSubsystemUtils.OnlineBeaconHost"), TEXT("ListenPort"), BeaconPort, GEngineIni);
+	return BeaconPort > 0 ? BeaconPort : 7787;
+}
 
 
 FOnlineSessionInfoUT::FOnlineSessionInfoUT() :
@@ -595,6 +629,80 @@ bool FOnlineSessionUT::FindSessions(int32 SearchingPlayerNum, const TSharedRef<F
 						Result.Session.SessionSettings.Set(FName(TEXT("UT_SERVERNAME")), ServerName, EOnlineDataAdvertisementType::ViaOnlineService);
 						Result.Session.SessionSettings.Set(FName(TEXT("UT_SERVERADDR")), ServerAddr, EOnlineDataAdvertisementType::ViaOnlineService);
 						Result.Session.SessionSettings.Set(FName(TEXT("UT_SERVERPORT")), ServerPort, EOnlineDataAdvertisementType::ViaOnlineService);
+
+						// UE5-PORT(ports): advertise the query beacon port. Without this the engine
+						// falls back to DEFAULT_BEACON_PORT (15000) in OnlineSubsystem.cpp, so every
+						// server-browser beacon ping went to a port nothing listens on. Prefer what
+						// the master server reports; otherwise assume the peer runs our configured
+						// default (the value we ourselves register with).
+						int32 BeaconPort = 0;
+						(*Obj)->TryGetNumberField(TEXT("beaconPort"), BeaconPort);
+
+						// UE5-PORT(browser): read back what we registered in "attributes". Without
+						// GAMEMODE the browser cannot tell a hub from a plain server: it compares
+						// FServerData::GameModePath (sourced from SETTING_GAMEMODE) against
+						// LOBBY_GAME_PATH in SUTServerBrowserPanel, so an unset value meant a hub
+						// silently landed in the Servers list and the Hubs tab was always empty.
+						const TSharedPtr<FJsonObject>* Attributes = nullptr;
+						if ((*Obj)->TryGetObjectField(TEXT("attributes"), Attributes) && Attributes != nullptr)
+						{
+							FString GameModePath;
+							if ((*Attributes)->TryGetStringField(TEXT("GAMEMODE_s"), GameModePath) && !GameModePath.IsEmpty())
+							{
+								Result.Session.SessionSettings.Set(SETTING_GAMEMODE, GameModePath, EOnlineDataAdvertisementType::ViaOnlineService);
+							}
+
+							// UE5-PORT(browser): SUTServerBrowserPanel::FoundServer drops any result
+							// whose SETTING_SERVERVERSION does not equal the local network version --
+							// it never even reaches the ping list, so it can appear in neither the
+							// Hubs nor the Servers tab. We never published or read it, so every entry
+							// was silently discarded.
+							FString ServerVersion;
+							if ((*Attributes)->TryGetStringField(TEXT("UT_SERVERVERSION_s"), ServerVersion) && !ServerVersion.IsEmpty())
+							{
+								Result.Session.SessionSettings.Set(FName(TEXT("UT_SERVERVERSION")), ServerVersion, EOnlineDataAdvertisementType::ViaOnlineService);
+							}
+
+							// UE5-PORT(join): needed so a GUID join can tell instances apart.
+							FString AttrInstanceGuid;
+							if ((*Attributes)->TryGetStringField(TEXT("UT_SERVERINSTANCEGUID_s"), AttrInstanceGuid) && !AttrInstanceGuid.IsEmpty())
+							{
+								Result.Session.SessionSettings.Set(FName(TEXT("UT_SERVERINSTANCEGUID")), AttrInstanceGuid, EOnlineDataAdvertisementType::ViaOnlineService);
+							}
+
+							// The browser reads SETTING_SERVERNAME (not our UT_SERVERNAME key) plus
+							// map/player counts for the list columns.
+							FString AttrMapName;
+							if ((*Attributes)->TryGetStringField(TEXT("UT_SERVERMAP_s"), AttrMapName) && !AttrMapName.IsEmpty())
+							{
+								Result.Session.SessionSettings.Set(SETTING_MAPNAME, AttrMapName, EOnlineDataAdvertisementType::ViaOnlineService);
+							}
+							{
+								int32 PlayersOnline = 0;
+								(*Attributes)->TryGetNumberField(TEXT("UT_PLAYERONLINE_i"), PlayersOnline);
+								Result.Session.SessionSettings.Set(FName(TEXT("UT_PLAYERONLINE")), PlayersOnline, EOnlineDataAdvertisementType::ViaOnlineService);
+							}
+
+							FString AttrServerName;
+							if ((*Attributes)->TryGetStringField(TEXT("UT_SERVERNAME_s"), AttrServerName) && !AttrServerName.IsEmpty())
+							{
+								Result.Session.SessionSettings.Set(FName(TEXT("UT_SERVERNAME")), AttrServerName, EOnlineDataAdvertisementType::ViaOnlineService);
+							}
+
+							// The master server drops unknown top-level fields, so the beacon port
+							// survives only in attributes.
+							if (BeaconPort <= 0)
+							{
+								(*Attributes)->TryGetNumberField(TEXT("BEACONPORT_i"), BeaconPort);
+							}
+						}
+
+						if (BeaconPort <= 0)
+						{
+							BeaconPort = GetConfiguredBeaconPort();
+						}
+						Result.Session.SessionSettings.Set(SETTING_BEACONPORT, BeaconPort, EOnlineDataAdvertisementType::ViaOnlineService);
+
 						Result.PingInMs = (int32)((FPlatformTime::Seconds() - SessionSearchStartInSeconds) * 1000);
 
 						// Populate host address so JoinSession/GetResolvedConnectString can travel.
@@ -616,7 +724,22 @@ bool FOnlineSessionUT::FindSessions(int32 SearchingPlayerNum, const TSharedRef<F
 						}
 						Result.Session.SessionInfo = MakeShareable(NewInfo);
 
-						CurrentSessionSearch->SearchResults.Add(Result);
+						// UE5-PORT(join): honour the GUID filter the caller asked for. This used to add
+						// every registered server regardless of QuerySettings, so a GUID join took the
+						// first result -- the hub -- rather than the instance it actually wanted.
+						bool bGuidMatches = true;
+						FString WantedGuid;
+						if (CurrentSessionSearch->QuerySettings.Get(FName(TEXT("UT_SERVERINSTANCEGUID")), WantedGuid) && !WantedGuid.IsEmpty())
+						{
+							FString ThisGuid;
+							Result.Session.SessionSettings.Get(FName(TEXT("UT_SERVERINSTANCEGUID")), ThisGuid);
+							bGuidMatches = ThisGuid.Equals(WantedGuid, ESearchCase::IgnoreCase);
+							UE_LOG_ONLINE_SESSION(Warning, TEXT("UT FindSessions: GUID filter want=%s got=%s match=%d"), *WantedGuid, *ThisGuid, bGuidMatches ? 1 : 0);
+						}
+						if (bGuidMatches)
+						{
+							CurrentSessionSearch->SearchResults.Add(Result);
+						}
 					}
 				}
 				UE_LOG_ONLINE_SESSION(Warning, TEXT("UT FindSessions: %d servers"), CurrentSessionSearch->SearchResults.Num());
@@ -1398,6 +1521,81 @@ void FOnlineSessionUT::SetPortFromNetDriver(const FOnlineSubsystemUT& Subsystem,
 #endif //WITH_ENGINE
 }
 
+void FOnlineSessionUT::StopServerHeartbeat()
+{
+	if (HeartbeatTickerHandle.IsValid())
+	{
+		FTSTicker::GetCoreTicker().RemoveTicker(HeartbeatTickerHandle);
+		HeartbeatTickerHandle.Reset();
+	}
+	HeartbeatSessionId.Empty();
+	HeartbeatToken.Empty();
+	HeartbeatUtBase.Empty();
+}
+
+void FOnlineSessionUT::StartServerHeartbeat(const FString& InUtBase, const FString& InSessionId, const FString& InToken)
+{
+	StopServerHeartbeat();
+
+	HeartbeatUtBase = InUtBase;
+	HeartbeatSessionId = InSessionId;
+	HeartbeatToken = InToken;
+
+	// The master server considers a game server stale after 1 minute. Beat at 25s so a
+	// single dropped request does not take us out of the browser.
+	const float HeartbeatPeriodSeconds = 25.0f;
+
+	HeartbeatTickerHandle = FTSTicker::GetCoreTicker().AddTicker(
+		FTickerDelegate::CreateLambda([this](float) -> bool
+		{
+			if (HeartbeatSessionId.IsEmpty())
+			{
+				return false; // unregister the ticker
+			}
+
+			TSharedRef<IHttpRequest, ESPMode::ThreadSafe> Req = FHttpModule::Get().CreateRequest();
+			Req->SetURL(FString::Printf(TEXT("%s/ut/api/matchmaking/session/%s/heartbeat"), *HeartbeatUtBase, *HeartbeatSessionId));
+			Req->SetVerb(TEXT("POST"));
+			Req->SetHeader(TEXT("Authorization"), FString::Printf(TEXT("bearer %s"), *HeartbeatToken));
+			Req->SetHeader(TEXT("Content-Type"), TEXT("application/json"));
+			Req->SetContentAsString(TEXT("{}"));
+			Req->OnProcessRequestComplete().BindLambda(
+				[this](FHttpRequestPtr, FHttpResponsePtr Resp, bool bOk)
+				{
+					const int32 Code = (bOk && Resp.IsValid()) ? Resp->GetResponseCode() : 0;
+					if (Code == 200 || Code == 204)
+					{
+						return;
+					}
+
+					UE_LOG_ONLINE_SESSION(Warning, TEXT("UT Heartbeat: HTTP %d for session %s"), Code, *HeartbeatSessionId);
+
+					// 401/403 -> our bearer expired. 404 -> the master server already reaped us.
+					// Either way the cure is the same: register again from scratch, which mints a
+					// fresh token and session id and restarts this ticker.
+					if ((Code == 401 || Code == 403 || Code == 404) && !bHeartbeatReregisterInFlight)
+					{
+						bHeartbeatReregisterInFlight = true;
+						UE_LOG_ONLINE_SESSION(Warning, TEXT("UT Heartbeat: re-registering with master server"));
+
+						const FName SessionNameToRestore = HeartbeatSessionName;
+						StopServerHeartbeat();
+
+						if (FNamedOnlineSession* NamedSession = GetNamedSession(SessionNameToRestore))
+						{
+							RegisterServerWithMaster(SessionNameToRestore, NamedSession->SessionSettings);
+						}
+						bHeartbeatReregisterInFlight = false;
+					}
+				});
+			Req->ProcessRequest();
+			return true; // keep ticking
+		}),
+		HeartbeatPeriodSeconds);
+
+	UE_LOG_ONLINE_SESSION(Warning, TEXT("UT Heartbeat: started for session %s every %.0fs"), *HeartbeatSessionId, HeartbeatPeriodSeconds);
+}
+
 bool FOnlineSessionUT::IsHost(const FNamedOnlineSession& Session) const
 {
 	if (UTSubsystem->IsDedicated())
@@ -1433,6 +1631,10 @@ void FOnlineSessionUT::RegisterServerWithMaster(FName SessionName, const FOnline
 		return;
 	}
 
+	// Remembered so a heartbeat that comes back 404 (master server reaped us) can
+	// re-register the same session rather than leaving the server invisible.
+	HeartbeatSessionName = SessionName;
+
 	// Pull what UTOnlineGameSettings advertised (fall back to sensible defaults).
 	FString ServerName;
 	if (!Settings.Get(FName(TEXT("UT_SERVERNAME")), ServerName) || ServerName.IsEmpty())
@@ -1450,6 +1652,26 @@ void FOnlineSessionUT::RegisterServerWithMaster(FName SessionName, const FOnline
 	}
 	const int32 MaxPlayers = Settings.NumPublicConnections > 0 ? Settings.NumPublicConnections : 32;
 	const int32 Port = (int32)GetPortFromNetDriver(UTSubsystem->GetInstanceName());
+	// UE5-PORT(ports): publish our query beacon port so clients stop assuming 15000.
+	const int32 BeaconPort = GetConfiguredBeaconPort();
+	// UE5-PORT(browser): the server browser discards any entry whose SETTING_SERVERVERSION
+	// does not match the client local network version, before it is even pinged. Publish
+	// ours so clients on the same build can see us at all.
+	const FString NetVersion = FString::FromInt(FNetworkVersion::GetLocalNetworkVersion());
+	FString MapName;
+	if (!Settings.Get(FName(TEXT("UT_SERVERMAP")), MapName) || MapName.IsEmpty())
+	{
+		MapName = TEXT("UT-Entry");
+	}
+	// UE5-PORT(join): AUTBasePlayerController::AttemptGUIDJoin searches for the instance by
+	// SETTING_SERVERINSTANCEGUID. We never published it, so no search result could ever
+	// match; the client fell through to the hub's own session and travelled straight back
+	// into the lobby instead of into the match it had just launched.
+	FString InstanceGuid;
+	Settings.Get(FName(TEXT("UT_SERVERINSTANCEGUID")), InstanceGuid);
+
+	// UE5-PORT(ports): the address clients should actually dial, if we have to state it.
+	const FString AddressOverride = GetServerAddressOverride();
 
 	// Step 1: authenticate as the dedicated-server client (client_credentials).
 	const FString AccountBase = UTSubsystem->GetServiceBaseUrl(TEXT("account"));
@@ -1466,7 +1688,10 @@ void FOnlineSessionUT::RegisterServerWithMaster(FName SessionName, const FOnline
 	UE_LOG_ONLINE_SESSION(Warning, TEXT("UT RegisterServer: auth (client_credentials) name='%s' port=%d max=%d"), *ServerName, Port, MaxPlayers);
 
 	AuthReq->OnProcessRequestComplete().BindLambda(
-		[UtBase, ServerName, GameMode, MaxPlayers, Port](FHttpRequestPtr, FHttpResponsePtr Response, bool bOk)
+		// 'this' is captured so the nested POST handler can kick off the heartbeat. The
+		// session interface is owned by the subsystem and outlives these requests on a
+		// dedicated server, which is the only place this path runs.
+		[this, UtBase, ServerName, GameMode, MaxPlayers, Port, BeaconPort, AddressOverride, NetVersion, MapName, InstanceGuid](FHttpRequestPtr, FHttpResponsePtr Response, bool bOk)
 		{
 			if (!bOk || !Response.IsValid() || Response->GetResponseCode() != 200)
 			{
@@ -1482,22 +1707,54 @@ void FOnlineSessionUT::RegisterServerWithMaster(FName SessionName, const FOnline
 			const FString Token = Json->GetStringField(TEXT("access_token"));
 
 			// Step 2: POST the game server. serverAddress is set by the master from our IP.
+			// beaconPort is also mirrored into attributes as BEACONPORT_i so a master server
+			// that passes attributes through verbatim carries it even before it learns the
+			// top-level field.
 			const FString Body = FString::Printf(
-				TEXT("{\"serverName\":\"%s\",\"serverPort\":%d,\"maxPublicPlayers\":%d,\"attributes\":{\"UT_SERVERNAME_s\":\"%s\",\"GAMEMODE_s\":\"%s\",\"UT_GAMEINSTANCE_i\":0}}"),
-				*ServerName, Port, MaxPlayers, *ServerName, *GameMode);
+				TEXT("{\"serverName\":\"%s\",\"serverPort\":%d,\"beaconPort\":%d,\"maxPublicPlayers\":%d,\"attributes\":{\"UT_SERVERNAME_s\":\"%s\",\"GAMEMODE_s\":\"%s\",\"UT_GAMEINSTANCE_i\":0,\"BEACONPORT_i\":%d,\"UT_SERVERVERSION_s\":\"%s\",\"UT_SERVERMAP_s\":\"%s\",\"UT_SERVERINSTANCEGUID_s\":\"%s\",\"UT_PLAYERONLINE_i\":0}}"),
+				*ServerName, Port, BeaconPort, MaxPlayers, *ServerName, *GameMode, BeaconPort,
+				*NetVersion, *MapName, *InstanceGuid);
 
 			TSharedRef<IHttpRequest, ESPMode::ThreadSafe> PostReq = FHttpModule::Get().CreateRequest();
 			PostReq->SetURL(UtBase + TEXT("/ut/api/matchmaking/session"));
 			PostReq->SetVerb(TEXT("POST"));
 			PostReq->SetHeader(TEXT("Authorization"), FString::Printf(TEXT("bearer %s"), *Token));
 			PostReq->SetHeader(TEXT("Content-Type"), TEXT("application/json"));
+			if (!AddressOverride.IsEmpty())
+			{
+				// The master server derives serverAddress from the request source IP, which is
+				// the docker bridge gateway when it shares a host with us. State the address
+				// clients can actually reach via the proxy header it already trusts.
+				PostReq->SetHeader(TEXT("X-Forwarded-For"), AddressOverride);
+				UE_LOG_ONLINE_SESSION(Warning, TEXT("UT RegisterServer: advertising serverAddress %s"), *AddressOverride);
+			}
 			PostReq->SetContentAsString(Body);
 			PostReq->OnProcessRequestComplete().BindLambda(
-				[](FHttpRequestPtr, FHttpResponsePtr Resp, bool bOk2)
+				[this, UtBase, Token](FHttpRequestPtr, FHttpResponsePtr Resp, bool bOk2)
 				{
 					if (bOk2 && Resp.IsValid() && Resp->GetResponseCode() == 200)
 					{
-						UE_LOG_ONLINE_SESSION(Warning, TEXT("UT RegisterServer: registered with master server OK"));
+						// Pull the session id out so we can heartbeat it. Without a heartbeat the
+						// master server drops us after StaleAfter (1 minute) and we disappear from
+						// the server browser despite having registered successfully.
+						FString SessionId;
+						TSharedPtr<FJsonObject> RespJson;
+						TSharedRef<TJsonReader<>> RespReader = TJsonReaderFactory<>::Create(Resp->GetContentAsString());
+						if (FJsonSerializer::Deserialize(RespReader, RespJson) && RespJson.IsValid())
+						{
+							RespJson->TryGetStringField(TEXT("id"), SessionId);
+						}
+
+						if (SessionId.IsEmpty())
+						{
+							UE_LOG_ONLINE_SESSION(Warning, TEXT("UT RegisterServer: registered OK but no session id in response; cannot heartbeat, server will go stale in ~1 min. Body: %s"),
+								*Resp->GetContentAsString().Left(300));
+						}
+						else
+						{
+							UE_LOG_ONLINE_SESSION(Warning, TEXT("UT RegisterServer: registered with master server OK (session %s)"), *SessionId);
+							StartServerHeartbeat(UtBase, SessionId, Token);
+						}
 					}
 					else
 					{
