@@ -51,7 +51,7 @@ extern "C" bool MTDeviceIsBuiltIn(void*);
 
 namespace MacApplicationCVars
 {
-	static bool bUseNewMouseControllerForMovement = true;
+	static bool bUseNewMouseControllerForMovement = false; // UE5-PORT(mac-input): GCMouse mouseMovedHandler delivers zero movement deltas under cursor capture on macOS (Apple GameController regression), so FPS mouse-look was dead. Use the legacy AppKit NSEvent delta path.
 	static FAutoConsoleVariableRef CVarUseNewMouseControllerMovement(
 		TEXT("Slate.MacUseNewMouseControllerMovement"),
 		bUseNewMouseControllerForMovement,

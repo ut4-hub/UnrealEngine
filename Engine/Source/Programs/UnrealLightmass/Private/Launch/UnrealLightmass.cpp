@@ -8,6 +8,7 @@
 #include "UnitTest.h"
 #include "LightmassSwarm.h"
 #include "HAL/ExceptionHandling.h"
+#include "HAL/ThreadingBase.h"
 #include "RequiredProgramMainCPPInclude.h"
 #include "LMDebug.h"
 #include "LMHelpers.h"
@@ -65,6 +66,13 @@ int LightmassMain(int argc, ANSICHAR* argv[])
 {
 	GStartupTime = FPlatformTime::Seconds();
 
+	// UE-230629 (Linux variant): clear the EStaticInit task tag on the initial thread before engine
+	// init. Lightmass never tags a game thread (IsInGameThread() must stay permissively true on all
+	// threads for the local swarm/messaging pumps), but FEngineLoop::PreInit constructs
+	// FTaskTagScope(ETaskTag::EStaticInit) which asserts if the thread is still tagged EStaticInit.
+	// Epic fixed this on Mac by skipping that scope; clearing the tag here has the same effect.
+	FTaskTagScope::SetTagNone();
+
 	// Create lightmass log file
 	GLog->AddOutputDevice( FLightmassLog::Get() );
 
@@ -82,6 +90,15 @@ int LightmassMain(int argc, ANSICHAR* argv[])
 	{
 		bMessagingMode = true;
 		CommandLine += TEXT(" -Messaging");
+	}
+
+	// Deterministic editor<->lightmass discovery: on hosts with many interfaces (docker bridges etc.)
+	// UDP multicast discovery is unreliable. Bind unicast to loopback and announce to the editor via a
+	// well-known static endpoint (the editor commandlet is launched with
+	// -UDPMESSAGING_TRANSPORT_UNICAST=127.0.0.1:16665). Multicast stays enabled as a fallback.
+	if (!CommandLine.Contains(TEXT("-UDPMESSAGING_TRANSPORT_STATIC=")))
+	{
+		CommandLine += TEXT(" -UDPMESSAGING_TRANSPORT_UNICAST=127.0.0.1:0 -UDPMESSAGING_TRANSPORT_STATIC=127.0.0.1:16665");
 	}
 
 	// Don't spew all log messages to console (unless user has specified "-stdout" on command line)

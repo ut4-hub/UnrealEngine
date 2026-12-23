@@ -876,6 +876,9 @@ bool UGameViewportClient::InputAxis(const FInputKeyEventArgs& InArgs)
 			if (!bResult)
 			{
 				ULocalPlayer* const TargetPlayer = GEngine->GetLocalPlayerFromInputDevice(this, MutableEventArgs.InputDevice);
+				if ((MutableEventArgs.Key == EKeys::MouseX || MutableEventArgs.Key == EKeys::MouseY) && Delta != 0.0f)
+				{
+				}
 				if (TargetPlayer && TargetPlayer->PlayerController)
 				{
 					bResult = TargetPlayer->PlayerController->InputKey(MutableEventArgs);

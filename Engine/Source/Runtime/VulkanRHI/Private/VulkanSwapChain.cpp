@@ -521,7 +521,13 @@ FVulkanSwapChain* FVulkanSwapChain::Create(
 		UE_LOGF(LogVulkanRHI, Warning, "VkSurfaceCapabilitiesKHR returned [%u,%u] image count, requested %u", 
 			SurfProperties.minImageCount, SurfProperties.maxImageCount, *InOutDesiredNumBackBuffers);
 	}
-	const uint32 DesiredNumBuffers = SurfProperties.maxImageCount > 0 ? FMath::Clamp(*InOutDesiredNumBackBuffers, SurfProperties.minImageCount, SurfProperties.maxImageCount) : *InOutDesiredNumBackBuffers;
+	// UE5 port fix: when maxImageCount==0 (unlimited, as Wayland/RADV reports [4,0]),
+	// the original code used the requested count verbatim, ignoring minImageCount.
+	// Requesting 3 when the surface requires a minimum of 4 creates an undersized
+	// swapchain -> present/acquire starves -> the render (or -onethread) thread
+	// blocks in present, stops pumping the window event loop, and the compositor
+	// marks the app "not responding" and withholds input. Respect the minimum.
+	const uint32 DesiredNumBuffers = SurfProperties.maxImageCount > 0 ? FMath::Clamp(*InOutDesiredNumBackBuffers, SurfProperties.minImageCount, SurfProperties.maxImageCount) : FMath::Max(*InOutDesiredNumBackBuffers, SurfProperties.minImageCount);
 
 	const uint32 SizeX = FVulkanPlatform::SupportsQuerySurfaceProperties() ? (SurfProperties.currentExtent.width == 0xFFFFFFFF ? Width : SurfProperties.currentExtent.width) : Width;
 	const uint32 SizeY = FVulkanPlatform::SupportsQuerySurfaceProperties() ? (SurfProperties.currentExtent.height == 0xFFFFFFFF ? Height : SurfProperties.currentExtent.height) : Height;

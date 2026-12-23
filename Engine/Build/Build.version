@@ -2,10 +2,9 @@
 	"MajorVersion": 5,
 	"MinorVersion": 8,
 	"PatchVersion": 4,
-	"Changelist": 0,
+	"Changelist": 55116800,
 	"CompatibleChangelist": 55116800,
 	"IsLicenseeVersion": 0,
-	"IsPromotedBuild": 0,
-	"BranchName": "UE5"
+	"IsPromotedBuild": 1,
+	"BranchName": "++UE5+Release-5.8"
 }
-

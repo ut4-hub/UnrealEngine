@@ -77,7 +77,6 @@ FAppleMouseController::~FAppleMouseController()
 
 void FAppleMouseController::HandleMouseConnected(GCMouse* Mouse)
 {
-	UE_LOGF(LogAppleController, Log, "[%s] Handling physical mouse connection...", __func__);
 	
 	GCMouseInput* MouseInput = Mouse ? Mouse.mouseInput : nullptr;
 	

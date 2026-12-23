@@ -243,7 +243,13 @@ int32 FSwarmInterfaceLocalImpl::SendMessage( const FMessage& Message )
 	{
 		MessageEndpoint->Publish(FMessageEndpoint::MakeMessage<FSwarmPingMessage>(), EMessageScope::Network);
 		
-		FTaskGraphInterface::Get().ProcessThreadUntilIdle(ENamedThreads::GameThread);
+		// Only the thread that owns the game-thread task queue may pump it. Lightmass worker threads
+		// also land here while the recipient is still being discovered; pumping from them trips
+		// check(CurrentThread == GetCurrentThread()) in TaskGraph and crashes the whole build.
+		if (IsInGameThread())
+		{
+			FTaskGraphInterface::Get().ProcessThreadUntilIdle(ENamedThreads::GameThread);
+		}
 		FPlatformProcess::Sleep(0.5f);
 
 		double TimeWaitingSec = FPlatformTime::Seconds() - TimeStartedWaiting;

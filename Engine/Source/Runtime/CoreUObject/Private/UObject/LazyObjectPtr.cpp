@@ -144,8 +144,9 @@ void FLazyObjectPtr::PossiblySerializeObjectGuid(UObject *Object, FStructuredArc
 			const bool bLoadedForDiff = Package->HasAnyPackageFlags(PKG_ForDiffing);
 			if (!bLoadedForDiff && (!(UnderlyingArchive.GetPortFlags() & PPF_Duplicate) || (UnderlyingArchive.GetPortFlags() & PPF_DuplicateForPIE)))
 			{
-				check(!Guid.IsDefault());
-				UObject* OtherObject = Guid.ResolveObject();
+				// UT4 port: legacy/cross-platform cooked content can serialize a default
+				// lazy-object GUID; resolve to null instead of asserting (was check(!Guid.IsDefault())).
+				UObject* OtherObject = Guid.IsDefault() ? nullptr : Guid.ResolveObject();
 				if (OtherObject != Object) // on undo/redo, the object (potentially) already exists
 				{
 					const bool bDuplicate = OtherObject != nullptr;

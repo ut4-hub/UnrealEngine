@@ -1946,7 +1946,7 @@ void FLightmapRenderer::Finalize(FRDGBuilder& GraphBuilder)
 	PendingTileRequests.Sort([](const FLightmapTileRequest& A, const FLightmapTileRequest& B) { 
 		return
 			A.RenderState.GetElementId() < B.RenderState.GetElementId() || 
-			A.RenderState.GetElementId() == B.RenderState.GetElementId() && A.VirtualCoordinates.GetVirtualAddress() < B.VirtualCoordinates.GetVirtualAddress();
+			(A.RenderState.GetElementId() == B.RenderState.GetElementId() && A.VirtualCoordinates.GetVirtualAddress() < B.VirtualCoordinates.GetVirtualAddress());
 	});
 
 	// Alloc for tiles that need work
