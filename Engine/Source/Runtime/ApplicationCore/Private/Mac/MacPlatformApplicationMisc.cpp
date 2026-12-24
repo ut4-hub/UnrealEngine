@@ -259,7 +259,21 @@ void FMacPlatformApplicationMisc::PreInit()
 {
 	SCOPED_AUTORELEASE_POOL;
 
-	// We don't support running from case-sensitive file systems on Mac yet
+	// UE5-PORT(mac): Epic refuses to run from a case-sensitive volume, via a modal NSAlert
+	// followed by exit(1). Downgraded to a warning here for two reasons:
+	//
+	//  1. It is unusable in automation. The alert is raised during PreInit, before
+	//     -unattended is honoured, so a headless cook/commandlet parks forever on a modal
+	//     dialog nobody can click instead of failing. Diagnosed exactly that: the cook sat
+	//     at 6% CPU for 27 minutes in -[NSAlert runModal].
+	//  2. The check cannot be worked around from the caller. LaunchEngineLoop calls
+	//     SetCurrentWorkingDirectoryToBaseDir() before this runs, so the CWD tested is
+	//     always the install location, no matter what the launching shell sets.
+	//
+	// This project already builds, cooks and runs on Linux, whose filesystem is
+	// case-sensitive, so asset path casing is correct by construction -- which is the
+	// actual failure this guard exists to prevent. Our Mac tree lives on a case-sensitive
+	// APFS image deliberately, to stay consistent with the Linux build.
 	NSURL* CurrentWorkingDirURL = [NSURL fileURLWithPath:[[NSFileManager defaultManager] currentDirectoryPath] isDirectory:YES];
 	if (CurrentWorkingDirURL)
 	{
@@ -268,16 +282,9 @@ void FMacPlatformApplicationMisc::PreInit()
 		{
 			if ([VolumeSupportsCaseSensitive boolValue])
 			{
-				MainThreadCall(^{
-					NSAlert* AlertPanel = [NSAlert new];
-					[AlertPanel setAlertStyle:NSAlertStyleCritical];
-					[AlertPanel setInformativeText:[NSString stringWithFormat:@"Please install the application on a drive formatted as case-insensitive."]];
-					[AlertPanel setMessageText:@"Unreal Engine does not support running from case-sensitive file systems."];
-					[AlertPanel addButtonWithTitle:@"Quit"];
-					[AlertPanel runModal];
-					[AlertPanel release];
-					exit(1);
-				});
+				fprintf(stderr,
+					"WARNING: running from a case-sensitive file system, which Epic does not support on Mac. "
+					"Continuing anyway (UE5-PORT); watch for assets that fail to load only on Mac.\n");
 			}
 		}
 	}

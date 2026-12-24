@@ -2375,7 +2375,12 @@ void FLLMGlobals::ProcessCommandLineInner(const TCHAR* CmdLine)
 		bCsvWriterEnabled = false;
 		bTraceWriterEnabled = false;
 		bCanEnable = false; // Reenabling after a clear is not implemented
-		Clear();
+		// UT58 fix: do NOT Clear() here. On platforms with multithreaded premain (Mac/Cocoa),
+		// the OS main thread can be inside an FLLMScope (e.g. during _sendFinishLaunchingNotification)
+		// while the game thread runs this teardown. Clear() deletes the per-thread states without
+		// resetting other threads' TLS pointers, so the straddling scope's PopTag then dereferences
+		// freed memory -> intermittent SIGSEGV at startup. Intentionally keep (leak) the bootstrap
+		// tracker allocations instead; the tracker is disabled above so no further tracking occurs.
 		return;
 	}
 	CSV_METADATA(TEXT("LLM"), TEXT("1"));

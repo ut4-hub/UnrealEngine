@@ -51,7 +51,7 @@ extern "C" bool MTDeviceIsBuiltIn(void*);
 
 namespace MacApplicationCVars
 {
-	static bool bUseNewMouseControllerForMovement = true;
+	static bool bUseNewMouseControllerForMovement = false; // UE5-PORT(mac-input): GCMouse mouseMovedHandler never fires under CoreGraphics capture (confirmed: 0 handler events in-game), so look was dead. Use legacy AppKit NSEvent delta path.
 	static FAutoConsoleVariableRef CVarUseNewMouseControllerMovement(
 		TEXT("Slate.MacUseNewMouseControllerMovement"),
 		bUseNewMouseControllerForMovement,
